@@ -3,13 +3,13 @@
 ## Summary
   - ✅ Fully Migrated Structs: 18
   - ⚠️ Partially Migrated Structs: 10
-  - ❌ Not Migrated Structs: 34
+  - ❌ Not Migrated Structs: 36
   - ✅ Migrated Enums: 21
-  - ❌ Not Migrated Enums: 32
+  - ❌ Not Migrated Enums: 35
   - ✅ Total Migrated Methods: 270
-  - ❌ Total Not Migrated Methods: 371
+  - ❌ Total Not Migrated Methods: 386
   - ✅ Total Migrated Functions: 39
-  - ❌ Total Not Migrated Functions: 38
+  - ❌ Total Not Migrated Functions: 40
 ## Details of Structs
   ### ✅ ChartDataLabel
   ### ✅ ChartFont
@@ -178,11 +178,12 @@
   ### ⚠️ Workbook
     Summary
       - Migrated methods: 7
-      - Not migrated methods: 16
+      - Not migrated methods: 17
       - Migrated functions: 1
       - Not migrated functions: 0
     ❌ Methods Not Yet Migrated
       - add_chartsheet
+      - add_custom_ui
       - add_vba_project
       - add_vba_project_with_signature
       - push_worksheet
@@ -201,12 +202,13 @@
   ### ⚠️ Worksheet
     Summary
       - Migrated methods: 82
-      - Not migrated methods: 65
+      - Not migrated methods: 66
       - Migrated functions: 0
       - Not migrated functions: 2
     ❌ Methods Not Yet Migrated
       - add_conditional_format
       - add_data_validation
+      - add_pivot_table
       - add_sparkline
       - add_sparkline_group
       - filter_automatic_off
@@ -612,6 +614,37 @@
     ❌ Functions Not Yet Migrated
       - new_number_and_criteria
       - new_string_and_criteria
+  ### ❌ PivotTable
+    Summary
+      - Migrated methods: 0
+      - Not migrated methods: 10
+      - Migrated functions: 0
+      - Not migrated functions: 1
+    ❌ Methods Not Yet Migrated
+      - add_column_field
+      - add_filter_field
+      - add_row_field
+      - add_value_field
+      - set_column_grand_totals
+      - set_data_source
+      - set_field_names
+      - set_layout
+      - set_row_grand_totals
+      - set_style
+    ❌ Functions Not Yet Migrated
+      - new
+  ### ❌ PivotTableValueField
+    Summary
+      - Migrated methods: 0
+      - Not migrated methods: 3
+      - Migrated functions: 0
+      - Not migrated functions: 1
+    ❌ Methods Not Yet Migrated
+      - set_custom_name
+      - set_function
+      - set_num_format
+    ❌ Functions Not Yet Migrated
+      - new
   ### ❌ ProtectionOptions
     Summary
       - Migrated methods: 0
@@ -829,6 +862,9 @@
   - ExcelData
   - FilterCriteria
   - IgnoreError
+  - PivotTableFunction
+  - PivotTableLayout
+  - PivotTableStyle
   - ShapeGradientFillType
   - ShapeLineDashType
   - ShapePatternFillType
