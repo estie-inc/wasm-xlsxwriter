@@ -972,6 +972,112 @@ impl Worksheet {
         Ok(self.clone())
     }
 
+    /// Write rows of numbers, strings and booleans passed as typed arrays.
+    ///
+    /// `writeTypedRows()` writes the same cells as {@link Worksheet#writeRowMatrix}
+    /// does for rows of numbers, strings, booleans and empty cells, but takes them
+    /// as typed arrays instead of an array of arrays. The arrays are copied into
+    /// WebAssembly memory once per call instead of each value being converted on
+    /// its own, which makes writing large amounts of data several times faster.
+    ///
+    /// The cells are laid out row by row, `columns` to a row, starting at
+    /// (`row`, `col`). `kinds` has one entry per cell: 0 leaves the cell empty,
+    /// 1 writes the next value of `numbers`, 2 the next string, 3 `true` and
+    /// 4 `false`. The strings are concatenated in `text`, and `textLengths` holds
+    /// the length of each one as JavaScript counts it (`string.length`, in UTF-16
+    /// code units).
+    ///
+    /// @param {number} row - The zero indexed row number of the first cell.
+    /// @param {number} col - The zero indexed column number of the first cell.
+    /// @param {number} columns - The number of cells in each row.
+    /// @param {Uint8Array} kinds - The kind of each cell, row by row.
+    /// @param {Float64Array} numbers - The numbers, in the order of the cells of kind 1.
+    /// @param {string} text - The strings, concatenated in the order of the cells of kind 2.
+    /// @param {Uint32Array} textLengths - The length of each string in `text`.
+    /// @return {Worksheet} - The worksheet object.
+    ///
+    /// # Errors
+    ///
+    /// - `TypeError` - `columns` is 0, a kind is unknown, or `numbers`, `text` or
+    ///   `textLengths` do not match `kinds`.
+    /// - [`XlsxError::RowColumnLimitError`] - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - [`XlsxError::MaxStringLengthExceeded`] - A string exceeds Excel's limit
+    ///   of 32,767 characters.
+    #[wasm_bindgen(js_name = "writeTypedRows", skip_jsdoc)]
+    #[allow(clippy::too_many_arguments)]
+    pub fn write_typed_rows(
+        &self,
+        row: xlsx::RowNum,
+        col: xlsx::ColNum,
+        columns: xlsx::ColNum,
+        kinds: &[u8],
+        numbers: &[f64],
+        text: &str,
+        text_lengths: &[u32],
+    ) -> WasmResult<Worksheet> {
+        if columns == 0 {
+            return Err(XlsxError::Type("columns must be at least 1".to_string()));
+        }
+        let mut book = self.workbook.lock().unwrap();
+        let sheet = book.worksheet_from_index(self.index).unwrap();
+        let width = usize::from(columns);
+        let mut numbers = numbers.iter();
+        let mut lengths = text_lengths.iter();
+        let mut rest = text;
+        for (i, kind) in kinds.iter().enumerate() {
+            let r = row + (i / width) as xlsx::RowNum;
+            let c = col + (i % width) as xlsx::ColNum;
+            match kind {
+                0 => {}
+                1 => {
+                    let number = numbers
+                        .next()
+                        .ok_or_else(|| XlsxError::Type("fewer numbers than kinds".to_string()))?;
+                    sheet.write_number(r, c, *number)?;
+                }
+                2 => {
+                    let units = *lengths.next().ok_or_else(|| {
+                        XlsxError::Type("fewer text lengths than kinds".to_string())
+                    })? as usize;
+                    // Find the byte offset `units` UTF-16 code units into the rest of the text.
+                    let mut counted = 0;
+                    let mut end = rest.len();
+                    for (at, ch) in rest.char_indices() {
+                        if counted >= units {
+                            end = at;
+                            break;
+                        }
+                        counted += ch.len_utf16();
+                    }
+                    if counted != units {
+                        return Err(XlsxError::Type(
+                            "text lengths do not match the text".to_string(),
+                        ));
+                    }
+                    let (value, tail) = rest.split_at(end);
+                    sheet.write_string(r, c, value)?;
+                    rest = tail;
+                }
+                3 => {
+                    sheet.write_boolean(r, c, true)?;
+                }
+                4 => {
+                    sheet.write_boolean(r, c, false)?;
+                }
+                other => {
+                    return Err(XlsxError::Type(format!("unknown cell kind: {other}")));
+                }
+            }
+        }
+        if numbers.next().is_some() || lengths.next().is_some() || !rest.is_empty() {
+            return Err(XlsxError::Type(
+                "more numbers or text than kinds".to_string(),
+            ));
+        }
+        Ok(self.clone())
+    }
+
     #[wasm_bindgen(js_name = "writeArrayFormula")]
     pub fn write_array_formula(
         &self,
