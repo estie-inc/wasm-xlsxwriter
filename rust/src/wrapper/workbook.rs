@@ -285,6 +285,20 @@ impl Workbook {
         workbook.set_properties(&properties.lock());
     }
 
+    /// Set the compression level for the xlsx zip container.
+    ///
+    /// Set the deflate compression level used for the XML files in the xlsx zip
+    /// container. Lower levels are faster and higher levels produce smaller
+    /// files.
+    ///
+    /// @param {number} level - The compression level in the range 1 to 9. The default is 6.
+    ///   Values outside the range are ignored.
+    #[wasm_bindgen(js_name = "setZipCompressionLevel", skip_jsdoc)]
+    pub fn set_zip_compression_level(&self, level: u8) {
+        let mut workbook = self.inner.lock().unwrap();
+        workbook.set_zip_compression_level(level);
+    }
+
     /// Set the default cell format for the workbook.
     ///
     /// The `setDefaultFormat()` method is used to change the default cell format in
