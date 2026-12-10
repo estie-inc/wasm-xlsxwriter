@@ -3,7 +3,7 @@ use chrono::Utc;
 use js_sys::Date;
 use js_sys::Object;
 use js_sys::Reflect;
-use wasm_bindgen::convert::RefFromWasmAbi;
+use wasm_bindgen::convert::{RefFromWasmAbi, WasmAbi};
 use wasm_bindgen::prelude::*;
 use wasm_bindgen::JsCast;
 
@@ -51,10 +51,11 @@ pub fn excel_datetime_of_jsval(obj: &JsValue) -> Option<ExcelDateTime> {
 
 // https://github.com/rustwasm/wasm-bindgen/issues/2231#issuecomment-656293288
 // wasm-pack 0.13.0 では、`ptr`ではなく`__wbg_ptr`にスタック上のポインタが格納される
-pub fn generic_of_jsval<T: RefFromWasmAbi<Abi = u32>>(
-    js: &JsValue,
-    classname: &str,
-) -> Result<T::Anchor, JsError> {
+pub fn generic_of_jsval<T>(js: &JsValue, classname: &str) -> Result<T::Anchor, JsError>
+where
+    T: RefFromWasmAbi,
+    T::Abi: WasmAbi<Prim1 = u32, Prim2 = (), Prim3 = (), Prim4 = ()>,
+{
     if !js.is_object() {
         return Err(JsError::new(
             format!("Value supplied as {} is not an object", classname).as_str(),
@@ -73,7 +74,7 @@ pub fn generic_of_jsval<T: RefFromWasmAbi<Abi = u32>>(
             )
             .as_str(),
         ))? as u32;
-        let data = unsafe { T::ref_from_abi(ptr_u32) };
+        let data = unsafe { T::ref_from_abi(<T::Abi as WasmAbi>::join(ptr_u32, (), (), ())) };
         Ok(data)
     } else {
         Err(JsError::new(
