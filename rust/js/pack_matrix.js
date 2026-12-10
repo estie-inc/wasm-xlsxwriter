@@ -44,9 +44,9 @@ export function packMatrix(matrix) {
     rowLengths,
     kinds,
     numbers,
-    // The separator keeps a lone surrogate at the end of one string from forming
-    // a pair with one at the start of the next when the text is encoded.
-    text: strings.join("\0"),
+    // Each string is followed by \0 so that a lone surrogate at the end of one string
+    // cannot form a pair with one at the start of the next when the text is encoded.
+    text: strings.join("\0") + "\0",
     textLengths: strings.map((string) => string.length),
     objects,
     rowIsNotArray,

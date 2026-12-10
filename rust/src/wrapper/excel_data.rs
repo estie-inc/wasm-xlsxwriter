@@ -117,8 +117,9 @@ impl TryInto<Vec<Vec<ExcelData>>> for &JsExcelDataMatrix {
                     1 => ExcelData::Number(numbers.next().ok_or_else(mismatch)?),
                     2 => {
                         let units = text_lengths.next().ok_or_else(mismatch)? as usize;
-                        let (string, tail) = split_at_utf16(rest, units).ok_or_else(mismatch)?;
-                        rest = tail.strip_prefix('\0').unwrap_or(tail);
+                        let (string, tail) =
+                            split_first_string(rest, units).ok_or_else(mismatch)?;
+                        rest = tail;
                         ExcelData::String(string.to_string())
                     }
                     3 => ExcelData::Bool(true),
@@ -137,15 +138,18 @@ impl TryInto<Vec<Vec<ExcelData>>> for &JsExcelDataMatrix {
     }
 }
 
-fn split_at_utf16(text: &str, units: usize) -> Option<(&str, &str)> {
+/// Splits off the first string of `text`, which is `units` UTF-16 code units long and
+/// followed by `\0`, and returns it with the text after the `\0`.
+fn split_first_string(text: &str, units: usize) -> Option<(&str, &str)> {
     let mut counted = 0;
     for (at, ch) in text.char_indices() {
         if counted == units {
-            return Some(text.split_at(at));
+            let (string, rest) = text.split_at(at);
+            return Some((string, rest.strip_prefix('\0')?));
         }
         counted += ch.len_utf16();
     }
-    (counted == units).then_some((text, ""))
+    None
 }
 
 pub enum ExcelData {
