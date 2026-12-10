@@ -1,5 +1,6 @@
 import { Workbook } from "wasm-xlsxwriter/web";
 import { describe, test, beforeAll, expect } from "vitest";
+import unzipper from "unzipper";
 import { initWasModule, readXlsx } from "./common";
 
 beforeAll(async () => {
@@ -19,6 +20,15 @@ function saveWithLevel(level?: number): Uint8Array {
   return workbook.saveToBufferSync();
 }
 
+async function worksheetCompressedSize(buf: Uint8Array): Promise<number> {
+  const dir = await unzipper.Open.buffer(Buffer.from(buf));
+  const sheet = dir.files.find((f) => f.path === "xl/worksheets/sheet1.xml");
+  if (sheet === undefined) {
+    throw new Error("xl/worksheets/sheet1.xml not found");
+  }
+  return sheet.compressedSize;
+}
+
 describe("xlsx-wasm test", () => {
   test("zip compression level changes the size, not the content", async () => {
     // Arrange & Act
@@ -34,10 +44,12 @@ describe("xlsx-wasm test", () => {
 
   test("zip compression level outside 1 to 9 is ignored", async () => {
     // Arrange & Act
-    const byDefault = saveWithLevel();
+    const byDefault = await worksheetCompressedSize(saveWithLevel());
+    const zero = await worksheetCompressedSize(saveWithLevel(0));
+    const ten = await worksheetCompressedSize(saveWithLevel(10));
 
     // Assert
-    expect(saveWithLevel(0).length).toBe(byDefault.length);
-    expect(saveWithLevel(10).length).toBe(byDefault.length);
+    expect(zero).toBe(byDefault);
+    expect(ten).toBe(byDefault);
   });
 });
