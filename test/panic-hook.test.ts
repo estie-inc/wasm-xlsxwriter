@@ -1,4 +1,4 @@
-import { Image } from "wasm-xlsxwriter/web";
+import { Workbook } from "wasm-xlsxwriter/web";
 import { describe, test, beforeAll, beforeEach, afterEach, expect, vi } from "vitest";
 import { initWasModule } from "./common";
 
@@ -20,18 +20,20 @@ describe("xlsx-wasm test", () => {
 
   test("panic hook test", async () => {
     // Arrange
-    // Create an empty image buffer to trigger panic hook
-    const imageBuf = Buffer.from([]);
+    // Writing a BigInt hits a todo!() in the wrapper, which triggers the panic hook.
+    // (Since rust_xlsxwriter 0.105, an empty image buffer returns an error instead
+    // of panicking.)
+    const worksheet = new Workbook().addWorksheet();
 
     // Act
     try {
-      new Image(imageBuf);
+      worksheet.write(0, 0, 10n as unknown as number);
     } catch (e) {
       // ignore
     }
 
     // Assert
     expect(consoleErrorSpy).toHaveBeenCalledOnce();
-    expect(consoleErrorSpy.mock.calls[0]?.[0]).toContain("out of range for slice of length 0");
+    expect(consoleErrorSpy.mock.calls[0]?.[0]).toContain("BigInt is not supported yet");
   });
 });
