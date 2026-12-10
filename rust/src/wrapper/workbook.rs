@@ -292,7 +292,6 @@ impl Workbook {
     /// files.
     ///
     /// @param {number} level - The compression level in the range 1 to 9. The default is 6.
-    ///   Values outside the range are ignored.
     #[wasm_bindgen(js_name = "setZipCompressionLevel", skip_jsdoc)]
     pub fn set_zip_compression_level(&self, level: u8) {
         let mut workbook = self.inner.lock().unwrap();
