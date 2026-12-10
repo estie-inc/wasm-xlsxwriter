@@ -1,4 +1,4 @@
-import { Workbook, Format, Formula, RichString } from "wasm-xlsxwriter/web";
+import { Workbook, Format, Formula, RichString, type ExcelData } from "wasm-xlsxwriter/web";
 import { describe, test, beforeAll, expect } from "vitest";
 import { initWasModule, readXlsx, readXlsxFile } from "./common";
 
@@ -152,6 +152,40 @@ describe("xlsx-wasm test", () => {
     // Assert
     const actual = await readXlsx(workbook.saveToBufferSync());
     const expected = await readXlsxFile("./expected/write_freeze_panes.xlsx");
+    expect(actual).matchXlsx(expected);
+  });
+});
+
+describe("xlsx-wasm test", () => {
+  test("write row and column matrices write the same cells as write", async () => {
+    // Arrange
+    const matrix: ExcelData[][] = [
+      ["日本語", 3.14159265, true, "line one\nline two"],
+      ["emoji 😀 and 𝄞", -987654321, false, ""],
+      [undefined, -0, NaN, "  padded  ", Infinity],
+      // Two lone surrogates next to each other stay two cells.
+      ["\uD83D", "\uDE00", new Formula("=PI()")],
+      [],
+      [new Date(Date.UTC(2024, 0, 2)), "x".repeat(32767)],
+    ];
+    const workbook = new Workbook();
+    const expectedBook = new Workbook();
+
+    // Act
+    const worksheet = workbook.addWorksheet();
+    worksheet.writeRowMatrix(3, 2, matrix);
+    worksheet.writeColumnMatrix(10, 9, matrix);
+    const expectedSheet = expectedBook.addWorksheet();
+    matrix.forEach((values, i) =>
+      values.forEach((value, j) => expectedSheet.write(3 + i, 2 + j, value))
+    );
+    matrix.forEach((values, i) =>
+      values.forEach((value, j) => expectedSheet.write(10 + j, 9 + i, value))
+    );
+
+    // Assert
+    const actual = await readXlsx(workbook.saveToBufferSync());
+    const expected = await readXlsx(expectedBook.saveToBufferSync());
     expect(actual).matchXlsx(expected);
   });
 });

@@ -66,38 +66,86 @@ impl TryInto<Vec<ExcelData>> for &JsExcelDataArray {
     }
 }
 
-fn jsvalue_to_vec(jsvalue: JsValue) -> Result<Vec<ExcelData>, XlsxError> {
-    if !jsvalue.is_array() {
-        return Err(XlsxError::Type("Expected an array".to_string()));
-    }
+#[wasm_bindgen(module = "/js/pack_matrix.js")]
+extern "C" {
+    type PackedMatrix;
 
-    let js_array = js_sys::Array::from(&jsvalue);
-    let mut vec = Vec::with_capacity(js_array.length() as usize);
-    for i in 0..js_array.length() {
-        let jsvalue = js_array.get(i);
-        let excel_data: ExcelData = jsvalue.try_into()?;
-        vec.push(excel_data);
-    }
-    Ok(vec)
+    #[wasm_bindgen(js_name = "packMatrix")]
+    fn pack_matrix(matrix: &JsExcelDataMatrix) -> Option<PackedMatrix>;
+
+    #[wasm_bindgen(method, getter, js_name = "rowLengths")]
+    fn row_lengths(this: &PackedMatrix) -> Vec<u32>;
+
+    #[wasm_bindgen(method, getter)]
+    fn kinds(this: &PackedMatrix) -> Vec<u8>;
+
+    #[wasm_bindgen(method, getter)]
+    fn numbers(this: &PackedMatrix) -> Vec<f64>;
+
+    #[wasm_bindgen(method, getter)]
+    fn text(this: &PackedMatrix) -> String;
+
+    #[wasm_bindgen(method, getter, js_name = "textLengths")]
+    fn text_lengths(this: &PackedMatrix) -> Vec<u32>;
+
+    #[wasm_bindgen(method, getter)]
+    fn objects(this: &PackedMatrix) -> Vec<JsValue>;
+
+    #[wasm_bindgen(method, getter, js_name = "rowIsNotArray")]
+    fn row_is_not_array(this: &PackedMatrix) -> bool;
 }
 
 impl TryInto<Vec<Vec<ExcelData>>> for &JsExcelDataMatrix {
     type Error = XlsxError;
 
     fn try_into(self) -> Result<Vec<Vec<ExcelData>>, Self::Error> {
-        if !self.is_array() {
-            return Err(XlsxError::Type("Expected an array".to_string()));
+        let not_array = || XlsxError::Type("Expected an array".to_string());
+        let mismatch =
+            || XlsxError::Internal("packed matrix does not match its values".to_string());
+        let packed = pack_matrix(self).ok_or_else(not_array)?;
+        let mut kinds = packed.kinds().into_iter();
+        let mut numbers = packed.numbers().into_iter();
+        let mut text_lengths = packed.text_lengths().into_iter();
+        let mut objects = packed.objects().into_iter();
+        let text = packed.text();
+        let mut rest = text.as_str();
+        let mut rows = Vec::new();
+        for length in packed.row_lengths() {
+            let mut row = Vec::with_capacity(length as usize);
+            for kind in kinds.by_ref().take(length as usize) {
+                let value = match kind {
+                    1 => ExcelData::Number(numbers.next().ok_or_else(mismatch)?),
+                    2 => {
+                        let units = text_lengths.next().ok_or_else(mismatch)? as usize;
+                        let (string, tail) = split_at_utf16(rest, units).ok_or_else(mismatch)?;
+                        rest = tail.strip_prefix('\0').unwrap_or(tail);
+                        ExcelData::String(string.to_string())
+                    }
+                    3 => ExcelData::Bool(true),
+                    4 => ExcelData::Bool(false),
+                    5 => objects.next().ok_or_else(mismatch)?.try_into()?,
+                    _ => ExcelData::None,
+                };
+                row.push(value);
+            }
+            rows.push(row);
         }
-
-        let array = js_sys::Array::from(self);
-        let mut vec = Vec::with_capacity(array.length() as usize);
-        for i in 0..array.length() {
-            let js_array = array.get(i);
-            let excel_data_array: Vec<ExcelData> = jsvalue_to_vec(js_array)?;
-            vec.push(excel_data_array);
+        if packed.row_is_not_array() {
+            return Err(not_array());
         }
-        Ok(vec)
+        Ok(rows)
     }
+}
+
+fn split_at_utf16(text: &str, units: usize) -> Option<(&str, &str)> {
+    let mut counted = 0;
+    for (at, ch) in text.char_indices() {
+        if counted == units {
+            return Some(text.split_at(at));
+        }
+        counted += ch.len_utf16();
+    }
+    (counted == units).then_some((text, ""))
 }
 
 pub enum ExcelData {
