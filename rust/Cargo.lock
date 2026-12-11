@@ -431,7 +431,7 @@ dependencies = [
 
 [[package]]
 name = "wasm-xlsxwriter"
-version = "0.13.2"
+version = "0.13.3"
 dependencies = [
  "chrono",
  "console_error_panic_hook",
