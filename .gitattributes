@@ -1,0 +1,3 @@
+rust/src/generated/** linguist-generated
+api/wasm_xlsxwriter.d.ts linguist-generated
+docs/coverage.md linguist-generated
