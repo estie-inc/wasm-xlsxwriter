@@ -3,10 +3,19 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `HeaderImagePosition` enum defines the image position in a header or footer.
+///
+/// Used with the
+/// {@link Worksheet#setHeaderImage} and
+/// {@link Worksheet#setFooterImage}
+/// methods.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum HeaderImagePosition {
+    /// The image is positioned in the left section of the header/footer.
     Left,
+    /// The image is positioned in the center section of the header/footer.
     Center,
+    /// The image is positioned in the right section of the header/footer.
     Right,
 }
 impl From<HeaderImagePosition> for xlsx::HeaderImagePosition {

@@ -3,26 +3,47 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `FormatPattern` enum defines the Excel pattern types that can be added to
+/// a {@link Format}.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum FormatPattern {
+    /// Automatic or Empty pattern.
     None,
+    /// Solid pattern.
     Solid,
+    /// Medium gray pattern.
     MediumGray,
+    /// Dark gray pattern.
     DarkGray,
+    /// Light gray pattern.
     LightGray,
+    /// Dark horizontal line pattern.
     DarkHorizontal,
+    /// Dark vertical line pattern.
     DarkVertical,
+    /// Dark diagonal stripe pattern.
     DarkDown,
+    /// Reverse dark diagonal stripe pattern.
     DarkUp,
+    /// Dark grid pattern.
     DarkGrid,
+    /// Dark trellis pattern.
     DarkTrellis,
+    /// Light horizontal Line pattern.
     LightHorizontal,
+    /// Light vertical line pattern.
     LightVertical,
+    /// Light diagonal stripe pattern.
     LightDown,
+    /// Reverse light diagonal stripe pattern.
     LightUp,
+    /// Light grid pattern.
     LightGrid,
+    /// Light trellis pattern.
     LightTrellis,
+    /// 12.5% gray pattern.
     Gray125,
+    /// 6.25% gray pattern.
     Gray0625,
 }
 impl From<FormatPattern> for xlsx::FormatPattern {

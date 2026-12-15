@@ -5,6 +5,58 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{Format, Formula};
+/// The `TableColumn` class represents a table column.
+///
+/// The `TableColumn` class is used to set the properties for columns in a
+/// worksheet {@link Table}. This can be used to set the following properties of a
+/// table column:
+///
+/// - The header caption.
+/// - The total row caption.
+/// - The total row subtotal function.
+/// - A formula for the column.
+///
+/// This object is used in conjunction with the {@link Table#setColumns} method.
+///
+/// # Examples
+///
+/// Example of creating a worksheet table.
+///
+/// ```ts
+/// import { Table, TableColumn, Workbook } from "wasm-xlsxwriter";
+///
+/// // Create a new Excel file object.
+/// const workbook = new Workbook();
+///
+/// // Add a worksheet to the workbook.
+/// const worksheet = workbook.addWorksheet();
+///
+/// // Some sample data for the table.
+/// const items = ["Apples", "Pears", "Bananas", "Oranges"];
+/// const data = [[10000, 5000, 8000, 6000], [2000, 3000, 4000, 5000], [6000, 6000, 6500, 6000], [500, 300, 200, 700]];
+///
+/// // Write the table data.
+/// worksheet.writeColumn(3, 1, items);
+/// worksheet.writeRowMatrix(3, 2, data);
+///
+/// // Set the column widths for clarity.
+/// worksheet.setColumnRangeWidth(1, 6, 12);
+///
+/// // Create a new table and configure it.
+/// const columns = [new TableColumn().setHeader("Product").setTotalLabel("Totals"), new TableColumn().setHeader("Quarter 1").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 2").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 3").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 4").setTotalFunction("Sum"), new TableColumn().setHeader("Year").setTotalFunction("Sum").setFormula("SUM(Table1[@[Quarter 1]:[Quarter 4]])")];
+///
+/// const table = new Table().setColumns(columns).setTotalRow(true);
+///
+/// // Add the table to the worksheet.
+/// worksheet.addTable(2, 1, 7, 6, table);
+///
+/// // Save the file to disk.
+/// workbook.saveToBufferSync();
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/table_set_columns.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct TableColumn {
@@ -39,16 +91,98 @@ impl TableColumn {
     pub fn deep_clone(&self) -> WasmResult<TableColumn> {
         Ok(TableColumn::from_inner(self.lock()?.clone()))
     }
+    /// Create a new `TableColumn` to configure a Table column.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<TableColumn> {
         Ok(TableColumn::from_inner(xlsx::TableColumn::new()))
     }
+    /// Set the header caption for a table column.
+    ///
+    /// Excel uses default captions such as `Column 1`, `Column 2`, etc., for
+    /// the headers on a worksheet table. These can be set to a user-defined
+    /// value using the `setHeader()` method.
+    ///
+    /// The column header names in a table must be different from each other
+    /// and must be 255 characters or less. Names that don't meet these rules
+    /// will raise a validation error when using
+    /// {@link Worksheet#addTable}.
+    ///
+    /// # Parameters
+    ///
+    /// - `caption`: The caption/name of the column header. It must be unique
+    ///   for the table and 255 characters or less.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a worksheet table with a user defined header captions.
+    ///
+    /// ```ts
+    /// // Set the captions for the header row.
+    /// const columns = [new TableColumn().setHeader("Product"), new TableColumn().setHeader("Quarter 1"), new TableColumn().setHeader("Quarter 2"), new TableColumn().setHeader("Quarter 3"), new TableColumn().setHeader("Quarter 4")];
+    ///
+    /// // Create a new table and configure the column headers.
+    /// const table = new Table().setColumns(columns);
+    ///
+    /// // Add the table to the worksheet.
+    /// worksheet.addTable(2, 1, 6, 5, table);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/table_set_header_row3.png">
     #[wasm_bindgen(js_name = "setHeader")]
     pub fn set_header(&self, caption: &str) -> WasmResult<TableColumn> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_header(caption);
         Ok(self.clone())
     }
+    /// Set the total function for the total row of a table column.
+    ///
+    /// Set the `SUBTOTAL()` function for the "totals" row of a table column.
+    ///
+    /// The standard Excel subtotal functions are available via the
+    /// {@link TableFunction} enum values. The Excel functions are:
+    ///
+    /// - Average
+    /// - Count
+    /// - Count Numbers
+    /// - Maximum
+    /// - Minimum
+    /// - Sum
+    /// - Standard Deviation
+    /// - Variance
+    /// - Custom - User-defined function or formula
+    ///
+    /// Note, overwriting the total row cells with `worksheet.write()` calls
+    /// will cause Excel to warn that the table is corrupt when loading the
+    /// file.
+    ///
+    /// # Parameters
+    ///
+    /// - `function`: A {@link TableFunction} enum value equivalent to one of the
+    ///   available Excel `SUBTOTAL()` options.
+    ///
+    /// # Examples
+    ///
+    /// Example of turning on the "totals" row at the bottom of a worksheet
+    /// table with captions and subtotal functions.
+    ///
+    /// ```ts
+    /// // Set the caption and subtotal in the total row.
+    /// const columns = [new TableColumn().setTotalLabel("Totals"), new TableColumn().setTotalFunction("Sum"), new TableColumn().setTotalFunction("Sum"), new TableColumn().setTotalFunction("Sum"), new TableColumn().setTotalFunction({ Custom: new Formula("SUM([Column5])") })];
+    ///
+    /// // Create a new table and configure the total row.
+    /// const table = new Table().setTotalRow(true).setColumns(columns);
+    ///
+    /// // Add the table to the worksheet.
+    /// worksheet.addTable(2, 1, 7, 5, table);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/table_set_total_row2.png">
     #[wasm_bindgen(js_name = "setTotalFunction")]
     pub fn set_total_function(
         &self,
@@ -61,12 +195,62 @@ impl TableColumn {
             .set_total_function(crate::wrapper::table_function_of_js(&function)?);
         Ok(self.clone())
     }
+    /// Set a label for the total row of a table column.
+    ///
+    /// It is possible to set a label for the totals row of a column instead of
+    /// a subtotal function. This is most often used to set a caption like
+    /// "Totals," as in the example above.
+    ///
+    /// Note, overwriting the total row cells with `worksheet.write()` calls
+    /// will cause Excel to warn that the table is corrupt when loading the
+    /// file.
+    ///
+    /// # Parameters
+    ///
+    /// - `label`: The label/caption of the total row of the column.
     #[wasm_bindgen(js_name = "setTotalLabel")]
     pub fn set_total_label(&self, label: &str) -> WasmResult<TableColumn> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_total_label(label);
         Ok(self.clone())
     }
+    /// Set the formula for a table column.
+    ///
+    /// It is a common use case to add a summation column as the last column in a
+    /// table. These are constructed with a special class of Excel formulas
+    /// called [Structured References], which can refer to an entire table or
+    /// rows or columns of data within the table. For example, to sum the data
+    /// for several columns in a single row, you might use a formula like
+    /// this: `SUM(Table1[@[Quarter 1]:[Quarter 4]])`.
+    ///
+    /// [Structured References]:
+    ///     https://support.microsoft.com/en-us/office/using-structured-references-with-excel-tables-f5ed2452-2337-4f71-bed3-c8ae6d2b276e
+    ///
+    /// # Parameters
+    ///
+    /// - `formula`: The formula to be applied to the column as a string or
+    ///   {@link Formula}.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a formula to a column in a worksheet table.
+    ///
+    /// ```ts
+    /// // Add a structured reference formula to the last column and set the header
+    /// // caption.
+    /// const columns = [new TableColumn().setHeader("Product"), new TableColumn().setHeader("Quarter 1"), new TableColumn().setHeader("Quarter 2"), new TableColumn().setHeader("Quarter 3"), new TableColumn().setHeader("Quarter 4"), new TableColumn().setHeader("Totals").setFormula("SUM(Table1[@[Quarter 1]:[Quarter 4]])")];
+    ///
+    /// // Create a new table and configure the columns.
+    /// const table = new Table().setColumns(columns);
+    ///
+    /// // Add the table to the worksheet.
+    /// worksheet.addTable(2, 1, 6, 6, table);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/tablecolumn_set_formula.png">
     #[wasm_bindgen(js_name = "setFormula")]
     pub fn set_formula(
         &self,
@@ -83,6 +267,42 @@ impl TableColumn {
             );
         Ok(self.clone())
     }
+    /// Set the format for a table column.
+    ///
+    /// It is sometimes required to format the data in the columns of a table.
+    /// This can be done using the standard
+    /// {@link Worksheet#writeWithFormat} method,
+    /// but the format can also be applied separately using
+    /// `TableColumn.set_format()`.
+    ///
+    /// The most common format property to set for a table column is the {@link Format#setNumFormat | number
+    /// format}, see the example below.
+    ///
+    /// # Parameters
+    ///
+    /// - `format`: The {@link Format} property for the data cells in the column.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a format to a column in a worksheet table.
+    ///
+    /// ```ts
+    /// // Create a number format for number columns in the table.
+    /// const format = new Format().setNumFormat("$#,##0.00");
+    ///
+    /// // Add a format to the number/currency columns.
+    /// const columns = [new TableColumn().setHeader("Product"), new TableColumn().setHeader("Q1").setFormat(format), new TableColumn().setHeader("Q2").setFormat(format), new TableColumn().setHeader("Q3").setFormat(format), new TableColumn().setHeader("Q4").setFormat(format)];
+    ///
+    /// // Create a new table and configure the columns.
+    /// const table = new Table().setColumns(columns);
+    ///
+    /// // Add the table to the worksheet.
+    /// worksheet.addTable(2, 1, 6, 5, table);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/tablecolumn_set_format.png">
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,
@@ -99,6 +319,38 @@ impl TableColumn {
             );
         Ok(self.clone())
     }
+    /// Set the format for the header of the table column.
+    ///
+    /// The `set_header_format` method can be used to set the format for the
+    /// column header in a worksheet table.
+    ///
+    /// # Parameters
+    ///
+    /// - `format`: The {@link Format} property for the column header.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a header format to a column in a worksheet table.
+    ///
+    /// ```ts
+    /// const format1 = new Format().setFontColor("#FF0000");
+    /// const format2 = new Format().setFontColor("#00FF00");
+    /// const format3 = new Format().setFontColor("#0000FF");
+    /// const format4 = new Format().setFontColor("#FFFF00");
+    ///
+    /// // Add a format to the columns headers.
+    /// const columns = [new TableColumn().setHeader("Product"), new TableColumn().setHeader("Quarter 1").setHeaderFormat(format1), new TableColumn().setHeader("Quarter 2").setHeaderFormat(format2), new TableColumn().setHeader("Quarter 3").setHeaderFormat(format3), new TableColumn().setHeader("Quarter 4").setHeaderFormat(format4)];
+    ///
+    /// // Create a new table and configure the columns.
+    /// const table = new Table().setColumns(columns);
+    ///
+    /// // Add the table to the worksheet.
+    /// worksheet.addTable(2, 1, 6, 5, table);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/tablecolumn_set_header_format.png">
     #[wasm_bindgen(js_name = "setHeaderFormat")]
     pub fn set_header_format(
         &self,

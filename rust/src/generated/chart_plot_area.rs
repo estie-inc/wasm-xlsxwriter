@@ -5,6 +5,29 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::ChartLayout;
+/// The `ChartPlotArea` class is a representation of the plotting area an Excel
+/// chart.
+///
+/// <img src="https://rustxlsxwriter.github.io/images/plot_area_dialog.png">
+///
+/// The `ChartPlotArea` class can be used to configure properties of the chart
+/// plot area such as the formatting and layout and is usually obtained via the
+/// {@link Chart#plotArea} method.
+///
+/// It is used in conjunction with the {@link Chart} class.
+///
+/// # Examples
+///
+/// An example of formatting the chart plot area of a chart.
+///
+/// ```ts
+/// chart.plotArea().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFFFB3")));
+/// ```
+///
+/// Output file:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/chart_set_plot_area_format.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartPlotArea {
@@ -13,6 +36,51 @@ pub struct ChartPlotArea {
 }
 #[wasm_bindgen]
 impl ChartPlotArea {
+    /// Set the formatting properties for the plot area.
+    ///
+    /// Set the formatting properties for a chart plot area via a
+    /// {@link ChartFormat} object. In Excel the plot area is the area between the
+    /// axes on which the chart series are plotted.
+    ///
+    /// The formatting that can be applied via a {@link ChartFormat} object are:
+    ///
+    /// - {@link ChartFormat#setSolidFill}: Set the {@link ChartSolidFill} properties.
+    /// - {@link ChartFormat#setPatternFill}: Set the {@link ChartPatternFill} properties.
+    /// - {@link ChartFormat#setGradientFill}: Set the {@link ChartGradientFill} properties.
+    /// - {@link ChartFormat#setNoFill}: Turn off the fill for the chart object.
+    /// - {@link ChartFormat#setLine}: Set the {@link ChartLine} properties.
+    /// - {@link ChartFormat#setBorder}: Set the {@link ChartBorder} properties.
+    ///   A synonym for {@link ChartLine} depending on context.
+    /// - {@link ChartFormat#setNoLine}: Turn off the line for the chart object.
+    /// - {@link ChartFormat#setNoBorder}: Turn off the border for the chart object.
+    ///
+    /// # Parameters
+    ///
+    /// - `format`: A {@link ChartFormat} class reference or a sub object that will
+    ///   convert into a `ChartFormat` instance. See the docs for
+    ///   `IntoChartFormat` for details.
+    ///
+    /// # Examples
+    ///
+    /// An example of formatting the chart plot area of a chart. In Excel the plot
+    /// area is the area between the axes on which the chart series are plotted.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series with formatting.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
+    ///
+    /// chart.plotArea().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFFFB3")));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_set_plot_area_format.png">
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,
@@ -26,6 +94,49 @@ impl ChartPlotArea {
         inner.set_format(&mut crate::wrapper::chart_format_of_js(&format)?);
         Ok(self.clone())
     }
+    /// Set the manual position of the plot area.
+    ///
+    /// This method is used to simulate manual positioning of a chart plot area.
+    /// See {@link ChartLayout} for more details.
+    ///
+    /// # Parameters
+    ///
+    /// - `layout`: A {@link ChartLayout} class reference.
+    ///
+    /// # Examples
+    ///
+    /// An example of setting the layout of a chart element, in this case the
+    /// chart plot area.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    /// chart.pushSeries(new ChartSeries().setValues(["Sheet1", 0, 0, 5, 0]));
+    ///
+    /// // Set a chart title and turn off legend for clarity.
+    /// chart.title().setName("Standard layout");
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the stand chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    ///
+    /// // Create a new layout.
+    /// const layout = new ChartLayout().setOffset(0.20, 0.30).setDimensions(0.70, 0.50);
+    ///
+    /// // Apply the layout to the chart plot area.
+    /// chart.plotArea().setLayout(layout);
+    ///
+    /// // Set a chart title and turn off legend for clarity.
+    /// chart.title().setName("Modified layout");
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the modified chart to the worksheet.
+    /// worksheet.insertChart(16, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_plot_area_set_layout.png">
     #[wasm_bindgen(js_name = "setLayout")]
     pub fn set_layout(&self, layout: &ChartLayout) -> WasmResult<ChartPlotArea> {
         let mut parent = lock(&self.parent)?;

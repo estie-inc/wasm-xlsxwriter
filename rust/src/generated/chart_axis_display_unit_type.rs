@@ -3,17 +3,32 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `ChartAxisDisplayUnitType` enum defines the {@link Chart} axis date display
+/// unit types.
+///
+/// Define the display unit type for chart axes such as "Thousands" or
+/// "Millions".
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartAxisDisplayUnitType {
+    /// Don't display any units for the axis values, the default.
     None,
+    /// Display the axis values in units of Hundreds.
     Hundreds,
+    /// Display the axis values in units of Thousands.
     Thousands,
+    /// Display the axis values in units of Ten Thousands.
     TenThousands,
+    /// Display the axis values in units of Hundred Thousands.
     HundredThousands,
+    /// Display the axis values in units of Millions.
     Millions,
+    /// Display the axis values in units of Ten Millions.
     TenMillions,
+    /// Display the axis values in units of Hundred Millions.
     HundredMillions,
+    /// Display the axis values in units of Billions.
     Billions,
+    /// Display the axis values in units of Trillions.
     Trillions,
 }
 impl From<ChartAxisDisplayUnitType> for xlsx::ChartAxisDisplayUnitType {

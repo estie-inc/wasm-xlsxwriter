@@ -3,10 +3,48 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `ConditionalFormatDataBarAxisPosition` enum defines the conditional
+/// format axis positions for {@link ConditionalFormatDataBar}.
+///
+/// # Examples
+///
+/// Example of adding a data bar type conditional formatting to a worksheet
+/// with different axis positions.
+///
+/// ```ts
+/// // Write a standard Excel data bar.
+/// let conditionalFormat = new ConditionalFormatDataBar();
+///
+/// worksheet.addConditionalFormat(2, 1, 11, 1, conditionalFormat);
+///
+/// // Write a data bar with a midpoint axis.
+/// conditionalFormat = new ConditionalFormatDataBar().setAxisPosition("Midpoint");
+///
+/// worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
+///
+/// // Write a standard Excel data bar with negative data
+/// conditionalFormat = new ConditionalFormatDataBar();
+///
+/// worksheet.addConditionalFormat(2, 5, 11, 5, conditionalFormat);
+///
+/// // Write a data bar without an axis.
+/// conditionalFormat = new ConditionalFormatDataBar().setAxisPosition("None");
+///
+/// worksheet.addConditionalFormat(2, 7, 11, 7, conditionalFormat);
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/conditional_format_databar_set_axis_position.png">
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ConditionalFormatDataBarAxisPosition {
+    /// The axis is set automatically depending on whether the data contains
+    /// negative values. This is the default.
     Automatic,
+    /// The axis is set at the midpoint. This is the automatic option for ranges
+    /// with negative values.
     Midpoint,
+    /// Turn the axis off.
     None,
 }
 impl From<ConditionalFormatDataBarAxisPosition>

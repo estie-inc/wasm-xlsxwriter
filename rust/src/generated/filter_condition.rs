@@ -5,6 +5,142 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::FilterCriteria;
+/// The `FilterCondition` class is used to define autofilter rules.
+///
+/// Autofilter rules are associated with ranges created using
+/// {@link Worksheet#autofilter}.
+///
+/// Excel supports two main types of filter conditions. The first, and most
+/// common, is a list filter where the user selects the items to filter from a
+/// list of all the values in the column range:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/autofilter_list.png">
+///
+/// The other main type of filter is a custom filter where the user can specify
+/// 1 or 2 conditions like ">= 4000" and "<= 6000":
+///
+/// <img src="https://rustxlsxwriter.github.io/images/autofilter_custom.png">
+///
+/// In Excel these are mutually exclusive and you will need to choose one or the
+/// other via the {@link FilterCondition}
+/// {@link FilterCondition#addListFilter} and
+/// {@link FilterCondition#addCustomFilter} methods.
+///
+/// # Examples
+///
+/// The following example demonstrates setting an autofilter with a list filter
+/// condition.
+///
+/// ```ts
+/// // Set a filter condition to only show cells matching "East" in the first
+/// // column.
+/// const filterCondition = new FilterCondition().addListFilter("East");
+/// worksheet.filterColumn(0, filterCondition);
+/// ```
+///
+/// Output file:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/worksheet_filter_column1.png">
+///
+/// The following example demonstrates setting an autofilter with multiple list
+/// filter conditions.
+///
+/// ```ts
+/// // Set a filter condition to only show cells matching "East", "West" or
+/// // "South" in the first column.
+/// const filterCondition = new FilterCondition().addListFilter("East").addListFilter("West").addListFilter("South");
+/// worksheet.filterColumn(0, filterCondition);
+/// ```
+///
+/// Output file:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/worksheet_filter_column2.png">
+///
+/// The following example demonstrates setting an autofilter with a list filter
+/// for blank cells.
+///
+/// ```ts
+/// // Set a filter condition to only show cells matching blanks.
+/// const filterCondition = new FilterCondition().addListBlanksFilter();
+///
+/// worksheet.filterColumn(0, filterCondition);
+/// ```
+///
+/// Output file:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/worksheet_filter_column3.png">
+///
+/// The following example demonstrates setting an autofilter with different list
+/// filter conditions in separate columns.
+///
+/// ```ts
+/// // Set a filter condition for 2 separate columns.
+/// const filterCondition1 = new FilterCondition().addListFilter("East");
+/// worksheet.filterColumn(0, filterCondition1);
+///
+/// const filterCondition2 = new FilterCondition().addListFilter(3000);
+/// worksheet.filterColumn(1, filterCondition2);
+/// ```
+///
+/// Output file:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/worksheet_filter_column4.png">
+///
+/// The following example demonstrates setting an autofilter for a custom number
+/// filter.
+///
+/// ```ts
+/// // Set a custom number filter.
+/// const filterCondition = new FilterCondition().addCustomFilter("GreaterThan", 4000);
+/// worksheet.filterColumn(1, filterCondition);
+/// ```
+///
+/// Output file:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/worksheet_filter_column5.png">
+///
+/// The following example demonstrates setting an autofilter for two custom
+/// number filters to create a "between" condition.
+///
+/// ```ts
+/// // Set two custom number filters in a "between" configuration.
+/// const filterCondition = new FilterCondition().addCustomFilter("GreaterThanOrEqualTo", 4000).addCustomFilter("LessThanOrEqualTo", 8000);
+/// worksheet.filterColumn(1, filterCondition);
+/// ```
+///
+/// Output file:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/worksheet_filter_column6.png">
+///
+/// The following example demonstrates setting an autofilter to show all the
+/// non-blank values in a column. This can be done in 2 ways: by adding a filter
+/// for each district string/number in the column or since that may be difficult
+/// to figure out programmatically you can set a custom filter. Excel uses both
+/// of these methods depending on the data being filtered.
+///
+/// ```ts
+/// // Filter non-blanks by filtering on all the unique non-blank
+/// // strings/numbers in the column.
+/// let filterCondition = new FilterCondition().addListFilter("East").addListFilter("West").addListFilter("North").addListFilter("South");
+/// worksheet.filterColumn(0, filterCondition);
+///
+/// // Or you can add a simpler custom filter to get the same result.
+///
+/// // Set a custom number filter of `!= " "` to filter non blanks.
+/// filterCondition = new FilterCondition().addCustomFilter("NotEqualTo", " ");
+/// worksheet.filterColumn(0, filterCondition);
+/// ```
+///
+/// Output file:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/worksheet_filter_column7.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct FilterCondition {
@@ -39,10 +175,45 @@ impl FilterCondition {
     pub fn deep_clone(&self) -> WasmResult<FilterCondition> {
         Ok(FilterCondition::from_inner(self.lock()?.clone()))
     }
+    /// Create a new `FilterCondition` class to define autofilter rules
+    /// associated with an {@link Worksheet#autofilter}
+    /// range and the the {@link Worksheet#filterColumn}
+    /// method.
+    ///
+    /// See the examples above.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<FilterCondition> {
         Ok(FilterCondition::from_inner(xlsx::FilterCondition::new()))
     }
+    /// Add a list filter condition.
+    ///
+    /// Add a list filter to a column in an autofilter range. This method can be
+    /// called multiple times to add multiple "equal to" filter conditions with
+    /// a boolean "or". So in the example below the the equivalent Rust
+    /// expression for the filter condition would be: `value == "East" || value
+    /// == "West" || value == "South"`.
+    ///
+    /// # Parameters
+    ///
+    /// - `value`: The value can be a `string`,`number` or `number` type for which the
+    ///   `IntoFilterData` trait is implemented.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting an autofilter with multiple
+    /// list filter conditions.
+    ///
+    /// ```ts
+    /// // Set a filter condition to only show cells matching "East", "West" or
+    /// // "South" in the first column.
+    /// const filterCondition = new FilterCondition().addListFilter("East").addListFilter("West").addListFilter("South");
+    /// worksheet.filterColumn(0, filterCondition);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_filter_column2.png">
     #[wasm_bindgen(js_name = "addListFilter")]
     pub fn add_list_filter(
         &self,
@@ -55,12 +226,93 @@ impl FilterCondition {
             .add_list_filter(crate::wrapper::filter_value_of_js(&value)?);
         Ok(self.clone())
     }
+    /// Add a list filter to filter on blanks.
+    ///
+    /// Add a filter condition to a list filter to show blank cells. For
+    /// autofilters Excel treats empty or whitespace only cells as "Blank".
+    ///
+    /// Filtering non-blanks can be done in two ways. See the second example
+    /// below.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting an autofilter with a list
+    /// filter for blank cells.
+    ///
+    /// ```ts
+    /// // Set a filter condition to only show cells matching blanks.
+    /// const filterCondition = new FilterCondition().addListBlanksFilter();
+    ///
+    /// worksheet.filterColumn(0, filterCondition);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_filter_column3.png">
+    ///
+    /// The following example demonstrates does the opposite of the previous
+    /// example, it sets an autofilter to show all the non-blank values in a
+    /// column. This can be done in two ways: by adding a filter for each district
+    /// string/number in the column or since that may be difficult to figure out
+    /// programmatically you can set a custom filter. Excel uses both of these
+    /// methods depending on the data being filtered.
+    ///
+    /// ```ts
+    /// // Filter non-blanks by filtering on all the unique non-blank
+    /// // strings/numbers in the column.
+    /// let filterCondition = new FilterCondition().addListFilter("East").addListFilter("West").addListFilter("North").addListFilter("South");
+    /// worksheet.filterColumn(0, filterCondition);
+    ///
+    /// // Or you can add a simpler custom filter to get the same result.
+    ///
+    /// // Set a custom number filter of `!= " "` to filter non blanks.
+    /// filterCondition = new FilterCondition().addCustomFilter("NotEqualTo", " ");
+    /// worksheet.filterColumn(0, filterCondition);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_filter_column7.png">
     #[wasm_bindgen(js_name = "addListBlanksFilter")]
     pub fn add_list_blanks_filter(&self) -> WasmResult<FilterCondition> {
         let mut inner = self.lock()?;
         *inner = inner.clone().add_list_blanks_filter();
         Ok(self.clone())
     }
+    /// Add a custom filter condition.
+    ///
+    /// Add a custom filter to a column in an autofilter range. Excel only
+    /// allows two custom conditions, so this method can only be called twice.
+    ///
+    /// When two conditions are specified, like the example below, the logical
+    /// operator defaults to "and", as in Excel. However, you can use the
+    /// {@link FilterCondition#addCustomBooleanOr} method
+    /// below to get an "or" logical condition.
+    ///
+    /// # Parameters
+    ///
+    /// - `value`: The value can be a `string`,`number` or `number` type for which the
+    ///   `IntoFilterData` trait is implemented.
+    /// - `criteria`: The criteria/operator to use in the filter as defined by
+    ///   the {@link FilterCriteria} class.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting an autofilter for two custom
+    /// number filters to create a "between" condition.
+    ///
+    /// ```ts
+    /// // Set two custom number filters in a "between" configuration.
+    /// const filterCondition = new FilterCondition().addCustomFilter("GreaterThanOrEqualTo", 4000).addCustomFilter("LessThanOrEqualTo", 8000);
+    /// worksheet.filterColumn(1, filterCondition);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_filter_column6.png">
     #[wasm_bindgen(js_name = "addCustomFilter")]
     pub fn add_custom_filter(
         &self,
@@ -77,6 +329,12 @@ impl FilterCondition {
             );
         Ok(self.clone())
     }
+    /// Add an "or" logical condition for two custom filters.
+    ///
+    /// When two conditions are specified, like the example above, the logical
+    /// operator defaults to "and", as in Excel. However, you can use the
+    /// {@link FilterCondition#addCustomBooleanOr} method
+    /// to get an "or" logical condition.
     #[wasm_bindgen(js_name = "addCustomBooleanOr")]
     pub fn add_custom_boolean_or(&self) -> WasmResult<FilterCondition> {
         let mut inner = self.lock()?;

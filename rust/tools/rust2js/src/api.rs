@@ -46,11 +46,14 @@ fn read_item(item: &Item, api: &mut Api) -> Result<()> {
     match item {
         Item::Struct(def) => {
             if let Some(args) = bindgen(&def.attrs)? {
-                api.classes.insert(js_name(&args, &def.ident));
+                let name = js_name(&args, &def.ident);
+                api.classes.insert(name.clone());
+                api.types.insert(name);
             }
         }
         Item::Enum(def) if derives_tsify(&def.attrs)? => {
             api.enums.insert(def.ident.to_string());
+            api.types.insert(def.ident.to_string());
         }
         Item::Impl(block) if bindgen(&block.attrs)?.is_some() => {
             let Type::Path(self_ty) = &*block.self_ty else {
@@ -71,16 +74,16 @@ fn read_item(item: &Item, api: &mut Api) -> Result<()> {
                     continue;
                 }
                 let args = bindgen(&method.attrs)?.unwrap_or_default();
-                if ["skip_typescript", "getter", "setter"]
-                    .iter()
-                    .any(|arg| args.contains_key(*arg))
-                {
+                if args.contains_key("skip_typescript") || args.contains_key("setter") {
                     continue;
                 }
                 let name = js_name(&args, &method.sig.ident);
                 if args.contains_key("constructor") {
                     api.constructors.insert(class.clone());
+                } else if let Some(getter) = args.get("getter") {
+                    api.properties.insert(getter.clone().unwrap_or(name));
                 } else if method.sig.receiver().is_some() {
+                    api.members.insert(format!("{class}#{name}"));
                     api.methods.insert(name);
                 } else {
                     api.statics.insert(format!("{class}.{name}"));
@@ -118,6 +121,9 @@ fn read_declarations(text: &str, api: &mut Api) -> Result<()> {
     let enum_ = Regex::new(r#"(?m)^export type (\w+)(?:<\w+>)? =\s+\|?\s*(?:"|\{)"#)?;
     api.enums
         .extend(enum_.captures_iter(text).map(|c| c[1].to_string()));
+    let type_ = Regex::new(r"(?m)^export (?:type|interface) (\w+)")?;
+    api.types
+        .extend(type_.captures_iter(text).map(|c| c[1].to_string()));
     let alias = Regex::new(r"(?m)^export type (\w+) = (\w+);$")?;
     api.aliases.extend(
         alias
