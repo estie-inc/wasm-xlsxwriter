@@ -70,14 +70,14 @@ describe("xlsx-wasm test", () => {
 
     const numFormat2 = new Format().setNumFormat("yyyy/mm/dd");
     const datetime2 = ExcelDateTime.fromYmd(2001, 1, 12);
-    worksheet.writeDatetimeWithFormat(
+    worksheet.writeDateWithFormat(
       0,
       15,
       datetime2,
       numFormat2
     );
     const datetime3 = ExcelDateTime.fromYmd(2030, 9, 30);
-    worksheet.writeDatetimeWithFormat(
+    worksheet.writeDateWithFormat(
       0,
       16,
       datetime3,

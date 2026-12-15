@@ -63,6 +63,19 @@ pub(crate) fn borrow<T: Handle>(value: &JsValue) -> WasmResult<Option<T>> {
     T::try_from_js_value(handle).map(Some).map_err(js_error)
 }
 
+pub(crate) fn optional_of_js<T: Handle>(value: &JsValue) -> WasmResult<Option<T::Inner>>
+where
+    T::Inner: Clone,
+{
+    if value.is_undefined() {
+        return Ok(None);
+    }
+    let wrapper = borrow::<T>(value)?
+        .ok_or_else(|| XlsxError::Type(format!("expected {} or undefined", type_name::<T>())))?;
+    let inner = wrapper.lock_inner()?.clone();
+    Ok(Some(inner))
+}
+
 pub(crate) fn char_of_js(text: &str) -> WasmResult<char> {
     let mut chars = text.chars();
     match (chars.next(), chars.next()) {

@@ -73,6 +73,8 @@ pub enum Param {
     ConditionalFormat,
     /// A single character given as a JS string.
     Char,
+    /// A wrapper object or `undefined`, for an upstream `Option<&T>`.
+    OptionalWrapper(String),
     /// A `RichString` or `[Format, string]` pairs, for upstream
     /// `&[(&Format, &str)]`.
     RichString,
@@ -132,6 +134,7 @@ impl Param {
             | Param::CustomPropertyValue
             | Param::PivotTableSource
             | Param::ConditionalFormat
+            | Param::OptionalWrapper(_)
             | Param::RichString
             | Param::TableFunction => quote!(JsValue),
             Param::ColorSlice => quote!(Vec<JsValue>),
@@ -178,6 +181,7 @@ impl Param {
                 Some("string | [string, number, number, number, number]".to_string())
             }
             Param::ConditionalFormat => Some("ConditionalFormat".to_string()),
+            Param::OptionalWrapper(name) => Some(format!("{name} | undefined")),
             Param::RichString => Some("RichString | [Format, string][]".to_string()),
             Param::TableFunction => Some("TableFunction".to_string()),
             _ => None,
@@ -252,6 +256,10 @@ impl Param {
             Param::PivotTableSource => quote!(crate::wrapper::pivot_table_source_of_js(&#name)?),
             Param::ConditionalFormat => quote!(&crate::wrapper::conditional_format_of_js(&#name)?),
             Param::Char => quote!(crate::wrapper::char_of_js(#name)?),
+            Param::OptionalWrapper(wrapper) => {
+                let ident = format_ident!("{}", wrapper);
+                quote!(crate::wrapper::optional_of_js::<#ident>(&#name)?.as_ref())
+            }
             Param::RichString => quote! {
                 &crate::wrapper::rich_string_of_js(&#name)?
                     .iter()
@@ -287,7 +295,7 @@ impl Param {
             | Param::Wrapper { name, .. }
             | Param::EnumSlice(name)
             | Param::WrapperSlice(name) => Some(name),
-            Param::StrOrWrapper(name) => Some(name),
+            Param::StrOrWrapper(name) | Param::OptionalWrapper(name) => Some(name),
             Param::DataValidationRule(RuleValue::Formula) => Some("Formula"),
             _ => None,
         }
@@ -407,6 +415,19 @@ pub fn param(cx: &Context, method: &MethodDef, ty: &Type) -> Result<Param, Strin
             "ConditionalFormatCellRule" => Ok(Param::CellRule),
             "ChartErrorBarsType" => Ok(Param::ErrorBarsType),
             "TableFunction" => Ok(Param::TableFunction),
+            "Option" => match generic_args(path).as_slice() {
+                [Type::BorrowedRef {
+                    is_mutable: false,
+                    type_,
+                    ..
+                }] => match type_.as_ref() {
+                    Type::ResolvedPath(inner) if (cx.is_owned)(&inner.path) => {
+                        Ok(Param::OptionalWrapper(inner.path.clone()))
+                    }
+                    _ => Err("parameter type Option".to_string()),
+                },
+                _ => Err("parameter type Option".to_string()),
+            },
             "DataValidationRule" => match generic_args(path).first() {
                 Some(Type::Primitive(p)) => {
                     Ok(Param::DataValidationRule(RuleValue::Number(plain(p)?)))

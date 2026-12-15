@@ -171,7 +171,7 @@ pub fn generate(
         is_child: &is_child,
     };
     for method in &def.methods {
-        if method.hidden {
+        if method.hidden && !config::is_exposed_hidden(&def.name, &method.name) {
             continue;
         }
         if let Some(reason) = config::hand_written(&def.name, &method.name) {
@@ -298,7 +298,11 @@ fn method_tokens(
 ) -> Result<TokenStream, String> {
     let type_name = format_ident!("{}", def.name);
     let rust_name = format_ident!("{}", method.name);
-    let method_docs = doc_attrs(docs, Page::Method(&def.name, &method.name));
+    let method_docs = if method.hidden {
+        quote!(#[doc = " @hidden"])
+    } else {
+        doc_attrs(docs, Page::Method(&def.name, &method.name))
+    };
 
     let mut wasm_params = Vec::new();
     let mut args = Vec::new();
