@@ -714,7 +714,9 @@ fn literal(lit: &Lit) -> R<String> {
     match lit {
         Lit::Int(int) => {
             let text = int.to_string();
-            Ok(text[..text.len() - int.suffix().len()].trim_end_matches('_').to_string())
+            Ok(text[..text.len() - int.suffix().len()]
+                .trim_end_matches('_')
+                .to_string())
         }
         Lit::Float(float) => Ok(float.base10_digits().to_string()),
         Lit::Str(text) => Ok(serde_json::to_string(&text.value()).map_err(|e| e.to_string())?),
