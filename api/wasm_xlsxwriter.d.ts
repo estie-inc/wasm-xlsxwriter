@@ -59,9 +59,11 @@ export type ChartErrorBarsType =
 | { Custom: [ChartRangeLike, ChartRangeLike] };
 
 /**
- * A range given as a string such as `"Sheet1!$A$1:$A$5"` or a {@link ChartRange}.
+ * A range given as a string such as `"Sheet1!$A$1:$A$5"`, a {@link ChartRange},
+ * or a `[sheet, row, col]` or `[sheet, first_row, first_col, last_row, last_col]`
+ * array.
  */
-export type ChartRangeLike = string | ChartRange;
+export type ChartRangeLike = string | ChartRange | [string, number, number] | [string, number, number, number, number];
 
 /**
  * The function in the total row of a {@link TableColumn}, such as `"Sum"` or
