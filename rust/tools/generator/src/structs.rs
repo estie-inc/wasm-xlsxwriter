@@ -298,11 +298,7 @@ fn method_tokens(
 ) -> Result<TokenStream, String> {
     let type_name = format_ident!("{}", def.name);
     let rust_name = format_ident!("{}", method.name);
-    let method_docs = if method.hidden {
-        quote!(#[doc = " @hidden"])
-    } else {
-        doc_attrs(docs, Page::Method(&def.name, &method.name))
-    };
+    let method_docs = doc_attrs(docs, Page::Method(&def.name, &method.name));
 
     let mut wasm_params = Vec::new();
     let mut args = Vec::new();

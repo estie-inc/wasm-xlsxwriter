@@ -73,7 +73,6 @@ pub enum Param {
     ConditionalFormat,
     /// A single character given as a JS string.
     Char,
-    /// A wrapper object or `undefined`, for an upstream `Option<&T>`.
     /// A `RichString` or `[Format, string]` pairs, for upstream
     /// `&[(&Format, &str)]`.
     RichString,
