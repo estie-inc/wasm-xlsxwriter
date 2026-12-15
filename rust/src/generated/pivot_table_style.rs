@@ -3,92 +3,185 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `PivotTableStyle` enum defines the built-in Excel pivot table styles.
+///
+/// These are the styles in the Excel "Pivot Table Styles" gallery. They are
+/// used by the {@link PivotTable#setStyle} method. The default style is
+/// `"Light16"`. Use `"None"` to turn off the
+/// style.
+///
+/// <img src="https://rustxlsxwriter.github.io/images/pivot_table_set_style.png">
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum PivotTableStyle {
+    /// No pivot table style.
     None,
+    /// Pivot Style Light 1.
     Light1,
+    /// Pivot Style Light 2.
     Light2,
+    /// Pivot Style Light 3.
     Light3,
+    /// Pivot Style Light 4.
     Light4,
+    /// Pivot Style Light 5.
     Light5,
+    /// Pivot Style Light 6.
     Light6,
+    /// Pivot Style Light 7.
     Light7,
+    /// Pivot Style Light 8.
     Light8,
+    /// Pivot Style Light 9.
     Light9,
+    /// Pivot Style Light 10.
     Light10,
+    /// Pivot Style Light 11.
     Light11,
+    /// Pivot Style Light 12.
     Light12,
+    /// Pivot Style Light 13.
     Light13,
+    /// Pivot Style Light 14.
     Light14,
+    /// Pivot Style Light 15.
     Light15,
+    /// Pivot Style Light 16.
     Light16,
+    /// Pivot Style Light 17.
     Light17,
+    /// Pivot Style Light 18.
     Light18,
+    /// Pivot Style Light 19.
     Light19,
+    /// Pivot Style Light 20.
     Light20,
+    /// Pivot Style Light 21.
     Light21,
+    /// Pivot Style Light 22.
     Light22,
+    /// Pivot Style Light 23.
     Light23,
+    /// Pivot Style Light 24.
     Light24,
+    /// Pivot Style Light 25.
     Light25,
+    /// Pivot Style Light 26.
     Light26,
+    /// Pivot Style Light 27.
     Light27,
+    /// Pivot Style Light 28.
     Light28,
+    /// Pivot Style Medium 1.
     Medium1,
+    /// Pivot Style Medium 2.
     Medium2,
+    /// Pivot Style Medium 3.
     Medium3,
+    /// Pivot Style Medium 4.
     Medium4,
+    /// Pivot Style Medium 5.
     Medium5,
+    /// Pivot Style Medium 6.
     Medium6,
+    /// Pivot Style Medium 7.
     Medium7,
+    /// Pivot Style Medium 8.
     Medium8,
+    /// Pivot Style Medium 9.
     Medium9,
+    /// Pivot Style Medium 10.
     Medium10,
+    /// Pivot Style Medium 11.
     Medium11,
+    /// Pivot Style Medium 12.
     Medium12,
+    /// Pivot Style Medium 13.
     Medium13,
+    /// Pivot Style Medium 14.
     Medium14,
+    /// Pivot Style Medium 15.
     Medium15,
+    /// Pivot Style Medium 16.
     Medium16,
+    /// Pivot Style Medium 17.
     Medium17,
+    /// Pivot Style Medium 18.
     Medium18,
+    /// Pivot Style Medium 19.
     Medium19,
+    /// Pivot Style Medium 20.
     Medium20,
+    /// Pivot Style Medium 21.
     Medium21,
+    /// Pivot Style Medium 22.
     Medium22,
+    /// Pivot Style Medium 23.
     Medium23,
+    /// Pivot Style Medium 24.
     Medium24,
+    /// Pivot Style Medium 25.
     Medium25,
+    /// Pivot Style Medium 26.
     Medium26,
+    /// Pivot Style Medium 27.
     Medium27,
+    /// Pivot Style Medium 28.
     Medium28,
+    /// Pivot Style Dark 1.
     Dark1,
+    /// Pivot Style Dark 2.
     Dark2,
+    /// Pivot Style Dark 3.
     Dark3,
+    /// Pivot Style Dark 4.
     Dark4,
+    /// Pivot Style Dark 5.
     Dark5,
+    /// Pivot Style Dark 6.
     Dark6,
+    /// Pivot Style Dark 7.
     Dark7,
+    /// Pivot Style Dark 8.
     Dark8,
+    /// Pivot Style Dark 9.
     Dark9,
+    /// Pivot Style Dark 10.
     Dark10,
+    /// Pivot Style Dark 11.
     Dark11,
+    /// Pivot Style Dark 12.
     Dark12,
+    /// Pivot Style Dark 13.
     Dark13,
+    /// Pivot Style Dark 14.
     Dark14,
+    /// Pivot Style Dark 15.
     Dark15,
+    /// Pivot Style Dark 16.
     Dark16,
+    /// Pivot Style Dark 17.
     Dark17,
+    /// Pivot Style Dark 18.
     Dark18,
+    /// Pivot Style Dark 19.
     Dark19,
+    /// Pivot Style Dark 20.
     Dark20,
+    /// Pivot Style Dark 21.
     Dark21,
+    /// Pivot Style Dark 22.
     Dark22,
+    /// Pivot Style Dark 23.
     Dark23,
+    /// Pivot Style Dark 24.
     Dark24,
+    /// Pivot Style Dark 25.
     Dark25,
+    /// Pivot Style Dark 26.
     Dark26,
+    /// Pivot Style Dark 27.
     Dark27,
+    /// Pivot Style Dark 28.
     Dark28,
 }
 impl From<PivotTableStyle> for xlsx::PivotTableStyle {

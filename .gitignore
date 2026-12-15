@@ -7,5 +7,6 @@
 !test/expected/*.xlsx
 
 **/dist
+/site/
 /test/upstream/*
 !/test/upstream/harness.ts

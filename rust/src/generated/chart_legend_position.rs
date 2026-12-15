@@ -3,12 +3,25 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `ChartLegendPosition` enum defines the {@link Chart} legend positions.
+///
+/// Excel allows the following positions of the chart legend:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/legend_position.png">
+///
+/// These positions can be set using the {@link ChartLegend#setPosition} method
+/// and the `ChartLegendPosition` enum values.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartLegendPosition {
+    /// Chart legend positioned at the right side. The default.
     Right,
+    /// Chart legend positioned at the left side.
     Left,
+    /// Chart legend positioned at the top.
     Top,
+    /// Chart legend positioned at the bottom.
     Bottom,
+    /// Chart legend positioned at the top right.
     TopRight,
 }
 impl From<ChartLegendPosition> for xlsx::ChartLegendPosition {

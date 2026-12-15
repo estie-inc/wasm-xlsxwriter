@@ -5,6 +5,29 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::ObjectMovement;
+/// The `Button` class represents a worksheet button object.
+///
+/// The `Button` class is used to create an Excel "Form Control" button object
+/// to represent a button on a worksheet.
+///
+/// <img src="https://rustxlsxwriter.github.io/images/doc_button_intro.png">
+///
+/// The worksheet button object is mainly provided as a way to trigger a VBA
+/// macro. See [Working with VBA macros](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/macros/index.html) for more details. It is
+/// used in conjunction with the
+/// {@link Worksheet#insertButton} method.
+///
+/// Note, Button is the only VBA Control supported by `wasm-xlsxwriter`. It is
+/// unlikely that any other Excel form elements will be added in the future due
+/// to the implementation effort required.
+///
+/// Here is a complete example with a button that has a macro attached to it.
+///
+/// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Button.html).
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/app_macros.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct Button {
@@ -39,40 +62,135 @@ impl Button {
     pub fn deep_clone(&self) -> WasmResult<Button> {
         Ok(Button::from_inner(self.lock()?.clone()))
     }
+    /// Create a new Button object to represent an Excel Form Control button.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<Button> {
         Ok(Button::from_inner(xlsx::Button::new()))
     }
+    /// Set the button caption.
+    ///
+    /// The default button caption in Excel is "Button 1", "Button 2" etc. This
+    /// method can be used to change that caption to some other text.
+    ///
+    /// # Parameters
+    ///
+    /// `caption` - The text to display on the button. It must be less than or
+    /// equal to 255 characters.
+    ///
+    /// # Examples
+    ///
+    /// An example of adding an Excel Form Control button to a worksheet. This
+    /// example demonstrates setting the button caption.
+    ///
+    /// ```ts
+    /// // Add a button with a default caption.
+    /// let button = new Button();
+    /// worksheet.insertButton(2, 1, button);
+    ///
+    /// // Add a button with a user-defined caption.
+    /// button = new Button().setCaption("Press Me");
+    /// worksheet.insertButton(4, 1, button);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/button_set_caption.png">
     #[wasm_bindgen(js_name = "setCaption")]
     pub fn set_caption(&self, caption: &str) -> WasmResult<Button> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_caption(caption);
         Ok(self.clone())
     }
+    /// Set the macro associated with the button.
+    ///
+    /// The `setMacro()` method can be used to associate an existing VBA macro
+    /// with a button object. See [Working with VBA macros](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/macros/index.html) for
+    /// more details on macros in `wasm-xlsxwriter`.
+    ///
+    /// # Parameters
+    ///
+    /// `name` - The macro name. It should be the same as it appears in the
+    /// Excel macros dialog.
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/button_macro_dialog.png">
+    ///
+    /// # Examples
+    ///
+    /// An example of adding an Excel Form Control button to a worksheet. This
+    /// example demonstrates setting the button macro.
+    ///
+    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Button.html#method.set_macro).
     #[wasm_bindgen(js_name = "setMacro")]
     pub fn set_macro(&self, name: &str) -> WasmResult<Button> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_macro(name);
         Ok(self.clone())
     }
+    /// Set the width of the button in pixels.
+    ///
+    /// # Parameters
+    ///
+    /// - `width`: The button width in pixels.
     #[wasm_bindgen(js_name = "setWidth")]
     pub fn set_width(&self, width: u32) -> WasmResult<Button> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_width(width);
         Ok(self.clone())
     }
+    /// Set the height of the button in pixels.
+    ///
+    /// # Parameters
+    ///
+    /// - `height`: The button height in pixels.
     #[wasm_bindgen(js_name = "setHeight")]
     pub fn set_height(&self, height: u32) -> WasmResult<Button> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_height(height);
         Ok(self.clone())
     }
+    /// Set the alt text for the button to help accessibility.
+    ///
+    /// The alt text is used with screen readers to help people with visual
+    /// disabilities.
+    ///
+    /// See the following Microsoft documentation on [Everything you need to
+    /// know to write effective alt
+    /// text](https://support.microsoft.com/en-us/office/everything-you-need-to-know-to-write-effective-alt-text-df98f884-ca3d-456c-807b-1a1fa82f5dc2).
+    ///
+    /// # Parameters
+    ///
+    /// - `alt_text`: The alt text string to add to the button.
     #[wasm_bindgen(js_name = "setAltText")]
     pub fn set_alt_text(&self, alt_text: &str) -> WasmResult<Button> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_alt_text(alt_text);
         Ok(self.clone())
     }
+    /// Set the object movement options for a worksheet button.
+    ///
+    /// Set the option to define how a button will behave in Excel if the cells
+    /// under the button are moved, deleted, or have their size changed. In
+    /// Excel the options are:
+    ///
+    /// 1. Move and size with cells.
+    /// 2. Move but don't size with cells.
+    /// 3. Don't move or size with cells.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/object_movement.png">
+    ///
+    /// These values are defined in the {@link ObjectMovement} enum.
+    ///
+    /// The {@link ObjectMovement} enum also provides an additional option to "Move
+    /// and size with cells - after the button is inserted" to allow buttons to
+    /// be hidden in rows or columns. In Excel this equates to option 1 above
+    /// but the internal button position calculations are handled differently.
+    ///
+    /// # Parameters
+    ///
+    /// - `option`: A button/object positioning behavior defined by the
+    ///   {@link ObjectMovement} enum.
     #[wasm_bindgen(js_name = "setObjectMovement")]
     pub fn set_object_movement(
         &self,

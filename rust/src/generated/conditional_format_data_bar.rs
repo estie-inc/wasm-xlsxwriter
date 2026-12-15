@@ -8,6 +8,63 @@ use super::{
     ConditionalFormatDataBarAxisPosition, ConditionalFormatDataBarDirection,
     ConditionalFormatType,
 };
+/// The `ConditionalFormatDataBar` class represents a Data Bar conditional
+/// format.
+///
+/// `ConditionalFormatDataBar` is used to represent a Cell style conditional
+/// format in Excel. A Data Bar Cell conditional format shows a per cell color
+/// gradient from the minimum value to the maximum value.
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/conditional_format_databar_intro.png">
+///
+/// The options that can be applied to a data bar conditional format in Excel
+/// are shown in the image below.
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/conditional_format_databar_intro2.png">
+///
+/// The methods to replicate these options are explained in the following
+/// documentation.
+///
+/// For more information see [Working with Conditional
+/// Formats](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/conditional_format/index.html).
+///
+/// # Examples
+///
+/// Example of adding data bar type conditional formatting to a worksheet.
+///
+/// ```ts
+/// // Write a standard Excel data bar.
+/// let conditionalFormat = new ConditionalFormatDataBar();
+///
+/// worksheet.addConditionalFormat(2, 1, 11, 1, conditionalFormat);
+///
+/// // Write a standard Excel data bar with negative data
+/// conditionalFormat = new ConditionalFormatDataBar();
+///
+/// worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
+///
+/// // Write a data bar with a user defined fill color.
+/// conditionalFormat = new ConditionalFormatDataBar().setFillColor("009933");
+///
+/// worksheet.addConditionalFormat(2, 5, 11, 5, conditionalFormat);
+///
+/// // Write a data bar with the direction changed.
+/// conditionalFormat = new ConditionalFormatDataBar().setDirection("RightToLeft");
+///
+/// worksheet.addConditionalFormat(2, 7, 11, 7, conditionalFormat);
+/// ```
+///
+/// This creates conditional format rules like this:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/conditional_format_databar_rules.png">
+///
+/// And the following output file:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/conditional_format_databar.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ConditionalFormatDataBar {
@@ -46,10 +103,47 @@ impl ConditionalFormatDataBar {
     pub fn deep_clone(&self) -> WasmResult<ConditionalFormatDataBar> {
         Ok(ConditionalFormatDataBar::from_inner(self.lock()?.clone()))
     }
+    /// Create a new Cell conditional format object.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ConditionalFormatDataBar> {
         Ok(ConditionalFormatDataBar::from_inner(xlsx::ConditionalFormatDataBar::new()))
     }
+    /// Set the type and value of the minimum in the data bar.
+    ///
+    /// Set the minimum type (number, percent, formula or percentile) and value
+    /// for a data bar conditional format. By default the minimum is set
+    /// automatically.
+    ///
+    /// # Parameters
+    ///
+    /// - `rule_type`: A {@link ConditionalFormatType} enum value.
+    /// - `value`: Any type that can convert into a {@link ConditionalFormatValue}
+    ///   such as numbers, dates, times and formula ranges. String values are
+    ///   ignored in this type of conditional format.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a data bar type conditional formatting to a worksheet
+    /// with user defined minimum and maximum values.
+    ///
+    /// ```ts
+    /// // Write a standard Excel data bar. The conditional format is applied over
+    /// // the full range of values from minimum to maximum.
+    /// let conditionalFormat = new ConditionalFormatDataBar();
+    ///
+    /// worksheet.addConditionalFormat(2, 1, 11, 1, conditionalFormat);
+    ///
+    /// // Write a data bar a user defined range. Values <= 3 are shown with zero
+    /// // bar width while values >= 7 are shown with the maximum bar width.
+    /// conditionalFormat = new ConditionalFormatDataBar().setMinimum("Number", 3).setMaximum("Number", 7);
+    ///
+    /// worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/conditional_format_databar_set_minimum.png">
     #[wasm_bindgen(js_name = "setMinimum")]
     pub fn set_minimum(
         &self,
@@ -66,6 +160,20 @@ impl ConditionalFormatDataBar {
             );
         Ok(self.clone())
     }
+    /// Set the type and value of the maximum in the data bar.
+    ///
+    /// Set the maximum type (number, percent, formula or percentile) and value
+    /// for a data bar conditional format. By default the maximum is set
+    /// automatically.
+    ///
+    /// See the example above.
+    ///
+    /// # Parameters
+    ///
+    /// - `rule_type`: A {@link ConditionalFormatType} enum value.
+    /// - `value`: Any type that can convert into a {@link ConditionalFormatValue}
+    ///   such as numbers, dates, times and formula ranges. String values are
+    ///   ignored in this type of conditional format.
     #[wasm_bindgen(js_name = "setMaximum")]
     pub fn set_maximum(
         &self,
@@ -82,6 +190,37 @@ impl ConditionalFormatDataBar {
             );
         Ok(self.clone())
     }
+    /// Set the color of the fill in the data bar.
+    ///
+    /// Set the fill color for a data bar conditional format. By default the
+    /// data bar color is `#638EC6` (blue).
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The color property defined by a {@link Color} enum value or a
+    ///   type that can convert `Into` a {@link Color}.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a data bar type conditional formatting to a worksheet
+    /// with user defined fill color.
+    ///
+    /// ```ts
+    /// // Write a standard Excel data bar.
+    /// let conditionalFormat = new ConditionalFormatDataBar();
+    ///
+    /// worksheet.addConditionalFormat(2, 1, 11, 1, conditionalFormat);
+    ///
+    /// // Write a data bar with a user defined fill color.
+    /// conditionalFormat = new ConditionalFormatDataBar().setFillColor("009933");
+    ///
+    /// worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/conditional_format_databar_set_fill_color.png">
     #[wasm_bindgen(js_name = "setFillColor")]
     pub fn set_fill_color(
         &self,
@@ -92,6 +231,37 @@ impl ConditionalFormatDataBar {
         *inner = inner.clone().set_fill_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
+    /// Set the color of the border in the data bar.
+    ///
+    /// Set the border color for a data bar conditional format. By default the
+    /// border is the same color as the data bar: `#638EC6` (blue).
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The color property defined by a {@link Color} enum value or a
+    ///   type that can convert `Into` a {@link Color}.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a data bar type conditional formatting to a worksheet
+    /// with user defined border color.
+    ///
+    /// ```ts
+    /// // Write a standard Excel data bar.
+    /// let conditionalFormat = new ConditionalFormatDataBar();
+    ///
+    /// worksheet.addConditionalFormat(2, 1, 11, 1, conditionalFormat);
+    ///
+    /// // Write a data bar with a user defined border color.
+    /// conditionalFormat = new ConditionalFormatDataBar().setBorderColor("FF0000");
+    ///
+    /// worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/conditional_format_databar_set_border_color.png">
     #[wasm_bindgen(js_name = "setBorderColor")]
     pub fn set_border_color(
         &self,
@@ -102,6 +272,37 @@ impl ConditionalFormatDataBar {
         *inner = inner.clone().set_border_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
+    /// Set the color of the fill for negative values in the data bar.
+    ///
+    /// Set the fill color for negative values in a data bar conditional format.
+    /// By default the negative data bar color is `#FF0000` (red).
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The color property defined by a {@link Color} enum value or a
+    ///   type that can convert `Into` a {@link Color}.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a data bar type conditional formatting to a worksheet
+    /// with user defined negative fill color.
+    ///
+    /// ```ts
+    /// // Write a standard Excel data bar.
+    /// let conditionalFormat = new ConditionalFormatDataBar();
+    ///
+    /// worksheet.addConditionalFormat(2, 1, 11, 1, conditionalFormat);
+    ///
+    /// // Write a data bar with a user defined negative fill color.
+    /// conditionalFormat = new ConditionalFormatDataBar().setNegativeFillColor("009933");
+    ///
+    /// worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/conditional_format_databar_set_negative_fill_color.png">
     #[wasm_bindgen(js_name = "setNegativeFillColor")]
     pub fn set_negative_fill_color(
         &self,
@@ -114,6 +315,37 @@ impl ConditionalFormatDataBar {
             .set_negative_fill_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
+    /// Set the color of the border for negative values in the data bar.
+    ///
+    /// Set the border color for negative values in a data bar conditional
+    /// format. By default the border is the same color as the data bar:
+    /// is `#FF0000` (red).
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The color property defined by a {@link Color} enum value or a
+    ///   type that can convert `Into` a {@link Color}.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a data bar type conditional formatting to a worksheet with
+    /// user defined negative border color.
+    ///
+    /// ```ts
+    /// // Write a standard Excel data bar.
+    /// let conditionalFormat = new ConditionalFormatDataBar();
+    ///
+    /// worksheet.addConditionalFormat(2, 1, 11, 1, conditionalFormat);
+    ///
+    /// // Write a data bar with a user defined negative border color.
+    /// conditionalFormat = new ConditionalFormatDataBar().setNegativeBorderColor("000000");
+    ///
+    /// worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/conditional_format_databar_set_negative_border_color.png">
     #[wasm_bindgen(js_name = "setNegativeBorderColor")]
     pub fn set_negative_border_color(
         &self,
@@ -126,18 +358,103 @@ impl ConditionalFormatDataBar {
             .set_negative_border_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
+    /// Set the data bar fill to solid.
+    ///
+    /// By default Excel uses a gradient fill for data bar conditional formats.
+    /// This option can be used to turn on a solid fill.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a data bar type conditional formatting to a worksheet
+    /// with a solid (non-gradient) style bar.
+    ///
+    /// ```ts
+    /// // Write a standard Excel data bar.
+    /// let conditionalFormat = new ConditionalFormatDataBar();
+    ///
+    /// worksheet.addConditionalFormat(2, 1, 11, 1, conditionalFormat);
+    ///
+    /// // Write a data bar with a solid fill.
+    /// conditionalFormat = new ConditionalFormatDataBar().setSolidFill(true);
+    ///
+    /// worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/conditional_format_databar_set_solid_fill.png">
     #[wasm_bindgen(js_name = "setSolidFill")]
     pub fn set_solid_fill(&self, enable: bool) -> WasmResult<ConditionalFormatDataBar> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_solid_fill(enable);
         Ok(self.clone())
     }
+    /// Turn off the border for a data bar conditional format.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is on by default.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a data bar type conditional formatting to a worksheet
+    /// without a border.
+    ///
+    /// ```ts
+    /// // Write a standard Excel data bar.
+    /// let conditionalFormat = new ConditionalFormatDataBar();
+    ///
+    /// worksheet.addConditionalFormat(2, 1, 11, 1, conditionalFormat);
+    ///
+    /// // Write a data bar without a border.
+    /// conditionalFormat = new ConditionalFormatDataBar().setBorderOff(true);
+    ///
+    /// worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/conditional_format_databar_set_border_off.png">
     #[wasm_bindgen(js_name = "setBorderOff")]
     pub fn set_border_off(&self, enable: bool) -> WasmResult<ConditionalFormatDataBar> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_border_off(enable);
         Ok(self.clone())
     }
+    /// Set the direction of the data bar conditional format.
+    ///
+    /// Set the data bar conditional format direction to "Right to left", "Left
+    /// to right" or "Context" (the default).
+    ///
+    /// # Parameters
+    ///
+    /// - `direction`: A {@link ConditionalFormatDataBarDirection} enum value.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a data bar type conditional formatting to a worksheet
+    /// without a border
+    ///
+    /// ```ts
+    /// // Write a standard Excel data bar.
+    /// let conditionalFormat = new ConditionalFormatDataBar();
+    ///
+    /// worksheet.addConditionalFormat(2, 1, 11, 1, conditionalFormat);
+    ///
+    /// // Write a data bar with the direction changed.
+    /// conditionalFormat = new ConditionalFormatDataBar().setDirection("RightToLeft");
+    ///
+    /// worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/conditional_format_databar_set_direction.png">
     #[wasm_bindgen(js_name = "setDirection")]
     pub fn set_direction(
         &self,
@@ -151,12 +468,76 @@ impl ConditionalFormatDataBar {
             );
         Ok(self.clone())
     }
+    /// Hide the values and only show the data bars.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a data bar type conditional formatting to a worksheet with
+    /// the bar only and with the data hidden.
+    ///
+    /// ```ts
+    /// // Write a standard Excel data bar.
+    /// let conditionalFormat = new ConditionalFormatDataBar();
+    ///
+    /// worksheet.addConditionalFormat(2, 1, 11, 1, conditionalFormat);
+    ///
+    /// // Write a data bar with the data hidden and bars shown only.
+    /// conditionalFormat = new ConditionalFormatDataBar().setBarOnly(true);
+    ///
+    /// worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/conditional_format_databar_set_bar_only.png">
     #[wasm_bindgen(js_name = "setBarOnly")]
     pub fn set_bar_only(&self, enable: bool) -> WasmResult<ConditionalFormatDataBar> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_bar_only(enable);
         Ok(self.clone())
     }
+    /// Set the position of the axis in a data bar.
+    ///
+    /// The position can be set to midpoint or turned off.
+    ///
+    /// # Parameters
+    ///
+    /// - `position`: A {@link ConditionalFormatDataBarAxisPosition} enum value.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a data bar type conditional formatting to a worksheet
+    /// with different axis positions.
+    ///
+    /// ```ts
+    /// // Write a standard Excel data bar.
+    /// let conditionalFormat = new ConditionalFormatDataBar();
+    ///
+    /// worksheet.addConditionalFormat(2, 1, 11, 1, conditionalFormat);
+    ///
+    /// // Write a data bar with a midpoint axis.
+    /// conditionalFormat = new ConditionalFormatDataBar().setAxisPosition("Midpoint");
+    ///
+    /// worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
+    ///
+    /// // Write a standard Excel data bar with negative data
+    /// conditionalFormat = new ConditionalFormatDataBar();
+    ///
+    /// worksheet.addConditionalFormat(2, 5, 11, 5, conditionalFormat);
+    ///
+    /// // Write a data bar without an axis.
+    /// conditionalFormat = new ConditionalFormatDataBar().setAxisPosition("None");
+    ///
+    /// worksheet.addConditionalFormat(2, 7, 11, 7, conditionalFormat);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/conditional_format_databar_set_axis_position.png">
     #[wasm_bindgen(js_name = "setAxisPosition")]
     pub fn set_axis_position(
         &self,
@@ -170,6 +551,36 @@ impl ConditionalFormatDataBar {
             );
         Ok(self.clone())
     }
+    /// Set the color of the axis in the data bar.
+    ///
+    /// Set the axis color for a data bar conditional format. By default the
+    /// axis color is `#000000` (black).
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The color property defined by a {@link Color} enum value or a
+    ///   type that can convert `Into` a {@link Color}.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a data bar type conditional formatting to a worksheet with
+    /// a user defined axis color.
+    ///
+    /// ```ts
+    /// // Write a standard Excel data bar.
+    /// let conditionalFormat = new ConditionalFormatDataBar();
+    ///
+    /// worksheet.addConditionalFormat(2, 1, 11, 1, conditionalFormat);
+    ///
+    /// // Write a data bar with a user defined axis color.
+    /// conditionalFormat = new ConditionalFormatDataBar().setAxisColor("FF0000");
+    ///
+    /// worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/conditional_format_databar_set_axis_color.png">
     #[wasm_bindgen(js_name = "setAxisColor")]
     pub fn set_axis_color(
         &self,
@@ -180,12 +591,47 @@ impl ConditionalFormatDataBar {
         *inner = inner.clone().set_axis_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
+    /// Set an additional multi-cell range for the conditional format.
+    ///
+    /// The `setMultiRange()` method is used to extend a conditional
+    /// format over non-contiguous ranges like `"B3:D6 I3:K6 B9:D12
+    /// I9:K12"`.
+    ///
+    /// See [Selecting a non-contiguous
+    /// range](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/conditional_format/index.html#selecting-a-non-contiguous-range)
+    /// for more information.
+    ///
+    /// # Parameters
+    ///
+    /// - `range`: A string like type representing an Excel range.
+    ///
+    ///   Note, you can use an Excel range like `"$B$3:$D$6,$I$3:$K$6"` or
+    ///   omit the `$` anchors and replace the commas with spaces to have a
+    ///   clearer range like `"B3:D6 I3:K6"`. The documentation and examples
+    ///   use the latter format for clarity but it you are copying and
+    ///   pasting from Excel you can use the first format.
+    ///
+    ///   Note, if the range is invalid then Excel will omit it silently.
     #[wasm_bindgen(js_name = "setMultiRange")]
     pub fn set_multi_range(&self, range: &str) -> WasmResult<ConditionalFormatDataBar> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_multi_range(range);
         Ok(self.clone())
     }
+    /// Set the "Stop if True" option for the conditional format rule.
+    ///
+    /// The `setStopIfTrue()` method can be used to set the “Stop if true”
+    /// feature of a conditional formatting rule when more than one rule is
+    /// applied to a cell or a range of cells. When this parameter is set then
+    /// subsequent rules are not evaluated if the current rule is true.
+    ///
+    /// Note, Excel doesn't support "Stop if True" for Data Bar, Color
+    /// Scale or Icon Set conditional formats so the option is ignored for
+    /// those types.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "setStopIfTrue")]
     pub fn set_stop_if_true(
         &self,

@@ -4,6 +4,34 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
+/// The `ChartSolidFill` class represents a the solid fill for a chart element.
+///
+/// The {@link ChartSolidFill} class represents the formatting properties for the
+/// solid fill of a Chart element. In Excel a solid fill is a single color fill
+/// without a pattern or gradient.
+///
+/// `ChartSolidFill` is a sub property of the {@link ChartFormat} class and is used
+/// with the {@link ChartFormat#setSolidFill} method.
+///
+/// It is used in conjunction with the {@link Chart} class.
+///
+/// # Examples
+///
+/// An example of setting a solid fill for a chart element.
+///
+/// ```ts
+/// const chart = new Chart("Column");
+///
+/// // Add a data series with formatting.
+/// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FF9900").setTransparency(60))));
+///
+/// // Add the chart to the worksheet.
+/// worksheet.insertChart(0, 2, chart);
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/chart_solid_fill.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartSolidFill {
@@ -38,10 +66,35 @@ impl ChartSolidFill {
     pub fn deep_clone(&self) -> WasmResult<ChartSolidFill> {
         Ok(ChartSolidFill::from_inner(self.lock()?.clone()))
     }
+    /// Create a new `ChartSolidFill` object to represent a Chart solid fill.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ChartSolidFill> {
         Ok(ChartSolidFill::from_inner(xlsx::ChartSolidFill::new()))
     }
+    /// Set the color of a solid fill.
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The color property defined by a {@link Color} enum value or
+    ///   a type that can convert `Into` a {@link Color}.
+    ///
+    /// # Examples
+    ///
+    /// An example of setting a solid fill color for a chart element.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series with formatting.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#B5A401"))));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_solid_fill_set_color.png">
     #[wasm_bindgen(js_name = "setColor")]
     pub fn set_color(
         &self,
@@ -52,6 +105,33 @@ impl ChartSolidFill {
         inner.set_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
+    /// Set the transparency of a solid fill.
+    ///
+    /// Set the transparency of a solid fill color for a Chart element. You must
+    /// also specify a fill color in order for the transparency to be applied.
+    ///
+    /// # Parameters
+    ///
+    /// - `transparency`: The color transparency in the range 0 <= transparency
+    ///   <= 100. The default value is 0.
+    ///
+    /// # Examples
+    ///
+    /// An example of setting a solid fill for a chart element.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series with formatting.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FF9900").setTransparency(60))));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_solid_fill.png">
     #[wasm_bindgen(js_name = "setTransparency")]
     pub fn set_transparency(&self, transparency: u8) -> WasmResult<ChartSolidFill> {
         let mut inner = self.lock()?;

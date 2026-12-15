@@ -5,6 +5,83 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{PivotTableLayout, PivotTableStyle, PivotTableValueField};
+/// The `PivotTable` class represents a worksheet pivot table.
+///
+/// Pivot tables in Excel are a way of summarizing, grouping and analyzing a
+/// range of source data. The unique values of the source data fields can be
+/// arranged as row and column labels, and the numeric fields are summarized,
+/// for example as a sum or an average, for each label. Pivot tables can also
+/// have filter fields, different layouts and formatting styles.
+///
+/// <img src="https://rustxlsxwriter.github.io/images/pivot_table_demo.png">
+///
+/// A pivot table is added to a worksheet via the
+/// {@link Worksheet#addPivotTable} method.
+/// The source data range and fields of a pivot table are configured via a
+/// `PivotTable` class, but the source data is added using standard
+/// {@link Worksheet#write} methods. Here is an example
+/// that generates the pivot table shown above.
+///
+/// ```ts
+/// import { PivotTable, PivotTableValueField, Workbook } from "wasm-xlsxwriter";
+///
+/// // Create a new Excel file object.
+/// const workbook = new Workbook();
+///
+/// // Add a worksheet for the source data.
+/// let worksheet = workbook.addWorksheet().setName("Data");
+///
+/// // Some sample data to summarize.
+/// const data = [["East", "Apple", 9000, "July"], ["West", "Pear", 5000, "July"], ["North", "Apple", 3000, "August"], ["East", "Grape", 8000, "August"], ["West", "Apple", 6000, "September"], ["North", "Pear", 4000, "September"], ["East", "Pear", 7000, "October"], ["South", "Grape", 2000, "October"]];
+///
+/// // Write the header row and the data.
+/// worksheet.writeRow(0, 0, ["Region", "Item", "Volume", "Month"]);
+/// for (const [row, [region, item, volume, month]] of data.entries()) {
+///   const row_1 = row + 1;
+///   worksheet.write(row_1, 0, region);
+///   worksheet.write(row_1, 1, item);
+///   worksheet.write(row_1, 2, volume);
+///   worksheet.write(row_1, 3, month);
+/// }
+///
+/// // Create a pivot table that summarizes the "Volume" by "Region" and "Item",
+/// // with a filter on "Month".
+/// const pivotTable = new PivotTable().setDataSource("Data!A1:D9").addRowField("Region").addColumnField("Item").addFilterField("Month").addValueField(new PivotTableValueField("Volume").setFunction("Sum").setCustomName("Total Volume").setNumFormat("#,##0")).setStyle("Medium4").setLayout("Tabular");
+///
+/// // Add a worksheet for the pivot table and add the pivot table to it.
+/// worksheet = workbook.addWorksheet().setName("Pivot");
+/// worksheet.addPivotTable(2, 0, pivotTable);
+///
+/// // Save the file to disk.
+/// workbook.saveToBufferSync();
+/// ```
+///
+/// For more information on pivot tables see the Microsoft documentation on
+/// [Overview of PivotTables and PivotCharts].
+///
+/// [Overview of PivotTables and PivotCharts]:
+///     https://support.microsoft.com/en-us/office/overview-of-pivottables-and-pivotcharts-527c8fa3-02c0-445a-a2db-7794676bce96
+///
+/// # Limitations
+///
+/// Pivot tables in Excel use a cache of the source data. This data is filtered
+/// and summarized to create the pivot table. The `wasm-xlsxwriter` library
+/// doesn't store the cached data, so the pivot table is written without its
+/// data. When Excel opens the file, it will build the cache and the pivot table
+/// from the source data. This leads to the following limitations:
+///
+/// - Applications that don't refresh pivot tables when the file is opened will
+///   show an empty pivot table. This also applies to pivot tables on protected
+///   worksheets.
+/// - Excel will ask the end user to save the file even if no visible changes
+///   were made.
+/// - The size of the pivot table isn't known until Excel builds it, so only
+///   the top left cells of the pivot table are checked for overlaps with
+///   worksheet tables, merged ranges, other pivot tables and the source data.
+///   Excel will show an error if the full pivot table overlaps them.
+///
+/// The overall limitation can't easily be fixed without replicating most of the
+/// logic of the Excel Pivot Table engine.
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct PivotTable {
@@ -39,10 +116,57 @@ impl PivotTable {
     pub fn deep_clone(&self) -> WasmResult<PivotTable> {
         Ok(PivotTable::from_inner(self.lock()?.clone()))
     }
+    /// Create a new `PivotTable` class instance.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<PivotTable> {
         Ok(PivotTable::from_inner(xlsx::PivotTable::new()))
     }
+    /// Set the worksheet range of the source data for the pivot table.
+    ///
+    /// The first row of the range should contain the field names. The data
+    /// source is required since you can't create a pivot table without it. All
+    /// of the other pivot table settings are optional.
+    ///
+    /// The range is checked when the pivot table is added to a worksheet with
+    /// {@link Worksheet#addPivotTable}. The
+    /// sheet name and header row are checked when the file is saved.
+    ///
+    /// # Parameters
+    ///
+    /// - `source`: The source data range. This can be a string like
+    ///   `"Sheet1!A1:D9"` or a tuple like `("Sheet1", 0, 0, 8, 3)`. See
+    ///   `IntoPivotTableSource` for details.
+    ///
+    /// # Examples
+    ///
+    /// Example of creating a simple pivot table and setting the data source.
+    ///
+    /// ```ts
+    /// // Create a pivot table that sums the "Volume" by "Region". Set the data
+    /// // source to point to the data on the first worksheet.
+    /// const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region").addValueField(new PivotTableValueField("Volume"));
+    ///
+    /// // Add a worksheet for the pivot table and add the pivot table to it.
+    /// const worksheet = workbook.addWorksheet();
+    /// worksheet.addPivotTable(2, 0, pivotTable);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/pivot_table_set_data_source.png">
+    ///
+    /// The data source can also be specified as a tuple. This will generate the
+    /// same results as the previous example.
+    ///
+    /// ```ts
+    /// // Create a pivot table that sums the "Volume" by "Region". Set the data
+    /// // source to point to the data on the first worksheet, using a tuple.
+    /// const pivotTable = new PivotTable().setDataSource(["Sheet1", 0, 0, 8, 3]).addRowField("Region").addValueField(new PivotTableValueField("Volume"));
+    ///
+    /// // Add a worksheet for the pivot table and add the pivot table to it.
+    /// const worksheet = workbook.addWorksheet();
+    /// worksheet.addPivotTable(2, 0, pivotTable);
+    /// ```
     #[wasm_bindgen(js_name = "setDataSource")]
     pub fn set_data_source(
         &self,
@@ -57,12 +181,109 @@ impl PivotTable {
             .set_data_source(crate::wrapper::pivot_table_source_of_js(&source)?);
         Ok(self.clone())
     }
+    /// Add a row field to the pivot table.
+    ///
+    /// The unique values of a row field are shown as labels down the left side
+    /// of the pivot table, and any value fields are summarized for each label.
+    /// More than one row field can be added to create a hierarchy, with each
+    /// field nested under the previous one.
+    ///
+    /// A field can only be used once in the row, column and filter fields.
+    ///
+    /// # Parameters
+    ///
+    /// - `name`: The name of the field. This must match a header in the first
+    ///   row of the source data.
+    ///
+    /// # Examples
+    ///
+    /// Example of creating a pivot table with a single row field.
+    ///
+    /// ```ts
+    /// // Create a pivot table with a single row field and no other fields.
+    /// const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region");
+    ///
+    /// // Add a worksheet for the pivot table and add the pivot table to it.
+    /// const worksheet = workbook.addWorksheet();
+    /// worksheet.addPivotTable(2, 0, pivotTable);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/pivot_table_add_row_field1.png">
+    ///
+    /// Example of creating a pivot table with two row fields. The second row
+    /// field is nested under the first.
+    ///
+    /// ```ts
+    /// // Create a pivot table that sums the "Volume" by "Region" and by "Item"
+    /// // within each region.
+    /// const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region").addRowField("Item").addValueField(new PivotTableValueField("Volume"));
+    ///
+    /// // Add a worksheet for the pivot table and add the pivot table to it.
+    /// const worksheet = workbook.addWorksheet();
+    /// worksheet.addPivotTable(2, 0, pivotTable);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/pivot_table_add_row_field2.png">
     #[wasm_bindgen(js_name = "addRowField")]
     pub fn add_row_field(&self, name: &str) -> WasmResult<PivotTable> {
         let mut inner = self.lock()?;
         *inner = inner.clone().add_row_field(name);
         Ok(self.clone())
     }
+    /// Add a value field to the pivot table.
+    ///
+    /// A value field is the source data that is summarized in the body of the
+    /// pivot table, for each of the row and column labels. The default
+    /// summary is a sum. The function, name and number format of the value
+    /// field can be set with {@link PivotTableValueField}.
+    ///
+    /// More than one value field can be added and each one is shown in a
+    /// separate column. The same source field can be used more than once with
+    /// different functions.
+    ///
+    /// # Parameters
+    ///
+    /// - `value_field`: A {@link PivotTableValueField} class reference.
+    ///
+    /// # Examples
+    ///
+    /// Example of creating a pivot table with a single value field.
+    ///
+    /// ```ts
+    /// // Create a pivot table that sums the "Volume" by "Region".
+    /// const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region").addValueField(new PivotTableValueField("Volume"));
+    ///
+    /// // Add a worksheet for the pivot table and add the pivot table to it.
+    /// const worksheet = workbook.addWorksheet();
+    /// worksheet.addPivotTable(2, 0, pivotTable);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/pivot_table_add_value_field1.png">
+    ///
+    /// Example of creating a pivot table with two value fields. The values are
+    /// shown in separate columns.
+    ///
+    /// ```ts
+    /// // Create a pivot table that shows the sum and the average of the "Volume"
+    /// // by "Region".
+    /// const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region").addValueField(new PivotTableValueField("Volume")).addValueField(new PivotTableValueField("Volume").setFunction("Average"));
+    ///
+    /// // Add a worksheet for the pivot table and add the pivot table to it.
+    /// const worksheet = workbook.addWorksheet();
+    /// worksheet.addPivotTable(2, 0, pivotTable);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/pivot_table_add_value_field2.png">
     #[wasm_bindgen(js_name = "addValueField")]
     pub fn add_value_field(
         &self,
@@ -72,18 +293,110 @@ impl PivotTable {
         *inner = inner.clone().add_value_field(&*value_field.lock()?);
         Ok(self.clone())
     }
+    /// Add a column field to the pivot table.
+    ///
+    /// The unique values of a column field are shown as labels across the top
+    /// of the pivot table, and any value fields are summarized for each label.
+    /// More than one column field can be added to create a hierarchy, with
+    /// each field nested under the previous one.
+    ///
+    /// A field can only be used once in the row, column and filter fields.
+    ///
+    /// # Parameters
+    ///
+    /// - `name`: The name of the field. This must match a header in the first
+    ///   row of the source data.
+    ///
+    /// # Examples
+    ///
+    /// Example of creating a pivot table with a row field and a column field.
+    ///
+    /// ```ts
+    /// // Create a pivot table that sums the "Volume" by "Region" in the rows and
+    /// // by "Item" in the columns.
+    /// const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region").addColumnField("Item").addValueField(new PivotTableValueField("Volume"));
+    ///
+    /// // Add a worksheet for the pivot table and add the pivot table to it.
+    /// const worksheet = workbook.addWorksheet();
+    /// worksheet.addPivotTable(2, 0, pivotTable);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/pivot_table_add_column_field.png">
     #[wasm_bindgen(js_name = "addColumnField")]
     pub fn add_column_field(&self, name: &str) -> WasmResult<PivotTable> {
         let mut inner = self.lock()?;
         *inner = inner.clone().add_column_field(name);
         Ok(self.clone())
     }
+    /// Add a filter field to the pivot table.
+    ///
+    /// A filter field is shown as a dropdown list above the pivot table that
+    /// can be used to filter the data by the values of the field.
+    ///
+    /// The filter fields are displayed above the pivot table, with a blank row
+    /// between them and the pivot table body. The position set in
+    /// {@link Worksheet#addPivotTable} is
+    /// the top left cell of the filter fields.
+    ///
+    /// A field can only be used once in the row, column and filter fields.
+    ///
+    /// # Parameters
+    ///
+    /// - `name`: The name of the field. This must match a header in the first
+    ///   row of the source data.
+    ///
+    /// # Examples
+    ///
+    /// Example of creating a pivot table with a filter field.
+    ///
+    /// ```ts
+    /// // Create a pivot table that sums the "Volume" by "Region", with a filter
+    /// // on "Month".
+    /// const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region").addFilterField("Month").addValueField(new PivotTableValueField("Volume"));
+    ///
+    /// // Add a worksheet for the pivot table and add the pivot table to it.
+    /// const worksheet = workbook.addWorksheet();
+    /// worksheet.addPivotTable(2, 0, pivotTable);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/pivot_table_add_filter_field.png">
     #[wasm_bindgen(js_name = "addFilterField")]
     pub fn add_filter_field(&self, name: &str) -> WasmResult<PivotTable> {
         let mut inner = self.lock()?;
         *inner = inner.clone().add_filter_field(name);
         Ok(self.clone())
     }
+    /// Set the style of the pivot table.
+    ///
+    /// The style can be any of the built-in styles in the Excel "Pivot Table
+    /// Styles" gallery. The default style is `"Light16"`.
+    /// Use `"None"` to turn off the style.
+    ///
+    /// # Parameters
+    ///
+    /// - `style`: A {@link PivotTableStyle} enum value.
+    ///
+    /// # Examples
+    ///
+    /// Example of creating a pivot table and setting its style.
+    ///
+    /// ```ts
+    /// // Create a pivot table that sums the "Volume" by "Region" and "Item", and
+    /// // set the pivot table style.
+    /// const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region").addColumnField("Item").addValueField(new PivotTableValueField("Volume")).setStyle("Dark18");
+    ///
+    /// // Add a worksheet for the pivot table and add the pivot table to it.
+    /// const worksheet = workbook.addWorksheet();
+    /// worksheet.addPivotTable(2, 0, pivotTable);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/pivot_table_set_style.png">
     #[wasm_bindgen(js_name = "setStyle")]
     pub fn set_style(
         &self,
@@ -93,6 +406,62 @@ impl PivotTable {
         *inner = inner.clone().set_style(xlsx::PivotTableStyle::from(style.to_rust()?));
         Ok(self.clone())
     }
+    /// Set the report layout of the pivot table.
+    ///
+    /// The layout mainly affects how the row fields are arranged when there is
+    /// more than one row field. The available options are:
+    ///
+    /// - `"Compact"`, which shows the pivot table in compact
+    ///   form, with the row fields in one column. This is the default.
+    /// - `"Outline"`, which shows the pivot table in outline
+    ///   form, with each row field in its own column and the items of the next
+    ///   field below the item in the current field.
+    /// - `"Tabular"`, which shows the pivot table in tabular
+    ///   form, with each row field in its own column and the items of the next
+    ///   field starting on the same row as the item in the current field.
+    ///
+    /// # Parameters
+    ///
+    /// - `layout`: A {@link PivotTableLayout} enum value.
+    ///
+    /// # Examples
+    ///
+    /// Example of creating a pivot table with the Outline layout. Each row
+    /// field is in its own column and the items of the next field are below the
+    /// item in the current field.
+    ///
+    /// ```ts
+    /// // Create a pivot table that sums the "Volume" by "Region" and by "Item"
+    /// // within each region, using the Outline layout.
+    /// const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region").addRowField("Item").addValueField(new PivotTableValueField("Volume")).setLayout("Outline");
+    ///
+    /// // Add a worksheet for the pivot table and add the pivot table to it.
+    /// const worksheet = workbook.addWorksheet();
+    /// worksheet.addPivotTable(2, 0, pivotTable);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/pivot_table_set_layout1.png">
+    ///
+    /// Example of creating a pivot table with the Tabular layout. Each row
+    /// field is in its own column.
+    ///
+    /// ```ts
+    /// // Create a pivot table that sums the "Volume" by "Region" and by "Item"
+    /// // within each region, using the Tabular layout.
+    /// const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region").addRowField("Item").addValueField(new PivotTableValueField("Volume")).setLayout("Tabular");
+    ///
+    /// // Add a worksheet for the pivot table and add the pivot table to it.
+    /// const worksheet = workbook.addWorksheet();
+    /// worksheet.addPivotTable(2, 0, pivotTable);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/pivot_table_set_layout2.png">
     #[wasm_bindgen(js_name = "setLayout")]
     pub fn set_layout(
         &self,
@@ -104,18 +473,97 @@ impl PivotTable {
             .set_layout(xlsx::PivotTableLayout::from(layout.to_rust()?));
         Ok(self.clone())
     }
+    /// Turn on/off the grand totals for the pivot table rows.
+    ///
+    /// The row grand totals are displayed in a "Grand Total" column to the
+    /// right of the pivot table. They are on by default.
+    ///
+    /// In Excel this is the "Rows" part of the "Grand Totals" options, such as
+    /// "On for Rows Only". The column grand totals are set with
+    /// {@link PivotTable#setColumnGrandTotals}.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is on by default.
+    ///
+    /// # Examples
+    ///
+    /// Example of creating a pivot table and turning off the row and column grand
+    /// totals.
+    ///
+    /// ```ts
+    /// // Create a pivot table that sums the "Volume" by "Region" and "Item", and
+    /// // turn off the row and column grand totals.
+    /// const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region").addColumnField("Item").addValueField(new PivotTableValueField("Volume")).setRowGrandTotals(false).setColumnGrandTotals(false);
+    ///
+    /// // Add a worksheet for the pivot table and add the pivot table to it.
+    /// const worksheet = workbook.addWorksheet();
+    /// worksheet.addPivotTable(2, 0, pivotTable);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/pivot_table_set_grand_totals.png">
     #[wasm_bindgen(js_name = "setRowGrandTotals")]
     pub fn set_row_grand_totals(&self, enable: bool) -> WasmResult<PivotTable> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_row_grand_totals(enable);
         Ok(self.clone())
     }
+    /// Turn on/off the grand totals for the pivot table columns.
+    ///
+    /// The column grand totals are displayed in a "Grand Total" row at the
+    /// bottom of the pivot table. They are on by default.
+    ///
+    /// In Excel this is the "Columns" part of the "Grand Totals" options, such
+    /// as "On for Columns Only". The row grand totals are set with
+    /// {@link PivotTable#setRowGrandTotals}, see the example there.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is on by default.
     #[wasm_bindgen(js_name = "setColumnGrandTotals")]
     pub fn set_column_grand_totals(&self, enable: bool) -> WasmResult<PivotTable> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_column_grand_totals(enable);
         Ok(self.clone())
     }
+    /// Set the field names of the pivot table source data.
+    ///
+    /// The field names of a pivot table are the header names of the columns in
+    /// the source data. These are normally read automatically from the top row
+    /// of the area defined by {@link PivotTable#setDataSource}.
+    ///
+    /// However, if the data source is on a worksheet in [constant or low memory
+    /// mode](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/performance/index.html#constant-memory-mode) the header row isn't
+    /// retained in memory, and the field names must be set explicitly with
+    /// this method.
+    ///
+    /// Note: the field names must match the header row of the source data.
+    ///
+    /// # Parameters
+    ///
+    /// - `field_names`: The field names of the source data columns, in column
+    ///   order.
+    ///
+    /// # Examples
+    ///
+    /// Example of creating a pivot table and setting the field names explicitly.
+    /// This is generally only required when the data source is on a worksheet in
+    /// constant or low memory mode.
+    ///
+    /// ```ts
+    /// // Create a pivot table and set the field names explicitly.
+    /// const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").setFieldNames(["Region", "Item", "Volume", "Month"]).addRowField("Region").addValueField(new PivotTableValueField("Volume"));
+    ///
+    /// // Add a worksheet for the pivot table and add the pivot table to it.
+    /// const worksheet = workbook.addWorksheet();
+    /// worksheet.addPivotTable(2, 0, pivotTable);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/pivot_table_set_field_names.png">
     #[wasm_bindgen(js_name = "setFieldNames")]
     pub fn set_field_names(&self, field_names: Vec<String>) -> WasmResult<PivotTable> {
         let mut inner = self.lock()?;

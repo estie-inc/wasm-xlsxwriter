@@ -4,6 +4,42 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
+/// The `ChartFont` class represents the font format for various chart objects.
+///
+/// Excel uses a standard font dialog for text elements of a chart such as the
+/// chart title or axes data labels. It looks like this:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/chart_font_dialog.png">
+///
+/// The {@link ChartFont} class represents many of these font options such as font
+/// type, size, color and properties such as bold and italic. It is generally
+/// used in conjunction with a `setFont()` method for a chart element.
+///
+/// It is used in conjunction with the {@link Chart} class.
+///
+/// # Examples
+///
+/// An example of setting the font for a chart element.
+///
+/// ```ts
+/// const chart = new Chart("Column");
+///
+/// // Add a data series.
+/// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
+///
+/// // Set the font for an axis.
+/// chart.xAxis().setFont(new ChartFont().setBold().setItalic().setName("Consolas").setColor("#FF0000"));
+///
+/// // Hide legend for clarity.
+/// chart.legend().setHidden();
+///
+/// // Add the chart to the worksheet.
+/// worksheet.insertChart(0, 2, chart);
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/chart_font.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartFont {
@@ -38,22 +74,103 @@ impl ChartFont {
     pub fn deep_clone(&self) -> WasmResult<ChartFont> {
         Ok(ChartFont::from_inner(self.lock()?.clone()))
     }
+    /// Create a new `ChartFont` object to represent a Chart font.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ChartFont> {
         Ok(ChartFont::from_inner(xlsx::ChartFont::new()))
     }
+    /// Set the bold property for the font of a chart element.
+    ///
+    /// # Examples
+    ///
+    /// An example of setting the bold property for the font in a chart element.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
+    ///
+    /// // Set the font for an axis.
+    /// chart.xAxis().setFont(new ChartFont().setBold());
+    ///
+    /// // Hide legend for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_font_set_bold.png">
     #[wasm_bindgen(js_name = "setBold")]
     pub fn set_bold(&self) -> WasmResult<ChartFont> {
         let mut inner = self.lock()?;
         inner.set_bold();
         Ok(self.clone())
     }
+    /// Set the italic property for the font of a chart element.
+    ///
+    /// # Examples
+    ///
+    /// An example of setting the italic property for the font in a chart element.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
+    ///
+    /// // Set the font for an axis.
+    /// chart.xAxis().setFont(new ChartFont().setItalic());
+    ///
+    /// // Hide legend for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_font_set_italic.png">
     #[wasm_bindgen(js_name = "setItalic")]
     pub fn set_italic(&self) -> WasmResult<ChartFont> {
         let mut inner = self.lock()?;
         inner.set_italic();
         Ok(self.clone())
     }
+    /// Set the color property for the font of a chart element.
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The font color property defined by a {@link Color} enum
+    ///   value.
+    ///
+    /// # Examples
+    ///
+    /// An example of setting the color property for the font in a chart element.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
+    ///
+    /// // Set the font for an axis.
+    /// chart.xAxis().setFont(new ChartFont().setColor("#FF0000"));
+    ///
+    /// // Hide legend for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_font_set_color.png">
     #[wasm_bindgen(js_name = "setColor")]
     pub fn set_color(
         &self,
@@ -64,54 +181,185 @@ impl ChartFont {
         inner.set_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
+    /// Set the chart font name property.
+    ///
+    /// Set the name/type of a font for a chart element.
+    ///
+    /// # Parameters
+    ///
+    /// - `font_name`: The font name property.
+    ///
+    /// # Examples
+    ///
+    /// An example of setting the font name property for the font in a chart element.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
+    ///
+    /// // Set the font for an axis.
+    /// chart.xAxis().setFont(new ChartFont().setName("American Typewriter"));
+    ///
+    /// // Hide legend for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_font_set_name.png">
     #[wasm_bindgen(js_name = "setName")]
     pub fn set_name(&self, font_name: &str) -> WasmResult<ChartFont> {
         let mut inner = self.lock()?;
         inner.set_name(font_name);
         Ok(self.clone())
     }
+    /// Set the size property for the font of a chart element.
+    ///
+    /// # Parameters
+    ///
+    /// - `font_size`: The font size property.
+    ///
+    /// # Examples
+    ///
+    /// An example of setting the font size property for the font in a chart element.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
+    ///
+    /// // Set the font for an axis.
+    /// chart.xAxis().setFont(new ChartFont().setSize(20));
+    ///
+    /// // Hide legend for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_font_set_size.png">
     #[wasm_bindgen(js_name = "setSize")]
     pub fn set_size(&self, font_size: f64) -> WasmResult<ChartFont> {
         let mut inner = self.lock()?;
         inner.set_size(font_size);
         Ok(self.clone())
     }
+    /// Set the text rotation property for the font of a chart element.
+    ///
+    /// Set the rotation angle of the text in a cell. The rotation can be any
+    /// angle in the range -90 to 90 degrees, or 270-271 to indicate text where
+    /// the letters run from top to bottom, see below.
+    ///
+    /// # Parameters
+    ///
+    /// - `rotation`: The rotation angle in the range `-90 <= rotation <= 90`.
+    ///   Two special case values are supported:
+    ///   - `270`: Stacked text, where the text runs from top to bottom.
+    ///   - `271`: A special variant of stacked text for East Asian fonts.
+    ///
+    /// # Examples
+    ///
+    /// An example of setting the font text rotation for the font in a chart
+    /// element.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
+    ///
+    /// // Set the font for an axis.
+    /// chart.xAxis().setFont(new ChartFont().setRotation(45));
+    ///
+    /// // Hide legend for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_font_set_rotation.png">
     #[wasm_bindgen(js_name = "setRotation")]
     pub fn set_rotation(&self, rotation: i16) -> WasmResult<ChartFont> {
         let mut inner = self.lock()?;
         inner.set_rotation(rotation);
         Ok(self.clone())
     }
+    /// Set the underline property for the font of a chart element.
+    ///
+    /// The default underline type is the only type supported.
     #[wasm_bindgen(js_name = "setUnderline")]
     pub fn set_underline(&self) -> WasmResult<ChartFont> {
         let mut inner = self.lock()?;
         inner.set_underline();
         Ok(self.clone())
     }
+    /// Set the strikethrough property for the font of a chart element.
     #[wasm_bindgen(js_name = "setStrikethrough")]
     pub fn set_strikethrough(&self) -> WasmResult<ChartFont> {
         let mut inner = self.lock()?;
         inner.set_strikethrough();
         Ok(self.clone())
     }
+    /// Unset the bold property for a font.
+    ///
+    /// Some chart elements such as titles have a default bold property in
+    /// Excel. This method can be used to turn it off.
     #[wasm_bindgen(js_name = "unsetBold")]
     pub fn unset_bold(&self) -> WasmResult<ChartFont> {
         let mut inner = self.lock()?;
         inner.unset_bold();
         Ok(self.clone())
     }
+    /// Display the chart font from right to left for some language support.
+    ///
+    /// See
+    /// {@link Worksheet#setRightToLeft}
+    /// for details.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "setRightToLeft")]
     pub fn set_right_to_left(&self, enable: bool) -> WasmResult<ChartFont> {
         let mut inner = self.lock()?;
         inner.set_right_to_left(enable);
         Ok(self.clone())
     }
+    /// Set the pitch family property for the font of a chart element.
+    ///
+    /// This function is implemented for completeness but is rarely used in
+    /// practice.
+    ///
+    /// # Parameters
+    ///
+    /// - `family`: The font family property.
     #[wasm_bindgen(js_name = "setPitchFamily")]
     pub fn set_pitch_family(&self, family: u8) -> WasmResult<ChartFont> {
         let mut inner = self.lock()?;
         inner.set_pitch_family(family);
         Ok(self.clone())
     }
+    /// Set the character set property for the font of a chart element.
+    ///
+    /// Set the font character set. This function is implemented for
+    /// completeness but is rarely required in practice.
+    ///
+    /// # Parameters
+    ///
+    /// - `character_set`: The font character set property.
     #[wasm_bindgen(js_name = "setCharacterSet")]
     pub fn set_character_set(&self, character_set: u8) -> WasmResult<ChartFont> {
         let mut inner = self.lock()?;

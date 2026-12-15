@@ -1,8 +1,10 @@
 mod codegen;
 mod config;
+mod docs;
 mod enums;
 mod functions;
 mod model;
+mod names;
 mod report;
 mod rustdoc;
 mod structs;
@@ -27,9 +29,16 @@ fn main() -> Result<()> {
         .crate_version
         .clone()
         .context("rustdoc JSON has no crate version")?;
-    let output = codegen::generate(&model)?;
+    let exported = codegen::generate(&model, &docs::Docs::new(rust2js::Api::default(), &version)?)?;
+    let api = names::api(
+        &exported.files,
+        &rust_dir.join("src/wrapper"),
+        &exported.outcomes,
+    )?;
+    let docs = docs::Docs::new(api, &version)?;
+    let output = codegen::generate(&model, &docs)?;
     let files = output.files;
-    let report = report::render(&version, &model, &output.outcomes);
+    let report = report::render(&version, &model, &output.outcomes, &docs);
 
     write_files(&out_dir, &files)?;
     write_if_changed(&report_path, &report)?;

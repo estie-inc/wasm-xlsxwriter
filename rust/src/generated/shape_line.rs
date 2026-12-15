@@ -5,6 +5,43 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::ShapeLineDashType;
+/// The `ShapeLine` class represents a shape line/border.
+///
+/// The {@link ShapeLine} class represents the formatting properties for the line
+/// of a Shape element. It is a sub property of the {@link ShapeFormat} class and
+/// is used with the {@link ShapeFormat#setLine} method.
+///
+/// For 2D shapes the line property usually represents the border.
+///
+/// It is used in conjunction with the {@link Shape} class.
+///
+/// # Examples
+///
+/// This example demonstrates adding a Textbox shape and setting some of the
+/// line properties.
+///
+/// ```ts
+/// import { Shape, ShapeLine, Workbook } from "wasm-xlsxwriter";
+///
+/// // Create a new Excel file object.
+/// const workbook = new Workbook();
+///
+/// // Add a worksheet to the workbook.
+/// const worksheet = workbook.addWorksheet();
+///
+/// // Create a textbox shape with formatting.
+/// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeLine().setColor("#FF0000").setDashType("DashDot"));
+///
+/// // Insert a textbox in a cell.
+/// worksheet.insertShape(1, 1, textbox);
+///
+/// // Save the file to disk.
+/// workbook.saveToBufferSync();
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/shape_line.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ShapeLine {
@@ -39,10 +76,35 @@ impl ShapeLine {
     pub fn deep_clone(&self) -> WasmResult<ShapeLine> {
         Ok(ShapeLine::from_inner(self.lock()?.clone()))
     }
+    /// Create a new `ShapeLine` object to represent a Shape line/border.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ShapeLine> {
         Ok(ShapeLine::from_inner(xlsx::ShapeLine::new()))
     }
+    /// Set the color of a line/border.
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The color property defined by a {@link Color} enum value or a
+    ///   type that can convert `Into` a {@link Color} such as html like string.
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding a Textbox shape and setting some of the
+    /// line properties.
+    ///
+    /// ```ts
+    /// // Create a textbox shape with formatting.
+    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeLine().setColor("#FF0000"));
+    ///
+    /// // Insert a textbox in a cell.
+    /// worksheet.insertShape(1, 1, textbox);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/shape_line_set_color.png">
     #[wasm_bindgen(js_name = "setColor")]
     pub fn set_color(
         &self,
@@ -53,12 +115,58 @@ impl ShapeLine {
         *inner = inner.clone().set_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
+    /// Set the width of the line or border.
+    ///
+    /// # Parameters
+    ///
+    /// - `width`: The width should be specified in increments of 0.25 of a
+    ///   point as in Excel. The width can be an number type that convert
+    ///   `Into` `number`. The default width is 0.75.
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding a Textbox shape and setting some of the
+    /// line properties.
+    ///
+    /// ```ts
+    /// // Create a textbox shape with formatting.
+    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeLine().setWidth(10));
+    ///
+    /// // Insert a textbox in a cell.
+    /// worksheet.insertShape(1, 1, textbox);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/shape_line_set_width.png">
     #[wasm_bindgen(js_name = "setWidth")]
     pub fn set_width(&self, width: f64) -> WasmResult<ShapeLine> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_width(width);
         Ok(self.clone())
     }
+    /// Set the dash type of the line or border.
+    ///
+    /// # Parameters
+    ///
+    /// - `dash_type`: A {@link ShapeLineDashType} enum value.
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding a Textbox shape and setting some of the
+    /// line properties.
+    ///
+    /// ```ts
+    /// // Create a textbox shape with formatting.
+    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeLine().setDashType("DashDot"));
+    ///
+    /// // Insert a textbox in a cell.
+    /// worksheet.insertShape(1, 1, textbox);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/shape_line_set_dash_type.png">
     #[wasm_bindgen(js_name = "setDashType")]
     pub fn set_dash_type(
         &self,
@@ -70,12 +178,66 @@ impl ShapeLine {
             .set_dash_type(xlsx::ShapeLineDashType::from(dash_type.to_rust()?));
         Ok(self.clone())
     }
+    /// Set the transparency of a line/border.
+    ///
+    /// Set the transparency of a line/border for a Shape element. You must also
+    /// specify a line color in order for the transparency to be applied.
+    ///
+    /// # Parameters
+    ///
+    /// - `transparency`: The color transparency in the range 0 <= transparency
+    ///   <= 100. The default value is 0.
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding a Textbox shape and setting some of the
+    /// line properties.
+    ///
+    /// ```ts
+    /// // Create a textbox shape with formatting.
+    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeLine().setColor("#FF9900").setTransparency(50));
+    ///
+    /// // Insert a textbox in a cell.
+    /// worksheet.insertShape(1, 1, textbox);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/shape_line_set_transparency.png">
     #[wasm_bindgen(js_name = "setTransparency")]
     pub fn set_transparency(&self, transparency: u8) -> WasmResult<ShapeLine> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_transparency(transparency);
         Ok(self.clone())
     }
+    /// Set the shape line as hidden.
+    ///
+    /// The method is sometimes required to turn off a default line type in
+    /// order to highlight some other part of the line. This can also be
+    /// achieved more succinctly using the {@link ShapeFormat#setNoLine}
+    /// method.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off (not hidden) by default.
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding a Textbox shape and setting some of the
+    /// line properties.
+    ///
+    /// ```ts
+    /// // Create a textbox shape with formatting.
+    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeLine().setHidden(true));
+    ///
+    /// // Insert a textbox in a cell.
+    /// worksheet.insertShape(1, 1, textbox);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/shape_line_set_hidden.png">
     #[wasm_bindgen(js_name = "setHidden")]
     pub fn set_hidden(&self, enable: bool) -> WasmResult<ShapeLine> {
         let mut inner = self.lock()?;

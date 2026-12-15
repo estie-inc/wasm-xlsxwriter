@@ -5,6 +5,41 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::ChartLineDashType;
+/// The `ChartLine` class represents a chart line/border.
+///
+/// The {@link ChartLine} class represents the formatting properties for a line or
+/// border for a Chart element. It is a sub property of the {@link ChartFormat}
+/// object and is used with the {@link ChartFormat#setLine} or
+/// {@link ChartFormat#setBorder} methods.
+///
+/// Excel uses the element names "Line" and "Border" depending on the context.
+/// For a Line chart the line is represented by a line property but for a Column
+/// chart the line becomes the border. Both of these share the same properties
+/// and are both represented in `wasm-xlsxwriter` by the {@link ChartLine} class.
+///
+/// As a syntactic shortcut you can use the type alias {@link ChartBorder} instead
+/// of `ChartLine`.
+///
+/// It is used in conjunction with the {@link Chart} class.
+///
+/// # Examples
+///
+/// An example of formatting a line/border in a chart element.
+///
+/// ```ts
+/// const chart = new Chart("Line");
+///
+/// // Add a data series with formatting.
+/// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setLine(new ChartLine().setColor("#FF9900").setWidth(5.25).setDashType("SquareDot").setTransparency(70))));
+///
+/// // Add the chart to the worksheet.
+/// worksheet.insertChart(0, 2, chart);
+/// ```
+///
+/// Output file:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/chart_line_formatting.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartLine {
@@ -39,10 +74,35 @@ impl ChartLine {
     pub fn deep_clone(&self) -> WasmResult<ChartLine> {
         Ok(ChartLine::from_inner(self.lock()?.clone()))
     }
+    /// Create a new `ChartLine` object to represent a Chart line/border.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ChartLine> {
         Ok(ChartLine::from_inner(xlsx::ChartLine::new()))
     }
+    /// Set the color of a line/border.
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The color property defined by a {@link Color} enum value or
+    ///   a type that can convert `Into` a {@link Color}.
+    ///
+    /// # Examples
+    ///
+    /// An example of formatting the line color in a chart element.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Line");
+    ///
+    /// // Add a data series with formatting.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setLine(new ChartLine().setColor("#FF9900"))));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_line_set_color.png">
     #[wasm_bindgen(js_name = "setColor")]
     pub fn set_color(
         &self,
@@ -53,12 +113,61 @@ impl ChartLine {
         inner.set_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
+    /// Set the width of the line or border.
+    ///
+    /// # Parameters
+    ///
+    /// - `width`: The width should be specified in increments of 0.25 of a
+    ///   point as in Excel. The width can be an number type that convert
+    ///   `Into` `number`.
+    ///
+    /// # Examples
+    ///
+    /// An example of formatting the line width in a chart element.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Line");
+    ///
+    /// // Add a data series with formatting.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setLine(new ChartLine().setWidth(10.0))));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_line_set_width.png">
     #[wasm_bindgen(js_name = "setWidth")]
     pub fn set_width(&self, width: f64) -> WasmResult<ChartLine> {
         let mut inner = self.lock()?;
         inner.set_width(width);
         Ok(self.clone())
     }
+    /// Set the dash type of the line or border.
+    ///
+    /// # Parameters
+    ///
+    /// - `dash_type`: A {@link ChartLineDashType} enum value.
+    ///
+    /// # Examples
+    ///
+    /// An example of formatting the line dash type in a chart element.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Line");
+    ///
+    /// // Add a data series with formatting.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setLine(new ChartLine().setDashType("DashDot"))));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_line_set_dash_type.png">
     #[wasm_bindgen(js_name = "setDashType")]
     pub fn set_dash_type(
         &self,
@@ -68,12 +177,49 @@ impl ChartLine {
         inner.set_dash_type(xlsx::ChartLineDashType::from(dash_type.to_rust()?));
         Ok(self.clone())
     }
+    /// Set the transparency of a line/border.
+    ///
+    /// Set the transparency of a line/border for a Chart element. You must also
+    /// specify a line color in order for the transparency to be applied.
+    ///
+    /// # Parameters
+    ///
+    /// - `transparency`: The color transparency in the range 0 <= transparency
+    ///   <= 100. The default value is 0.
+    ///
+    /// # Examples
+    ///
+    /// An example of formatting the line transparency in a chart element. Note, you
+    /// must set also set a color in order to set the transparency.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Line");
+    ///
+    /// // Add a data series with formatting.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setLine(new ChartLine().setColor("#FF9900").setTransparency(50))));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_line_set_transparency.png">
     #[wasm_bindgen(js_name = "setTransparency")]
     pub fn set_transparency(&self, transparency: u8) -> WasmResult<ChartLine> {
         let mut inner = self.lock()?;
         inner.set_transparency(transparency);
         Ok(self.clone())
     }
+    /// Set the chart line as hidden.
+    ///
+    /// The method is sometimes required to turn off a default line type in
+    /// order to highlight some other element such as the line markers.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off (not hidden) by
+    ///   default.
     #[wasm_bindgen(js_name = "setHidden")]
     pub fn set_hidden(&self, enable: bool) -> WasmResult<ChartLine> {
         let mut inner = self.lock()?;

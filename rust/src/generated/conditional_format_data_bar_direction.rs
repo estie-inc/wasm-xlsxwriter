@@ -3,10 +3,45 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `ConditionalFormatDataBarDirection` enum defines the conditional format
+/// directions for {@link ConditionalFormatDataBar}. This is used to set the data
+/// bar conditional format direction to "Right to left", "Left to right" or
+/// "Context" (the default) in conjunction with
+/// {@link ConditionalFormatDataBar#setDirection}.
+///
+/// # Parameters
+///
+/// - `direction`: A {@link ConditionalFormatDataBarDirection} enum value.
+///
+/// # Examples
+///
+/// Example of adding a data bar type conditional formatting to a worksheet
+/// without a border
+///
+/// ```ts
+/// // Write a standard Excel data bar.
+/// let conditionalFormat = new ConditionalFormatDataBar();
+///
+/// worksheet.addConditionalFormat(2, 1, 11, 1, conditionalFormat);
+///
+/// // Write a data bar without a border.
+/// conditionalFormat = new ConditionalFormatDataBar().setDirection("RightToLeft");
+///
+/// worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
+/// ```
+///
+/// Output file:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/conditional_format_databar_set_direction.png">
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ConditionalFormatDataBarDirection {
+    /// The bars go "Right to left" or "Left to right" depending on the context.
+    /// This is the default.
     Context,
+    /// The bars go "Left to right".
     LeftToRight,
+    /// The bars go "Right to left".
     RightToLeft,
 }
 impl From<ConditionalFormatDataBarDirection>

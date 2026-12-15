@@ -4,6 +4,33 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
+/// The `ShapeSolidFill` class represents a the solid fill for a shape element.
+///
+/// The {@link ShapeSolidFill} class represents the formatting properties for the
+/// solid fill of a Shape element. In Excel a solid fill is a single color fill
+/// without a pattern or gradient.
+///
+/// `ShapeSolidFill` is a sub property of the {@link ShapeFormat} class and is used
+/// with the {@link ShapeFormat#setSolidFill} method.
+///
+/// It is used in conjunction with the {@link Shape} class.
+///
+/// # Examples
+///
+/// This example demonstrates adding a Textbox shape and setting some of the
+/// solid fill properties.
+///
+/// ```ts
+/// // Create a textbox shape with formatting.
+/// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeSolidFill().setColor("#8ED154").setTransparency(50));
+///
+/// // Insert a textbox in a cell.
+/// worksheet.insertShape(1, 1, textbox);
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/shape_solid_fill_set_transparency.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ShapeSolidFill {
@@ -38,10 +65,34 @@ impl ShapeSolidFill {
     pub fn deep_clone(&self) -> WasmResult<ShapeSolidFill> {
         Ok(ShapeSolidFill::from_inner(self.lock()?.clone()))
     }
+    /// Create a new `ShapeSolidFill` object to represent a Shape solid fill.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ShapeSolidFill> {
         Ok(ShapeSolidFill::from_inner(xlsx::ShapeSolidFill::new()))
     }
+    /// Set the color of a solid fill.
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The color property defined by a {@link Color} enum value or
+    ///   a type that can convert `Into` a {@link Color}.
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding a Textbox shape and setting some of the
+    /// solid fill properties.
+    ///
+    /// ```ts
+    /// // Create a textbox shape with formatting.
+    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeSolidFill().setColor("#8ED154"));
+    ///
+    /// // Insert a textbox in a cell.
+    /// worksheet.insertShape(1, 1, textbox);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/shape_solid_fill_set_color.png">
     #[wasm_bindgen(js_name = "setColor")]
     pub fn set_color(
         &self,
@@ -52,6 +103,32 @@ impl ShapeSolidFill {
         *inner = inner.clone().set_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
+    /// Set the transparency of a solid fill.
+    ///
+    /// Set the transparency of a solid fill color for a Shape element. You must
+    /// also specify a line color in order for the transparency to be applied.
+    ///
+    /// # Parameters
+    ///
+    /// - `transparency`: The color transparency in the range 0 <= transparency
+    ///   <= 100. The default value is 0.
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding a Textbox shape and setting some of the
+    /// solid fill properties.
+    ///
+    /// ```ts
+    /// // Create a textbox shape with formatting.
+    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeSolidFill().setColor("#8ED154").setTransparency(50));
+    ///
+    /// // Insert a textbox in a cell.
+    /// worksheet.insertShape(1, 1, textbox);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/shape_solid_fill_set_transparency.png">
     #[wasm_bindgen(js_name = "setTransparency")]
     pub fn set_transparency(&self, transparency: u8) -> WasmResult<ShapeSolidFill> {
         let mut inner = self.lock()?;

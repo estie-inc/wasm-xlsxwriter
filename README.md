@@ -14,7 +14,7 @@ npm install wasm-xlsxwriter
 
 ### Usage Web
 
-Here’s an example of how to use `wasm-xlsxwriter` to create an Excel file (see [`examples/vite`](examples/vite/) and [`examples/nextjs`](examples/nextjs/) for full working examples):
+Here’s an example of how to use `wasm-xlsxwriter` to create an Excel file (see [`examples/vite`](https://github.com/estie-inc/wasm-xlsxwriter/tree/main/examples/vite/) and [`examples/nextjs`](https://github.com/estie-inc/wasm-xlsxwriter/tree/main/examples/nextjs/) for full working examples):
 
 ```typescript
 import xlsxInit, {
@@ -82,7 +82,7 @@ const buf = workbook.saveToBufferSync();
 
 ### Usage Node.js
 
-See [`examples/nodejs`](examples/nodejs/) for a full working example.
+See [`examples/nodejs`](https://github.com/estie-inc/wasm-xlsxwriter/tree/main/examples/nodejs/) for a full working example.
 
 ```ts
 import {
@@ -140,11 +140,11 @@ function writeExcel(header: string[], rows: (string | number)[][]): Buffer {
 
 ## Examples
 
-Working examples for different environments are available in the [`examples/`](examples/) directory:
+Working examples for different environments are available in the [`examples/`](https://github.com/estie-inc/wasm-xlsxwriter/tree/main/examples/) directory:
 
-- **[Vite](examples/vite/)** — Browser usage with Vite 8 (rolldown)
-- **[Next.js](examples/nextjs/)** — Browser usage with Next.js (App Router)
-- **[Node.js](examples/nodejs/)** — Server-side usage
+- **[Vite](https://github.com/estie-inc/wasm-xlsxwriter/tree/main/examples/vite/)** — Browser usage with Vite 8 (rolldown)
+- **[Next.js](https://github.com/estie-inc/wasm-xlsxwriter/tree/main/examples/nextjs/)** — Browser usage with Next.js (App Router)
+- **[Node.js](https://github.com/estie-inc/wasm-xlsxwriter/tree/main/examples/nodejs/)** — Server-side usage
 
 ## Browser Support
 

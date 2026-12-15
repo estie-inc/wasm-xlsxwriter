@@ -5,6 +5,61 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{ChartEmptyCells, SparklineType};
+/// The `Sparkline` class is used to create an object to represent a sparkline
+/// that can be inserted into a worksheet.
+///
+/// Sparklines are a feature of Excel 2010+ which allows you to add small charts
+/// to worksheet cells. These are useful for showing data trends in a compact
+/// visual format.
+///
+/// <img src="https://rustxlsxwriter.github.io/images/sparklines1.png">
+///
+/// The following example was used to generate the above file.
+///
+/// ```ts
+/// import { Sparkline, Workbook } from "wasm-xlsxwriter";
+///
+/// // Create a new Excel file object.
+/// const workbook = new Workbook();
+///
+/// // Add a worksheet to the workbook.
+/// const worksheet = workbook.addWorksheet();
+///
+/// // Some sample data to plot.
+/// const data = [[-2, 2, 3, -1, 0], [30, 20, 33, 20, 15], [1, -1, -1, 1, -1]];
+///
+/// worksheet.writeRowMatrix(0, 0, data);
+///
+/// // Add a line sparkline (the default) with markers.
+/// const sparkline1 = new Sparkline().setRange(["Sheet1", 0, 0, 0, 4]).showMarkers(true);
+///
+/// worksheet.addSparkline(0, 5, sparkline1);
+///
+/// // Add a column sparkline with non-default style.
+/// const sparkline2 = new Sparkline().setRange(["Sheet1", 1, 0, 1, 4]).setType("Column").setStyle(12);
+///
+/// worksheet.addSparkline(1, 5, sparkline2);
+///
+/// // Add a win/loss sparkline with negative values highlighted.
+/// const sparkline3 = new Sparkline().setRange(["Sheet1", 2, 0, 2, 4]).setType("WinLose").showNegativePoints(true);
+///
+/// worksheet.addSparkline(2, 5, sparkline3);
+///
+/// // Save the file to disk.
+/// workbook.saveToBufferSync();
+/// ```
+///
+/// In Excel sparklines can be added as a single entity in a cell that refers to
+/// a 1D data range or as a "group" sparkline that is applied across a 1D range
+/// and refers to data in a 2D range. A grouped sparkline uses one sparkline for
+/// the specified range and any changes to it are applied to the entire
+/// sparkline group.
+///
+/// The {@link Worksheet#addSparkline} method
+/// shown allows you to add a sparkline to a single cell that displays data from
+/// a 1D range of cells whereas the
+/// {@link Worksheet#addSparklineGroup}
+/// method applies the group sparkline to a range.
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct Sparkline {
@@ -39,10 +94,32 @@ impl Sparkline {
     pub fn deep_clone(&self) -> WasmResult<Sparkline> {
         Ok(Sparkline::from_inner(self.lock()?.clone()))
     }
+    /// Create a new Sparkline object.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<Sparkline> {
         Ok(Sparkline::from_inner(xlsx::Sparkline::new()))
     }
+    /// Set the range of the sparkline data.
+    ///
+    /// This method is used to set the location of the data from which the
+    /// sparkline will be plotted. This constitutes the Y values of the
+    /// sparkline.
+    ///
+    /// By default the X values of the sparkline are taken as evenly spaced
+    /// increments. However, it is also possible to specify date values for the
+    /// X axis using the
+    /// {@link Sparkline#setDateRange} method.
+    ///
+    /// The range can either be a 1D range when used with
+    /// {@link Worksheet#addSparkline} or a
+    /// 2D range with used with
+    /// {@link Worksheet#addSparklineGroup}.
+    ///
+    /// # Parameters
+    ///
+    /// - `range`: A 1D or 2D range that contains the data that will be plotted
+    ///   in the sparkline. This can specified in different ways, see
+    ///   `IntoChartRange` for details.
     #[wasm_bindgen(js_name = "setRange")]
     pub fn set_range(
         &self,
@@ -53,6 +130,26 @@ impl Sparkline {
         *inner = inner.clone().set_range(&crate::wrapper::chart_range_of_js(&range)?);
         Ok(self.clone())
     }
+    /// Set the type of sparkline.
+    ///
+    /// The type of the sparkline can be one of the following:
+    ///
+    /// - `"Line"`: A line style sparkline. This is the default.
+    ///
+    ///   <img src="https://rustxlsxwriter.github.io/images/sparkline_type_line.png">
+    ///
+    /// - `"Column"`: A histogram style sparkline.
+    ///
+    ///   <img src="https://rustxlsxwriter.github.io/images/sparkline_type_column.png">
+    ///
+    /// - `"WinLose"`: A positive/negative style sparkline. It
+    ///   looks similar to a histogram but all the bars are the same height,
+    ///
+    ///   <img src="https://rustxlsxwriter.github.io/images/sparkline_type_winlose.png">
+    ///
+    /// # Parameters
+    ///
+    /// - `sparkline_type`: A {@link SparklineType} value.
     #[wasm_bindgen(js_name = "setType")]
     pub fn set_type(
         &self,
@@ -64,54 +161,121 @@ impl Sparkline {
             .set_type(xlsx::SparklineType::from(sparkline_type.to_rust()?));
         Ok(self.clone())
     }
+    /// Display the highest point(s) in a sparkline with a marker.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/sparkline_high_point.png">
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "showHighPoint")]
     pub fn show_high_point(&self, enable: bool) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
         *inner = inner.clone().show_high_point(enable);
         Ok(self.clone())
     }
+    /// Display the lowest point(s) in a sparkline with a marker.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/sparkline_low_point.png">
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "showLowPoint")]
     pub fn show_low_point(&self, enable: bool) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
         *inner = inner.clone().show_low_point(enable);
         Ok(self.clone())
     }
+    /// Display the first point in a sparkline with a marker.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/sparkline_first_point.png">
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "showFirstPoint")]
     pub fn show_first_point(&self, enable: bool) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
         *inner = inner.clone().show_first_point(enable);
         Ok(self.clone())
     }
+    /// Display the last point in a sparkline with a marker.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/sparkline_last_point.png">
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "showLastPoint")]
     pub fn show_last_point(&self, enable: bool) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
         *inner = inner.clone().show_last_point(enable);
         Ok(self.clone())
     }
+    /// Display the negative points in a sparkline with markers.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/sparkline_negative_points.png">
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "showNegativePoints")]
     pub fn show_negative_points(&self, enable: bool) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
         *inner = inner.clone().show_negative_points(enable);
         Ok(self.clone())
     }
+    /// Display markers for all points in the sparkline.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/sparkline_markers.png">
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "showMarkers")]
     pub fn show_markers(&self, enable: bool) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
         *inner = inner.clone().show_markers(enable);
         Ok(self.clone())
     }
+    /// Display the horizontal axis for a sparkline.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/sparkline_axis.png">
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "showAxis")]
     pub fn show_axis(&self, enable: bool) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
         *inner = inner.clone().show_axis(enable);
         Ok(self.clone())
     }
+    /// Display data from hidden rows or columns in a sparkline.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "showHiddenData")]
     pub fn show_hidden_data(&self, enable: bool) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
         *inner = inner.clone().show_hidden_data(enable);
         Ok(self.clone())
     }
+    /// Set the option for displaying empty cells in a sparkline.
+    ///
+    /// The options are:
+    ///
+    /// - `"Gaps"`: Show empty cells in the chart as gaps. The
+    ///   default.
+    /// - `"Zero"`: Show empty cells in the chart as zeroes.
+    /// - `"Connected"`: Show empty cells in the chart
+    ///   connected by a line to the previous point.
+    ///
+    /// # Parameters
+    ///
+    /// `option` - A {@link ChartEmptyCells} enum value.
     #[wasm_bindgen(js_name = "showEmptyCellsAs")]
     pub fn show_empty_cells_as(
         &self,
@@ -123,12 +287,42 @@ impl Sparkline {
             .show_empty_cells_as(xlsx::ChartEmptyCells::from(option.to_rust()?));
         Ok(self.clone())
     }
+    /// Display the sparkline in right to left, reversed order.
+    ///
+    /// Change the default direction of the sparkline so that it is plotted from
+    /// right to left instead of the default left to right.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "setRightToLeft")]
     pub fn set_right_to_left(&self, enable: bool) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_right_to_left(enable);
         Ok(self.clone())
     }
+    /// Set the color of a sparkline.
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The color property defined by a {@link Color} enum value or a
+    ///   type that can convert `Into` a {@link Color} such as a html string.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates adding a sparkline to a worksheet.
+    ///
+    /// ```ts
+    /// // Create a default line sparkline and set its color.
+    /// const sparkline = new Sparkline().setRange(["Sheet1", 0, 0, 0, 4]).setSparklineColor("#CF6348");
+    ///
+    /// // Add it to the worksheet.
+    /// worksheet.addSparkline(0, 5, sparkline);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/sparkline_set_sparkline_color.png">
     #[wasm_bindgen(js_name = "setSparklineColor")]
     pub fn set_sparkline_color(
         &self,
@@ -139,6 +333,12 @@ impl Sparkline {
         *inner = inner.clone().set_sparkline_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
+    /// Turn on and set the color the sparkline highest point marker.
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The color property defined by a {@link Color} enum value or a
+    ///   type that can convert `Into` a {@link Color} such as a html string.
     #[wasm_bindgen(js_name = "setHighPointColor")]
     pub fn set_high_point_color(
         &self,
@@ -151,6 +351,12 @@ impl Sparkline {
             .set_high_point_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
+    /// Turn on and set the color the sparkline lowest point marker.
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The color property defined by a {@link Color} enum value or a
+    ///   type that can convert `Into` a {@link Color} such as a html string.
     #[wasm_bindgen(js_name = "setLowPointColor")]
     pub fn set_low_point_color(
         &self,
@@ -161,6 +367,12 @@ impl Sparkline {
         *inner = inner.clone().set_low_point_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
+    /// Turn on and set the color the sparkline first point marker.
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The color property defined by a {@link Color} enum value or a
+    ///   type that can convert `Into` a {@link Color} such as a html string.
     #[wasm_bindgen(js_name = "setFirstPointColor")]
     pub fn set_first_point_color(
         &self,
@@ -173,6 +385,12 @@ impl Sparkline {
             .set_first_point_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
+    /// Turn on and set the color the sparkline last point marker.
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The color property defined by a {@link Color} enum value or a
+    ///   type that can convert `Into` a {@link Color} such as a html string.
     #[wasm_bindgen(js_name = "setLastPointColor")]
     pub fn set_last_point_color(
         &self,
@@ -185,6 +403,12 @@ impl Sparkline {
             .set_last_point_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
+    /// Turn on and set the color the sparkline negative point markers.
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The color property defined by a {@link Color} enum value or a
+    ///   type that can convert `Into` a {@link Color} such as a html string.
     #[wasm_bindgen(js_name = "setNegativePointsColor")]
     pub fn set_negative_points_color(
         &self,
@@ -197,6 +421,12 @@ impl Sparkline {
             .set_negative_points_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
+    /// Turn on and set the color the sparkline point markers.
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The color property defined by a {@link Color} enum value or a
+    ///   type that can convert `Into` a {@link Color} such as a html string.
     #[wasm_bindgen(js_name = "setMarkersColor")]
     pub fn set_markers_color(
         &self,
@@ -207,36 +437,85 @@ impl Sparkline {
         *inner = inner.clone().set_markers_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
+    /// Set the weight/width of the sparkline line.
+    ///
+    /// # Parameters
+    ///
+    /// - `weight`: The weight/width of the sparkline line. The width can be an
+    ///   number type that convert `Into` `number`. The default is 0.75.
     #[wasm_bindgen(js_name = "setLineWeight")]
     pub fn set_line_weight(&self, weight: f64) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_line_weight(weight);
         Ok(self.clone())
     }
+    /// Set the maximum vertical value for a sparkline.
+    ///
+    /// Set the maximum bound to be displayed for the vertical axis of a
+    /// sparkline.
+    ///
+    /// # Parameters
+    ///
+    /// `max` - The maximum bound for the axes.
     #[wasm_bindgen(js_name = "setCustomMax")]
     pub fn set_custom_max(&self, max: f64) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_custom_max(max);
         Ok(self.clone())
     }
+    /// Set the minimum vertical value for a sparkline.
+    ///
+    /// Set the minimum bound to be displayed for the vertical axis of a
+    /// sparkline.
+    ///
+    /// # Parameters
+    ///
+    /// `min` - The minimum bound for the axes.
     #[wasm_bindgen(js_name = "setCustomMin")]
     pub fn set_custom_min(&self, min: f64) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_custom_min(min);
         Ok(self.clone())
     }
+    /// Set the maximum vertical value for a group of sparklines.
+    ///
+    /// Set the maximum vertical value for a group of sparklines based on the
+    /// maximum value of the group.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "setGroupMax")]
     pub fn set_group_max(&self, enable: bool) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_group_max(enable);
         Ok(self.clone())
     }
+    /// Set the minimum vertical value for a group of sparklines.
+    ///
+    /// Set the minimum vertical value for a group of sparklines based on the
+    /// minimum value of the group.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "setGroupMin")]
     pub fn set_group_min(&self, enable: bool) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_group_min(enable);
         Ok(self.clone())
     }
+    /// Set the an optional date axis for the sparkline data.
+    ///
+    /// In general Excel graphs sparklines at equally spaced X intervals.
+    /// However, it is also possible to specify an optional range of dates that
+    /// can be used as the X values `setDateRange()`.
+    ///
+    /// # Parameters
+    ///
+    /// - `range`: A 1D range that contains the dates used to plot the
+    ///   sparkline. This can be specified in different ways; see
+    ///   `IntoChartRange` for details.
     #[wasm_bindgen(js_name = "setDateRange")]
     pub fn set_date_range(
         &self,
@@ -249,12 +528,35 @@ impl Sparkline {
             .set_date_range(&crate::wrapper::chart_range_of_js(&range)?);
         Ok(self.clone())
     }
+    /// Change the data range order for 2D data ranges in grouped sparklines.
+    ///
+    /// When creating grouped sparklines via the
+    /// {@link Worksheet#addSparklineGroup}
+    /// method, the data range that the sparkline is applied to is in row-major
+    /// order, i.e., row by row. If required, you can change this to column-major
+    /// order using this method.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "setColumnOrder")]
     pub fn set_column_order(&self, enable: bool) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_column_order(enable);
         Ok(self.clone())
     }
+    /// Set the sparkline style type.
+    ///
+    /// The `setStyle()` method is used to set the style of the sparkline to
+    /// one of 36 built-in styles. The default style is 1. The image below shows
+    /// the 36 default styles. The index is counted from the top left and then
+    /// in column-row order.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/sparkline_styles.png">
+    ///
+    /// # Parameters
+    ///
+    /// - `style`: An integer value in the range 1-36.
     #[wasm_bindgen(js_name = "setStyle")]
     pub fn set_style(&self, style: u8) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;

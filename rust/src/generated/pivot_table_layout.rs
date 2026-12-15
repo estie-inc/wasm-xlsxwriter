@@ -3,10 +3,23 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `PivotTableLayout` enum defines the report layout of a pivot table.
+///
+/// These are the layouts in the Excel "Report Layout" menu. They are used by the
+/// {@link PivotTable#setLayout} method to define how the pivot table is
+/// displayed.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum PivotTableLayout {
+    /// Show the pivot table in compact form, with the row fields in one
+    /// column. This is the default.
     Compact,
+    /// Show the pivot table in outline form, with each row field in its own
+    /// column and the items of the next field below the item in the current
+    /// field.
     Outline,
+    /// Show the pivot table in tabular form, with each row field in its own
+    /// column and the items of the next field starting on the same row as the
+    /// item in the current field.
     Tabular,
 }
 impl From<PivotTableLayout> for xlsx::PivotTableLayout {

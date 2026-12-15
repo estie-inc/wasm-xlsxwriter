@@ -4,6 +4,14 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
+/// The `ChartRange` class represents a chart range.
+///
+/// A object to represent a chart range like `"Sheet1!$A$1:$A$4"`. The object is
+/// public to allow for the `IntoChartRange` trait and for a limited set of
+/// edge cases, but it isn't generally required to be manipulated by the end
+/// user.
+///
+/// It is used in conjunction with the {@link Chart} class.
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartRange {
@@ -38,6 +46,24 @@ impl ChartRange {
     pub fn deep_clone(&self) -> WasmResult<ChartRange> {
         Ok(ChartRange::from_inner(self.lock()?.clone()))
     }
+    /// Create a new `ChartRange` from a worksheet 5 tuple.
+    ///
+    /// # Parameters
+    ///
+    /// - `sheet_name`: The worksheet name that the range refers to.
+    /// - `first_row`: The first row of the range. (All zero indexed.)
+    /// - `first_col`: The first row of the range.
+    /// - `last_row`: The last row of the range.
+    /// - `last_col`: The last row of the range.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates creating a new chart range.
+    ///
+    /// ```ts
+    /// // Same as "Sheet1!$A$1:$A$5".
+    /// const range = ChartRange.newFromRange("Sheet1", 0, 0, 4, 0);
+    /// ```
     #[wasm_bindgen(js_name = "newFromRange")]
     pub fn new_from_range(
         sheet_name: &str,
@@ -58,6 +84,19 @@ impl ChartRange {
             ),
         )
     }
+    /// Create a new `ChartRange` from an Excel range formula.
+    ///
+    /// # Parameters
+    ///
+    /// - `range_string`: A range string ref like `"Sheet1!$A$1:$A$5"`.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates creating a new chart range.
+    ///
+    /// ```ts
+    /// const range = ChartRange.newFromString("Sheet1!$A$1:$A$5");
+    /// ```
     #[wasm_bindgen(js_name = "newFromString")]
     pub fn new_from_string(range_string: &str) -> WasmResult<ChartRange> {
         Ok(ChartRange::from_inner(xlsx::ChartRange::new_from_string(range_string)))

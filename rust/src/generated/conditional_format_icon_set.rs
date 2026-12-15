@@ -5,6 +5,94 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{ConditionalFormatCustomIcon, ConditionalFormatIconType};
+/// The `ConditionalFormatIconSet` class represents an Icon Set style
+/// conditional format.
+///
+/// `ConditionalFormatIconSet` is used to represent an Icon Set style
+/// conditional format in Excel. An Icon Set conditional format highlights items
+/// with groups of 3-5 symbols such as traffic lights, arrows, or flags.
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/conditional_format_icon_intro.png">
+///
+/// For more information see [Working with Conditional
+/// Formats](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/conditional_format/index.html).
+///
+/// # Examples
+///
+/// Example of adding icon-style conditional formatting to a worksheet.
+///
+/// ```ts
+/// // Three Traffic lights - Green is highest.
+/// let conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights");
+///
+/// worksheet.addConditionalFormat(1, 1, 1, 3, conditionalFormat);
+///
+/// // Reversed - Red is highest.
+/// conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights").reverseIcons(true);
+///
+/// worksheet.addConditionalFormat(2, 1, 2, 3, conditionalFormat);
+///
+/// // Icons only - The number data is hidden.
+/// conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights").showIconsOnly(true);
+///
+/// worksheet.addConditionalFormat(3, 1, 3, 3, conditionalFormat);
+///
+/// // Three arrows.
+/// conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeArrows");
+///
+/// worksheet.addConditionalFormat(5, 1, 5, 3, conditionalFormat);
+///
+/// // Three symbols.
+/// conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeSymbolsCircled");
+///
+/// worksheet.addConditionalFormat(6, 1, 6, 3, conditionalFormat);
+///
+/// // Three stars.
+/// conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeStars");
+///
+/// worksheet.addConditionalFormat(7, 1, 7, 3, conditionalFormat);
+///
+/// // Four Arrows.
+/// conditionalFormat = new ConditionalFormatIconSet().setIconType("FourArrows");
+///
+/// worksheet.addConditionalFormat(8, 1, 8, 4, conditionalFormat);
+///
+/// // Four circles - Red (highest) to Black (lowest).
+/// conditionalFormat = new ConditionalFormatIconSet().setIconType("FourRedToBlack");
+///
+/// worksheet.addConditionalFormat(9, 1, 9, 4, conditionalFormat);
+///
+/// // Four rating histograms.
+/// conditionalFormat = new ConditionalFormatIconSet().setIconType("FourHistograms");
+///
+/// worksheet.addConditionalFormat(10, 1, 10, 4, conditionalFormat);
+///
+/// // Four Arrows.
+/// conditionalFormat = new ConditionalFormatIconSet().setIconType("FiveArrows");
+///
+/// worksheet.addConditionalFormat(11, 1, 11, 5, conditionalFormat);
+///
+/// // Four rating histograms.
+/// conditionalFormat = new ConditionalFormatIconSet().setIconType("FiveHistograms");
+///
+/// worksheet.addConditionalFormat(12, 1, 12, 5, conditionalFormat);
+///
+/// // Four rating quadrants.
+/// conditionalFormat = new ConditionalFormatIconSet().setIconType("FiveQuadrants");
+///
+/// worksheet.addConditionalFormat(13, 1, 13, 5, conditionalFormat);
+/// ```
+///
+/// This creates conditional format rules like this:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/conditional_format_icon_rules.png">
+///
+/// And the following output file:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/conditional_format_icon.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ConditionalFormatIconSet {
@@ -43,10 +131,16 @@ impl ConditionalFormatIconSet {
     pub fn deep_clone(&self) -> WasmResult<ConditionalFormatIconSet> {
         Ok(ConditionalFormatIconSet::from_inner(self.lock()?.clone()))
     }
+    /// Create a new Icon Set conditional format object.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ConditionalFormatIconSet> {
         Ok(ConditionalFormatIconSet::from_inner(xlsx::ConditionalFormatIconSet::new()))
     }
+    /// Set the icon types such as traffic lights or histograms.
+    ///
+    /// # Parameters
+    ///
+    /// - `icon_type`: A {@link ConditionalFormatIconType} enum value.
     #[wasm_bindgen(js_name = "setIconType")]
     pub fn set_icon_type(
         &self,
@@ -58,18 +152,121 @@ impl ConditionalFormatIconSet {
             .set_icon_type(xlsx::ConditionalFormatIconType::from(icon_type.to_rust()?));
         Ok(self.clone())
     }
+    /// Reverse the order of icons from lowest to highest.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding icon style conditional formatting to a worksheet. In the
+    /// second example the order of the icons is reversed.
+    ///
+    /// ```ts
+    /// // Three Traffic lights - Green is highest.
+    /// let conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights");
+    ///
+    /// worksheet.addConditionalFormat(1, 1, 1, 3, conditionalFormat);
+    ///
+    /// // Reversed - Red is highest.
+    /// conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights").reverseIcons(true);
+    ///
+    /// worksheet.addConditionalFormat(2, 1, 2, 3, conditionalFormat);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/conditional_format_icon_reverse_icons.png">
     #[wasm_bindgen(js_name = "reverseIcons")]
     pub fn reverse_icons(&self, enable: bool) -> WasmResult<ConditionalFormatIconSet> {
         let mut inner = self.lock()?;
         *inner = inner.clone().reverse_icons(enable);
         Ok(self.clone())
     }
+    /// Show only the icons and not the data in the cells.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding icon style conditional formatting to a worksheet. In the
+    /// second example the icons are shown without the cell data.
+    ///
+    /// ```ts
+    /// // Three Traffic lights - Green is highest.
+    /// let conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights");
+    ///
+    /// worksheet.addConditionalFormat(1, 1, 1, 3, conditionalFormat);
+    ///
+    /// // Icons only - The number data is hidden.
+    /// conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights").showIconsOnly(true);
+    ///
+    /// worksheet.addConditionalFormat(2, 1, 2, 3, conditionalFormat);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/conditional_format_icon_show_icons_only.png">
     #[wasm_bindgen(js_name = "showIconsOnly")]
     pub fn show_icons_only(&self, enable: bool) -> WasmResult<ConditionalFormatIconSet> {
         let mut inner = self.lock()?;
         *inner = inner.clone().show_icons_only(enable);
         Ok(self.clone())
     }
+    /// Set user defined rules for the icon set.
+    ///
+    /// Set custom rules for the icon ranges in an Icon Set conditional format.
+    ///
+    /// Excel sets default rules for Icon Set conditional formats depending on
+    /// whether they have 3, 4, or 5 icons. The equivalent rules in `wasm-xlsxwriter` are:
+    ///
+    /// ```ts
+    /// // Default rules for three symbol icon sets.
+    /// const icons3 = [new ConditionalFormatCustomIcon().setRule("Percent", 0), new ConditionalFormatCustomIcon().setRule("Percent", 33), new ConditionalFormatCustomIcon().setRule("Percent", 67)];
+    ///
+    /// // Default rules for four symbol icon sets.
+    /// const icons4 = [new ConditionalFormatCustomIcon().setRule("Percent", 0), new ConditionalFormatCustomIcon().setRule("Percent", 25), new ConditionalFormatCustomIcon().setRule("Percent", 50), new ConditionalFormatCustomIcon().setRule("Percent", 75)];
+    ///
+    /// // Default rules for five symbol icon sets.
+    /// const icons5 = [new ConditionalFormatCustomIcon().setRule("Percent", 0), new ConditionalFormatCustomIcon().setRule("Percent", 20), new ConditionalFormatCustomIcon().setRule("Percent", 40), new ConditionalFormatCustomIcon().setRule("Percent", 60), new ConditionalFormatCustomIcon().setRule("Percent", 80)];
+    /// ```
+    ///
+    /// # Parameters
+    ///
+    /// `icons`: A slice of {@link ConditionalFormatCustomIcon} objects.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding icon-style conditional formatting to a worksheet. In the
+    /// second example, the default rules are changed.
+    ///
+    /// ```ts
+    /// // Three Traffic lights with default rules.
+    /// let conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights");
+    ///
+    /// worksheet.addConditionalFormat(1, 1, 1, 3, conditionalFormat);
+    ///
+    /// // Create some user defined rules. The number of rules (3-5) must match the
+    /// // number of symbols in the icon type and the first rule should always be
+    /// // "0%" (this is the default in Excel).
+    /// const icons = [new ConditionalFormatCustomIcon().setRule("Percent", 0), new ConditionalFormatCustomIcon().setRule("Percentile", 50), new ConditionalFormatCustomIcon().setRule("Percentile", 90)];
+    ///
+    /// // Three Traffic lights with user defined rules.
+    /// conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights").setIcons(icons);
+    ///
+    /// worksheet.addConditionalFormat(2, 1, 2, 3, conditionalFormat);
+    /// ```
+    ///
+    /// The default rules in the output file look like this:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/conditional_format_icon_set_icons1.png">
+    ///
+    /// The user-defined rules in the output file look like this:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/conditional_format_icon_set_icons2.png">
     #[wasm_bindgen(js_name = "setIcons")]
     pub fn set_icons(
         &self,
@@ -87,12 +284,47 @@ impl ConditionalFormatIconSet {
             );
         Ok(self.clone())
     }
+    /// Set an additional multi-cell range for the conditional format.
+    ///
+    /// The `setMultiRange()` method is used to extend a conditional
+    /// format over non-contiguous ranges like `"B3:D6 I3:K6 B9:D12
+    /// I9:K12"`.
+    ///
+    /// See [Selecting a non-contiguous
+    /// range](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/conditional_format/index.html#selecting-a-non-contiguous-range)
+    /// for more information.
+    ///
+    /// # Parameters
+    ///
+    /// - `range`: A string like type representing an Excel range.
+    ///
+    ///   Note, you can use an Excel range like `"$B$3:$D$6,$I$3:$K$6"` or
+    ///   omit the `$` anchors and replace the commas with spaces to have a
+    ///   clearer range like `"B3:D6 I3:K6"`. The documentation and examples
+    ///   use the latter format for clarity but it you are copying and
+    ///   pasting from Excel you can use the first format.
+    ///
+    ///   Note, if the range is invalid then Excel will omit it silently.
     #[wasm_bindgen(js_name = "setMultiRange")]
     pub fn set_multi_range(&self, range: &str) -> WasmResult<ConditionalFormatIconSet> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_multi_range(range);
         Ok(self.clone())
     }
+    /// Set the "Stop if True" option for the conditional format rule.
+    ///
+    /// The `setStopIfTrue()` method can be used to set the “Stop if true”
+    /// feature of a conditional formatting rule when more than one rule is
+    /// applied to a cell or a range of cells. When this parameter is set then
+    /// subsequent rules are not evaluated if the current rule is true.
+    ///
+    /// Note, Excel doesn't support "Stop if True" for Data Bar, Color
+    /// Scale or Icon Set conditional formats so the option is ignored for
+    /// those types.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "setStopIfTrue")]
     pub fn set_stop_if_true(
         &self,

@@ -5,6 +5,46 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{Format, Formula};
+/// The `ConditionalFormatFormula` class represents a Formula style conditional
+/// format.
+///
+/// `ConditionalFormatFormula` is used to represent a Formula style conditional
+/// format in Excel. A Formula conditional format highlights formula values in a
+/// range based on a user supplied formula.
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/conditional_format_formula_intro.png">
+///
+/// For more information see [Working with Conditional
+/// Formats](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/conditional_format/index.html).
+///
+/// # Examples
+///
+/// Example of adding a Formula type conditional formatting to a worksheet.
+/// Cells with odd numbered values are in light red while even numbered values
+/// are in light green.
+///
+/// ```ts
+/// // Write a conditional format over a range.
+/// let conditionalFormat = new ConditionalFormatFormula().setRule("=ISODD(B3)").setFormat(format1);
+///
+/// worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
+///
+/// // Write another conditional format over the same range.
+/// conditionalFormat = new ConditionalFormatFormula().setRule("=ISEVEN(B3)").setFormat(format2);
+///
+/// worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
+/// ```
+///
+/// This creates conditional format rules like this:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/conditional_format_formula_rules.png">
+///
+/// And the following output file:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/conditional_format_formula.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ConditionalFormatFormula {
@@ -43,10 +83,53 @@ impl ConditionalFormatFormula {
     pub fn deep_clone(&self) -> WasmResult<ConditionalFormatFormula> {
         Ok(ConditionalFormatFormula::from_inner(self.lock()?.clone()))
     }
+    /// Create a new Formula conditional format object.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ConditionalFormatFormula> {
         Ok(ConditionalFormatFormula::from_inner(xlsx::ConditionalFormatFormula::new()))
     }
+    /// Set the rule of a Formula conditional format.
+    ///
+    /// Set the formula rule in a Formula style conditional format.
+    ///
+    /// There are some caveats to be aware of when creating the formula:
+    ///
+    /// - The formula must evaluate to a boolean, number, date, time or string.
+    /// - Some newer "dynamic range" style functions aren't supported by Excel
+    ///   in Formula conditional formats.
+    /// - The formula should be in English with US style punctuation. See
+    ///   {@link Formula} for details.
+    ///
+    /// If you encounter any issues you should verify that the formula works in
+    /// Excel before transferring it to `wasm-xlsxwriter`.
+    ///
+    /// # Parameters
+    ///
+    /// - `value`: A {@link Formula} value or type that converts "into" a `Formula`
+    ///   such as a `string` or `&Formula`.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a Formula type conditional formatting to a worksheet.
+    /// Cells with odd numbered values are in light red while even numbered
+    /// values are in light green.
+    ///
+    /// ```ts
+    /// // Write a conditional format over a range.
+    /// let conditionalFormat = new ConditionalFormatFormula().setRule("=ISODD(B3)").setFormat(format1);
+    ///
+    /// worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
+    ///
+    /// // Write another conditional format over the same range.
+    /// conditionalFormat = new ConditionalFormatFormula().setRule("=ISEVEN(B3)").setFormat(format2);
+    ///
+    /// worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/conditional_format_formula.png">
     #[wasm_bindgen(js_name = "setRule")]
     pub fn set_rule(
         &self,
@@ -63,6 +146,19 @@ impl ConditionalFormatFormula {
             );
         Ok(self.clone())
     }
+    /// Set the {@link Format} of the conditional format rule.
+    ///
+    /// Set the {@link Format} that will be applied to the cell range if the conditional
+    /// format rule applies. Not all cell format properties can be set in a
+    /// conditional format. See [Excel's limitations on conditional format
+    /// properties](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/conditional_format/index.html#excels-limitations-on-conditional-format-properties) for
+    /// more information.
+    ///
+    /// See the examples above.
+    ///
+    /// # Parameters
+    ///
+    /// - `format`: The {@link Format} property for the conditional format.
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,
@@ -79,12 +175,47 @@ impl ConditionalFormatFormula {
             );
         Ok(self.clone())
     }
+    /// Set an additional multi-cell range for the conditional format.
+    ///
+    /// The `setMultiRange()` method is used to extend a conditional
+    /// format over non-contiguous ranges like `"B3:D6 I3:K6 B9:D12
+    /// I9:K12"`.
+    ///
+    /// See [Selecting a non-contiguous
+    /// range](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/conditional_format/index.html#selecting-a-non-contiguous-range)
+    /// for more information.
+    ///
+    /// # Parameters
+    ///
+    /// - `range`: A string like type representing an Excel range.
+    ///
+    ///   Note, you can use an Excel range like `"$B$3:$D$6,$I$3:$K$6"` or
+    ///   omit the `$` anchors and replace the commas with spaces to have a
+    ///   clearer range like `"B3:D6 I3:K6"`. The documentation and examples
+    ///   use the latter format for clarity but it you are copying and
+    ///   pasting from Excel you can use the first format.
+    ///
+    ///   Note, if the range is invalid then Excel will omit it silently.
     #[wasm_bindgen(js_name = "setMultiRange")]
     pub fn set_multi_range(&self, range: &str) -> WasmResult<ConditionalFormatFormula> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_multi_range(range);
         Ok(self.clone())
     }
+    /// Set the "Stop if True" option for the conditional format rule.
+    ///
+    /// The `setStopIfTrue()` method can be used to set the “Stop if true”
+    /// feature of a conditional formatting rule when more than one rule is
+    /// applied to a cell or a range of cells. When this parameter is set then
+    /// subsequent rules are not evaluated if the current rule is true.
+    ///
+    /// Note, Excel doesn't support "Stop if True" for Data Bar, Color
+    /// Scale or Icon Set conditional formats so the option is ignored for
+    /// those types.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "setStopIfTrue")]
     pub fn set_stop_if_true(
         &self,

@@ -5,6 +5,61 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::ConditionalFormatType;
+/// The `ConditionalFormat3ColorScale` class represents a 3 Color Scale
+/// conditional format.
+///
+/// `ConditionalFormat3ColorScale` is used to represent a Cell style conditional
+/// format in Excel. A 3 Color Scale Cell conditional format shows a per cell
+/// color gradient from the minimum value to the maximum value.
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/conditional_format_3color_intro.png">
+///
+/// For more information see [Working with Conditional
+/// Formats](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/conditional_format/index.html).
+///
+/// # Examples
+///
+/// Example of adding 3 color scale type conditional formatting to a worksheet.
+/// Note, the colors in the first example (red to yellow to green) are the
+/// default colors and could be omitted.
+///
+/// ```ts
+/// // Write 3 color scale formats with standard Excel colors.
+/// let conditionalFormat = new ConditionalFormat3ColorScale().setMinimumColor("F8696B").setMidpointColor("FFEB84").setMaximumColor("63BE7B");
+///
+/// worksheet.addConditionalFormat(2, 1, 11, 1, conditionalFormat);
+///
+/// conditionalFormat = new ConditionalFormat3ColorScale().setMinimumColor("63BE7B").setMidpointColor("FFEB84").setMaximumColor("F8696B");
+///
+/// worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
+///
+/// conditionalFormat = new ConditionalFormat3ColorScale().setMinimumColor("F8696B").setMidpointColor("FCFCFF").setMaximumColor("63BE7B");
+///
+/// worksheet.addConditionalFormat(2, 5, 11, 5, conditionalFormat);
+///
+/// conditionalFormat = new ConditionalFormat3ColorScale().setMinimumColor("63BE7B").setMidpointColor("FCFCFF").setMaximumColor("F8696B");
+///
+/// worksheet.addConditionalFormat(2, 7, 11, 7, conditionalFormat);
+///
+/// conditionalFormat = new ConditionalFormat3ColorScale().setMinimumColor("F8696B").setMidpointColor("FCFCFF").setMaximumColor("5A8AC6");
+///
+/// worksheet.addConditionalFormat(2, 9, 11, 9, conditionalFormat);
+///
+/// conditionalFormat = new ConditionalFormat3ColorScale().setMinimumColor("5A8AC6").setMidpointColor("FCFCFF").setMaximumColor("F8696B");
+///
+/// worksheet.addConditionalFormat(2, 11, 11, 11, conditionalFormat);
+/// ```
+///
+/// This creates conditional format rules like this:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/conditional_format_3color_rules.png">
+///
+/// And the following output file:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/conditional_format_3color.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ConditionalFormat3ColorScale {
@@ -45,6 +100,7 @@ impl ConditionalFormat3ColorScale {
     pub fn deep_clone(&self) -> WasmResult<ConditionalFormat3ColorScale> {
         Ok(ConditionalFormat3ColorScale::from_inner(self.lock()?.clone()))
     }
+    /// Create a new Cell conditional format object.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ConditionalFormat3ColorScale> {
         Ok(
@@ -53,6 +109,42 @@ impl ConditionalFormat3ColorScale {
             ),
         )
     }
+    /// Set the type and value of the minimum in the 3 color scale.
+    ///
+    /// Set the minimum type (number, percent, formula or percentile) and value
+    /// for a 3 color scale type of conditional format. By default the minimum
+    /// is the lowest value in the conditional formatting range.
+    ///
+    /// # Parameters
+    ///
+    /// - `rule_type`: A {@link ConditionalFormatType} enum value.
+    /// - `value`: Any type that can convert into a {@link ConditionalFormatValue}
+    ///   such as numbers, dates, times and formula ranges. String values are
+    ///   ignored in this type of conditional format.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding 3 color scale type conditional formatting to a worksheet
+    /// with user defined minimum and maximum values.
+    ///
+    /// ```ts
+    /// // Write a 3 color scale formats with standard Excel colors. The conditional
+    /// // format is applied from the lowest to the highest value.
+    /// let conditionalFormat = new ConditionalFormat3ColorScale();
+    ///
+    /// worksheet.addConditionalFormat(2, 1, 11, 1, conditionalFormat);
+    ///
+    /// // Write a 3 color scale formats with standard Excel colors but a user
+    /// // defined range. Values <= 3 will be shown with the minimum color while
+    /// // values >= 7 will be shown with the maximum color.
+    /// conditionalFormat = new ConditionalFormat3ColorScale().setMinimum("Number", 3).setMaximum("Number", 7);
+    ///
+    /// worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/conditional_format_3color_set_minimum.png">
     #[wasm_bindgen(js_name = "setMinimum")]
     pub fn set_minimum(
         &self,
@@ -69,6 +161,18 @@ impl ConditionalFormat3ColorScale {
             );
         Ok(self.clone())
     }
+    /// Set the type and value of the midpoint in the 3 color scale.
+    ///
+    /// Set the midpoint type (number, percent, formula or percentile) and value
+    /// for a 3 color scale type of conditional format. By default the midpoint
+    /// is set as 50 percentile.
+    ///
+    /// # Parameters
+    ///
+    /// - `rule_type`: A {@link ConditionalFormatType} enum value.
+    /// - `value`: Any type that can convert into a {@link ConditionalFormatValue}
+    ///   such as numbers, dates, times and formula ranges. String values are
+    ///   ignored in this type of conditional format.
     #[wasm_bindgen(js_name = "setMidpoint")]
     pub fn set_midpoint(
         &self,
@@ -85,6 +189,18 @@ impl ConditionalFormat3ColorScale {
             );
         Ok(self.clone())
     }
+    /// Set the type and value of the maximum in the 3 color scale.
+    ///
+    /// Set the maximum type (number, percent, formula or percentile) and value
+    /// for a 3 color scale type of conditional format. By default the maximum
+    /// is the highest value in the conditional formatting range.
+    ///
+    /// # Parameters
+    ///
+    /// - `rule_type`: A {@link ConditionalFormatType} enum value.
+    /// - `value`: Any type that can convert into a {@link ConditionalFormatValue}
+    ///   such as numbers, dates, times and formula ranges. String values are
+    ///   ignored in this type of conditional format.
     #[wasm_bindgen(js_name = "setMaximum")]
     pub fn set_maximum(
         &self,
@@ -101,6 +217,37 @@ impl ConditionalFormat3ColorScale {
             );
         Ok(self.clone())
     }
+    /// Set the color of the minimum in the 3 color scale.
+    ///
+    /// Set the minimum color value for a 3 color scale type of conditional
+    /// format. By default the minimum color is `#FCFCFF` (white).
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The color property defined by a {@link Color} enum value or a
+    ///   type that can convert `Into` a {@link Color}.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding 3 color scale type conditional formatting to a worksheet
+    /// with user defined minimum, midpoint and maximum colors.
+    ///
+    /// ```ts
+    /// // Write a 3 color scale formats with standard Excel colors.
+    /// let conditionalFormat = new ConditionalFormat3ColorScale();
+    ///
+    /// worksheet.addConditionalFormat(2, 1, 11, 1, conditionalFormat);
+    ///
+    /// // Write a 3 color scale formats with user defined colors. This reverses the
+    /// // default colors.
+    /// conditionalFormat = new ConditionalFormat3ColorScale().setMinimumColor("63BE7B").setMidpointColor("FFEB84").setMaximumColor("F8696B");
+    ///
+    /// worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/conditional_format_3color_set_color.png">
     #[wasm_bindgen(js_name = "setMinimumColor")]
     pub fn set_minimum_color(
         &self,
@@ -111,6 +258,15 @@ impl ConditionalFormat3ColorScale {
         *inner = inner.clone().set_minimum_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
+    /// Set the color of the midpoint in the 3 color scale.
+    ///
+    /// Set the midpoint color value for a 3 color scale type of conditional
+    /// format. By default the midpoint color is `#FFEB84` (Yellow).
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The color property defined by a {@link Color} enum value or a
+    ///   type that can convert `Into` a {@link Color}.
     #[wasm_bindgen(js_name = "setMidpointColor")]
     pub fn set_midpoint_color(
         &self,
@@ -121,6 +277,15 @@ impl ConditionalFormat3ColorScale {
         *inner = inner.clone().set_midpoint_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
+    /// Set the color of the maximum in the 3 color scale.
+    ///
+    /// Set the maximum color value for a 3 color scale type of conditional
+    /// format. By default the maximum color is `#63BE7B` (green).
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The color property defined by a {@link Color} enum value or a
+    ///   type that can convert `Into` a {@link Color}.
     #[wasm_bindgen(js_name = "setMaximumColor")]
     pub fn set_maximum_color(
         &self,
@@ -131,6 +296,27 @@ impl ConditionalFormat3ColorScale {
         *inner = inner.clone().set_maximum_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
+    /// Set an additional multi-cell range for the conditional format.
+    ///
+    /// The `setMultiRange()` method is used to extend a conditional
+    /// format over non-contiguous ranges like `"B3:D6 I3:K6 B9:D12
+    /// I9:K12"`.
+    ///
+    /// See [Selecting a non-contiguous
+    /// range](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/conditional_format/index.html#selecting-a-non-contiguous-range)
+    /// for more information.
+    ///
+    /// # Parameters
+    ///
+    /// - `range`: A string like type representing an Excel range.
+    ///
+    ///   Note, you can use an Excel range like `"$B$3:$D$6,$I$3:$K$6"` or
+    ///   omit the `$` anchors and replace the commas with spaces to have a
+    ///   clearer range like `"B3:D6 I3:K6"`. The documentation and examples
+    ///   use the latter format for clarity but it you are copying and
+    ///   pasting from Excel you can use the first format.
+    ///
+    ///   Note, if the range is invalid then Excel will omit it silently.
     #[wasm_bindgen(js_name = "setMultiRange")]
     pub fn set_multi_range(
         &self,
@@ -140,6 +326,20 @@ impl ConditionalFormat3ColorScale {
         *inner = inner.clone().set_multi_range(range);
         Ok(self.clone())
     }
+    /// Set the "Stop if True" option for the conditional format rule.
+    ///
+    /// The `setStopIfTrue()` method can be used to set the “Stop if true”
+    /// feature of a conditional formatting rule when more than one rule is
+    /// applied to a cell or a range of cells. When this parameter is set then
+    /// subsequent rules are not evaluated if the current rule is true.
+    ///
+    /// Note, Excel doesn't support "Stop if True" for Data Bar, Color
+    /// Scale or Icon Set conditional formats so the option is ignored for
+    /// those types.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "setStopIfTrue")]
     pub fn set_stop_if_true(
         &self,

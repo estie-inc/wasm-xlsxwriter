@@ -3,10 +3,23 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `CalculationMode` enum defines the formula calculation modes for a
+/// workbook.
+///
+/// It is used with {@link Workbook#setCalculationMode}.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum CalculationMode {
+    /// Excel recalculates all formulas in the workbook when it is opened, and
+    /// whenever a formula or a value that it depends on changes. This is the
+    /// default.
     Automatic,
+    /// Excel only recalculates the formulas in the workbook when the user
+    /// requests it, generally by pressing F9. The formulas aren't recalculated
+    /// when the file is opened or saved.
     Manual,
+    /// Excel recalculates the formulas in the workbook automatically, except
+    /// for formulas in Data Tables (What-If analysis tables, not worksheet
+    /// tables).
     Partial,
 }
 impl From<CalculationMode> for xlsx::CalculationMode {

@@ -5,6 +5,56 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{Format, ObjectMovement};
+/// The `Note` class represents a worksheet note object.
+///
+/// A Note is a post-it style message that is revealed when the user hovers over
+/// a worksheet cell. The presence of a Note is indicated by a small red
+/// triangle in the upper right-hand corner of the cell.
+///
+/// <img src="https://rustxlsxwriter.github.io/images/app_notes.png">
+///
+/// The above file was created using the following code:
+///
+/// ```ts
+/// import { Note, Workbook } from "wasm-xlsxwriter";
+///
+/// // Create a new Excel file object.
+/// const workbook = new Workbook();
+///
+/// // Add a worksheet to the workbook.
+/// const worksheet = workbook.addWorksheet();
+///
+/// // Widen the first column for clarity.
+/// worksheet.setColumnWidth(0, 16);
+///
+/// // Write some data.
+/// const partyItems = ["Invitations", "Doors", "Flowers", "Champagne", "Menu", "Peter"];
+/// worksheet.writeColumn(0, 0, partyItems);
+///
+/// // Create a new worksheet Note.
+/// const note = new Note("I will get the flowers myself").setAuthor("Clarissa Dalloway");
+///
+/// // Add the note to a cell.
+/// worksheet.insertNote(2, 0, note);
+///
+/// // Save the file to disk.
+/// workbook.saveToBufferSync();
+/// ```
+///
+/// Notes are used in conjunction with the
+/// {@link Worksheet#insertNote} method.
+///
+/// In versions of Excel prior to Office 365, Notes were referred to as
+/// "Comments". The name "Comment" is now used for a newer style threaded comment,
+/// and "Note" is used for the older non-threaded version. See the Microsoft docs
+/// on [The difference between threaded comments and notes].
+///
+/// [The difference between threaded comments and notes]:
+///     https://support.microsoft.com/en-us/office/the-difference-between-threaded-comments-and-notes-75a51eec-4092-42ab-abf8-7669077b7be3
+///
+/// Note, the newer Threaded Comments are unlikely to be added to
+/// `wasm-xlsxwriter` due to the fact that the feature relies on company
+/// specific metadata to identify the comment author.
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct Note {
@@ -39,46 +89,254 @@ impl Note {
     pub fn deep_clone(&self) -> WasmResult<Note> {
         Ok(Note::from_inner(self.lock()?.clone()))
     }
+    /// Create a new Note object to represent an Excel cell note.
+    ///
+    /// The text of the Note is added in the constructor.
+    ///
+    /// # Parameters
+    ///
+    /// - `text`: The text that will appear in the note.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates adding a note to a worksheet cell.
+    ///
+    /// ```ts
+    /// // Create a new note.
+    /// const note = new Note("Some text for the note");
+    ///
+    /// // Add the note to a worksheet cell.
+    /// worksheet.insertNote(2, 0, note);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/note_new.png">
     #[wasm_bindgen(constructor)]
     pub fn new(text: &str) -> WasmResult<Note> {
         Ok(Note::from_inner(xlsx::Note::new(text)))
     }
+    /// Set the note author name.
+    ///
+    /// The author name appears in two places: at the start of the note text in
+    /// bold and at the bottom of the worksheet in the status bar.
+    ///
+    /// If no name is specified, the default name "Author" will be applied to the
+    /// note.
+    ///
+    /// You can also set the default author name for all notes in a worksheet
+    /// via the
+    /// {@link Worksheet#setDefaultNoteAuthor}
+    /// method.
+    ///
+    /// # Parameters
+    ///
+    /// - `name`: The note author name. Must be less than or equal to the Excel
+    ///   limit of 52 characters.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates adding a note to a worksheet cell.
+    /// This example also sets the author name.
+    ///
+    /// ```ts
+    /// // Create a new note.
+    /// const note = new Note("Some text for the note").setAuthor("Rust");
+    ///
+    /// // Add the note to a worksheet cell.
+    /// worksheet.insertNote(2, 0, note);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/note_set_author.png">
     #[wasm_bindgen(js_name = "setAuthor")]
     pub fn set_author(&self, name: &str) -> WasmResult<Note> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_author(name);
         Ok(self.clone())
     }
+    /// Prefix the note text with the author name.
+    ///
+    /// By default Excel, and `wasm-xlsxwriter`, prefixes the author name to the
+    /// note text (see the previous examples). If you prefer to have the note
+    /// text without the author name you can use this option to turn it off.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is on by default.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates adding a note to a worksheet cell.
+    /// This example turns off the author name in the note.
+    ///
+    /// ```ts
+    /// // Create a new note.
+    /// const note = new Note("Some text for the note").addAuthorPrefix(false).setAuthor("Rust");
+    ///
+    /// // Add the note to a worksheet cell.
+    /// worksheet.insertNote(2, 0, note);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/note_add_author_prefix.png">
     #[wasm_bindgen(js_name = "addAuthorPrefix")]
     pub fn add_author_prefix(&self, enable: bool) -> WasmResult<Note> {
         let mut inner = self.lock()?;
         *inner = inner.clone().add_author_prefix(enable);
         Ok(self.clone())
     }
+    /// Reset the text in the note.
+    ///
+    /// In general, the text of the note is set in the {@link Note | `new Note()`}
+    /// constructor, but if required, you can use the `resetText()` method to
+    /// reset the text for a note. This allows a single `Note` instance to be
+    /// used multiple times and avoids the small overhead of creating a new
+    /// instance each time.
+    ///
+    /// # Parameters
+    ///
+    /// - `text`: The text for the note.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates adding a note to a worksheet cell.
+    /// This example reuses the Note object and resets the text.
+    ///
+    /// ```ts
+    /// // Create a new note.
+    /// const note = new Note("Some text for the note");
+    ///
+    /// // Add the note to a worksheet cell.
+    /// worksheet.insertNote(2, 0, note);
+    ///
+    /// // Reuse the Note with different text.
+    /// note.resetText("Some other text");
+    ///
+    /// // Add the note to another worksheet cell.
+    /// worksheet.insertNote(4, 0, note);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/note_reset_text.png">
     #[wasm_bindgen(js_name = "resetText")]
     pub fn reset_text(&self, text: &str) -> WasmResult<Note> {
         let mut inner = self.lock()?;
         inner.reset_text(text);
         Ok(self.clone())
     }
+    /// Set the width of the note in pixels.
+    ///
+    /// The default width of an Excel note is 128 pixels.
+    ///
+    /// # Parameters
+    ///
+    /// - `width`: The note width in pixels.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates adding a note to a worksheet cell. This
+    /// example also changes the note dimensions.
+    ///
+    /// ```ts
+    /// // Create a new note.
+    /// const note = new Note("Some text for the note").setWidth(200).setHeight(200);
+    ///
+    /// // Add the note to a worksheet cell.
+    /// worksheet.insertNote(2, 0, note);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/note_set_width.png">
     #[wasm_bindgen(js_name = "setWidth")]
     pub fn set_width(&self, width: u32) -> WasmResult<Note> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_width(width);
         Ok(self.clone())
     }
+    /// Set the height of the note in pixels.
+    ///
+    /// The default height of an Excel note is 74 pixels. See the example above.
+    ///
+    /// # Parameters
+    ///
+    /// - `height`: The note height in pixels.
     #[wasm_bindgen(js_name = "setHeight")]
     pub fn set_height(&self, height: u32) -> WasmResult<Note> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_height(height);
         Ok(self.clone())
     }
+    /// Make the note visible when the file loads.
+    ///
+    /// By default Excel hides cell notes until the user mouses over the parent
+    /// cell. However, if required you can make the note visible without
+    /// requiring an interaction from the user.
+    ///
+    /// You can also make all notes in a worksheet visible via the
+    /// {@link Worksheet#showAllNotes}
+    /// method.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates adding a note to a worksheet cell.
+    /// This example makes the note visible by default.
+    ///
+    /// ```ts
+    /// // Create a new note.
+    /// const note = new Note("Some text for the note").setVisible(true);
+    ///
+    /// // Add the note to a worksheet cell.
+    /// worksheet.insertNote(2, 0, note);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/note_set_visible.png">
     #[wasm_bindgen(js_name = "setVisible")]
     pub fn set_visible(&self, enable: bool) -> WasmResult<Note> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_visible(enable);
         Ok(self.clone())
     }
+    /// Set the background color for the note.
+    ///
+    /// The default background color for a Note is `#FFFFE1`. If required this
+    /// method can be used to set it to a different RGB color.
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The background color property defined by a
+    ///   {@link Color} enum value or a type that can convert `Into`
+    ///   a {@link Color}. Only the `Color::Name` and `Color::RGB()` variants are
+    ///   supported. Theme style colors aren't support by Excel for Notes.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates adding a note to a worksheet cell.
+    /// This example also sets the background color.
+    ///
+    /// ```ts
+    /// // Create a new note.
+    /// const note = new Note("Some text for the note").setBackgroundColor("#80ff80");
+    ///
+    /// // Add the note to a worksheet cell.
+    /// worksheet.insertNote(2, 0, note);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/note_set_background_color.png">
     #[wasm_bindgen(js_name = "setBackgroundColor")]
     pub fn set_background_color(
         &self,
@@ -91,12 +349,30 @@ impl Note {
             .set_background_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
+    /// Set the font name for the note.
+    ///
+    /// Set the font for a cell note. Excel can only display fonts that are
+    /// installed on the system that it is running on. Therefore it is generally
+    /// best to use standard Excel fonts.
+    ///
+    /// # Parameters
+    ///
+    /// - `font_name`: The font name for the note.
     #[wasm_bindgen(js_name = "setFontName")]
     pub fn set_font_name(&self, font_name: &str) -> WasmResult<Note> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_font_name(font_name);
         Ok(self.clone())
     }
+    /// Set the font size for the note.
+    ///
+    /// Set the font size of the cell format. The size is generally an integer
+    /// value but Excel allows x.5 values (hence the property is a f64 or
+    /// types that can convert `Into` a f64).
+    ///
+    /// # Parameters
+    ///
+    /// - `font_size`: The font size for the note.
     #[wasm_bindgen(js_name = "setFontSize")]
     pub fn set_font_size(&self, font_size: f64) -> WasmResult<Note> {
         let mut inner = self.lock()?;
@@ -127,12 +403,47 @@ impl Note {
             );
         Ok(self.clone())
     }
+    /// Set the alt text for the note to help accessibility.
+    ///
+    /// The alt text is used with screen readers to help people with visual
+    /// disabilities.
+    ///
+    /// See the following Microsoft documentation on [Everything you need to
+    /// know to write effective alt
+    /// text](https://support.microsoft.com/en-us/office/everything-you-need-to-know-to-write-effective-alt-text-df98f884-ca3d-456c-807b-1a1fa82f5dc2).
+    ///
+    /// # Parameters
+    ///
+    /// - `alt_text`: The alt text string to add to the note.
     #[wasm_bindgen(js_name = "setAltText")]
     pub fn set_alt_text(&self, alt_text: &str) -> WasmResult<Note> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_alt_text(alt_text);
         Ok(self.clone())
     }
+    /// Set the object movement options for a worksheet note.
+    ///
+    /// Set the option to define how an note will behave in Excel if the cells
+    /// under the note are moved, deleted, or have their size changed. In
+    /// Excel the options are:
+    ///
+    /// 1. Move and size with cells.
+    /// 2. Move but don't size with cells.
+    /// 3. Don't move or size with cells.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/object_movement.png">
+    ///
+    /// These values are defined in the {@link ObjectMovement} enum.
+    ///
+    /// The {@link ObjectMovement} enum also provides an additional option to "Move
+    /// and size with cells - after the note is inserted" to allow notes to
+    /// be hidden in rows or columns. In Excel this equates to option 1 above
+    /// but the internal note position calculations are handled differently.
+    ///
+    /// # Parameters
+    ///
+    /// - `option`: An note/object positioning behavior defined by the
+    ///   {@link ObjectMovement} enum.
     #[wasm_bindgen(js_name = "setObjectMovement")]
     pub fn set_object_movement(
         &self,

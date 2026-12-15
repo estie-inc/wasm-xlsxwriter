@@ -9,6 +9,33 @@ use super::{
     ChartAxisLabelAlignment, ChartAxisLabelPosition, ChartAxisTickType, ChartFont,
     ChartLayout, ChartLine,
 };
+/// The `ChartAxis` class represents a chart axis.
+///
+/// Used in conjunction with the {@link Chart#xAxis} and {@link Chart#yAxis}.
+///
+/// It is used in conjunction with the {@link Chart} class.
+///
+/// # Examples
+///
+/// A chart example demonstrating setting properties of the axes.
+///
+/// ```ts
+/// const chart = new Chart("Column");
+///
+/// // Add a data series using Excel formula syntax to describe the range.
+/// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3"));
+///
+/// // Set the chart axis titles.
+/// chart.xAxis().setName("Test number");
+/// chart.yAxis().setName("Sample length (mm)");
+///
+/// // Add the chart to the worksheet.
+/// worksheet.insertChart(0, 2, chart);
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/chart_axis_set_name.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartAxis {
@@ -17,6 +44,45 @@ pub struct ChartAxis {
 }
 #[wasm_bindgen]
 impl ChartAxis {
+    /// Add a title for a chart axis.
+    ///
+    /// Set the name (title) for the chart axis.
+    ///
+    /// The name can be a simple string, a formula such as `Sheet1!$A$1` or a
+    /// tuple with a sheet name, row and column such as `('Sheet1', 0, 0)`.
+    ///
+    /// # Parameters
+    ///
+    /// - `range`: The range property which can be one of the following generic
+    ///   types:
+    ///    - A simple string title.
+    ///    - A string with an Excel like range formula such as `"Sheet1!$A$1"`.
+    ///    - A tuple that can be used to create the range programmatically using
+    ///      a sheet name and zero indexed row and column values like:
+    ///      `("Sheet1", 0, 0)` (this gives the same range as the previous
+    ///      string value).
+    ///
+    /// # Examples
+    ///
+    /// A chart example demonstrating setting the title of chart axes.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3"));
+    ///
+    /// // Set the chart axis titles.
+    /// chart.xAxis().setName("Test number");
+    /// chart.yAxis().setName("Sample length (mm)");
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_axis_set_name.png">
     #[wasm_bindgen(js_name = "setName")]
     pub fn set_name(
         &self,
@@ -28,6 +94,52 @@ impl ChartAxis {
         inner.set_name(&crate::wrapper::chart_range_of_js(&name)?);
         Ok(self.clone())
     }
+    /// Set the font properties of a chart axis title.
+    ///
+    /// Set the font properties of a chart axis name/title using a {@link ChartFont}
+    /// reference. Example font properties that can be set are:
+    ///
+    /// - {@link ChartFont#setBold}
+    /// - {@link ChartFont#setItalic}
+    /// - {@link ChartFont#setName}
+    /// - {@link ChartFont#setSize}
+    /// - {@link ChartFont#setRotation}
+    ///
+    /// See {@link ChartFont} for full details.
+    ///
+    /// The name font property for an axis represents the font for the axis
+    /// title. To set the font for the category or value numbers use the
+    /// {@link ChartAxis#setFont} method.
+    ///
+    /// # Parameters
+    ///
+    /// `font`: A {@link ChartFont} class reference to represent the font
+    /// properties.
+    ///
+    /// # Examples
+    ///
+    /// An example of setting the font for a chart axis title.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
+    ///
+    /// // Set the font.
+    /// chart.xAxis().setName("X-Axis").setNameFont(new ChartFont().setBold().setColor("#FF0000"));
+    ///
+    /// // Hide legend for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_axis_set_name_font.png">
     #[wasm_bindgen(js_name = "setNameFont")]
     pub fn set_name_font(&self, font: &ChartFont) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -35,6 +147,51 @@ impl ChartAxis {
         inner.set_name_font(&*font.lock()?);
         Ok(self.clone())
     }
+    /// Set the formatting properties for a chart axis title.
+    ///
+    /// Set the formatting properties for a chart axis name/title via a
+    /// {@link ChartFormat} object or a sub object that implements
+    /// `IntoChartFormat`.
+    ///
+    /// The formatting that can be applied via a {@link ChartFormat} object are:
+    ///
+    /// - {@link ChartFormat#setSolidFill}: Set the {@link ChartSolidFill} properties.
+    /// - {@link ChartFormat#setPatternFill}: Set the {@link ChartPatternFill} properties.
+    /// - {@link ChartFormat#setGradientFill}: Set the {@link ChartGradientFill} properties.
+    /// - {@link ChartFormat#setNoFill}: Turn off the fill for the chart object.
+    /// - {@link ChartFormat#setLine}: Set the {@link ChartLine} properties.
+    /// - {@link ChartFormat#setBorder}: Set the {@link ChartBorder} properties.
+    ///   A synonym for {@link ChartLine} depending on context.
+    /// - {@link ChartFormat#setNoLine}: Turn off the line for the chart object.
+    /// - {@link ChartFormat#setNoBorder}: Turn off the border for the chart object.
+    ///
+    /// # Parameters
+    ///
+    /// `format`: A {@link ChartFormat} class reference or a sub object that will
+    /// convert into a `ChartFormat` instance. See the docs for
+    /// `IntoChartFormat` for details.
+    ///
+    /// # Examples
+    ///
+    /// A chart example demonstrating setting the formatting of the title of chart
+    /// axes.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3"));
+    ///
+    /// // Set the chart axis titles.
+    /// chart.xAxis().setName("Formatted axis title").setNameFormat(new ChartFormat().setBorder(new ChartLine().setColor("#FF0000")).setSolidFill(new ChartSolidFill().setColor("#FFFF00")));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_axis_set_name_format.png">
     #[wasm_bindgen(js_name = "setNameFormat")]
     pub fn set_name_format(
         &self,
@@ -48,6 +205,28 @@ impl ChartAxis {
         inner.set_name_format(&mut crate::wrapper::chart_format_of_js(&format)?);
         Ok(self.clone())
     }
+    /// Set the formatting properties for a chart axis.
+    ///
+    /// Set the formatting properties for a chart axis via a {@link ChartFormat}
+    /// object or a sub object that implements `IntoChartFormat`.
+    ///
+    /// The formatting that can be applied via a {@link ChartFormat} object are:
+    ///
+    /// - {@link ChartFormat#setSolidFill}: Set the {@link ChartSolidFill} properties.
+    /// - {@link ChartFormat#setPatternFill}: Set the {@link ChartPatternFill} properties.
+    /// - {@link ChartFormat#setGradientFill}: Set the {@link ChartGradientFill} properties.
+    /// - {@link ChartFormat#setNoFill}: Turn off the fill for the chart object.
+    /// - {@link ChartFormat#setLine}: Set the {@link ChartLine} properties.
+    /// - {@link ChartFormat#setBorder}: Set the {@link ChartBorder} properties.
+    ///   A synonym for {@link ChartLine} depending on context.
+    /// - {@link ChartFormat#setNoLine}: Turn off the line for the chart object.
+    /// - {@link ChartFormat#setNoBorder}: Turn off the border for the chart object.
+    ///
+    /// # Parameters
+    ///
+    /// `format`: A {@link ChartFormat} class reference or a sub object that will
+    /// convert into a `ChartFormat` instance. See the docs for
+    /// `IntoChartFormat` for details.
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,
@@ -61,6 +240,51 @@ impl ChartAxis {
         inner.set_format(&mut crate::wrapper::chart_format_of_js(&format)?);
         Ok(self.clone())
     }
+    /// Set the font properties of a chart axis.
+    ///
+    /// Set the font properties of a chart axis using a {@link ChartFont} reference.
+    /// Example font properties that can be set are:
+    ///
+    /// - {@link ChartFont#setBold}
+    /// - {@link ChartFont#setItalic}
+    /// - {@link ChartFont#setName}
+    /// - {@link ChartFont#setSize}
+    /// - {@link ChartFont#setRotation}
+    ///
+    /// See {@link ChartFont} for full details.
+    ///
+    /// The font property for an axis represents the font for the category or
+    /// value names or numbers. To set the font for the axis name/title use the
+    /// {@link ChartAxis#setNameFont} method.
+    ///
+    /// # Parameters
+    ///
+    /// `font`: A {@link ChartFont} class reference to represent the font
+    /// properties.
+    ///
+    /// # Examples
+    ///
+    /// An example of setting the font for a chart axis.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
+    ///
+    /// // Set the font for an axis.
+    /// chart.xAxis().setFont(new ChartFont().setBold().setItalic().setName("Consolas").setColor("#FF0000"));
+    ///
+    /// // Hide legend for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_font.png">
     #[wasm_bindgen(js_name = "setFont")]
     pub fn set_font(&self, font: &ChartFont) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -68,6 +292,46 @@ impl ChartAxis {
         inner.set_font(&*font.lock()?);
         Ok(self.clone())
     }
+    /// Set the number format for a chart axis.
+    ///
+    /// Excel plots/displays data in charts with the same number formatting that
+    /// it has in the worksheet. The `setNumFormat()` method allows you to
+    /// override this and controls whether a number is displayed as an integer,
+    /// a floating point number, a date, a currency value or some other user
+    /// defined format.
+    ///
+    /// See also [Number Format Categories] and [Number Formats in different
+    /// locales] in the documentation for {@link Format}.
+    ///
+    /// [Number Format Categories]: https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#number-format-categories
+    /// [Number Formats in different locales]:
+    ///     https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#number-formats-in-different-locales
+    ///
+    /// # Parameters
+    ///
+    /// - `num_format`: The number format property.
+    ///
+    /// # Examples
+    ///
+    /// A chart example demonstrating setting the number format a chart axes.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
+    ///
+    /// // Set the chart axis number format.
+    /// chart.yAxis().setNumFormat("0.00%");
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_axis_set_num_format.png">
     #[wasm_bindgen(js_name = "setNumFormat")]
     pub fn set_num_format(&self, num_format: &str) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -75,6 +339,51 @@ impl ChartAxis {
         inner.set_num_format(num_format);
         Ok(self.clone())
     }
+    /// Set the category axis as a date axis.
+    ///
+    /// In general the "Category" axis (usually the X-axis) in Excel charts is
+    /// made up of evenly spaced categories. This type of axis doesn't support
+    /// features such as maximum and minimum even if the categories are numbers.
+    /// The two exceptions to this are the "Value" axes used in Scatter charts
+    /// and "Date" axes. Date axes are a combination of "Category" and "Value"
+    /// axes and they support features of both types of axes.
+    ///
+    /// In order to have a date axes in your chart you need to have a range of
+    /// Date/Time values in a worksheet that the
+    /// {@link ChartSeries#setCategories} refer to. You can then use the
+    /// `setDateAxis()` method turns on the "date axis" property for a chart
+    /// axis.
+    ///
+    /// See [Chart Value and Category Axes] for an explanation of the
+    /// difference between Value and Category axes in Excel.
+    ///
+    /// [Chart Value and Category Axes]:
+    ///     https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/chart/index.html#chart-value-and-category-axes
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
+    ///
+    /// # Examples
+    ///
+    /// A chart example demonstrating setting a date axis for a chart.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 1, 4, 1]));
+    ///
+    /// // Set the axis as a date axis.
+    /// chart.xAxis().setDateAxis(true);
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 3, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_axis_set_date_axis.png">
     #[wasm_bindgen(js_name = "setDateAxis")]
     pub fn set_date_axis(&self, enable: bool) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -82,6 +391,11 @@ impl ChartAxis {
         inner.set_date_axis(enable);
         Ok(self.clone())
     }
+    /// Set the category axis as a text axis.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "setTextAxis")]
     pub fn set_text_axis(&self, enable: bool) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -89,6 +403,11 @@ impl ChartAxis {
         inner.set_text_axis(enable);
         Ok(self.clone())
     }
+    /// Set the category axis as an automatic axis - generally the default.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "setAutomaticAxis")]
     pub fn set_automatic_axis(&self, enable: bool) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -96,6 +415,54 @@ impl ChartAxis {
         inner.set_automatic_axis(enable);
         Ok(self.clone())
     }
+    /// Set the crossing point for the opposite axis.
+    ///
+    /// By default Excel sets chart axes to cross at 0. If required you can use
+    /// {@link ChartAxis#setCrossing} and {@link ChartAxisCrossing} to define
+    /// another point where the opposite axis will cross the current axis.
+    ///
+    /// The {@link ChartAxisCrossing} enum defines values like `max` and `min` but
+    /// also allows you to define a category value for X-axes (except for
+    /// Scatter and Date axes) and an actual value for Y-axes and Scatter and
+    /// Date axes.
+    ///
+    /// # Parameters
+    ///
+    /// - `crossing`: A {@link ChartAxisCrossing} enum value.
+    ///
+    /// # Examples
+    ///
+    /// A chart example demonstrating setting the point where the axes will
+    /// cross.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range.
+    /// chart.pushSeries(new ChartSeries().setCategories("Sheet1!$A$1:$A$5").setValues("Sheet1!$B$1:$B$5"));
+    ///
+    /// // Set the X-axis crossing at a category index.
+    /// chart.xAxis().setCrossing({ CategoryNumber: 3 });
+    ///
+    /// // Set the Y-axis crossing at a value.
+    /// chart.yAxis().setCrossing({ AxisValue: 20.0 });
+    ///
+    /// // Hide legend for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_axis_set_crossing1.png">
+    ///
+    /// For reference here is the default chart without default crossings:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_axis_set_crossing2.png">
     #[wasm_bindgen(js_name = "setCrossing")]
     pub fn set_crossing(
         &self,
@@ -106,6 +473,33 @@ impl ChartAxis {
         inner.set_crossing(xlsx::ChartAxisCrossing::from(crossing.to_rust()?));
         Ok(self.clone())
     }
+    /// Reverse the direction of the axis categories or values.
+    ///
+    /// Reverse the direction that the axis data is plotted in from left to
+    /// right or top to bottom.
+    ///
+    /// # Examples
+    ///
+    /// A chart example demonstrating reversing the plotting direction of the
+    /// chart axes.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
+    ///
+    /// // Reverse the axis.
+    /// chart.xAxis().setReverse();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_axis_set_reverse.png">
     #[wasm_bindgen(js_name = "setReverse")]
     pub fn set_reverse(&self) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -113,6 +507,50 @@ impl ChartAxis {
         inner.set_reverse();
         Ok(self.clone())
     }
+    /// Set the maximum value for an axis.
+    ///
+    /// Set the maximum bound to be displayed for an axis.
+    ///
+    /// Maximum and minimum chart axis values can only be set for chart "Value"
+    /// axes and "Category Date" axes in Excel. You cannot set a maximum or
+    /// minimum value for "Category" axes even if the category values are
+    /// numbers. See [Chart Value and Category Axes] for an explanation of the
+    /// difference between Value and Category axes in Excel.
+    ///
+    /// See also {@link ChartAxis#setMaxDate} below.
+    ///
+    /// [Chart Value and Category Axes]:
+    ///     https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/chart/index.html#chart-value-and-category-axes
+    ///
+    /// # Parameters
+    ///
+    /// `max` - The maximum bound for the axes.
+    ///
+    /// # Examples
+    ///
+    /// A chart example demonstrating setting the axes bounds for chart axes.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
+    ///
+    /// // Set the value axes bounds.
+    /// chart.yAxis().setMin(-60);
+    /// chart.yAxis().setMax(60);
+    ///
+    /// // Hide legend for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_axis_set_max.png">
     #[wasm_bindgen(js_name = "setMax")]
     pub fn set_max(&self, max: f64) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -120,6 +558,15 @@ impl ChartAxis {
         inner.set_max(max);
         Ok(self.clone())
     }
+    /// Set the minimum value for an axis.
+    ///
+    /// Set the minimum bound to be displayed for an axis.
+    ///
+    /// See {@link ChartAxis#setMax} above for a full explanation and example.
+    ///
+    /// # Parameters
+    ///
+    /// `min` - The minimum bound for the axes.
     #[wasm_bindgen(js_name = "setMin")]
     pub fn set_min(&self, min: f64) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -127,6 +574,44 @@ impl ChartAxis {
         inner.set_min(min);
         Ok(self.clone())
     }
+    /// Set the maximum date value for a date axis.
+    ///
+    /// Set the maximum date/time bound to be displayed for a date axis. This is
+    /// just a syntactic helper around {@link ChartAxis#setMax} to allow dates
+    /// that support the `IntoExcelDateTime` trait to be passed to the API.
+    ///
+    /// # Parameters
+    ///
+    /// `datetime` - A date/time instance that implements `IntoExcelDateTime`.
+    ///
+    /// # Examples
+    ///
+    /// A chart example demonstrating setting the maximum and minimum values for a
+    /// date axis.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 6, 0]).setValues(["Sheet1", 0, 1, 6, 1]));
+    ///
+    /// // Set the axis as a date axis.
+    /// chart.xAxis().setDateAxis(true);
+    ///
+    /// // Set the min and max date values for the chart.
+    /// const minDate = ExcelDateTime.parseFromStr("2024-01-02");
+    /// const maxDate = ExcelDateTime.parseFromStr("2024-01-06");
+    ///
+    /// chart.xAxis().setMinDate(minDate);
+    /// chart.xAxis().setMaxDate(maxDate);
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 3, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_axis_set_max_date.png">
     #[wasm_bindgen(js_name = "setMaxDate")]
     pub fn set_max_date(
         &self,
@@ -138,6 +623,15 @@ impl ChartAxis {
         inner.set_max_date(crate::wrapper::datetime_of_js(&datetime)?);
         Ok(self.clone())
     }
+    /// Set the minimum date value for a date axis.
+    ///
+    /// Set the minimum date/time bound to be displayed for a date axis. This is
+    /// just a syntactic helper around {@link ChartAxis#setMin} to allow dates
+    /// that support the `IntoExcelDateTime` trait to be passed to the API.
+    ///
+    /// # Parameters
+    ///
+    /// `datetime` - A date/time instance that implements `IntoExcelDateTime`.
     #[wasm_bindgen(js_name = "setMinDate")]
     pub fn set_min_date(
         &self,
@@ -149,6 +643,47 @@ impl ChartAxis {
         inner.set_min_date(crate::wrapper::datetime_of_js(&datetime)?);
         Ok(self.clone())
     }
+    /// Set the increment of the major units in the axis range.
+    ///
+    /// Note, Excel only supports major/minor units for "Value" axes. In general
+    /// you cannot set major/minor units for a X/Category axis even if the
+    /// category values are numbers. See [Chart Value and Category Axes] for an
+    /// explanation of the difference between Value and Category axes in Excel.
+    ///
+    /// [Chart Value and Category Axes]:
+    ///     https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/chart/index.html#chart-value-and-category-axes
+    ///
+    /// # Parameters
+    ///
+    /// `value` - The major unit for the axes.
+    ///
+    /// # Examples
+    ///
+    /// A chart example demonstrating setting the units for chart axes.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
+    ///
+    /// // Turn on the minor gridlines.
+    /// chart.yAxis().setMinorGridlines(true);
+    ///
+    /// // Set the value axes major and minor units.
+    /// chart.yAxis().setMajorUnit(20);
+    /// chart.yAxis().setMinorUnit(5);
+    ///
+    /// // Hide legend for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_axis_set_major_unit.png">
     #[wasm_bindgen(js_name = "setMajorUnit")]
     pub fn set_major_unit(&self, value: f64) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -156,6 +691,14 @@ impl ChartAxis {
         inner.set_major_unit(value);
         Ok(self.clone())
     }
+    /// Set the increment of the minor units in the axis range.
+    ///
+    /// See {@link ChartAxis#setMajorUnit} above for a full explanation and
+    /// example.
+    ///
+    /// # Parameters
+    ///
+    /// `value` - The major unit for the axes.
     #[wasm_bindgen(js_name = "setMinorUnit")]
     pub fn set_minor_unit(&self, value: f64) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -163,6 +706,48 @@ impl ChartAxis {
         inner.set_minor_unit(value);
         Ok(self.clone())
     }
+    /// Set the display unit type such as Thousands, Millions, or other units.
+    ///
+    /// If the Value axis in your chart has very large numbers you can set the
+    /// unit type to one of the following Excel values:
+    ///
+    /// - Hundreds
+    /// - Thousands
+    /// - Ten Thousands
+    /// - Hundred Thousands
+    /// - Millions
+    /// - Ten Millions
+    /// - Hundred Millions
+    /// - Billions
+    /// - Trillions
+    ///
+    /// # Parameters
+    ///
+    /// - `unit`: A {@link ChartAxisDateUnitType} enum value.
+    ///
+    /// # Examples
+    ///
+    /// A chart example demonstrating setting the units of the Value/Y-axis.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
+    ///
+    /// // Set the units for the axis.
+    /// chart.yAxis().setDisplayUnitType("Millions");
+    ///
+    /// // Hide legend for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_axis_set_display_unit_type.png">
     #[wasm_bindgen(js_name = "setDisplayUnitType")]
     pub fn set_display_unit_type(
         &self,
@@ -176,6 +761,11 @@ impl ChartAxis {
             );
         Ok(self.clone())
     }
+    /// Make the display units visible (if they have been set).
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off.
     #[wasm_bindgen(js_name = "setDisplayUnitsVisible")]
     pub fn set_display_units_visible(&self, enable: bool) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -183,6 +773,11 @@ impl ChartAxis {
         inner.set_display_units_visible(enable);
         Ok(self.clone())
     }
+    /// Set the major unit type as days, months or years.
+    ///
+    /// # Parameters
+    ///
+    /// - `unit`: A {@link ChartAxisDateUnitType} enum value.
     #[wasm_bindgen(js_name = "setMajorUnitDateType")]
     pub fn set_major_unit_date_type(
         &self,
@@ -196,6 +791,11 @@ impl ChartAxis {
             );
         Ok(self.clone())
     }
+    /// Set the minor unit type as days, months or years.
+    ///
+    /// # Parameters
+    ///
+    /// - `unit`: A {@link ChartAxisDateUnitType} enum value.
     #[wasm_bindgen(js_name = "setMinorUnitDateType")]
     pub fn set_minor_unit_date_type(
         &self,
@@ -209,6 +809,11 @@ impl ChartAxis {
             );
         Ok(self.clone())
     }
+    /// Set the alignment of the axis labels relative to the tick mark.
+    ///
+    /// # Parameters
+    ///
+    /// - `unit`: A {@link ChartAxisDateUnitType} enum value.
     #[wasm_bindgen(js_name = "setLabelAlignment")]
     pub fn set_label_alignment(
         &self,
@@ -222,6 +827,40 @@ impl ChartAxis {
             );
         Ok(self.clone())
     }
+    /// Turn on/off major gridlines for a chart axis.
+    ///
+    /// Major gridlines are on by default for Y/Value axes but off for
+    /// X/Category axes.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default for X axes.
+    ///
+    /// # Examples
+    ///
+    /// A chart example demonstrating turning off the major gridlines for chart
+    /// axes.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
+    ///
+    /// // Turn off the major gridlines, they are on by default.
+    /// chart.yAxis().setMajorGridlines(false);
+    ///
+    /// // Hide legend for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_axis_set_major_gridlines.png">
     #[wasm_bindgen(js_name = "setMajorGridlines")]
     pub fn set_major_gridlines(&self, enable: bool) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -229,6 +868,38 @@ impl ChartAxis {
         inner.set_major_gridlines(enable);
         Ok(self.clone())
     }
+    /// Turn on/off minor gridlines for a chart axis.
+    ///
+    /// Minor gridlines are off by default.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
+    ///
+    /// # Examples
+    ///
+    /// A chart example demonstrating turning on the minor gridlines for chart axes.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
+    ///
+    /// // Turn on the minor gridlines. The Y-axis major gridlines are on by
+    /// // default.
+    /// chart.yAxis().setMinorGridlines(true);
+    ///
+    /// // Hide legend for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_axis_set_minor_gridlines.png">
     #[wasm_bindgen(js_name = "setMinorGridlines")]
     pub fn set_minor_gridlines(&self, enable: bool) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -236,6 +907,38 @@ impl ChartAxis {
         inner.set_minor_gridlines(enable);
         Ok(self.clone())
     }
+    /// Set the line formatting for a chart axis major gridlines.
+    ///
+    /// See the {@link ChartLine} class for details on the line properties that can
+    /// be set.
+    ///
+    /// # Parameters
+    ///
+    /// - `line`: A {@link ChartLine} class reference.
+    ///
+    /// # Examples
+    ///
+    /// A chart example demonstrating formatting the major gridlines for chart axes.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
+    ///
+    /// // Format the major gridlines.
+    /// chart.yAxis().setMajorGridlinesLine(new ChartLine().setColor("#FF0000"));
+    ///
+    /// // Hide legend for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_axis_set_major_gridlines_line.png">
     #[wasm_bindgen(js_name = "setMajorGridlinesLine")]
     pub fn set_major_gridlines_line(&self, line: &ChartLine) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -243,6 +946,38 @@ impl ChartAxis {
         inner.set_major_gridlines_line(&*line.lock()?);
         Ok(self.clone())
     }
+    /// Set the line formatting for a chart axis minor gridlines.
+    ///
+    /// See the {@link ChartLine} class for details on the line properties that can
+    /// be set.
+    ///
+    /// # Parameters
+    ///
+    /// - `line`: A {@link ChartLine} class reference.
+    ///
+    /// # Examples
+    ///
+    /// A chart example demonstrating formatting the minor gridlines for chart axes.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
+    ///
+    /// // Format the minor gridlines.
+    /// chart.yAxis().setMinorGridlinesLine(new ChartLine().setColor("#FF0000"));
+    ///
+    /// // Hide legend for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_axis_set_minor_gridlines_line.png">
     #[wasm_bindgen(js_name = "setMinorGridlinesLine")]
     pub fn set_minor_gridlines_line(&self, line: &ChartLine) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -250,6 +985,38 @@ impl ChartAxis {
         inner.set_minor_gridlines_line(&*line.lock()?);
         Ok(self.clone())
     }
+    /// Set the label position for the axis.
+    ///
+    /// The label position defines where the values/categories for the axis are
+    /// displayed. The position is controlled via {@link ChartAxisLabelPosition} enum.
+    ///
+    /// # Parameters
+    ///
+    /// - `position`: A {@link ChartAxisLabelPosition} enum value.
+    ///
+    /// # Examples
+    ///
+    /// A chart example demonstrating setting the label position for an axis.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
+    ///
+    /// // Set the axis label position to the bottom of the chart.
+    /// chart.xAxis().setLabelPosition("Low");
+    ///
+    /// // Hide legend for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_axis_set_label_position.png">
     #[wasm_bindgen(js_name = "setLabelPosition")]
     pub fn set_label_position(
         &self,
@@ -261,6 +1028,52 @@ impl ChartAxis {
             .set_label_position(xlsx::ChartAxisLabelPosition::from(position.to_rust()?));
         Ok(self.clone())
     }
+    /// Set the axis position on or between the tick marks.
+    ///
+    /// In Excel there are two "Axis position" options for Category axes: "On
+    /// tick marks" and "Between tick marks". This property has different
+    /// default value for different chart types and isn't available for some
+    /// chart types like Scatter. The `setPositionBetweenTicks()` method can
+    /// be used to change the default value.
+    ///
+    /// Note, this property is only applicable to Category axes, see [Chart
+    /// Value and Category Axes] for an explanation of the difference between
+    /// Value and Category axes in Excel.
+    ///
+    /// [Chart Value and Category Axes]:
+    ///     https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/chart/index.html#chart-value-and-category-axes
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. Its default value depends on the
+    ///   chart type.
+    ///
+    /// # Examples
+    ///
+    /// A chart example demonstrating setting the axes data position relative to
+    /// the tick marks. Notice that by setting the data columns "on" the tick
+    /// the first and last columns are cut off by the plot area.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
+    ///
+    /// // Set the axes data position relative to the tick marks.
+    /// chart.xAxis().setPositionBetweenTicks(false);
+    ///
+    /// // Hide legend for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_axis_set_position_between_ticks.png">
     #[wasm_bindgen(js_name = "setPositionBetweenTicks")]
     pub fn set_position_between_ticks(&self, enable: bool) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -268,6 +1081,43 @@ impl ChartAxis {
         inner.set_position_between_ticks(enable);
         Ok(self.clone())
     }
+    /// Set the interval of the axis labels.
+    ///
+    /// Set the interval of the axis labels for Category axes. This value is 1
+    /// by default, i.e., there is one label shown per category. If needed it
+    /// can be set to another value.
+    ///
+    /// Note, this property is only applicable to Category axes, see [Chart
+    /// Value and Category Axes] for an explanation of the difference between
+    /// Value and Category axes in Excel.
+    ///
+    /// # Parameters
+    ///
+    /// - `interval`: The interval for the category labels. The default is 1.
+    ///
+    /// # Examples
+    ///
+    /// A chart example demonstrating setting the label interval for an axis.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
+    ///
+    /// // Set the interval for the axis labels.
+    /// chart.xAxis().setLabelInterval(2);
+    ///
+    /// // Hide legend for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_axis_set_label_interval.png">
     #[wasm_bindgen(js_name = "setLabelInterval")]
     pub fn set_label_interval(&self, interval: u16) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -275,6 +1125,43 @@ impl ChartAxis {
         inner.set_label_interval(interval);
         Ok(self.clone())
     }
+    /// Set the interval of the axis ticks.
+    ///
+    /// Set the interval of the axis ticks for Category axes. This value is 1
+    /// by default, i.e., there is one tick shown per category. If needed it
+    /// can be set to another value.
+    ///
+    /// Note, this property is only applicable to Category axes, see [Chart
+    /// Value and Category Axes] for an explanation of the difference between
+    /// Value and Category axes in Excel.
+    ///
+    /// # Parameters
+    ///
+    /// - `interval`: The interval for the category ticks. The default is 1.
+    ///
+    /// # Examples
+    ///
+    /// A chart example demonstrating setting the tick interval for an axis.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
+    ///
+    /// // Set the interval for the axis ticks.
+    /// chart.xAxis().setTickInterval(2);
+    ///
+    /// // Hide legend for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_axis_set_tick_interval.png">
     #[wasm_bindgen(js_name = "setTickInterval")]
     pub fn set_tick_interval(&self, interval: u16) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -282,6 +1169,43 @@ impl ChartAxis {
         inner.set_tick_interval(interval);
         Ok(self.clone())
     }
+    /// Set the type of major tick for the axis.
+    ///
+    /// Excel supports 4 types of tick position:
+    ///
+    /// - None
+    /// - Inside only
+    /// - Outside only
+    /// - Cross - inside and outside
+    ///
+    /// # Parameters
+    ///
+    /// - `tick_type`: a {@link ChartAxisTickType} enum value.
+    ///
+    /// # Examples
+    ///
+    /// A chart example demonstrating setting the tick types for chart axes.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
+    ///
+    /// // Set the tick types for chart axes.
+    /// chart.xAxis().setMajorTickType("None");
+    /// chart.yAxis().setMajorTickType("Outside").setMinorTickType("Cross");
+    ///
+    /// // Hide legend for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_axis_set_major_tick_type.png">
     #[wasm_bindgen(js_name = "setMajorTickType")]
     pub fn set_major_tick_type(
         &self,
@@ -292,6 +1216,14 @@ impl ChartAxis {
         inner.set_major_tick_type(xlsx::ChartAxisTickType::from(tick_type.to_rust()?));
         Ok(self.clone())
     }
+    /// Set the type of minor tick for the axis.
+    ///
+    /// See {@link ChartAxis#setMajorTickType} above for an explanation and
+    /// example.
+    ///
+    /// # Parameters
+    ///
+    /// - `tick_type`: a {@link ChartAxisTickType} enum value.
     #[wasm_bindgen(js_name = "setMinorTickType")]
     pub fn set_minor_tick_type(
         &self,
@@ -302,6 +1234,43 @@ impl ChartAxis {
         inner.set_minor_tick_type(xlsx::ChartAxisTickType::from(tick_type.to_rust()?));
         Ok(self.clone())
     }
+    /// Set the log base of the axis range.
+    ///
+    /// This property is only applicable to value axes, see [Chart Value and
+    /// Category Axes] for an explanation of the difference between Value and
+    /// Category axes in Excel.
+    ///
+    /// [Chart Value and Category Axes]:
+    ///     https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/chart/index.html#chart-value-and-category-axes
+    ///
+    /// # Parameters
+    ///
+    /// - `base`: The logarithm base. Should be >= 2.
+    ///
+    /// # Examples
+    ///
+    /// A chart example demonstrating setting the logarithm base for chart axes.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
+    ///
+    /// // Change the default logarithm base for the Y-axis.
+    /// chart.yAxis().setLogBase(10);
+    ///
+    /// // Hide legend for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_axis_set_log_base.png">
     #[wasm_bindgen(js_name = "setLogBase")]
     pub fn set_log_base(&self, base: u16) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -309,6 +1278,38 @@ impl ChartAxis {
         inner.set_log_base(base);
         Ok(self.clone())
     }
+    /// Hide the chart axis.
+    ///
+    /// Hide the number or label section of the chart axis.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off.
+    ///
+    /// # Examples
+    ///
+    /// A chart example demonstrating hiding the chart axes.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
+    ///
+    /// // Hide both axes.
+    /// chart.xAxis().setHidden(true);
+    /// chart.yAxis().setHidden(true);
+    ///
+    /// // Hide legend for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_axis_set_hidden.png">
     #[wasm_bindgen(js_name = "setHidden")]
     pub fn set_hidden(&self, enable: bool) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -316,6 +1317,14 @@ impl ChartAxis {
         inner.set_hidden(enable);
         Ok(self.clone())
     }
+    /// Set the manual position of the chart axis label.
+    ///
+    /// This method is used to simulate manual positioning of a chart axis
+    /// label. See {@link ChartLayout} for more details.
+    ///
+    /// # Parameters
+    ///
+    /// - `layout`: A {@link ChartLayout} class reference.
     #[wasm_bindgen(js_name = "setLabelLayout")]
     pub fn set_label_layout(&self, layout: &ChartLayout) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
