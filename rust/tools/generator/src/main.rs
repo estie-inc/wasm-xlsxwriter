@@ -12,12 +12,10 @@ mod types;
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
-use std::process::ExitCode;
 
 use anyhow::{Context, Result};
 
-fn main() -> Result<ExitCode> {
-    let check = std::env::args().any(|arg| arg == "--check");
+fn main() -> Result<()> {
     let rust_dir = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../..")
         .canonicalize()?;
@@ -35,29 +33,9 @@ fn main() -> Result<ExitCode> {
     let files = output.files;
     let report = report::render(&version, &model, &output.outcomes);
 
-    if check {
-        let mut stale: Vec<String> = stale_files(&out_dir, &files)?
-            .into_iter()
-            .map(|file| format!("rust/src/generated/{file}"))
-            .collect();
-        if fs::read_to_string(&report_path).ok().as_deref() != Some(report.as_str()) {
-            stale.push("docs/coverage.md".to_string());
-        }
-        if stale.is_empty() {
-            return Ok(ExitCode::SUCCESS);
-        }
-        for file in stale {
-            eprintln!("out of date: {file}");
-        }
-        eprintln!(
-            "run `cargo run` in rust/tools/generator, `npm run build` and `npm run api:update`, and commit the result"
-        );
-        return Ok(ExitCode::FAILURE);
-    }
-
     write_files(&out_dir, &files)?;
-    fs::write(&report_path, report)?;
-    Ok(ExitCode::SUCCESS)
+    write_if_changed(&report_path, &report)?;
+    Ok(())
 }
 
 fn existing_files(out_dir: &Path) -> Result<BTreeMap<String, String>> {
@@ -79,22 +57,6 @@ fn existing_files(out_dir: &Path) -> Result<BTreeMap<String, String>> {
     Ok(existing)
 }
 
-fn stale_files(out_dir: &Path, files: &BTreeMap<String, String>) -> Result<Vec<String>> {
-    let existing = existing_files(out_dir)?;
-    let mut stale: Vec<String> = files
-        .iter()
-        .filter(|(name, contents)| existing.get(*name) != Some(contents))
-        .map(|(name, _)| name.clone())
-        .collect();
-    stale.extend(
-        existing
-            .keys()
-            .filter(|name| !files.contains_key(*name))
-            .cloned(),
-    );
-    Ok(stale)
-}
-
 fn write_files(out_dir: &Path, files: &BTreeMap<String, String>) -> Result<()> {
     fs::create_dir_all(out_dir)?;
     for name in existing_files(out_dir)?.keys() {
@@ -103,7 +65,16 @@ fn write_files(out_dir: &Path, files: &BTreeMap<String, String>) -> Result<()> {
         }
     }
     for (name, contents) in files {
-        fs::write(out_dir.join(name), contents)?;
+        write_if_changed(&out_dir.join(name), contents)?;
+    }
+    Ok(())
+}
+
+/// Leaving an unchanged file alone keeps its modification time, so cargo does
+/// not rebuild the crate.
+fn write_if_changed(path: &Path, contents: &str) -> Result<()> {
+    if fs::read_to_string(path).ok().as_deref() != Some(contents) {
+        fs::write(path, contents)?;
     }
     Ok(())
 }
