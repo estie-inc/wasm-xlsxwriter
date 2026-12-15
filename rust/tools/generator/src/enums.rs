@@ -9,7 +9,7 @@ use crate::model::EnumDef;
 /// (`"Center"`, `{ RGB: 0xFF0000 }`) and converts into the upstream enum.
 pub fn generate(e: &EnumDef, docs: &Docs) -> TokenStream {
     let name = format_ident!("{}", e.name);
-    let enum_docs = doc_attrs(docs, Page::Enum(&e.name));
+    let enum_docs = doc_attrs(docs, &e.docs, Page::Enum(&e.name));
     let is_copy = e
         .variants
         .iter()
@@ -22,7 +22,7 @@ pub fn generate(e: &EnumDef, docs: &Docs) -> TokenStream {
 
     let variants = e.variants.iter().map(|v| {
         let ident = format_ident!("{}", v.name);
-        let variant_docs = doc_attrs(docs, Page::Variant(&e.name, &v.name));
+        let variant_docs = doc_attrs(docs, &v.docs, Page::Variant(&e.name, &v.name));
         if v.fields.is_empty() {
             quote! { #variant_docs #ident }
         } else {

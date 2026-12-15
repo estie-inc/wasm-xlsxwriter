@@ -8,7 +8,68 @@ use super::{
     Button, Chart, DataValidation, FilterCondition, Format, Formula, HeaderImagePosition,
     IgnoreError, Image, Note, PivotTable, ProtectionOptions, Shape, Sparkline, Table, Url,
 };
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html).
+/// The `Worksheet` class represents an Excel worksheet. It handles operations
+/// such as writing data to cells or formatting the worksheet layout.
+///
+/// <img src="https://rustxlsxwriter.github.io/images/demo.png">
+///
+/// # Examples
+///
+/// Sample code to generate the Excel file shown above.
+///
+/// ```ts
+/// import { readFileSync } from "node:fs";
+/// import { ExcelDateTime, Format, Formula, Image, Url, Workbook } from "wasm-xlsxwriter";
+///
+/// // Create a new Excel file object.
+/// const workbook = new Workbook();
+///
+/// // Create some formats to use in the worksheet.
+/// const boldFormat = new Format().setBold();
+/// const decimalFormat = new Format().setNumFormat("0.000");
+/// const dateFormat = new Format().setNumFormat("yyyy-mm-dd");
+/// const mergeFormat = new Format().setBorder("Thin").setAlign("Center");
+///
+/// // Add a worksheet to the workbook.
+/// const worksheet = workbook.addWorksheet();
+///
+/// // Set the column width for clarity.
+/// worksheet.setColumnWidth(0, 22);
+///
+/// // Write a string without formatting.
+/// worksheet.write(0, 0, "Hello");
+///
+/// // Write a string with the bold format defined above.
+/// worksheet.writeWithFormat(1, 0, "World", boldFormat);
+///
+/// // Write some numbers.
+/// worksheet.write(2, 0, 1);
+/// worksheet.write(3, 0, 2.34);
+///
+/// // Write a number with formatting.
+/// worksheet.writeWithFormat(4, 0, 3.00, decimalFormat);
+///
+/// // Write a formula.
+/// worksheet.write(5, 0, new Formula("=SIN(PI()/4)"));
+///
+/// // Write a date.
+/// const date = ExcelDateTime.fromYmd(2023, 1, 25);
+/// worksheet.writeWithFormat(6, 0, date, dateFormat);
+///
+/// // Write some links.
+/// worksheet.write(7, 0, new Url("https://www.rust-lang.org"));
+/// worksheet.write(8, 0, new Url("https://www.rust-lang.org").setText("Rust"));
+///
+/// // Write some merged cells.
+/// worksheet.mergeRange(9, 0, 9, 1, "Merged cells", mergeFormat);
+///
+/// // Insert an image.
+/// const image = new Image(readFileSync("examples/rust_logo.png"));
+/// worksheet.insertImage(1, 2, image);
+///
+/// // Save the file to disk.
+/// workbook.saveToBufferSync();
+/// ```
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct Worksheet {
@@ -17,7 +78,61 @@ pub struct Worksheet {
 }
 #[wasm_bindgen]
 impl Worksheet {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_name).
+    /// Set the worksheet name.
+    ///
+    /// Set the worksheet name. If no name is set the default Excel convention
+    /// will be followed (Sheet1, Sheet2, etc.) in the order the worksheets are
+    /// created.
+    ///
+    /// # Parameters
+    ///
+    /// - `name`: The worksheet name. It must follow the Excel rules, shown
+    ///   below.
+    ///
+    /// # Errors
+    ///
+    /// - `"SheetnameCannotBeBlank"` - Worksheet name cannot be
+    ///   blank.
+    /// - `"SheetnameLengthExceeded"` - Worksheet name exceeds
+    ///   Excel's limit of 31 characters.
+    /// - `"SheetnameContainsInvalidCharacter"` - Worksheet name
+    ///   cannot contain invalid characters: `[ ] : * ? / \`
+    /// - `"SheetnameStartsOrEndsWithApostrophe"` - Worksheet name
+    ///   cannot start or end with an apostrophe.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting user defined worksheet names
+    /// and the default values when a name isn't set.
+    ///
+    /// ```ts
+    /// const worksheet1 = workbook.addWorksheet();
+    /// const worksheet2 = workbook.addWorksheet().setName("Foglio2");
+    /// const worksheet3 = workbook.addWorksheet().setName("Data");
+    /// const worksheet4 = workbook.addWorksheet();
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/worksheet_set_name.png">
+    ///
+    /// The worksheet name must be a valid Excel worksheet name, i.e:
+    ///
+    /// - The name is less than 32 characters.
+    /// - The name isn't blank.
+    /// - The name doesn't contain any of the characters: `[ ] : * ? / \` or the
+    ///   null character.
+    /// - The name doesn't start or end with an apostrophe.
+    /// - The name shouldn't be "History" (case-insensitive) since that is
+    ///   reserved by Excel.
+    /// - It must not be a duplicate of another worksheet name used in the
+    ///   workbook.
+    ///
+    /// The rules for worksheet names in Excel are explained in the [Microsoft
+    /// Office documentation].
+    ///
+    /// [Microsoft Office documentation]:
+    ///     https://support.office.com/en-ie/article/rename-a-worksheet-3f1f7148-ee83-404d-8ef0-9ff99fbad1f9
     #[wasm_bindgen(js_name = "setName")]
     pub fn set_name(&self, name: &str) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -25,14 +140,83 @@ impl Worksheet {
         inner.set_name(name)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.name).
+    /// Get the worksheet name.
+    ///
+    /// Get the worksheet name that was set automatically such as Sheet1,
+    /// Sheet2, etc., or that was set by the user using
+    /// {@link Worksheet#setName}.
+    ///
+    /// The worksheet name can be used to get a reference to a worksheet object
+    /// using the
+    /// {@link Workbook#worksheetFromName}
+    /// method.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates getting a worksheet name.
+    ///
+    /// ```ts
+    /// // Try name() using a default sheet name.
+    /// let worksheet = workbook.addWorksheet();
+    /// console.assert("Sheet1" === worksheet.name());
+    ///
+    /// // Try name() using a user defined sheet name.
+    /// worksheet = workbook.addWorksheet().setName("Data");
+    /// console.assert("Data" === worksheet.name());
+    /// ```
     #[wasm_bindgen(js_name = "name")]
     pub fn name(&self) -> WasmResult<String> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
         Ok(inner.name().to_string())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write).
+    /// Write generic data to a cell.
+    ///
+    /// The `write()` method writes data that implements `IntoExcelData` to a
+    /// worksheet cell.
+    ///
+    /// The types currently supported are:
+    ///
+    /// - String types: `string`, `string`, `string` and `Cow<'_, str>`.
+    /// - Numbers that convert `Into` `number`. Also, u64 and i64 are supported
+    ///   with loss of precision outside Excel's integer range of +/-
+    ///   999,999,999,999,999 (15 digits).
+    /// - `boolean`
+    /// - {@link ExcelDateTime}.
+    /// - {@link Formula}.
+    /// - {@link Url}.
+    /// - [`Option<T>`]: If `T` is a supported type then the [`Some<T>`] value
+    ///   is written. The `None` value is ignored.
+    /// - [`Result<T, E>`]: If `T` and `E` are supported types then the `T` or
+    ///   `E` value is written depending on the result.
+    ///
+    /// If the `chrono` feature is enabled you can use the following types for
+    /// which `IntoExcelData` is implemented:
+    ///
+    /// If the `jiff` feature is enabled you can use the following types for
+    /// which `IntoExcelData` is implemented:
+    ///
+    /// If the `rust_decimal` feature is enabled you can write the `Decimal` type via [`rust_decimal`].
+    /// This requires that the `Decimal` can be represented as a `number` in Excel.
+    ///
+    /// [`rust_decimal`]: https://docs.rs/rust_decimal/latest/rust_decimal
+    ///
+    /// Users can also use this method to write their own data types to Excel by
+    /// implementing the `IntoExcelData` trait.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `data`: An type that implements the  `IntoExcelData` trait.
+    /// - `format`: The {@link Format} property for the cell.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+    ///   of 32,767 characters.
     #[wasm_bindgen(js_name = "write")]
     pub fn write(
         &self,
@@ -45,7 +229,48 @@ impl Worksheet {
         inner.write(row, col, TryInto::<crate::wrapper::ExcelData>::try_into(data)?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_with_format).
+    /// Write formatted generic data to a cell.
+    ///
+    /// The `writeWithFormat()` method writes formatted data that implements
+    /// `IntoExcelData` to a worksheet cell.
+    ///
+    /// The types currently supported are:
+    ///
+    /// - String types: `string`, `string`, `string` and `Cow<'_, str>`.
+    /// - Numbers that convert `Into` `number`. Also, u64 and i64 are supported
+    ///   with loss of precision outside Excel's integer range of +/-
+    ///   999,999,999,999,999 (15 digits).
+    /// - `boolean`
+    /// - {@link ExcelDateTime}.
+    /// - {@link Formula}.
+    /// - {@link Url}.
+    /// - [`Option<T>`]: If `T` is a supported type then [`Some<T>`] is written
+    ///   as a formatted value or `None` is written as a formatted blank cell.
+    /// - [`Result<T, E>`]: If `T` and `E` are supported types then the `T` or
+    ///   `E` value is written depending on the result.
+    ///
+    /// If the `chrono` feature is enabled you can use the following types for
+    /// which `IntoExcelData` is implemented:
+    ///
+    /// If the `jiff` feature is enabled you can use the following types for
+    /// which `IntoExcelData` is implemented:
+    ///
+    /// Users can also use this method to write their own data types to Excel by
+    /// implementing the `IntoExcelData` trait.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `data`: An type that implements the  `IntoExcelData` trait.
+    /// - `format`: The {@link Format} property for the cell.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+    ///   of 32,767 characters.
     #[wasm_bindgen(js_name = "writeWithFormat")]
     pub fn write_with_format(
         &self,
@@ -65,7 +290,99 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_row).
+    /// Write an array like data structure as a row of data to a worksheet.
+    ///
+    /// Write an array of data horizontally rightwards starting from the initial
+    /// `row, col` cell.
+    ///
+    /// This methods works for arrays or array-like data structures that
+    /// implement `IntoIterator` and that contain a data type that implements
+    /// `IntoExcelData`.
+    ///
+    /// See also {@link Worksheet#writeColumn} for a similar function that works
+    /// in an orthogonal direction.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `data`: Arrays or array-like data structures that implement
+    ///   `IntoIterator` and that contain a data type that implements
+    ///   `IntoExcelData`.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+    ///   of 32,767 characters.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates writing an array of data as a row to
+    /// a worksheet.
+    ///
+    /// ```ts
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// // Some array data to write.
+    /// const data = [1, 2, 3, 4, 5];
+    ///
+    /// // Write the array data as a row.
+    /// worksheet.writeRow(0, 0, data);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_write_row.png">
+    ///
+    /// An example of writing arrays of data using the `wasm-xlsxwriter`
+    /// library. Array in this context means Rust arrays or arrays like data
+    /// types that implement `IntoIterator`. The array must also contain data
+    /// types that implement `wasm-xlsxwriter`'s `IntoExcelData`.
+    ///
+    /// ```ts
+    /// import { Format, Workbook } from "wasm-xlsxwriter";
+    ///
+    /// // Create a new Excel file object.
+    /// const workbook = new Workbook();
+    ///
+    /// // Add a format for the headings.
+    /// const heading = new Format().setBold().setFontColor("#0000CC");
+    ///
+    /// // Add a worksheet to the workbook.
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// // Some array data to write.
+    /// const numbers = [1, 2, 3, 4, 5];
+    /// const words = Array(5).fill("Hello");
+    /// const matrix = [[10, 11, 12, 13, 14], [20, 21, 22, 23, 24], [30, 31, 32, 33, 34]];
+    ///
+    /// // Write the array data as columns.
+    /// worksheet.writeWithFormat(0, 0, "Column data", heading);
+    /// worksheet.writeColumn(1, 0, numbers);
+    /// worksheet.writeColumn(1, 1, words);
+    ///
+    /// // Write the array data as rows.
+    /// worksheet.writeWithFormat(0, 4, "Row data", heading);
+    /// worksheet.writeRow(1, 4, numbers);
+    /// worksheet.writeRow(2, 4, words);
+    ///
+    /// // Write the matrix data as an array or rows and as an array of columns.
+    /// worksheet.writeWithFormat(7, 4, "Row matrix", heading);
+    /// worksheet.writeRowMatrix(8, 4, matrix);
+    ///
+    /// worksheet.writeWithFormat(7, 0, "Column matrix", heading);
+    /// worksheet.writeColumnMatrix(8, 0, matrix);
+    ///
+    /// // Save the file to disk.
+    /// workbook.saveToBufferSync();
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/app_write_arrays.png">
     #[wasm_bindgen(js_name = "writeRow")]
     pub fn write_row(
         &self,
@@ -83,7 +400,29 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_row_with_format).
+    /// Write an array like data structure as a row of data to a worksheet, with
+    /// formatting.
+    ///
+    /// This method is similar to {@link Worksheet#writeRow} except you can also
+    /// specify a format for the data.
+    ///
+    /// See {@link Worksheet#writeRow} above for details.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `data`: Arrays or array-like data structures that implement
+    ///   `IntoIterator` and that contain a data type that implements
+    ///   `IntoExcelData`.
+    /// - `format`: The {@link Format} property for the data.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+    ///   of 32,767 characters.
     #[wasm_bindgen(js_name = "writeRowWithFormat")]
     pub fn write_row_with_format(
         &self,
@@ -103,7 +442,52 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_column).
+    /// Write an array like data structure as a column of data to a worksheet.
+    ///
+    /// Write an array of data vertically downwards starting from the initial
+    /// `row, col` cell.
+    ///
+    /// This methods works for arrays or array-like data structures that
+    /// implement `IntoIterator` and that contain a data type that implements
+    /// `IntoExcelData`.
+    ///
+    /// See also {@link Worksheet#writeRow} for a similar function that works in
+    /// an orthogonal direction.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `data`: Arrays or array-like data structures that implement
+    ///   `IntoIterator` and that contain a data type that implements
+    ///   `IntoExcelData`.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+    ///   of 32,767 characters.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates writing an array of data as a column
+    /// to a worksheet.
+    ///
+    /// ```ts
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// // Some array data to write.
+    /// const data = [1, 2, 3, 4, 5];
+    ///
+    /// // Write the array data as a column.
+    /// worksheet.writeColumn(0, 0, data);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_write_column.png">
     #[wasm_bindgen(js_name = "writeColumn")]
     pub fn write_column(
         &self,
@@ -121,7 +505,29 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_column_with_format).
+    /// Write an array like data structure as a column of data to a worksheet, with
+    /// formatting.
+    ///
+    /// This method is similar to {@link Worksheet#writeColumn} except you can also
+    /// specify a format for the data.
+    ///
+    /// See {@link Worksheet#writeColumn} above for details.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `data`: Arrays or array-like data structures that implement
+    ///   `IntoIterator` and that contain a data type that implements
+    ///   `IntoExcelData`.
+    /// - `format`: The {@link Format} property for the data.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+    ///   of 32,767 characters.
     #[wasm_bindgen(js_name = "writeColumnWithFormat")]
     pub fn write_column_with_format(
         &self,
@@ -141,7 +547,52 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_row_matrix).
+    /// Write an array of row arrays to a worksheet.
+    ///
+    /// Write an array of row arrays vertically downwards starting from the
+    /// initial `row, col` cell.
+    ///
+    /// This methods works for 2D arrays or array-like data structures that
+    /// implement `IntoIterator` and that contain a data type that implements
+    /// `IntoExcelData`.
+    ///
+    /// See also {@link Worksheet#writeColumnMatrix} for a similar function
+    /// that works in an orthogonal direction.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `data`: 2D arrays or array-like data structures that implement
+    ///   `IntoIterator` and that contain a data type that implements
+    ///   `IntoExcelData`.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+    ///   of 32,767 characters.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates writing an array of row arrays to a
+    /// worksheet.
+    ///
+    /// ```ts
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// // Some array data to write.
+    /// const data = [[10, 11, 12, 13, 14], [20, 21, 22, 23, 24], [30, 31, 32, 33, 34]];
+    ///
+    /// // Write the array data as a series of rows.
+    /// worksheet.writeRowMatrix(0, 0, data);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_write_row_matrix.png">
     #[wasm_bindgen(js_name = "writeRowMatrix")]
     pub fn write_row_matrix(
         &self,
@@ -159,7 +610,52 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_column_matrix).
+    /// Write an array of column arrays to a worksheet.
+    ///
+    /// Write an array of column arrays horizontally rightwards starting from
+    /// the initial `row, col` cell.
+    ///
+    /// This methods works for 2D arrays or array-like data structures that
+    /// implement `IntoIterator` and that contain a data type that implements
+    /// `IntoExcelData`.
+    ///
+    /// See also {@link Worksheet#writeRowMatrix} for a similar function that
+    /// works in an orthogonal direction.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `data`: 2D arrays or array-like data structures that implement
+    ///   `IntoIterator` and that contain a data type that implements
+    ///   `IntoExcelData`.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+    ///   of 32,767 characters.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates writing an array of column arrays to
+    /// a worksheet.
+    ///
+    /// ```ts
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// // Some array data to write.
+    /// const data = [[10, 11, 12, 13, 14], [20, 21, 22, 23, 24], [30, 31, 32, 33, 34]];
+    ///
+    /// // Write the array data as a series of columns.
+    /// worksheet.writeColumnMatrix(0, 0, data);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_write_column_matrix.png">
     #[wasm_bindgen(js_name = "writeColumnMatrix")]
     pub fn write_column_matrix(
         &self,
@@ -177,7 +673,75 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_number).
+    /// Write an unformatted number to a cell.
+    ///
+    /// Write an unformatted number to a worksheet cell. To write a formatted
+    /// number see the {@link Worksheet#writeNumberWithFormat} method below.
+    ///
+    /// All numerical values in Excel are stored as [IEEE 754] Doubles which are
+    /// the equivalent of rust's `number` type. This method will accept any rust
+    /// type that will convert `Into` a f64. These include i8, u8, i16, u16,
+    /// i32, u32 and f32 but not i64 or u64, see below.
+    ///
+    /// IEEE 754 Doubles and f64 have around 15 digits of precision. Anything
+    /// beyond that cannot be stored as a number by Excel without a loss of
+    /// precision and may need to be stored as a string instead.
+    ///
+    /// [IEEE 754]: https://en.wikipedia.org/wiki/IEEE_754
+    ///
+    /// For i64/u64 you can cast the numbers `as f64` which will allow you to
+    /// store the number with a loss of precision outside Excel's integer range
+    /// of +/- 999,999,999,999,999 (15 digits).
+    ///
+    /// Excel doesn't have handling for NaN or INF floating point numbers. These
+    /// will be stored as the strings "NAN", "INF", and "-INF" strings or the
+    /// values set with {@link Worksheet#setNanValue},
+    /// {@link Worksheet#setInfinityValue} or
+    /// {@link Worksheet#setNegInfinityValue}.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `number`: The number to write to the cell.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates writing unformatted numbers to an
+    /// Excel worksheet. Any numeric type that will convert `Into` f64 can be
+    /// transferred to Excel.
+    ///
+    /// ```ts
+    /// const workbook = new Workbook();
+    ///
+    /// // Add a worksheet to the workbook.
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// // Write some different Rust number types to a worksheet.
+    /// worksheet.writeNumber(0, 0, 1);
+    /// worksheet.writeNumber(1, 0, 2);
+    /// worksheet.writeNumber(2, 0, 3);
+    /// worksheet.writeNumber(3, 0, 4);
+    /// worksheet.writeNumber(4, 0, 5);
+    ///
+    /// // Write some numbers with implicit types.
+    /// worksheet.writeNumber(5, 0, 1234);
+    /// worksheet.writeNumber(6, 0, 1234.5);
+    ///
+    /// // Note Excel normally ignores trailing decimal zeros
+    /// // when the number is unformatted.
+    /// worksheet.writeNumber(7, 0, 1234.50000);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_write_number.png">
     #[wasm_bindgen(js_name = "writeNumber")]
     pub fn write_number(
         &self,
@@ -190,7 +754,73 @@ impl Worksheet {
         inner.write_number(row, col, number)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_number_with_format).
+    /// Write a formatted number to a worksheet cell.
+    ///
+    /// Write a number with formatting to a worksheet cell. The format is set
+    /// via a {@link Format} class which can control the numerical formatting of
+    /// the number, for example as a currency or a percentage value, or the
+    /// visual format, such as bold and italic text.
+    ///
+    /// All numerical values in Excel are stored as [IEEE 754] Doubles which are
+    /// the equivalent of rust's `number` type. This method will accept any rust
+    /// type that will convert `Into` a f64. These include i8, u8, i16, u16,
+    /// i32, u32 and f32 but not i64 or u64, see below.
+    ///
+    /// IEEE 754 Doubles and f64 have around 15 digits of precision. Anything
+    /// beyond that cannot be stored as a number by Excel without a loss of
+    /// precision and may need to be stored as a string instead.
+    ///
+    /// [IEEE 754]: https://en.wikipedia.org/wiki/IEEE_754
+    ///
+    /// For i64/u64 you can cast the numbers `as f64` which will allow you to
+    /// store the number with a loss of precision outside Excel's integer range
+    /// of +/- 999,999,999,999,999 (15 digits).
+    ///
+    /// Excel doesn't have handling for NaN or INF floating point numbers. These
+    /// will be stored as the strings "NAN", "INF", and "-INF" strings or the
+    /// values set with {@link Worksheet#setNanValue},
+    /// {@link Worksheet#setInfinityValue} or
+    /// {@link Worksheet#setNegInfinityValue}.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `number`: The number to write to the cell.
+    /// - `format`: The {@link Format} property for the cell.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting different formatting for
+    /// numbers in an Excel worksheet.
+    ///
+    /// ```ts
+    /// const workbook = new Workbook();
+    ///
+    /// // Create some formats to use with the numbers below.
+    /// const numberFormat = new Format().setNumFormat("#,##0.00");
+    /// const currencyFormat = new Format().setNumFormat("€#,##0.00");
+    /// const percentageFormat = new Format().setNumFormat("0.0%");
+    /// const boldItalicFormat = new Format().setBold().setItalic();
+    ///
+    /// // Add a worksheet to the workbook.
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// worksheet.writeNumberWithFormat(0, 0, 1234.5, numberFormat);
+    /// worksheet.writeNumberWithFormat(1, 0, 1234.5, currencyFormat);
+    /// worksheet.writeNumberWithFormat(2, 0, 0.3300, percentageFormat);
+    /// worksheet.writeNumberWithFormat(3, 0, 1234.5, boldItalicFormat);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_write_number_with_format.png">
     #[wasm_bindgen(js_name = "writeNumberWithFormat")]
     pub fn write_number_with_format(
         &self,
@@ -204,7 +834,56 @@ impl Worksheet {
         inner.write_number_with_format(row, col, number, &*format.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_string).
+    /// Write an unformatted string to a worksheet cell.
+    ///
+    /// Write an unformatted string to a worksheet cell. To write a formatted
+    /// string see the {@link Worksheet#writeStringWithFormat} method below.
+    ///
+    /// Excel only supports UTF-8 text in the xlsx file format. Any Rust UTF-8
+    /// encoded string can be written with this method. The maximum string size
+    /// supported by Excel is 32,767 characters.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `string`: The string to write to the cell.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+    ///   of 32,767 characters.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates writing some strings to a worksheet.
+    /// The UTF-8 strings are taken from the UTF-8 example in the [Rust
+    /// Programming Language] book.
+    ///
+    /// [Rust Programming Language]:
+    ///     https://doc.rust-lang.org/book/ch08-02-strings.html#creating-a-new-string
+    ///
+    /// ```ts
+    /// // Write some strings to the worksheet.
+    /// worksheet.writeString(0, 0, "السلام عليكم");
+    /// worksheet.writeString(1, 0, "Dobrý den");
+    /// worksheet.writeString(2, 0, "Hello");
+    /// worksheet.writeString(3, 0, "שָׁלוֹם");
+    /// worksheet.writeString(4, 0, "नमस्ते");
+    /// worksheet.writeString(5, 0, "こんにちは");
+    /// worksheet.writeString(6, 0, "안녕하세요");
+    /// worksheet.writeString(7, 0, "你好");
+    /// worksheet.writeString(8, 0, "Olá");
+    /// worksheet.writeString(9, 0, "Здравствуйте");
+    /// worksheet.writeString(10, 0, "Hola");
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_write_string.png">
     #[wasm_bindgen(js_name = "writeString")]
     pub fn write_string(
         &self,
@@ -217,7 +896,56 @@ impl Worksheet {
         inner.write_string(row, col, string)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_string_with_format).
+    /// Write a formatted string to a worksheet cell.
+    ///
+    /// Write a string with formatting to a worksheet cell. The format is set
+    /// via a {@link Format} class which can control the font or color or
+    /// properties such as bold and italic.
+    ///
+    /// Excel only supports UTF-8 text in the xlsx file format. Any Rust UTF-8
+    /// encoded string can be written with this method. The maximum string
+    /// size supported by Excel is 32,767 characters.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `string`: The string to write to the cell.
+    /// - `format`: The {@link Format} property for the cell.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+    ///   of 32,767 characters.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting different formatting for
+    /// numbers in an Excel worksheet.
+    ///
+    /// ```ts
+    /// // Create a new Excel file object.
+    /// const workbook = new Workbook();
+    ///
+    /// // Create some formats to use in the worksheet.
+    /// const boldFormat = new Format().setBold();
+    /// const italicFormat = new Format().setItalic();
+    ///
+    /// // Add a worksheet to the workbook.
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// // Write some strings with formatting.
+    /// worksheet.writeStringWithFormat(0, 0, "Hello", boldFormat);
+    /// worksheet.writeStringWithFormat(1, 0, "שָׁלוֹם", boldFormat);
+    /// worksheet.writeStringWithFormat(2, 0, "नमस्ते", italicFormat);
+    /// worksheet.writeStringWithFormat(3, 0, "こんにちは", italicFormat);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/worksheet_write_string_with_format.png">
     #[wasm_bindgen(js_name = "writeStringWithFormat")]
     pub fn write_string_with_format(
         &self,
@@ -231,7 +959,82 @@ impl Worksheet {
         inner.write_string_with_format(row, col, string, &*format.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_rich_string).
+    /// Write a "rich" string with multiple formats to a worksheet cell.
+    ///
+    /// The `writeRichString()` method is used to write strings with multiple
+    /// font formats within the string. For example strings like "This is
+    /// **bold** and this is *italic*". For strings with a single format you can
+    /// use the more common {@link Worksheet#writeStringWithFormat} method.
+    ///
+    /// The basic rule is to break the string into pairs of {@link Format} and
+    /// `string` fragments. So if we look at the above string again:
+    ///
+    /// &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;This is **bold** and this is
+    /// *italic*
+    ///
+    /// The would be broken down into 4 fragments:
+    ///
+    /// ```text
+    ///      default: |This is |
+    ///      bold:    |bold|
+    ///      default: | and this is |
+    ///      italic:  |italic|
+    /// ```
+    ///
+    /// This should then be converted to an array of {@link Format} and `string`
+    /// tuples:
+    ///
+    /// ```text
+    ///     let segments = [
+    ///        (&default, "This is "),
+    ///        (&red,     "red"),
+    ///        (&default, " and this is "),
+    ///        (&blue,    "blue"),
+    ///     ];
+    /// ```
+    ///
+    /// See the full example below.
+    ///
+    /// For the default format segments you can use {@link Format | `new Format()`}.
+    ///
+    /// Note, only the Font elements of the {@link Format} are used by Excel in rich
+    /// strings. For example it isn't possible in Excel to highlight part of the
+    /// string with a yellow background. It is possible to have a yellow
+    /// background for the entire cell or to format other cell properties using
+    /// an additional {@link Format} object and the
+    /// {@link Worksheet#writeRichStringWithFormat} method, see below.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `rich_string`: An array reference of `(&Format, &str)` tuples. See the
+    ///   Errors section below for the restrictions.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+    ///   of 32,767 characters.
+    /// - `"ParameterError"` - The following error cases will raise a
+    ///   `ParameterError` error:
+    ///   * If any of the str elements is empty. Excel doesn't allow this.
+    ///   * If there isn't at least one `(&Format, &str)` tuple element in the
+    ///     `rich_string` parameter array. Strictly speaking there should be at
+    ///     least 2 tuples to make a rich string, otherwise it is just a normal
+    ///     formatted string. However, Excel allows it.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates writing a "rich" string with multiple
+    /// formats.
+    ///
+    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_rich_string).
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/worksheet_write_rich_string.png">
     #[wasm_bindgen(js_name = "writeRichString")]
     pub fn write_rich_string(
         &self,
@@ -253,7 +1056,69 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_rich_string_with_format).
+    /// Write a "rich" string with multiple formats to a worksheet cell, with an
+    /// additional cell format.
+    ///
+    /// The `writeRichStringWithFormat()` method is used to write strings
+    /// with multiple font formats within the string. For example strings like
+    /// "This is **bold** and this is *italic*". It also allows you to add an
+    /// additional {@link Format} to the cell so that you can, for example, center
+    /// the text in the cell.
+    ///
+    /// The syntax for creating and using `(&Format, &str)` tuples to create the
+    /// rich string is shown above in {@link Worksheet#writeRichString}.
+    ///
+    /// For strings with a single format you can use the more common
+    /// {@link Worksheet#writeStringWithFormat} method.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `rich_string`: An array reference of `(&Format, &str)` tuples. See the
+    ///   Errors section below for the restrictions.
+    /// - `format`: The {@link Format} property for the cell.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+    ///   of 32,767 characters.
+    /// - `"ParameterError"` - The following error cases will raise a
+    ///   `ParameterError` error:
+    ///   * If any of the str elements is empty. Excel doesn't allow this.
+    ///   * If there isn't at least one `(&Format, &str)` tuple element in the
+    ///     `rich_string` parameter array. Strictly speaking there should be at
+    ///     least 2 tuples to make a rich string, otherwise it is just a normal
+    ///     formatted string. However, Excel allows it.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates writing a "rich" string with multiple
+    /// formats, and an additional cell format.
+    ///
+    /// ```ts
+    /// // Add some formats to use in the rich strings.
+    /// const default_ = new Format();
+    /// const red = new Format().setFontColor("Red");
+    /// const blue = new Format().setFontColor("Blue");
+    ///
+    /// // Write a rich strings with multiple formats.
+    /// const segments = [[default_, "This is "], [red, "red"], [default_, " and this is "], [blue, "blue"]];
+    /// worksheet.writeRichString(0, 0, segments);
+    ///
+    /// // Add an extra format to use for the entire cell.
+    /// const center = new Format().setAlign("Center");
+    ///
+    /// // Write the rich string again with the cell format.
+    /// worksheet.writeRichStringWithFormat(2, 0, segments, center);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_write_rich_string_with_format.png">
     #[wasm_bindgen(js_name = "writeRichStringWithFormat")]
     pub fn write_rich_string_with_format(
         &self,
@@ -277,7 +1142,43 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_formula).
+    /// Write an unformatted formula to a worksheet cell.
+    ///
+    /// Write an unformatted Excel formula to a worksheet cell. See also the
+    /// documentation on working with formulas at {@link Formula}.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `formula`: The formula to write to the cell as a string or {@link Formula}.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates writing formulas with formatting to a
+    /// worksheet.
+    ///
+    /// ```ts
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// // Write some formulas to the worksheet.
+    /// worksheet.writeFormula(0, 0, "=B3 + B4");
+    /// worksheet.writeFormula(1, 0, "=SIN(PI()/4)");
+    /// worksheet.writeFormula(2, 0, "=SUM(B1:B5)");
+    /// worksheet.writeFormula(3, 0, "=IF(A3>1,\"Yes\", \"No\")");
+    /// worksheet.writeFormula(4, 0, "=AVERAGE(1, 2, 3, 4)");
+    /// worksheet.writeFormula(5, 0, "=DATEVALUE(\"1-Jan-2023\")");
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_write_formula.png">
     #[wasm_bindgen(js_name = "writeFormula")]
     pub fn write_formula(
         &self,
@@ -298,7 +1199,49 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_formula_with_format).
+    /// Write a formatted formula to a worksheet cell.
+    ///
+    /// Write a formula with formatting to a worksheet cell. The format is set
+    /// via a {@link Format} class which can control the font or color or
+    /// properties such as bold and italic.
+    ///
+    /// See also the documentation on working with formulas at {@link Formula}.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `formula`: The formula to write to the cell as a string or {@link Formula}.
+    /// - `format`: The {@link Format} property for the cell.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates writing formulas with formatting to a
+    /// worksheet.
+    ///
+    /// ```ts
+    /// // Create some formats to use in the worksheet.
+    /// const boldFormat = new Format().setBold();
+    /// const italicFormat = new Format().setItalic();
+    ///
+    /// // Add a worksheet to the workbook.
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// // Write some formulas with formatting.
+    /// worksheet.writeFormulaWithFormat(0, 0, "=1+2+3", boldFormat);
+    /// worksheet.writeFormulaWithFormat(1, 0, "=A1*2", boldFormat);
+    /// worksheet.writeFormulaWithFormat(2, 0, "=SIN(PI()/4)", italicFormat);
+    /// worksheet.writeFormulaWithFormat(3, 0, "=AVERAGE(1, 2, 3, 4)", italicFormat);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/worksheet_write_formula_with_format.png">
     #[wasm_bindgen(js_name = "writeFormulaWithFormat")]
     pub fn write_formula_with_format(
         &self,
@@ -321,7 +1264,54 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_array_formula).
+    /// Write an  array formula to a worksheet cell.
+    ///
+    /// The `writeArrayFormula()` method writes an array formula to a
+    /// cell range. In Excel an array formula is a formula that performs a
+    /// calculation on a range of values. It can return a single value or a
+    /// range/"array" of values.
+    ///
+    /// An array formula is displayed with a pair of curly brackets around the
+    /// formula like this: `{=SUM(A1:B1*A2:B2)}`. The `writeArray()`
+    /// method doesn't require actually require these so you can omit them in
+    /// the formula, and the equal sign, if you wish like this:
+    /// `SUM(A1:B1*A2:B2)`.
+    ///
+    /// For array formulas that return a range of values you must specify the
+    /// range that the return values will be written to with the `first_` and
+    /// `last_` parameters. If the array formula returns a single value then the
+    /// first_ and last_ parameters should be the same, as shown in the example
+    /// below.
+    ///
+    /// # Parameters
+    ///
+    /// - `first_row`: The first row of the range. (All zero indexed.)
+    /// - `first_col`: The first column of the range.
+    /// - `last_row`: The last row of the range.
+    /// - `last_col`: The last column of the range.
+    /// - `formula`: The formula to write to the cell as a string or {@link Formula}.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"RowColumnOrderError"` - First row or column is larger
+    ///   than the last row or column.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates writing an array formulas to a
+    /// worksheet.
+    ///
+    /// ```ts
+    /// // Write an array formula that returns a single value.
+    /// worksheet.writeArrayFormula(0, 0, 0, 0, "{=SUM(B1:C1*B2:C2)}");
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_write_array_formula.png">
     #[wasm_bindgen(js_name = "writeArrayFormula")]
     pub fn write_array_formula(
         &self,
@@ -346,7 +1336,59 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_array_formula_with_format).
+    /// Write a formatted array formula to a worksheet cell.
+    ///
+    /// Write an array formula with formatting to a worksheet cell. The format
+    /// is set via a {@link Format} class which can control the font or color or
+    /// properties such as bold and italic.
+    ///
+    /// The `writeArray()` method writes an array formula to a cell
+    /// range. In Excel an array formula is a formula that performs a
+    /// calculation on a range of values. It can return a single value or a
+    /// range/"array" of values.
+    ///
+    /// An array formula is displayed with a pair of curly brackets around the
+    /// formula like this: `{=SUM(A1:B1*A2:B2)}`. The `writeArray()`
+    /// method doesn't require actually require these so you can omit them in
+    /// the formula, and the equal sign, if you wish like this:
+    /// `SUM(A1:B1*A2:B2)`.
+    ///
+    /// For array formulas that return a range of values you must specify the
+    /// range that the return values will be written to with the `first_` and
+    /// `last_` parameters. If the array formula returns a single value then the
+    /// first_ and last_ parameters should be the same, as shown in the example
+    /// below.
+    ///
+    /// # Parameters
+    ///
+    /// - `first_row`: The first row of the range. (All zero indexed.)
+    /// - `first_col`: The first column of the range.
+    /// - `last_row`: The last row of the range.
+    /// - `last_col`: The last column of the range.
+    /// - `formula`: The formula to write to the cell as a string or {@link Formula}.
+    /// - `format`: The {@link Format} property for the cell.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"RowColumnOrderError"` - First row greater than the last
+    ///   row.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates writing an array formula with
+    /// formatting to a worksheet.
+    ///
+    /// ```ts
+    /// // Write an array formula that returns a single value.
+    /// worksheet.writeArrayFormulaWithFormat(0, 0, 0, 0, "{=SUM(B1:C1*B2:C2)}", bold);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_write_array_formula_with_format.png">
     #[wasm_bindgen(js_name = "writeArrayFormulaWithFormat")]
     pub fn write_array_formula_with_format(
         &self,
@@ -373,7 +1415,58 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_dynamic_array_formula).
+    /// Write a dynamic array formula to a worksheet cell or range of cells.
+    ///
+    /// The `writeDynamicArrayFormula()` function writes an Excel 365
+    /// dynamic array formula to a cell range. Some examples of functions that
+    /// return dynamic arrays are:
+    ///
+    /// - `FILTER()`
+    /// - `RANDARRAY()`
+    /// - `SEQUENCE()`
+    /// - `SORTBY()`
+    /// - `SORT()`
+    /// - `UNIQUE()`
+    /// - `XLOOKUP()`
+    /// - `XMATCH()`
+    ///
+    /// For more details see the `wasm-xlsxwriter` documentation section on
+    /// [Dynamic Array support] and the [Dynamic array formulas] example.
+    ///
+    /// [Dynamic Array support]:
+    ///     https://rustxlsxwriter.github.io/formulas/dynamic_arrays.html
+    /// [Dynamic array formulas]:
+    ///     https://rustxlsxwriter.github.io/examples/dynamic_arrays.html
+    ///
+    /// # Parameters
+    ///
+    /// - `first_row`: The first row of the range. (All zero indexed.)
+    /// - `first_col`: The first column of the range.
+    /// - `last_row`: The last row of the range.
+    /// - `last_col`: The last column of the range.
+    /// - `formula`: The formula to write to the cell as a string or {@link Formula}.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"RowColumnOrderError"` - First row greater than the last
+    ///   row.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates a static function which generally
+    /// returns one value turned into a dynamic array function which returns a
+    /// range of values.
+    ///
+    /// ```ts
+    /// worksheet.writeDynamicArrayFormula(0, 1, 0, 1, "=LEN(A1:A3)");
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_write_dynamic_array_formula.png">
     #[wasm_bindgen(js_name = "writeDynamicArrayFormula")]
     pub fn write_dynamic_array_formula(
         &self,
@@ -398,7 +1491,71 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_dynamic_array_formula_with_format).
+    /// Write a formatted dynamic array formula to a worksheet cell or range of
+    /// cells.
+    ///
+    /// The `writeDynamicArrayFormulaWithFormat()` function writes an Excel
+    /// 365 dynamic array formula to a cell range. Some examples of functions
+    /// that return dynamic arrays are:
+    ///
+    /// - `FILTER()`
+    /// - `RANDARRAY()`
+    /// - `SEQUENCE()`
+    /// - `SORTBY()`
+    /// - `SORT()`
+    /// - `UNIQUE()`
+    /// - `XLOOKUP()`
+    /// - `XMATCH()`
+    ///
+    /// The format is set via a {@link Format} class which can control the font or
+    /// color or properties such as bold and italic.
+    ///
+    /// For array formulas that return a range of values you must specify the
+    /// range that the return values will be written to with the `first_` and
+    /// `last_` parameters. If the array formula returns a single value then the
+    /// first_ and last_ parameters should be the same, as shown in the example
+    /// below or use the {@link Worksheet#writeDynamicFormulaWithFormat}
+    /// method.
+    ///
+    /// For more details see the `wasm-xlsxwriter` documentation section on
+    /// [Dynamic Array support] and the [Dynamic array formulas] example.
+    ///
+    /// [Dynamic Array support]:
+    ///     https://rustxlsxwriter.github.io/formulas/dynamic_arrays.html
+    /// [Dynamic array formulas]:
+    ///     https://rustxlsxwriter.github.io/examples/dynamic_arrays.html
+    ///
+    /// # Parameters
+    ///
+    /// - `first_row`: The first row of the range. (All zero indexed.)
+    /// - `first_col`: The first column of the range.
+    /// - `last_row`: The last row of the range.
+    /// - `last_col`: The last column of the range.
+    /// - `formula`: The formula to write to the cell as a string or
+    ///   {@link Formula}.
+    /// - `format`: The {@link Format} property for the cell.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"RowColumnOrderError"` - First row or column is larger
+    ///   than the last row or column.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates a static function which generally
+    /// returns one value turned into a dynamic array function which returns a
+    /// range of values.
+    ///
+    /// ```ts
+    /// worksheet.writeDynamicArrayFormulaWithFormat(0, 1, 0, 1, "=LEN(A1:A3)", bold);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_write_dynamic_array_formula_with_format.png">
     #[wasm_bindgen(js_name = "writeDynamicArrayFormulaWithFormat")]
     pub fn write_dynamic_array_formula_with_format(
         &self,
@@ -425,7 +1582,34 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_dynamic_formula).
+    /// Write a dynamic formula to a worksheet cell.
+    ///
+    /// The `writeDynamicFormula()` method is similar to the
+    /// {@link Worksheet#writeDynamicArrayFormula} method, shown above, except
+    /// that it writes a dynamic array formula to a single cell, rather than a
+    /// range. This is a syntactic shortcut since the array range isn't
+    /// generally known for a dynamic range and specifying the initial cell is
+    /// sufficient for Excel.
+    ///
+    /// For more details see the `wasm-xlsxwriter` documentation section on
+    /// [Dynamic Array support] and the [Dynamic array formulas] example.
+    ///
+    /// [Dynamic Array support]:
+    ///     https://rustxlsxwriter.github.io/formulas/dynamic_arrays.html
+    /// [Dynamic array formulas]:
+    ///     https://rustxlsxwriter.github.io/examples/dynamic_arrays.html
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `formula`: The formula to write to the cell as a string or
+    ///   {@link Formula}.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
     #[wasm_bindgen(js_name = "writeDynamicFormula")]
     pub fn write_dynamic_formula(
         &self,
@@ -446,7 +1630,35 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_dynamic_formula_with_format).
+    /// Write a formatted dynamic formula to a worksheet cell.
+    ///
+    /// The `writeDynamicFormulaWithFormat()` method is similar to the
+    /// {@link Worksheet#writeDynamicArrayFormulaWithFormat} method, shown
+    /// above, except that it writes a dynamic array formula to a single cell,
+    /// rather than a range. This is a syntactic shortcut since the array range
+    /// isn't generally known for a dynamic range and specifying the initial
+    /// cell is sufficient for Excel.
+    ///
+    /// For more details see the `wasm-xlsxwriter` documentation section on
+    /// [Dynamic Array support] and the [Dynamic array formulas] example.
+    ///
+    /// [Dynamic Array support]:
+    ///     https://rustxlsxwriter.github.io/formulas/dynamic_arrays.html
+    /// [Dynamic array formulas]:
+    ///     https://rustxlsxwriter.github.io/examples/dynamic_arrays.html
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `formula`: The formula to write to the cell as a string or
+    ///   {@link Formula}.
+    /// - `format`: The {@link Format} property for the cell.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
     #[wasm_bindgen(js_name = "writeDynamicFormulaWithFormat")]
     pub fn write_dynamic_formula_with_format(
         &self,
@@ -469,7 +1681,50 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_blank).
+    /// Write a blank formatted worksheet cell.
+    ///
+    /// Write a blank cell with formatting to a worksheet cell. The format is
+    /// set via a {@link Format} class.
+    ///
+    /// Excel differentiates between an “Empty” cell and a “Blank” cell. An
+    /// “Empty” cell is a cell which doesn’t contain data or formatting whilst a
+    /// “Blank” cell doesn’t contain data but does contain formatting. Excel
+    /// stores “Blank” cells but ignores “Empty” cells.
+    ///
+    /// The most common case for a formatted blank cell is to write a background
+    /// or a border, see the example below.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `format`: The {@link Format} property for the cell.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates writing a blank cell with formatting,
+    /// i.e., a cell that has no data but does have formatting.
+    ///
+    /// ```ts
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// const format1 = new Format().setBackgroundColor("Yellow");
+    ///
+    /// const format2 = new Format().setBackgroundColor("Yellow").setBorder("Thin");
+    ///
+    /// worksheet.writeBlank(1, 1, format1);
+    /// worksheet.writeBlank(3, 1, format2);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_write_blank.png">
     #[wasm_bindgen(js_name = "writeBlank")]
     pub fn write_blank(
         &self,
@@ -482,7 +1737,118 @@ impl Worksheet {
         inner.write_blank(row, col, &*format.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_url).
+    /// Write a url/hyperlink to a worksheet cell.
+    ///
+    /// Write a url/hyperlink to a worksheet cell with the default Excel
+    /// "Hyperlink" cell style.
+    ///
+    /// There are 3 types of url/link supported by Excel:
+    ///
+    /// 1. Web based URIs like:
+    ///
+    ///    * `http://`, `https://`, `ftp://`, `ftps://` and `mailto:`.
+    ///
+    /// 2. Local file links using the `file://` URI.
+    ///
+    ///    * `file:///Book2.xlsx`
+    ///    * `file:///..\Sales\Book2.xlsx`
+    ///    * `file:///C:\Temp\Book1.xlsx`
+    ///    * `file:///Book2.xlsx#Sheet1!A1`
+    ///    * `file:///Book2.xlsx#'Sales Data'!A1:G5`
+    ///
+    ///    Most paths will be relative to the root folder, following the Windows
+    ///    convention, so most paths should start with `file:///`. For links to
+    ///    other Excel files the url string can include a sheet and cell
+    ///    reference after the `"#"` anchor, as shown in the last 2 examples
+    ///    above. When using Windows paths, like in the examples above, it is
+    ///    best to use a Rust raw string to avoid issues with the backslashes:
+    ///    `r"file:///C:\Temp\Book1.xlsx"`.
+    ///
+    /// 3. Internal links to a cell or range of cells in the workbook using the
+    ///    pseudo-uri `internal:`:
+    ///
+    ///    * `internal:Sheet2!A1`
+    ///    * `internal:Sheet2!A1:G5`
+    ///    * `internal:'Sales Data'!A1`
+    ///
+    ///    Worksheet references are typically of the form `Sheet1!A1` where a
+    ///    worksheet and target cell should be specified. You can also link to a
+    ///    worksheet range using the standard Excel range notation like
+    ///    `Sheet1!A1:B2`. Excel requires that worksheet names containing spaces
+    ///    or non alphanumeric characters are single quoted as follows `'Sales
+    ///    Data'!A1`.
+    ///
+    /// The function will escape the following characters in URLs as required by
+    /// Excel, ``\s " < > \ [ ] ` ^ { }``, unless the URL already contains `%xx`
+    /// style escapes. In which case it is assumed that the URL was escaped
+    /// correctly by the user and will by passed directly to Excel.
+    ///
+    /// Excel has a limit of around 2080 characters in the url string. Strings
+    /// beyond this limit will raise an error, see below.
+    ///
+    /// For other variants of this function see:
+    ///
+    /// - {@link Worksheet#writeUrlWithText} to add alternative text to the
+    ///   link.
+    /// - {@link Worksheet#writeUrlWithFormat} to add an alternative format to
+    ///   the link.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `string`: The url string to write to the cell.
+    /// - `link`: The url/hyperlink to write to the cell as a string or {@link Url}.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"MaxUrlLengthExceeded"` - URL string or anchor exceeds
+    ///   Excel's limit of 2080 characters.
+    /// - `"UnknownUrlType"` - The URL has an unknown URI type. See
+    ///   the supported types listed above.
+    /// - `"ParameterError"` - {@link Url} mouseover tool tip exceeds
+    ///   Excel's limit of 255 characters.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates several of the url writing methods.
+    ///
+    /// ```ts
+    /// // Write some url links.
+    /// worksheet1.writeUrl(0, 0, "https://www.rust-lang.org");
+    /// worksheet1.writeUrlWithText(1, 0, "https://www.rust-lang.org", "Learn Rust");
+    /// worksheet1.writeUrlWithFormat(2, 0, "https://www.rust-lang.org", linkFormat);
+    ///
+    /// // Write some internal links.
+    /// worksheet1.writeUrl(4, 0, "internal:Sheet1!A1");
+    /// worksheet1.writeUrl(5, 0, "internal:Sheet2!C4");
+    ///
+    /// // Write some external links.
+    /// worksheet1.writeUrl(7, 0, "file:///C:\\Temp\\Book1.xlsx");
+    /// worksheet1.writeUrl(8, 0, "file:///C:\\Temp\\Book1.xlsx#Sheet1!C4");
+    ///
+    /// // Add another sheet to link to.
+    /// const worksheet2 = workbook.addWorksheet();
+    /// worksheet2.writeString(3, 2, "Here I am");
+    /// worksheet2.writeUrlWithText(4, 2, "internal:Sheet1!A6", "Go back");
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/app_hyperlinks.png">
+    ///
+    /// You can also write the url using a {@link Url} class:
+    ///
+    /// ```ts
+    /// // Write a url with a Url object.
+    /// worksheet.writeUrl(0, 0, new Url("https://www.rust-lang.org"));
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/url_intro1.png">
     #[wasm_bindgen(js_name = "writeUrl")]
     pub fn write_url(
         &self,
@@ -501,7 +1867,57 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_url_with_text).
+    /// Write a url/hyperlink to a worksheet cell with an alternative text.
+    ///
+    /// Write a url/hyperlink to a worksheet cell with an alternative, user
+    /// friendly, text and the default Excel "Hyperlink" cell style.
+    ///
+    /// This method is similar to {@link Worksheet#writeUrl}  except that you
+    /// can specify an alternative string for the url. For example you could
+    /// have a cell contain the link [Learn Rust](https://www.rust-lang.org)
+    /// instead of the raw link <https://www.rust-lang.org>.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `link`: The url/hyperlink to write to the cell as a string or {@link Url}.
+    /// - `text`: The alternative string to write to the cell.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"MaxStringLengthExceeded"` - Text string exceeds Excel's
+    ///   limit of 32,767 characters.
+    /// - `"MaxUrlLengthExceeded"` - URL string or anchor exceeds
+    ///   Excel's limit of 2080 characters.
+    /// - `"UnknownUrlType"` - The URL has an unknown URI type. See
+    ///   the supported types listed above.
+    /// - `"ParameterError"` - {@link Url} mouseover tool tip exceeds
+    ///   Excel's limit of 255 characters.
+    ///
+    /// # Examples
+    ///
+    /// A simple, getting started, example of some of the features of the
+    /// `wasm-xlsxwriter` library.
+    ///
+    /// ```ts
+    /// // Write a url and alternative text.
+    /// worksheet.writeUrlWithText(0, 0, "https://www.rust-lang.org", "Learn Rust");
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_write_url_with_text.png">
+    ///
+    /// You can also write the url using a {@link Url} class:
+    ///
+    /// ```ts
+    /// // Write a url with a Url object and alternative text.
+    /// worksheet.write(0, 0, new Url("https://www.rust-lang.org").setText("Learn Rust"));
+    /// ```
     #[wasm_bindgen(js_name = "writeUrlWithText")]
     pub fn write_url_with_text(
         &self,
@@ -524,7 +1940,49 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_url_with_format).
+    /// Write a url/hyperlink to a worksheet cell with a user defined format
+    ///
+    /// Write a url/hyperlink to a worksheet cell with a user defined format
+    /// instead of the default Excel "Hyperlink" cell style.
+    ///
+    /// This method is similar to {@link Worksheet#writeUrl} except that you can
+    /// specify an alternative format for the url.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `link`: The url/hyperlink to write to the cell as a string or {@link Url}.
+    /// - `format`: The {@link Format} property for the cell.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"MaxUrlLengthExceeded"` - URL string or anchor exceeds
+    ///   Excel's limit of 2080 characters.
+    /// - `"UnknownUrlType"` - The URL has an unknown URI type. See
+    ///   the supported types listed above.
+    /// - `"ParameterError"` - {@link Url} mouseover tool tip exceeds
+    ///   Excel's limit of 255 characters.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates writing a url with alternative
+    /// format.
+    ///
+    /// ```ts
+    /// // Create a format to use in the worksheet.
+    /// const linkFormat = new Format().setFontColor("Red").setUnderline("Single");
+    ///
+    /// // Write a url with an alternative format.
+    /// worksheet.writeUrlWithFormat(0, 0, "https://www.rust-lang.org", linkFormat);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_write_url_with_format.png">
     #[wasm_bindgen(js_name = "writeUrlWithFormat")]
     pub fn write_url_with_format(
         &self,
@@ -575,7 +2033,129 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_datetime_with_format).
+    /// Write a formatted date and/or time to a worksheet cell.
+    ///
+    /// The method method writes dates/times that implements `IntoExcelDateTime`
+    /// to a worksheet cell.
+    ///
+    /// The date/time types supported are:
+    /// - {@link ExcelDateTime}.
+    ///
+    /// If the `chrono` feature is enabled you can use the following types:
+    ///
+    /// If the `jiff` feature is enabled you can use the following types:
+    ///
+    /// Excel stores dates and times as a floating point number with a number
+    /// format to defined how it is displayed. The number format is set via a
+    /// {@link Format} class which can also control visual formatting such as bold
+    /// and italic text.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `datetime`: A date/time instance that implements `IntoExcelDateTime`.
+    /// - `format`: The {@link Format} property for the cell.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates writing formatted datetimes in an
+    /// Excel worksheet.
+    ///
+    /// ```ts
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// // Create some formats to use with the datetimes below.
+    /// const format1 = new Format().setNumFormat("dd/mm/yyyy hh:mm");
+    /// const format2 = new Format().setNumFormat("mm/dd/yyyy hh:mm");
+    /// const format3 = new Format().setNumFormat("yyyy-mm-ddThh:mm:ss");
+    /// const format4 = new Format().setNumFormat("ddd dd mmm yyyy hh:mm");
+    /// const format5 = new Format().setNumFormat("dddd, mmmm dd, yyyy hh:mm");
+    ///
+    /// // Set the column width for clarity.
+    /// worksheet.setColumnWidth(0, 30);
+    ///
+    /// // Create a datetime object.
+    /// const datetime = ExcelDateTime.fromYmd(2023, 1, 25).andHms(12, 30, 0);
+    ///
+    /// // Write the datetime with different Excel formats.
+    /// worksheet.writeDatetimeWithFormat(0, 0, datetime, format1);
+    /// worksheet.writeDatetimeWithFormat(1, 0, datetime, format2);
+    /// worksheet.writeDatetimeWithFormat(2, 0, datetime, format3);
+    /// worksheet.writeDatetimeWithFormat(3, 0, datetime, format4);
+    /// worksheet.writeDatetimeWithFormat(4, 0, datetime, format5);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/worksheet_write_datetime.png">
+    ///
+    /// The following example demonstrates writing formatted dates in an Excel
+    /// worksheet.
+    ///
+    /// ```ts
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// // Create some formats to use with the dates below.
+    /// const format1 = new Format().setNumFormat("dd/mm/yyyy");
+    /// const format2 = new Format().setNumFormat("mm/dd/yyyy");
+    /// const format3 = new Format().setNumFormat("yyyy-mm-dd");
+    /// const format4 = new Format().setNumFormat("ddd dd mmm yyyy");
+    /// const format5 = new Format().setNumFormat("dddd, mmmm dd, yyyy");
+    ///
+    /// // Set the column width for clarity.
+    /// worksheet.setColumnWidth(0, 30);
+    ///
+    /// // Create a date object.
+    /// const date = ExcelDateTime.fromYmd(2023, 1, 25);
+    ///
+    /// // Write the date with different Excel formats.
+    /// worksheet.writeDatetimeWithFormat(0, 0, date, format1);
+    /// worksheet.writeDatetimeWithFormat(1, 0, date, format2);
+    /// worksheet.writeDatetimeWithFormat(2, 0, date, format3);
+    /// worksheet.writeDatetimeWithFormat(3, 0, date, format4);
+    /// worksheet.writeDatetimeWithFormat(4, 0, date, format5);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/worksheet_write_date.png">
+    ///
+    /// The following example demonstrates writing formatted times in an Excel
+    /// worksheet.
+    ///
+    /// ```ts
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// // Create some formats to use with the times below.
+    /// const format1 = new Format().setNumFormat("h:mm");
+    /// const format2 = new Format().setNumFormat("hh:mm");
+    /// const format3 = new Format().setNumFormat("hh:mm:ss");
+    /// const format4 = new Format().setNumFormat("hh:mm:ss.000");
+    /// const format5 = new Format().setNumFormat("h:mm AM/PM");
+    ///
+    /// // Set the column width for clarity.
+    /// worksheet.setColumnWidth(0, 30);
+    ///
+    /// // Create a time object.
+    /// const time = ExcelDateTime.fromHmsMilli(2, 59, 3, 456);
+    ///
+    /// // Write the time with different Excel formats.
+    /// worksheet.writeDatetimeWithFormat(0, 0, time, format1);
+    /// worksheet.writeDatetimeWithFormat(1, 0, time, format2);
+    /// worksheet.writeDatetimeWithFormat(2, 0, time, format3);
+    /// worksheet.writeDatetimeWithFormat(3, 0, time, format4);
+    /// worksheet.writeDatetimeWithFormat(4, 0, time, format5);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/worksheet_write_time.png">
     #[wasm_bindgen(js_name = "writeDatetimeWithFormat")]
     pub fn write_datetime_with_format(
         &self,
@@ -596,7 +2176,71 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_datetime).
+    /// Write an unformatted date and/or time to a worksheet cell.
+    ///
+    /// In general an unformatted date/time isn't very useful since a date in
+    /// Excel without a format is just a number. However, this method is
+    /// provided for cases where an implicit format is derived from the column
+    /// or row format.
+    ///
+    /// However, for most use cases you should use the
+    /// [`writeDatetimeWithFormat()`]
+    /// method with an explicit format.
+    ///
+    /// The date/time types supported are:
+    /// - {@link ExcelDateTime}.
+    ///
+    /// If the `chrono` feature is enabled you can use the following types:
+    ///
+    /// If the `jiff` feature is enabled you can use the following types:
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `datetime`: A date/time instance that implements
+    ///   `IntoExcelDateTime`.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates writing datetimes that take an
+    /// implicit format from the column formatting.
+    ///
+    /// ```ts
+    /// // Create some formats to use with the datetimes below.
+    /// const format1 = new Format().setNumFormat("dd/mm/yyyy hh:mm");
+    /// const format2 = new Format().setNumFormat("mm/dd/yyyy hh:mm");
+    /// const format3 = new Format().setNumFormat("yyyy-mm-ddThh:mm:ss");
+    ///
+    /// // Set the column formats.
+    /// worksheet.setColumnFormat(0, format1);
+    /// worksheet.setColumnFormat(1, format2);
+    /// worksheet.setColumnFormat(2, format3);
+    ///
+    /// // Set the column widths for clarity.
+    /// worksheet.setColumnWidth(0, 20);
+    /// worksheet.setColumnWidth(1, 20);
+    /// worksheet.setColumnWidth(2, 20);
+    ///
+    /// // Create a datetime object.
+    /// const datetime = ExcelDateTime.fromYmd(2023, 1, 25).andHms(12, 30, 0);
+    ///
+    /// // Write the datetime without a formats. The dates will get the column
+    /// // format instead.
+    /// worksheet.writeDatetime(0, 0, datetime);
+    /// worksheet.writeDatetime(0, 1, datetime);
+    /// worksheet.writeDatetime(0, 2, datetime);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_write_datetime_v2.png">
     #[wasm_bindgen(js_name = "writeDatetime")]
     pub fn write_datetime(
         &self,
@@ -631,7 +2275,35 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_boolean).
+    /// Write an unformatted boolean value to a cell.
+    ///
+    /// Write an unformatted Excel boolean value to a worksheet cell.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `boolean`: The boolean value to write to the cell.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates writing boolean values to a worksheet.
+    ///
+    /// ```ts
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// worksheet.writeBoolean(0, 0, true);
+    /// worksheet.writeBoolean(1, 0, false);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/worksheet_write_boolean.png">
     #[wasm_bindgen(js_name = "writeBoolean")]
     pub fn write_boolean(
         &self,
@@ -644,7 +2316,40 @@ impl Worksheet {
         inner.write_boolean(row, col, boolean)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_boolean_with_format).
+    /// Write a formatted boolean value to a worksheet cell.
+    ///
+    /// Write a boolean value with formatting to a worksheet cell. The format is set
+    /// via a {@link Format} class which can control the numerical formatting of
+    /// the number, for example as a currency or a percentage value, or the
+    /// visual format, such as bold and italic text.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `boolean`: The boolean value to write to the cell.
+    /// - `format`: The {@link Format} property for the cell.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates writing formatted boolean values to a
+    /// worksheet.
+    ///
+    /// ```ts
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// worksheet.writeBooleanWithFormat(0, 0, true, bold);
+    /// worksheet.writeBooleanWithFormat(1, 0, false, bold);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/worksheet_write_boolean_with_format.png">
     #[wasm_bindgen(js_name = "writeBooleanWithFormat")]
     pub fn write_boolean_with_format(
         &self,
@@ -658,7 +2363,68 @@ impl Worksheet {
         inner.write_boolean_with_format(row, col, boolean, &*format.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.merge_range).
+    /// Merge a range of cells.
+    ///
+    /// The `mergeRange()` method allows cells to be merged together so that
+    /// they act as a single area.
+    ///
+    /// The `mergeRange()` method writes a string to the merged cells. In order
+    /// to write other data types, such as a number or a formula, you can
+    /// overwrite the first cell with a call to one of the other
+    /// `worksheet.write_*()` functions. The same {@link Format} instance should be
+    /// used as was used in the merged range, see the example below.
+    ///
+    /// # Parameters
+    ///
+    /// - `first_row`: The first row of the range. (All zero indexed.)
+    /// - `first_col`: The first column of the range.
+    /// - `last_row`: The last row of the range.
+    /// - `last_col`: The last column of the range.
+    /// - `string`: The string to write to the cell. Other types can also be
+    ///   handled. See the documentation above and the example below.
+    /// - `format`: The {@link Format} property for the cell.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"RowColumnOrderError"` - First row greater than the last
+    ///   row.
+    /// - `"MergeRangeSingleCell"` - A merge range cannot be a single
+    ///   cell in Excel.
+    /// - `"MergeRangeOverlaps"` - The merge range overlaps a
+    ///   previous merge range.
+    ///
+    /// # Examples
+    ///
+    /// An example of creating merged ranges in a worksheet using the
+    /// `wasm-xlsxwriter` library.
+    ///
+    /// ```ts
+    /// // Write some merged cells with centering.
+    /// let format = new Format().setAlign("Center");
+    ///
+    /// worksheet.mergeRange(1, 1, 1, 2, "Merged cells", format);
+    ///
+    /// // Write some merged cells with centering and a border.
+    /// format = new Format().setAlign("Center").setBorder("Thin");
+    ///
+    /// worksheet.mergeRange(3, 1, 3, 2, "Merged cells", format);
+    ///
+    /// // Write some merged cells with a number by overwriting the first cell in
+    /// // the string merge range with the formatted number.
+    /// worksheet.mergeRange(5, 1, 5, 2, "", format);
+    /// worksheet.writeNumberWithFormat(5, 1, 12345.67, format);
+    ///
+    /// // Example with a more complex format and larger range.
+    /// format = new Format().setAlign("Center").setAlign("VerticalCenter").setBorder("Thin").setBackgroundColor("Silver");
+    ///
+    /// worksheet.mergeRange(7, 1, 8, 3, "Merged cells", format);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/app_merge_range.png">
     #[wasm_bindgen(js_name = "mergeRange")]
     pub fn merge_range(
         &self,
@@ -682,7 +2448,58 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.insert_image).
+    /// Add an image to a worksheet.
+    ///
+    /// Add an image to a worksheet at a cell location. The image should be
+    /// encapsulated in an {@link Image} object.
+    ///
+    /// The supported image formats are:
+    ///
+    /// - PNG
+    /// - JPG
+    /// - GIF: The image can be an animated gif in more recent versions of
+    ///   Excel.
+    /// - BMP: BMP images are only supported for backward compatibility. In
+    ///   general it is best to avoid BMP images since they are not compressed.
+    ///   If used, BMP images must be 24 bit, true color, bitmaps.
+    ///
+    /// EMF and WMF file formats will be supported in an upcoming version of the
+    /// library.
+    ///
+    /// **NOTE on SVG and WebP files**: Excel doesn't directly support SVG and
+    /// WebP files in the same way as other image file formats. Excel allows the
+    /// user to add SVG and WebP images but it converts them to PNG files and
+    /// displays them in that format. As such, SVG and WebP images are not
+    /// supported by `wasm-xlsxwriter` since a conversion to the PNG format
+    /// would be required, and that format is already supported.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `image`: The {@link Image} to insert into the cell.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates creating a new Image object and
+    /// adding it to a worksheet.
+    ///
+    /// ```ts
+    /// // Create a new image object.
+    /// const image = new Image(readFileSync("examples/rust_logo.png"));
+    ///
+    /// // Insert the image.
+    /// worksheet.insertImage(1, 2, image);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/image_intro.png">
     #[wasm_bindgen(js_name = "insertImage")]
     pub fn insert_image(
         &self,
@@ -695,7 +2512,47 @@ impl Worksheet {
         inner.insert_image(row, col, &*image.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.insert_image_with_offset).
+    /// Add an image to a worksheet at an offset.
+    ///
+    /// Add an image to a worksheet at a pixel offset within a cell location.
+    /// The image should be encapsulated in an {@link Image} object.
+    ///
+    /// This method is similar to {@link Worksheet#insertImage} except that the
+    /// image can be offset from the top left of the cell.
+    ///
+    /// Note, it is possible to offset the image outside the target cell if
+    /// required.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `image`: The {@link Image} to insert into the cell.
+    /// - `x_offset`: The horizontal offset within the cell in pixels.
+    /// - `y_offset`: The vertical offset within the cell in pixels.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    ///
+    /// # Examples
+    ///
+    /// This example shows how to add an image to a worksheet at an offset
+    /// within the cell.
+    ///
+    /// ```ts
+    /// // Create a new image object.
+    /// const image = new Image(readFileSync("examples/rust_logo.png"));
+    ///
+    /// // Insert the image at an offset.
+    /// worksheet.insertImageWithOffset(1, 2, image, 10, 5);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_insert_image_with_offset.png">
     #[wasm_bindgen(js_name = "insertImageWithOffset")]
     pub fn insert_image_with_offset(
         &self,
@@ -710,7 +2567,92 @@ impl Worksheet {
         inner.insert_image_with_offset(row, col, &*image.lock()?, x_offset, y_offset)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.embed_image).
+    /// Embed an image to a worksheet and fit it to a cell.
+    ///
+    /// This method can be used to embed a image into a worksheet cell and have
+    /// the image automatically scale to the width and height of the cell. The
+    /// X/Y scaling of the image is preserved but the size of the image is
+    /// adjusted to fit the largest possible width or height depending on the
+    /// cell dimensions.
+    ///
+    /// This is the equivalent of Excel's menu option to insert an image using
+    /// the option to "Place in Cell" which is only available in Excel 365
+    /// versions from 2023 onwards. For older versions of Excel a `#VALUE!`
+    /// error is displayed.
+    ///
+    /// The image should be encapsulated in an {@link Image} object. See
+    /// {@link Worksheet#insertImage} above for details on the supported image
+    /// types.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `image`: The {@link Image} to insert into the cell.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"ParameterError"` - Embedded images can only be added to
+    ///   the current row in "constant memory" mode. They cannot be added to a
+    ///   previously written row.
+    ///
+    /// # Examples
+    ///
+    /// An example of embedding images into a worksheet cells using
+    /// `wasm-xlsxwriter`. This image scales to size of the cell and moves with
+    /// it.
+    ///
+    /// This is the equivalent of Excel's menu option to insert an image using
+    /// the option to "Place in Cell".
+    ///
+    /// ```ts
+    /// import { readFileSync } from "node:fs";
+    /// import { Format, Image, Workbook } from "wasm-xlsxwriter";
+    ///
+    /// // Create a new Excel file object.
+    /// const workbook = new Workbook();
+    ///
+    /// // Create some formats to use in the example.
+    /// const verticalCenter = new Format().setAlign("VerticalCenter");
+    /// const center = new Format().setAlign("Center");
+    ///
+    /// // Add a worksheet to the workbook.
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// // Create a new image object.
+    /// const image = new Image(readFileSync("examples/rust_logo.png"));
+    ///
+    /// // Widen the first column to make the captions clearer.
+    /// worksheet.setColumnWidth(0, 30);
+    ///
+    /// // Change cell widths/heights to demonstrate the image differences.
+    /// worksheet.setColumnWidth(1, 14);
+    /// worksheet.setRowHeight(1, 60);
+    /// worksheet.setRowHeight(3, 60);
+    /// worksheet.setRowHeight(5, 90);
+    ///
+    /// // Embed an image in a cell. The height and width scale automatically.
+    /// worksheet.writeWithFormat(1, 0, "Embed image in cell:", verticalCenter);
+    /// worksheet.embedImage(1, 1, image);
+    ///
+    /// // Embed and center an image in a cell.
+    /// worksheet.writeWithFormat(3, 0, "Embed and center image:", verticalCenter);
+    /// worksheet.embedImageWithFormat(3, 1, image, center);
+    ///
+    /// // Embed an image in a larger cell.
+    /// worksheet.writeWithFormat(5, 0, "Embed image in larger cell:", verticalCenter);
+    /// worksheet.embedImage(5, 1, image);
+    ///
+    /// // Save the file to disk.
+    /// workbook.saveToBufferSync();
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/app_embedded_images.png">
     #[wasm_bindgen(js_name = "embedImage")]
     pub fn embed_image(
         &self,
@@ -723,7 +2665,27 @@ impl Worksheet {
         inner.embed_image(row, col, &*image.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.embed_image_with_format).
+    /// Embed an image to a worksheet and fit it to a formatted cell.
+    ///
+    /// This method can be used to embed a image into a worksheet cell and have
+    /// the image automatically scale to the width and height of the cell. This
+    /// is similar to the {@link Worksheet#embedImage} above but it allows you
+    /// to add an additional cell format using {@link Format}. This is occasionally
+    /// useful if you want to center the image, set a cell border around it, or
+    /// add a cell background color. See the {@link Worksheet#embedImage}
+    /// example above.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `image`: The {@link Image} to insert into the cell.
+    /// - `format`: The {@link Format} property for the cell.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
     #[wasm_bindgen(js_name = "embedImageWithFormat")]
     pub fn embed_image_with_format(
         &self,
@@ -737,7 +2699,88 @@ impl Worksheet {
         inner.embed_image_with_format(row, col, &*image.lock()?, &*format.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.insert_image_fit_to_cell).
+    /// Add an image to a worksheet and scale it fit in a cell.
+    ///
+    /// Add an image to a worksheet and scale it so that it fits in a cell. This
+    /// is similar in effect to {@link Worksheet#embedImage} but in Excel's
+    /// terminology it inserts the image placed *over* the cell instead of *in*
+    /// the cell. The only advantage of this method is that the output file will
+    /// work will all versions of Excel. The {@link Worksheet#embedImage} method
+    /// only works with versions of Excel from 2023 onwards.
+    ///
+    /// This method can be useful when creating a product spreadsheet with a
+    /// column of images for each product. The image should be encapsulated in
+    /// an {@link Image} object. See {@link Worksheet#insertImage} above for details
+    /// on the supported image types. The scaling calculation for this method
+    /// takes into account the DPI of the image in the same way that Excel does.
+    ///
+    /// There are two options, which are controlled by the `keep_aspect_ratio`
+    /// parameter. The image can be scaled vertically and horizontally to occupy
+    /// the entire cell or the aspect ratio of the image can be maintained so
+    /// that the image is scaled to the lesser of the horizontal or vertical
+    /// sizes. See the example below.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `image`: The {@link Image} to insert into the cell.
+    /// - `keep_aspect_ratio`: Boolean value to maintain the aspect ratio of the
+    ///   image if `true` or scale independently in the horizontal and vertical
+    ///   directions if `false`.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    ///
+    /// # Examples
+    ///
+    /// An example of inserting images into a worksheet using `wasm-xlsxwriter` so
+    /// that they are scaled to a cell. This approach can be useful if you are
+    /// building up a spreadsheet of products with a column of images for each
+    /// product.
+    ///
+    /// See also the `app_embedded_image.rs` example that shows a better approach
+    /// for newer versions of Excel.
+    ///
+    /// ```ts
+    /// // Widen the first column to make the text clearer.
+    /// worksheet.setColumnWidthPixels(0, 250);
+    ///
+    /// // Set larger cells to accommodate the images.
+    /// worksheet.setColumnWidthPixels(1, 200);
+    /// worksheet.setRowHeightPixels(0, 140);
+    /// worksheet.setRowHeightPixels(2, 140);
+    /// worksheet.setRowHeightPixels(4, 140);
+    /// worksheet.setRowHeightPixels(6, 140);
+    ///
+    /// // Create a new image object.
+    /// const image = new Image(readFileSync("examples/rust_logo.png"));
+    ///
+    /// // Insert the image as standard, without scaling.
+    /// worksheet.writeWithFormat(0, 0, "Unscaled image inserted into cell:", center);
+    /// worksheet.insertImage(0, 1, image);
+    ///
+    /// // Insert the image and scale it to fit the entire cell.
+    /// worksheet.writeWithFormat(2, 0, "Image scaled to fit cell:", center);
+    /// worksheet.insertImageFitToCell(2, 1, image, false);
+    ///
+    /// // Insert the image and scale it to the cell while maintaining the aspect ratio.
+    /// // In this case it is scaled to the smaller of the width or height scales.
+    /// worksheet.writeWithFormat(4, 0, "Image scaled with a fixed aspect ratio:", center);
+    /// worksheet.insertImageFitToCell(4, 1, image, true);
+    ///
+    /// // Insert the image and scale it to the cell while keeping it centered. This
+    /// // also maintains the aspect ratio.
+    /// worksheet.writeWithFormat(6, 0, "Image scaled and centered:", center);
+    /// worksheet.insertImageFitToCellCentered(6, 1, image);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/app_images_fit_to_cell.png">
     #[wasm_bindgen(js_name = "insertImageFitToCell")]
     pub fn insert_image_fit_to_cell(
         &self,
@@ -751,7 +2794,39 @@ impl Worksheet {
         inner.insert_image_fit_to_cell(row, col, &*image.lock()?, keep_aspect_ratio)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.insert_image_fit_to_cell_centered).
+    /// Add an image to a worksheet and scale it to fit, centered in a cell.
+    ///
+    /// Add an image to a worksheet and scale it so that it fits, centered, in a
+    /// cell. This is similar in effect to {@link Worksheet#embedImage} with a
+    /// "center" cell format but in Excel's terminology it inserts the image
+    /// placed *over* the cell instead of *in* the cell. The only advantage of
+    /// this method is that the output file will work will all versions of
+    /// Excel. The {@link Worksheet#embedImage} method only works with versions of
+    /// Excel from 2023 onwards.
+    ///
+    /// This method is similar to {@link Worksheet#insertImageFitToCell}
+    /// above, except that it always keeps the aspect ratio of the image and
+    /// centers the image within the cell.
+    ///
+    /// See the example in {@link Worksheet#embedImage} above.
+    ///
+    /// **Note for macOS Excel users**: the image scale and centering may appear
+    /// different in Excel for macOS compared to Windows. This is an Excel
+    /// issue and not a `wasm-xlsxwriter` issue. See this [Microsoft support
+    /// article].
+    ///
+    /// [Microsoft support article]: https://learn.microsoft.com/en-us/answers/questions/4938947/size-of-images-changes-(mac-windows)?forum=msoffice-all&referrer=answers
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `image`: The {@link Image} to insert into the cell.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
     #[wasm_bindgen(js_name = "insertImageFitToCellCentered")]
     pub fn insert_image_fit_to_cell_centered(
         &self,
@@ -764,7 +2839,41 @@ impl Worksheet {
         inner.insert_image_fit_to_cell_centered(row, col, &*image.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.insert_background_image).
+    /// Insert a background image into a worksheet.
+    ///
+    /// A background image can be added to a worksheet to add a watermark or
+    /// display a company logo. Excel repeats the image for the entirety of the
+    /// worksheet.
+    ///
+    /// The image should be encapsulated in an {@link Image} object. See
+    /// {@link Worksheet#insertImage} above for details on the supported image
+    /// types.
+    ///
+    /// As an alternative to background images, it should be noted that the
+    /// Microsoft Excel documentation recommends setting a watermark via an
+    /// image in the worksheet header. An example of that technique is shown in
+    /// the {@link Worksheet#setHeaderImage} examples.
+    ///
+    /// # Parameters
+    ///
+    /// - `image`: The {@link Image} to use as the worksheet background.
+    ///
+    /// # Examples
+    ///
+    /// An example of inserting a background image into a worksheet.
+    ///
+    /// ```ts
+    /// // Create a new image object.
+    /// const image = new Image(readFileSync("examples/watermark.png"));
+    ///
+    /// // Insert the background image.
+    /// worksheet.insertBackgroundImage(image);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/app_background_image.png">
     #[wasm_bindgen(js_name = "insertBackgroundImage")]
     pub fn insert_background_image(&self, image: &Image) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -772,7 +2881,43 @@ impl Worksheet {
         inner.insert_background_image(&*image.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.insert_chart).
+    /// Add a chart to a worksheet.
+    ///
+    /// Add a {@link Chart} to a worksheet at a cell location.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `chart`: The {@link Chart} to insert into the cell.
+    ///
+    /// When used with a Chartsheet the row/column
+    /// arguments are ignored but it is best to use `(0, 0)` for clarity.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"ChartError"` - A general error that is raised when a
+    ///   chart parameter is incorrect or a chart is configured incorrectly.
+    ///
+    /// # Examples
+    ///
+    /// Insert a chart object into a worksheet.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3"));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_simple.png">
     #[wasm_bindgen(js_name = "insertChart")]
     pub fn insert_chart(
         &self,
@@ -785,7 +2930,45 @@ impl Worksheet {
         inner.insert_chart(row, col, &*chart.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.insert_chart_with_offset).
+    /// Add a chart to a worksheet at an offset.
+    ///
+    /// Add a {@link Chart} to a worksheet  at a pixel offset within a cell
+    /// location.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `chart`: The {@link Chart} to insert into the cell.
+    /// - `x_offset`: The horizontal offset within the cell in pixels.
+    /// - `y_offset`: The vertical offset within the cell in pixels.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"ChartError"` - A general error that is raised when a
+    ///   chart parameter is incorrect or a chart is configured incorrectly.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a chart to a worksheet with a pixel offset within the
+    /// cell.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3"));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChartWithOffset(0, 2, chart, 10, 5);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_insert_chart_with_offset.png">
     #[wasm_bindgen(js_name = "insertChartWithOffset")]
     pub fn insert_chart_with_offset(
         &self,
@@ -800,7 +2983,53 @@ impl Worksheet {
         inner.insert_chart_with_offset(row, col, &*chart.lock()?, x_offset, y_offset)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.insert_note).
+    /// Add a Note to a cell.
+    ///
+    /// A Note is a post-it style message that is revealed when the user mouses
+    /// over a worksheet cell. The presence of a Note is indicated by a small
+    /// red triangle in the upper right-hand corner of the cell.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/doc_note_intro.png">
+    ///
+    /// In versions of Excel prior to Office 365 Notes were referred to as
+    /// "Comments". The name Comment is now used for a newer style threaded
+    /// comment and Note is used for the older non threaded version. See the
+    /// Microsoft docs on [The difference between threaded comments and notes].
+    ///
+    /// [The difference between threaded comments and notes]:
+    ///     https://support.microsoft.com/en-us/office/the-difference-between-threaded-comments-and-notes-75a51eec-4092-42ab-abf8-7669077b7be3
+    ///
+    /// See {@link Note} for details on the properties of Notes.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `note`: The {@link Note} to insert into the cell.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"MaxStringLengthExceeded"` - Text exceeds Excel's limit of
+    ///   32,713 characters.
+    ///
+    /// # Examples
+    ///
+    /// An example of writing cell Notes to a worksheet using the
+    /// `wasm-xlsxwriter` library.
+    ///
+    /// ```ts
+    /// // Create a new worksheet Note.
+    /// const note = new Note("I will get the flowers myself").setAuthor("Clarissa Dalloway");
+    ///
+    /// // Add the note to a cell.
+    /// worksheet.insertNote(2, 0, note);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/app_notes.png">
     #[wasm_bindgen(js_name = "insertNote")]
     pub fn insert_note(
         &self,
@@ -813,7 +3042,45 @@ impl Worksheet {
         inner.insert_note(row, col, &*note.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.insert_shape).
+    /// Insert a textbox shape into a worksheet.
+    ///
+    /// This method can be used to insert an Excel Textbox shape with text into
+    /// a worksheet.
+    ///
+    /// See the {@link Shape} documentation for a detailed description of the
+    /// methods that can be used to configure the size and appearance of the
+    /// textbox.
+    ///
+    /// Note, no Excel shape other than Textbox is supported. See {@link Shape | Support for
+    /// other Excel shape
+    /// types}.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `shape`: The {@link Shape} to insert into the cell.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding a Textbox shape to a worksheet.
+    ///
+    /// ```ts
+    /// // Create a textbox shape and add some text.
+    /// const textbox = Shape.textbox().setText("This is some text");
+    ///
+    /// // Insert a textbox in a cell.
+    /// worksheet.insertShape(1, 1, textbox);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/worksheet_insert_shape.png">
     #[wasm_bindgen(js_name = "insertShape")]
     pub fn insert_shape(
         &self,
@@ -826,7 +3093,48 @@ impl Worksheet {
         inner.insert_shape(row, col, &*shape.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.insert_shape_with_offset).
+    /// Insert a textbox shape into a worksheet cell at an offset.
+    ///
+    /// This method can be used to insert an Excel Textbox shape with text into
+    /// a worksheet cell at a pixel offset.
+    ///
+    /// See the {@link Shape} documentation for a detailed description of the
+    /// methods that can be used to configure the size and appearance of the
+    /// textbox.
+    ///
+    /// Note, no Excel shape other than Textbox is supported. See {@link Shape | Support for
+    /// other Excel shape
+    /// types}.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `shape`: The {@link Shape} to insert into the cell.
+    /// - `x_offset`: The horizontal offset within the cell in pixels.
+    /// - `y_offset`: The vertical offset within the cell in pixels.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// # Examples
+    ///
+    /// This example demonstrates adding a Textbox shape to a worksheet cell at
+    /// an offset.
+    ///
+    /// ```ts
+    /// // Create a textbox shape and add some text.
+    /// const textbox = Shape.textbox().setText("This is some text");
+    ///
+    /// // Insert a textbox in a cell.
+    /// worksheet.insertShapeWithOffset(1, 1, textbox, 10, 5);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_insert_shape_with_offset.png">
     #[wasm_bindgen(js_name = "insertShapeWithOffset")]
     pub fn insert_shape_with_offset(
         &self,
@@ -841,7 +3149,40 @@ impl Worksheet {
         inner.insert_shape_with_offset(row, col, &*shape.lock()?, x_offset, y_offset)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.show_all_notes).
+    /// Make all worksheet notes visible when the file loads.
+    ///
+    /// By default Excel hides cell notes until the user mouses over the parent
+    /// cell. However, if required you can make all worksheet notes visible when
+    /// the worksheet loads. You can also make individual notes visible using
+    /// the {@link Note#setVisible} method.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates adding notes to a worksheet and
+    /// setting the worksheet property to make them all visible.
+    ///
+    /// ```ts
+    /// // Create a new note.
+    /// const note = new Note("Some text for the note");
+    ///
+    /// // Add the note to some worksheet cells.
+    /// worksheet.insertNote(1, 0, note);
+    /// worksheet.insertNote(3, 3, note);
+    /// worksheet.insertNote(6, 0, note);
+    /// worksheet.insertNote(8, 3, note);
+    ///
+    /// // Display all the notes in the worksheet.
+    /// worksheet.showAllNotes(true);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_show_all_notes.png">
     #[wasm_bindgen(js_name = "showAllNotes")]
     pub fn show_all_notes(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -849,7 +3190,43 @@ impl Worksheet {
         inner.show_all_notes(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_default_note_author).
+    /// Set the default author name for all the notes in the worksheet.
+    ///
+    /// The Note author is the creator of the note. In Excel the author name is
+    /// taken from the user name in the options/preference dialog. The note
+    /// author name appears in two places: at the start of the note text in bold
+    /// and at the bottom of the worksheet in the status bar.
+    ///
+    /// If no name is specified the default name "Author" will be applied to the
+    /// note. The author name for individual notes can be set via the
+    /// {@link Note#setAuthor} method. Alternatively
+    /// this method can be used to set the default author name for all notes in
+    /// a worksheet.
+    ///
+    /// # Parameters
+    ///
+    /// - `name`: The note author name. Must be less than or equal to the Excel
+    ///   limit of 52 characters.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates adding notes to a worksheet and setting
+    /// the default author name.
+    ///
+    /// ```ts
+    /// // Create a new note.
+    /// const note = new Note("Some text for the note");
+    ///
+    /// // Add the note to some worksheet cells.
+    /// worksheet.insertNote(2, 0, note);
+    ///
+    /// // Display all the notes in the worksheet.
+    /// worksheet.setDefaultNoteAuthor("Rust");
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/worksheet_set_default_note_author.png">
     #[wasm_bindgen(js_name = "setDefaultNoteAuthor")]
     pub fn set_default_note_author(&self, name: &str) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -857,7 +3234,37 @@ impl Worksheet {
         inner.set_default_note_author(name);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.insert_button).
+    /// Add a Excel Form Control button object to a worksheet.
+    ///
+    /// Add a {@link Button} to a worksheet at a cell location. The worksheet button
+    /// object is mainly provided as a way of triggering a VBA macro, see
+    /// [Working with VBA macros](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/macros/index.html) for more details.
+    ///
+    /// Note, Button is the only VBA Control supported by `wasm-xlsxwriter`. It
+    /// is unlikely that any other Excel form elements will be added in the
+    /// future due to the implementation effort required.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `button`: The {@link Button} to insert into the cell.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    ///
+    /// # Examples
+    ///
+    /// An example of adding macros to an `wasm-xlsxwriter` file using a VBA
+    /// macros file extracted from an existing Excel xlsm file.
+    ///
+    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.insert_button).
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/app_macros.png">
     #[wasm_bindgen(js_name = "insertButton")]
     pub fn insert_button(
         &self,
@@ -870,7 +3277,23 @@ impl Worksheet {
         inner.insert_button(row, col, &*button.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.insert_button_with_offset).
+    /// Add a Excel Form Control button object to a  at an offset.
+    ///
+    /// Add a {@link Button} to a worksheet  at a pixel offset within a cell
+    /// location. See {@link Worksheet#insertButton} above
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `button`: The {@link Button} to insert into the cell.
+    /// - `x_offset`: The horizontal offset within the cell in pixels.
+    /// - `y_offset`: The vertical offset within the cell in pixels.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
     #[wasm_bindgen(js_name = "insertButtonWithOffset")]
     pub fn insert_button_with_offset(
         &self,
@@ -885,7 +3308,92 @@ impl Worksheet {
         inner.insert_button_with_offset(row, col, &*button.lock()?, x_offset, y_offset)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.insert_checkbox).
+    /// Insert a boolean checkbox in a worksheet cell.
+    ///
+    /// Checkboxes are a [new feature] added to Excel in 2024. They are a way of
+    /// displaying a boolean value as a checkbox in a cell. The underlying value
+    /// is still an Excel `TRUE/FALSE` boolean value and can be used in formulas
+    /// and in references.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/checkbox.png">
+    ///
+    /// [new feature]:
+    ///     https://techcommunity.microsoft.com/blog/excelblog/introducing-checkboxes-in-excel/4173561
+    ///
+    /// The `insertCheckbox()` method can be used to replicate this behavior,
+    /// see the examples below.
+    ///
+    /// The checkbox feature is only available in Excel versions from 2024 and
+    /// later. In older versions the value will be displayed as a standard Excel
+    /// `TRUE` or `FALSE` boolean. In fact Excel actually stores a checkbox as a
+    /// normal boolean but with a special format. If required you can make use
+    /// of this property to create a checkbox with
+    /// {@link Worksheet#writeBooleanWithFormat} and a cell format that has
+    /// the {@link Format#setCheckbox} property set, see the second example
+    /// below.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `boolean`: The boolean value to display as a checkbox.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding adding checkbox boolean values to a
+    /// worksheet.
+    ///
+    /// ```ts
+    /// import { Workbook } from "wasm-xlsxwriter";
+    ///
+    /// // Create a new Excel file object.
+    /// const workbook = new Workbook();
+    ///
+    /// // Add a worksheet to the workbook.
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// // Insert some boolean checkboxes to the worksheet.
+    /// worksheet.insertCheckbox(2, 2, false);
+    /// worksheet.insertCheckbox(3, 2, true);
+    ///
+    /// // Save the file to disk.
+    /// workbook.saveToBufferSync();
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_insert_checkbox1.png">
+    ///
+    /// This example demonstrates adding adding checkboxes by making use of the
+    /// Excel feature that a checkbox is actually a boolean value with a special
+    /// format.
+    ///
+    /// ```ts
+    /// import { Format, Workbook } from "wasm-xlsxwriter";
+    ///
+    /// // Create a new Excel file object.
+    /// const workbook = new Workbook();
+    ///
+    /// // Add a worksheet to the workbook.
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// // Create a checkbox format.
+    /// const format = new Format().setCheckbox();
+    ///
+    /// // Insert some boolean checkboxes to the worksheet.
+    /// worksheet.writeBooleanWithFormat(2, 2, false, format);
+    /// worksheet.writeBooleanWithFormat(3, 2, true, format);
+    ///
+    /// // Save the file to disk.
+    /// workbook.saveToBufferSync();
+    /// ```
+    /// The produces the same output as the previous example.
     #[wasm_bindgen(js_name = "insertCheckbox")]
     pub fn insert_checkbox(
         &self,
@@ -898,7 +3406,45 @@ impl Worksheet {
         inner.insert_checkbox(row, col, boolean)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.insert_checkbox_with_format).
+    /// Insert a boolean checkbox in a worksheet cell with a cell format.
+    ///
+    /// This method allow you to insert a boolean checkbox in a worksheet cell
+    /// with a background color or other cell format property.
+    ///
+    /// See the {@link Worksheet#insertCheckbox} method above for more details.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `boolean`: The boolean value to display as a checkbox.
+    /// - `format`: The {@link Format} property for the cell.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    ///
+    /// # Examples
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding adding a checkbox boolean value to a
+    /// worksheet along with a cell format.
+    ///
+    /// ```ts
+    /// // Create some cell formats with different colors.
+    /// const format1 = new Format().setBackgroundColor("FFC7CE");
+    /// const format2 = new Format().setBackgroundColor("C6EFCE");
+    ///
+    /// // Insert some boolean checkboxes to the worksheet.
+    /// worksheet.insertCheckboxWithFormat(2, 2, false, format1);
+    /// worksheet.insertCheckboxWithFormat(3, 2, true, format2);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/worksheet_insert_checkbox_with_format.png">
     #[wasm_bindgen(js_name = "insertCheckboxWithFormat")]
     pub fn insert_checkbox_with_format(
         &self,
@@ -912,7 +3458,45 @@ impl Worksheet {
         inner.insert_checkbox_with_format(row, col, boolean, &*format.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_row_height).
+    /// Set the height for a row of cells.
+    ///
+    /// The `setRowHeight()` method is used to change the default height of a
+    /// row. The height is specified in character units, where the default
+    /// height is 15. Excel allows height values in increments of 0.25.
+    ///
+    /// It is generally preferable to set the height in pixels using the
+    /// {@link Worksheet#setRowHeightPixels} method since it is more
+    /// precise.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `height`: The row height in character units.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row exceeds Excel's worksheet
+    ///   limits.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the height for a row in
+    /// Excel.
+    ///
+    /// ```ts
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// // Add some text.
+    /// worksheet.writeString(0, 0, "Normal");
+    /// worksheet.writeString(2, 0, "Taller");
+    ///
+    /// // Set the row height in Excel character units.
+    /// worksheet.setRowHeight(2, 30);
+    /// ```
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_set_row_height.png">
     #[wasm_bindgen(js_name = "setRowHeight")]
     pub fn set_row_height(
         &self,
@@ -924,7 +3508,42 @@ impl Worksheet {
         inner.set_row_height(row, height)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_row_height_pixels).
+    /// Set the height for a row of cells, in pixels.
+    ///
+    /// The `setRowHeightPixels()` method is used to change the default height of a
+    /// row. The height is specified in pixels, where the default
+    /// height is 20.
+    ///
+    /// To specify the height in Excel's character units use the
+    /// {@link Worksheet#setRowHeight} method.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `height`: The row height in pixels.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row exceeds Excel's worksheet
+    ///   limits.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the height for a row in Excel.
+    ///
+    /// ```ts
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// // Add some text.
+    /// worksheet.writeString(0, 0, "Normal");
+    /// worksheet.writeString(2, 0, "Taller");
+    ///
+    /// // Set the row height in pixels.
+    /// worksheet.setRowHeightPixels(2, 40);
+    /// ```
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/worksheet_set_row_height.png">
     #[wasm_bindgen(js_name = "setRowHeightPixels")]
     pub fn set_row_height_pixels(
         &self,
@@ -936,7 +3555,51 @@ impl Worksheet {
         inner.set_row_height_pixels(row, height)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_row_format).
+    /// Set the format for a row of cells.
+    ///
+    /// The `setRowFormat()` method is used to change the default format of a
+    /// row. Any unformatted data written to that row will then adopt that
+    /// format. Formatted data written to the row will maintain its own cell
+    /// format. See the example below.
+    ///
+    /// A future version of this library may support automatic merging of
+    /// explicit cell formatting with the row formatting but that isn't
+    /// currently supported.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `format`: The {@link Format} property for the cell.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row exceeds Excel's worksheet
+    ///   limits.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the format for a row in Excel.
+    ///
+    /// ```ts
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// // Add for formats.
+    /// const boldFormat = new Format().setBold();
+    /// const redFormat = new Format().setFontColor("Red");
+    ///
+    /// // Set the row format.
+    /// worksheet.setRowFormat(1, redFormat);
+    ///
+    /// // Add some unformatted text that adopts the row format.
+    /// worksheet.writeString(1, 0, "Hello");
+    ///
+    /// // Add some formatted text that overrides the row format.
+    /// worksheet.writeStringWithFormat(1, 2, "Hello", boldFormat);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/worksheet_set_row_format.png">
     #[wasm_bindgen(js_name = "setRowFormat")]
     pub fn set_row_format(
         &self,
@@ -948,7 +3611,107 @@ impl Worksheet {
         inner.set_row_format(row, &*format.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.group_rows).
+    /// Group a range of rows into a worksheet outline group.
+    ///
+    /// In Excel an outline is a group of rows or columns that can be collapsed
+    /// or expanded to simplify hierarchical data. It is most often used with
+    /// the `SUBTOTAL()` function. See the examples below and the the
+    /// documentation on [Grouping and outlining
+    /// data](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/worksheet/index.html#grouping-and-outlining-data).
+    ///
+    /// A grouping is created as follows:
+    ///
+    /// ```ts
+    /// worksheet.groupRows(1, 10);
+    /// ```
+    ///
+    /// Which creates a grouping at level 1:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_group_rows_intro1.png">
+    ///
+    /// Hierarchical sub-groups are created by repeating the method calls for a
+    /// sub-range of an upper level group:
+    ///
+    /// ```ts
+    /// // Add Level 1 grouping over the sub-total range.
+    /// worksheet.groupRows(1, 10);
+    ///
+    /// // Add secondary groups within the first range.
+    /// worksheet.groupRows(1, 4);
+    /// worksheet.groupRows(6, 9);
+    /// ```
+    ///
+    /// This creates the following grouping and sub-grouping at levels 1 and 2:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_group_rows_intro2.png">
+    ///
+    /// It should be noted that Excel requires outline groups at the same level
+    /// to be separated by at least one row (or column) or else it will merge
+    /// them into a single group. This is generally to allow a subtotal
+    /// row/column.
+    ///
+    /// # Parameters
+    ///
+    /// - `first_row`: The first row of the range. Zero indexed.
+    /// - `last_row`: The last row of the range.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row exceeds Excel's worksheet
+    ///   limits.
+    /// - `"RowColumnOrderError"` - First row greater than the last
+    ///   row. Note, to reverse the group direction see the
+    ///   {@link Worksheet#groupSymbolsAbove} method.
+    /// - `"MaxGroupLevelExceeded"` - Group depth level exceeds
+    ///   Excel's limit of 8 levels.
+    ///
+    /// # Examples
+    ///
+    /// An example of how to group worksheet rows into outlines.
+    ///
+    /// ```ts
+    /// worksheet.writeWithFormat(0, 0, "Region", bold);
+    /// worksheet.write(1, 0, "North 1");
+    /// worksheet.write(2, 0, "North 2");
+    /// worksheet.write(3, 0, "North 3");
+    /// worksheet.write(4, 0, "North 4");
+    /// worksheet.writeWithFormat(5, 0, "North Total", bold);
+    ///
+    /// worksheet.writeWithFormat(0, 1, "Sales", bold);
+    /// worksheet.write(1, 1, 1000);
+    /// worksheet.write(2, 1, 1200);
+    /// worksheet.write(3, 1, 900);
+    /// worksheet.write(4, 1, 1200);
+    /// worksheet.writeFormulaWithFormat(5, 1, "=SUBTOTAL(9,B2:B5)", bold);
+    /// // Add grouping over the sub-total range.
+    /// worksheet.groupRows(1, 4);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_group_rows1.png">
+    ///
+    /// An example of how to group worksheet rows into outlines. This example
+    /// shows hows to add secondary groups within a primary grouping. Excel
+    /// requires at least one row between each outline grouping at the same
+    /// level.
+    ///
+    /// ```ts
+    /// // Add grouping over the sub-total range.
+    /// worksheet.groupRows(1, 10);
+    ///
+    /// // Add secondary groups within the first range.
+    /// worksheet.groupRows(1, 4);
+    /// worksheet.groupRows(6, 9);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_group_rows2.png">
     #[wasm_bindgen(js_name = "groupRows")]
     pub fn group_rows(
         &self,
@@ -960,7 +3723,88 @@ impl Worksheet {
         inner.group_rows(first_row, last_row)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.group_rows_collapsed).
+    /// Group a range of rows into a collapsed worksheet outline group.
+    ///
+    /// In Excel an outline is a group of rows or columns that can be collapsed
+    /// or expanded to simplify hierarchical data. It is most often used with
+    /// the `SUBTOTAL()` function. See the examples below and the the
+    /// documentation on [Grouping and outlining
+    /// data](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/worksheet/index.html#grouping-and-outlining-data).
+    ///
+    /// See {@link Worksheet#groupRows} above for an explanation on how to create
+    /// sub-groupings.
+    ///
+    /// # Parameters
+    ///
+    /// - `first_row`: The first row of the range. Zero indexed.
+    /// - `last_row`: The last row of the range.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row exceeds Excel's worksheet
+    ///   limits.
+    /// - `"RowColumnOrderError"` - First row greater than the last
+    ///   row. Note, to reverse the group direction see the
+    ///   {@link Worksheet#groupSymbolsAbove} method.
+    /// - `"MaxGroupLevelExceeded"` - Group depth level exceeds
+    ///   Excel's limit of 8 levels.
+    ///
+    /// # Examples
+    ///
+    /// An example of how to group worksheet rows into outlines with
+    /// collapsed/hidden rows.
+    ///
+    /// ```ts
+    /// worksheet.writeWithFormat(0, 0, "Region", bold);
+    /// worksheet.write(1, 0, "North 1");
+    /// worksheet.write(2, 0, "North 2");
+    /// worksheet.write(3, 0, "North 3");
+    /// worksheet.write(4, 0, "North 4");
+    /// worksheet.writeWithFormat(5, 0, "North Total", bold);
+    ///
+    /// worksheet.writeWithFormat(0, 1, "Sales", bold);
+    /// worksheet.write(1, 1, 1000);
+    /// worksheet.write(2, 1, 1200);
+    /// worksheet.write(3, 1, 900);
+    /// worksheet.write(4, 1, 1200);
+    /// worksheet.writeFormulaWithFormat(5, 1, "=SUBTOTAL(9,B2:B5)", bold);
+    /// // Add collapse grouping over the sub-total range.
+    /// worksheet.groupRowsCollapsed(1, 4);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_group_rows_collapsed1.png">
+    ///
+    /// For comparison here is the expanded output:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_group_rows1.png">
+    ///
+    /// An example of how to group worksheet rows into outlines with
+    /// collapsed/hidden rows. This example shows hows to add secondary groups
+    /// within a primary grouping. Excel requires at least one row between each
+    /// outline grouping at the same level.
+    ///
+    /// ```ts
+    /// // Add grouping over the sub-total range.
+    /// worksheet.groupRows(1, 10);
+    ///
+    /// // Add secondary collapsed groups within the first range.
+    /// worksheet.groupRowsCollapsed(1, 4);
+    /// worksheet.groupRowsCollapsed(6, 9);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_group_rows_collapsed2.png">
+    ///
+    /// For comparison here is the expanded output:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_group_rows2.png">
     #[wasm_bindgen(js_name = "groupRowsCollapsed")]
     pub fn group_rows_collapsed(
         &self,
@@ -972,7 +3816,68 @@ impl Worksheet {
         inner.group_rows_collapsed(first_row, last_row)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.group_columns).
+    /// Group a range of columns into a worksheet outline group.
+    ///
+    /// In Excel an outline is a group of rows or columns that can be collapsed
+    /// or expanded to simplify hierarchical data. It is most often used with
+    /// the `SUBTOTAL()` function. See the examples below and the the
+    /// documentation on [Grouping and outlining
+    /// data](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/worksheet/index.html#grouping-and-outlining-data).
+    ///
+    /// See {@link Worksheet#groupRows} above for an explanation on how to create
+    /// sub-groupings.
+    ///
+    /// # Parameters
+    ///
+    /// - `first_col`: The first column of the range. Zero indexed.
+    /// - `last_col`: The last column of the range.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row exceeds Excel's worksheet
+    ///   limits.
+    /// - `"RowColumnOrderError"` - First column greater than the last
+    ///   column. Note, to reverse the group direction see the
+    ///   {@link Worksheet#groupSymbolsToLeft} method.
+    /// - `"MaxGroupLevelExceeded"` - Group depth level exceeds
+    ///   Excel's limit of 8 levels.
+    ///
+    /// # Examples
+    ///
+    /// An example of how to group worksheet columns into outlines.
+    ///
+    /// ```ts
+    /// const data = [50, 20, 15, 25, 65, 80];
+    /// const headings = ["Month", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Total"];
+    ///
+    /// worksheet.writeRowWithFormat(0, 0, headings, bold);
+    /// worksheet.writeRow(1, 1, data);
+    /// worksheet.writeFormulaWithFormat(1, 7, "=SUBTOTAL(9,B2:G2)", bold);
+    ///
+    /// // Add grouping for the over the sub-total range.
+    /// worksheet.groupColumns(1, 6);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/worksheet_group_columns1.png">
+    ///
+    /// An example of how to group worksheet columns into outlines. This example
+    /// shows hows to add secondary groups within a primary grouping. Excel requires
+    /// at least one column between each outline grouping at the same level.
+    ///
+    /// ```ts
+    /// // Add grouping for the over the sub-total range.
+    /// worksheet.groupColumns(1, 8);
+    ///
+    /// // Add secondary groups within the first range.
+    /// worksheet.groupColumns(1, 3);
+    /// worksheet.groupColumns(5, 7);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/worksheet_group_columns2.png">
     #[wasm_bindgen(js_name = "groupColumns")]
     pub fn group_columns(
         &self,
@@ -984,7 +3889,81 @@ impl Worksheet {
         inner.group_columns(first_col, last_col)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.group_columns_collapsed).
+    /// Group a range of columns into a collapsed worksheet outline group.
+    ///
+    /// In Excel an outline is a group of rows or columns that can be collapsed
+    /// or expanded to simplify hierarchical data. It is most often used with
+    /// the `SUBTOTAL()` function. See the examples below and the the
+    /// documentation on [Grouping and outlining
+    /// data](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/worksheet/index.html#grouping-and-outlining-data).
+    ///
+    /// See {@link Worksheet#groupRows} above for an explanation on how to
+    /// create sub-groupings.
+    ///
+    /// # Parameters
+    ///
+    /// - `first_col`: The first column of the range. Zero indexed.
+    /// - `last_col`: The last column of the range.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row exceeds Excel's worksheet
+    ///   limits.
+    /// - `"RowColumnOrderError"` - First column greater than the
+    ///   last column. Note, to reverse the group direction see the
+    ///   {@link Worksheet#groupSymbolsToLeft} method.
+    /// - `"MaxGroupLevelExceeded"` - Group depth level exceeds
+    ///   Excel's limit of 7 levels.
+    ///
+    /// # Examples
+    ///
+    /// An example of how to group worksheet columns into outlines with
+    /// collapsed/hidden rows.
+    ///
+    /// ```ts
+    /// const data = [50, 20, 15, 25, 65, 80];
+    /// const headings = ["Month", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Total"];
+    ///
+    /// worksheet.writeRowWithFormat(0, 0, headings, bold);
+    /// worksheet.writeRow(1, 1, data);
+    /// worksheet.writeFormulaWithFormat(1, 7, "=SUBTOTAL(9,B2:G2)", bold);
+    /// // Add collapse grouping over the sub-total range.
+    /// worksheet.groupColumnsCollapsed(1, 6);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_group_columns_collapsed1.png">
+    ///
+    /// For comparison here is the expanded output:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_group_columns1.png">
+    ///
+    /// An example of how to group worksheet columns into outlines with
+    /// collapsed/hidden rows. This example shows hows to add secondary groups
+    /// within a primary grouping. Excel requires at least one column between
+    /// each outline grouping at the same level.
+    ///
+    /// ```ts
+    /// // Add grouping for the over the sub-total range.
+    /// worksheet.groupColumns(1, 8);
+    ///
+    /// // Add secondary collapsed groups within the first range.
+    /// worksheet.groupColumnsCollapsed(1, 3);
+    /// worksheet.groupColumnsCollapsed(5, 7);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_group_columns_collapsed2.png">
+    ///
+    /// For comparison here is the expanded output:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_group_columns2.png">
     #[wasm_bindgen(js_name = "groupColumnsCollapsed")]
     pub fn group_columns_collapsed(
         &self,
@@ -996,7 +3975,37 @@ impl Worksheet {
         inner.group_columns_collapsed(first_col, last_col)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.group_symbols_above).
+    /// Place the row outline group expand/collapse symbols above the range.
+    ///
+    /// This method toggles the Excel worksheet option to place the outline
+    /// group expand/collapse symbols `[+]` and `[-]` above the group ranges
+    /// instead of below for row ranges.
+    ///
+    /// In Excel this is a worksheet wide option and will apply to all row
+    /// outlines in the worksheet.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
+    ///
+    /// # Examples
+    ///
+    /// An example of how to group worksheet rows into outlines. This example
+    /// puts the expand/collapse symbol above the range for all row groups in
+    /// the worksheet.
+    ///
+    /// ```ts
+    /// // Add grouping over the sub-total range.
+    /// worksheet.groupRows(1, 4);
+    ///
+    /// // Display the expand/collapse symbol above the range.
+    /// worksheet.groupSymbolsAbove(true);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_group_symbols_above.png">
     #[wasm_bindgen(js_name = "groupSymbolsAbove")]
     pub fn group_symbols_above(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1004,7 +4013,38 @@ impl Worksheet {
         inner.group_symbols_above(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.group_symbols_to_left).
+    /// Place the column outline group expand/collapse symbols to the left of
+    /// the range.
+    ///
+    /// This method toggles the Excel worksheet option to place the outline
+    /// group expand/collapse symbols `[+]` and `[-]` to the left of the group
+    /// ranges instead of to the right, for column ranges.
+    ///
+    /// In Excel this is a worksheet wide option and will apply to all column
+    /// outlines in the worksheet.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
+    ///
+    /// # Examples
+    ///
+    /// An example of how to group worksheet columns into outlines. This example
+    /// puts the expand/collapse symbol to the left of the range for all row groups
+    /// in the worksheet.
+    ///
+    /// ```ts
+    /// // Add groupings for the over the sub-total ranges.
+    /// worksheet.groupColumns(1, 3);
+    /// worksheet.groupColumns(5, 7);
+    ///
+    /// // Display the expand/collapse symbol to the left of the range.
+    /// worksheet.groupSymbolsToLeft(true);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/worksheet_group_symbols_to_left.png">
     #[wasm_bindgen(js_name = "groupSymbolsToLeft")]
     pub fn group_symbols_to_left(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1012,7 +4052,35 @@ impl Worksheet {
         inner.group_symbols_to_left(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_row_hidden).
+    /// Hide a worksheet row.
+    ///
+    /// The `setRowHidden()` method is used to hide a row. This can be
+    /// used, for example, to hide intermediary steps in a complicated
+    /// calculation.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row exceeds Excel's worksheet
+    ///   limits.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates hiding a worksheet row.
+    ///
+    /// ```ts
+    /// // Hide row 2 (with zero indexing).
+    /// worksheet.setRowHidden(1);
+    ///
+    /// worksheet.writeString(2, 0, "Row 2 is hidden");
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/worksheet_set_row_hidden.png">
     #[wasm_bindgen(js_name = "setRowHidden")]
     pub fn set_row_hidden(&self, row: xlsx::RowNum) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1020,7 +4088,20 @@ impl Worksheet {
         inner.set_row_hidden(row)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_row_unhidden).
+    /// Unhide a user hidden worksheet row.
+    ///
+    /// The `setRowUnhidden()` method is used to unhide a previously hidden
+    /// row. This can occasionally be useful when used in conjunction with
+    /// autofilter rules.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row exceeds Excel's worksheet
+    ///   limits.
     #[wasm_bindgen(js_name = "setRowUnhidden")]
     pub fn set_row_unhidden(&self, row: xlsx::RowNum) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1028,7 +4109,41 @@ impl Worksheet {
         inner.set_row_unhidden(row)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_default_row_height).
+    /// Set the default row height for all rows in a worksheet, efficiently.
+    ///
+    /// This method can be used to efficiently set the default row height for
+    /// all rows in a worksheet. It is efficient because it uses an Excel
+    /// optimization to adjust the row heights with a single XML element. By
+    /// contrast, using {@link Worksheet#setRowHeight} for every row in a
+    /// worksheet would require a million XML elements and would result in a
+    /// very large file.
+    ///
+    /// The height is specified in character units, where the default height is
+    /// 15. Excel allows height values in increments of 0.25.
+    ///
+    /// Individual row heights can be set via {@link Worksheet#setRowHeight}.
+    ///
+    /// Note, there is no equivalent method for columns because the file format
+    /// already optimizes the storage of a large number of contiguous columns.
+    ///
+    /// # Parameters
+    ///
+    /// - `height`: The row height in character units. Must be greater than 0.0.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the default row height for
+    /// all rows in a worksheet.
+    ///
+    /// ```ts
+    /// // Set the default row height in Excel character units.
+    /// worksheet.setDefaultRowHeight(30);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_set_default_row_height.png">
     #[wasm_bindgen(js_name = "setDefaultRowHeight")]
     pub fn set_default_row_height(&self, height: f64) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1036,7 +4151,18 @@ impl Worksheet {
         inner.set_default_row_height(height);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_default_row_height_pixels).
+    /// Set the default row height in pixels for all rows in a worksheet,
+    /// efficiently.
+    ///
+    /// The `setDefaultRowHeightPixels()` method is used to change the
+    /// default height of all rows in a worksheet. See
+    /// {@link Worksheet#setDefaultRowHeight} above for an explanation.
+    ///
+    /// The height is specified in pixels, where the default height is 20.
+    ///
+    /// # Parameters
+    ///
+    /// - `height`: The row height in pixels.
     #[wasm_bindgen(js_name = "setDefaultRowHeightPixels")]
     pub fn set_default_row_height_pixels(&self, height: u32) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1044,7 +4170,50 @@ impl Worksheet {
         inner.set_default_row_height_pixels(height);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.hide_unused_rows).
+    /// Hide all unused rows in a worksheet, efficiently.
+    ///
+    /// This method can be used to efficiently hide unused rows in a worksheet.
+    /// It is efficient because it uses an Excel optimization to hide the rows
+    /// with a single XML element. By contrast, using
+    /// {@link Worksheet#setRowHidden} for the majority of rows in a worksheet
+    /// would require a million XML elements and would result in a very large
+    /// file.
+    ///
+    /// "Unused" in this context means that the row doesn't contain data,
+    /// formatting, or any changes such as the row height.
+    ///
+    /// To hide individual rows use the {@link Worksheet#setRowHidden} method.
+    ///
+    /// Note, there is no equivalent method for columns because the file format
+    /// already optimizes the storage of a large number of contiguous columns.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates efficiently hiding the unused rows in
+    /// a worksheet.
+    ///
+    /// ```ts
+    /// // Write some data.
+    /// worksheet.write(0, 0, "First row");
+    /// worksheet.write(6, 0, "Last row");
+    ///
+    /// // Set the row height for the blank rows so that they are "used".
+    /// for (let row = 1; row < 6; row++) {
+    ///   worksheet.setRowHeight(row, 15);
+    /// }
+    ///
+    /// // Hide all the unused rows.
+    /// worksheet.hideUnusedRows(true);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_hide_unused_rows.png">
     #[wasm_bindgen(js_name = "hideUnusedRows")]
     pub fn hide_unused_rows(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1052,7 +4221,58 @@ impl Worksheet {
         inner.hide_unused_rows(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_column_width).
+    /// Set the width for a worksheet column.
+    ///
+    /// The `setColumnWidth()` method is used to change the default width of a
+    /// worksheet column.
+    ///
+    /// The `width` parameter sets the column width in the same units used by
+    /// Excel which is: the number of characters in the default font. The
+    /// default width is 8.43 in the default font of Calibri 11. The actual
+    /// relationship between a string width and a column width in Excel is
+    /// complex. See the [following explanation of column
+    /// widths](https://support.microsoft.com/en-us/kb/214123) from the
+    /// Microsoft support documentation for more details.
+    ///
+    /// It is generally preferable to set the width in pixels using the
+    /// {@link Worksheet#setColumnWidthPixels} method since it is more
+    /// precise.
+    ///
+    /// See also the {@link Worksheet#autofit} method.
+    ///
+    /// # Parameters
+    ///
+    /// - `col`: The zero indexed column number.
+    /// - `width`: The column width in character units.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Column exceeds Excel's worksheet
+    ///   limits.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the width of columns in
+    /// Excel.
+    ///
+    /// ```ts
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// // Add some text.
+    /// worksheet.writeString(0, 0, "Normal");
+    /// worksheet.writeString(0, 2, "Wider");
+    /// worksheet.writeString(0, 4, "Narrower");
+    ///
+    /// // Set the column width in Excel character units.
+    /// worksheet.setColumnWidth(2, 16);
+    /// worksheet.setColumnWidth(4, 4);
+    /// worksheet.setColumnWidth(5, 4);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_set_column_width.png">
     #[wasm_bindgen(js_name = "setColumnWidth")]
     pub fn set_column_width(
         &self,
@@ -1064,7 +4284,49 @@ impl Worksheet {
         inner.set_column_width(col, width)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_column_width_pixels).
+    /// Set the width for a worksheet column in pixels.
+    ///
+    /// The `setColumnWidthPixels()` method is used to change the default
+    /// width in pixels of a worksheet column.
+    ///
+    /// To set the width in Excel character units use the
+    /// {@link Worksheet#setColumnWidth} method.
+    ///
+    /// See also the {@link Worksheet#autofit} method.
+    ///
+    /// # Parameters
+    ///
+    /// - `col`: The zero indexed column number.
+    /// - `width`: The column width in pixels.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Column exceeds Excel's worksheet
+    ///   limits.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the width of columns in Excel
+    /// in pixels.
+    ///
+    /// ```ts
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// // Add some text.
+    /// worksheet.writeString(0, 0, "Normal");
+    /// worksheet.writeString(0, 2, "Wider");
+    /// worksheet.writeString(0, 4, "Narrower");
+    ///
+    /// // Set the column width in pixels.
+    /// worksheet.setColumnWidthPixels(2, 117);
+    /// worksheet.setColumnWidthPixels(4, 33);
+    /// worksheet.setColumnWidthPixels(5, 33);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_set_column_width.png">
     #[wasm_bindgen(js_name = "setColumnWidthPixels")]
     pub fn set_column_width_pixels(
         &self,
@@ -1076,7 +4338,31 @@ impl Worksheet {
         inner.set_column_width_pixels(col, width)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_column_autofit_width).
+    /// Set the column pixel width in auto-fit mode.
+    ///
+    /// In Excel the width of an auto-fitted column will increase if the user
+    /// edits a number and increases the number of digits past the previous
+    /// maximum width. This behavior doesn't apply to strings or when the number
+    /// of digits is decreased. It also doesn't apply to columns that have been
+    /// set manually.
+    ///
+    /// The {@link Worksheet#setColumnAutofitWidth} method emulates this auto-fit
+    /// behavior whereas the {@link Worksheet#setColumnWidthPixels} method,
+    /// see above, is equivalent to setting the width manually.
+    ///
+    /// The distinction is subtle and most users are unaware of this behavior in
+    /// Excel. However, it is supported for users who wish to implement their
+    /// own version of auto-fit.
+    ///
+    /// # Parameters
+    ///
+    /// - `col`: The zero indexed column number.
+    /// - `width`: The column width in pixels.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Column exceeds Excel's worksheet
+    ///   limits.
     #[wasm_bindgen(js_name = "setColumnAutofitWidth")]
     pub fn set_column_autofit_width(
         &self,
@@ -1088,7 +4374,51 @@ impl Worksheet {
         inner.set_column_autofit_width(col, width)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_column_format).
+    /// Set the format for a column of cells.
+    ///
+    /// The `setColumnFormat()` method is used to change the default format of a
+    /// column. Any unformatted data written to that column will then adopt that
+    /// format. Formatted data written to the column will maintain its own cell
+    /// format. See the example below.
+    ///
+    /// A future version of this library may support automatic merging of
+    /// explicit cell formatting with the column formatting but that isn't
+    /// currently supported.
+    ///
+    /// # Parameters
+    ///
+    /// - `col`: The zero indexed column number.
+    /// - `format`: The {@link Format} property for the cell.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Column exceeds Excel's worksheet
+    ///   limits.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the format for a column in Excel.
+    ///
+    /// ```ts
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// // Add for formats.
+    /// const boldFormat = new Format().setBold();
+    /// const redFormat = new Format().setFontColor("Red");
+    ///
+    /// // Set the column format.
+    /// worksheet.setColumnFormat(1, redFormat);
+    ///
+    /// // Add some unformatted text that adopts the column format.
+    /// worksheet.writeString(0, 1, "Hello");
+    ///
+    /// // Add some formatted text that overrides the column format.
+    /// worksheet.writeStringWithFormat(2, 1, "Hello", boldFormat);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/worksheet_set_column_format.png">
     #[wasm_bindgen(js_name = "setColumnFormat")]
     pub fn set_column_format(
         &self,
@@ -1100,7 +4430,35 @@ impl Worksheet {
         inner.set_column_format(col, &*format.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_column_hidden).
+    /// Hide a worksheet column.
+    ///
+    /// The `setColumnHidden()` method is used to hide a column. This can be
+    /// used, for example, to hide intermediary steps in a complicated
+    /// calculation.
+    ///
+    /// # Parameters
+    ///
+    /// - `col`: The zero indexed column number.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Column exceeds Excel's worksheet
+    ///   limits.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates hiding a worksheet column.
+    ///
+    /// ```ts
+    /// // Hide column B.
+    /// worksheet.setColumnHidden(1);
+    ///
+    /// worksheet.writeString(0, 3, "Column B is hidden");
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/worksheet_set_column_hidden.png">
     #[wasm_bindgen(js_name = "setColumnHidden")]
     pub fn set_column_hidden(&self, col: xlsx::ColNum) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1108,7 +4466,24 @@ impl Worksheet {
         inner.set_column_hidden(col)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_column_range_width).
+    /// Set the width for a range of columns.
+    ///
+    /// This is a syntactic shortcut for setting the width for a range of
+    /// contiguous cells. See {@link Worksheet#setColumnWidth} for more
+    /// details on the single column version.
+    ///
+    /// # Parameters
+    ///
+    /// - `first_col`: The first column of the range. Zero indexed.
+    /// - `last_col`: The last column of the range.
+    /// - `width`: The column width in character units.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Column exceeds Excel's worksheet
+    ///   limits.
+    /// - `"RowColumnOrderError"` - First column larger than the last
+    ///   column.
     #[wasm_bindgen(js_name = "setColumnRangeWidth")]
     pub fn set_column_range_width(
         &self,
@@ -1121,7 +4496,24 @@ impl Worksheet {
         inner.set_column_range_width(first_col, last_col, width)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_column_range_width_pixels).
+    /// Set the pixel width for a range of columns.
+    ///
+    /// This is a syntactic shortcut for setting the width in pixels for a range of
+    /// contiguous cells. See {@link Worksheet#setColumnWidthPixels} for more
+    /// details on the single column version.
+    ///
+    /// # Parameters
+    ///
+    /// - `first_col`: The first column of the range. Zero indexed.
+    /// - `last_col`: The last column of the range.
+    /// - `width`: The column width in pixels.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Column exceeds Excel's worksheet
+    ///   limits.
+    /// - `"RowColumnOrderError"` - First column larger than the last
+    ///   column.
     #[wasm_bindgen(js_name = "setColumnRangeWidthPixels")]
     pub fn set_column_range_width_pixels(
         &self,
@@ -1134,7 +4526,52 @@ impl Worksheet {
         inner.set_column_range_width_pixels(first_col, last_col, width)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_column_range_format).
+    /// Set the format for a range of columns.
+    ///
+    /// This is a syntactic shortcut for setting the format for a range of
+    /// contiguous cells. See {@link Worksheet#setColumnFormat} for more
+    /// details on the single column version.
+    ///
+    /// Note, this method can be used to set the cell format for the entire
+    /// worksheet when applied to all the columns in the worksheet (see the
+    /// example below). This is relatively efficient since it is stored as a
+    /// single XML element. This is also how Excel applies a format to an entire
+    /// worksheet.
+    ///
+    /// # Parameters
+    ///
+    /// - `first_col`: The first column of the range. Zero indexed.
+    /// - `last_col`: The last column of the range.
+    /// - `format`: The {@link Format} property for the cell.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Column exceeds Excel's worksheet
+    ///   limits.
+    /// - `"RowColumnOrderError"` - First column larger than the last
+    ///   column.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the format for all the
+    /// columns in an Excel worksheet. This effectively, and efficiently, sets
+    /// the format for the entire worksheet.
+    ///
+    /// ```ts
+    /// // Add a format.
+    /// const cellFormat = new Format().setBackgroundColor("#F9F2EC").setBorder("Thin");
+    ///
+    /// // Set the column format for the entire worksheet.
+    /// worksheet.setColumnRangeFormat(0, 16_383, cellFormat);
+    ///
+    /// // Add some unformatted text that adopts the column format.
+    /// worksheet.writeString(1, 1, "Hello");
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_set_column_range_format.png">
     #[wasm_bindgen(js_name = "setColumnRangeFormat")]
     pub fn set_column_range_format(
         &self,
@@ -1147,7 +4584,23 @@ impl Worksheet {
         inner.set_column_range_format(first_col, last_col, &*format.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_column_range_hidden).
+    /// Hide a range of worksheet columns.
+    ///
+    /// This is a syntactic shortcut for hiding a range of contiguous cells. See
+    /// {@link Worksheet#setColumnHidden} for more details on the single column
+    /// version.
+    ///
+    /// # Parameters
+    ///
+    /// - `first_col`: The first column of the range. Zero indexed.
+    /// - `last_col`: The last column of the range.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Column exceeds Excel's worksheet
+    ///   limits.
+    /// - `"RowColumnOrderError"` - First column larger than the last
+    ///   column.
     #[wasm_bindgen(js_name = "setColumnRangeHidden")]
     pub fn set_column_range_hidden(
         &self,
@@ -1159,7 +4612,29 @@ impl Worksheet {
         inner.set_column_range_hidden(first_col, last_col)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_default_format).
+    /// Set the default cell format for a worksheet.
+    ///
+    /// See the {@link Workbook#setDefaultFormat} method for details.
+    ///
+    /// This method is only required when a worksheet is created independently
+    /// of a workbook but you still wish to change the default format. The
+    /// format must also be changed via {@link Workbook#setDefaultFormat} using
+    /// the same format and dimensions in the parent workbook.
+    ///
+    /// # Parameters
+    ///
+    /// - `format`: The new default {@link Format} property for the worksheet.
+    /// - `row_height`: The default row height in pixels.
+    /// - `col_width`: The default column width in pixels. Only fonts that have
+    ///   the following column pixel width are supported: 56, 64, 72, 80, 96,
+    ///   104 and 120.
+    ///
+    /// # Errors
+    ///
+    /// - `"DefaultFormatError"` - This error occurs if you try to
+    ///   set the default format after formats have been added to a worksheet or
+    ///   if the the pixel column width is one of the supported values shown
+    ///   above.
     #[wasm_bindgen(js_name = "setDefaultFormat")]
     pub fn set_default_format(
         &self,
@@ -1172,7 +4647,50 @@ impl Worksheet {
         inner.set_default_format(&*format.lock()?, row_height, col_width)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.autofilter).
+    /// Set the autofilter area in the worksheet.
+    ///
+    /// The `autofilter()` method allows an autofilter to be added to a
+    /// worksheet. An autofilter is a way of adding drop down lists to the
+    /// headers of a 2D range of worksheet data. This allows users to filter the
+    /// data based on simple criteria so that some data is shown and some is
+    /// hidden.
+    ///
+    /// See the [`Worksheet::filter_column`] method for an explanation of how to
+    /// set a filter conditions for columns in the autofilter range.
+    ///
+    /// Note, Excel only allows one autofilter range per worksheet so calling
+    /// this method multiple times will overwrite the previous range.
+    ///
+    /// # Parameters
+    ///
+    /// - `first_row`: The first row of the range. (All zero indexed.)
+    /// - `first_col`: The first column of the range.
+    /// - `last_row`: The last row of the range.
+    /// - `last_col`: The last column of the range.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"RowColumnOrderError"` - First row greater than the last
+    ///   row.
+    /// - `"AutofilterRangeOverlaps"` - The autofilter range overlaps
+    ///   a table autofilter range.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting a simple autofilter in a
+    /// worksheet.
+    ///
+    /// ```ts
+    /// // Set the autofilter.
+    /// worksheet.autofilter(0, 0, 6, 1);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_autofilter.png">
     #[wasm_bindgen(js_name = "autofilter")]
     pub fn autofilter(
         &self,
@@ -1186,7 +4704,76 @@ impl Worksheet {
         inner.autofilter(first_row, first_col, last_row, last_col)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.filter_column).
+    /// Set the filter condition for a column in an autofilter range.
+    ///
+    /// The {@link Worksheet#autofilter} method sets the cell range for an
+    /// autofilter but in order to filter rows within the filter area you must
+    /// also add a filter condition.
+    ///
+    /// Excel supports two main types of filter. The first, and most common, is
+    /// a list filter where the user selects the items to filter from a list of
+    /// all the values in the the column range:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/autofilter_list.png">
+    ///
+    /// The other main type of filter is a custom filter where the user can
+    /// specify 1 or 2 conditions like ">= 4000" and "<= 6000":
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/autofilter_custom.png">
+    ///
+    /// In Excel these are mutually exclusive and you will need to choose one or
+    /// the other via the {@link FilterCondition} class parameter.
+    ///
+    /// For more details on setting filter conditions see {@link FilterCondition}
+    /// and the [Working with Autofilters] section of the Users Guide.
+    ///
+    /// [Working with Autofilters]:
+    ///     https://rustxlsxwriter.github.io/formulas/autofilters.html
+    ///
+    /// Note, there are some limitations on autofilter conditions. The main one
+    /// is that the hiding of rows that don't match a filter is not an automatic
+    /// part of the file format. Instead it is necessary to hide rows that don't
+    /// match the filters. The `wasm-xlsxwriter` library does this automatically
+    /// and in most cases will get it right, however, there may be cases where
+    /// you need to manually hide some of the rows. See [Auto-hiding filtered
+    /// rows].
+    ///
+    /// [Auto-hiding filtered rows]:
+    ///     https://rustxlsxwriter.github.io/formulas/autofilters.html#auto-hiding-filtered-rows
+    ///
+    /// # Parameters
+    ///
+    /// - `col`: The zero indexed column number.
+    /// - `filter_condition`: The column filter condition defined by the
+    ///   {@link FilterCondition} class.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Column exceeds Excel's worksheet
+    ///   limits.
+    /// - `"ParameterError"` - Parameter error for the following
+    ///   issues:
+    ///   - The {@link Worksheet#autofilter} range hasn't been set.
+    ///   - The column is outside the {@link Worksheet#autofilter} range.
+    ///   - The {@link FilterCondition} doesn't have a condition set.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting an autofilter with a list
+    /// filter condition.
+    ///
+    /// ```ts
+    /// // Set a filter condition to only show cells matching "East" in the first
+    /// // column.
+    /// const filterCondition = new FilterCondition().addListFilter("East");
+    /// worksheet.filterColumn(0, filterCondition);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_filter_column1.png">
     #[wasm_bindgen(js_name = "filterColumn")]
     pub fn filter_column(
         &self,
@@ -1198,7 +4785,20 @@ impl Worksheet {
         inner.filter_column(col, &*filter_condition.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.filter_automatic_off).
+    /// Turn off the option to automatically hide rows that don't match filters.
+    ///
+    /// Rows that don't match autofilter conditions are hidden by Excel at
+    /// runtime. This feature isn't an automatic part of the file format and in
+    /// practice it is necessary for the user to hide rows that don't match the
+    /// applied filters. The `wasm-xlsxwriter` library tries to do this
+    /// automatically and in most cases will get it right, however, there may be
+    /// cases where you need to manually hide some of the rows and may want to
+    /// turn off the automatic handling using `filterAutomaticOff()`.
+    ///
+    /// See [Auto-hiding filtered rows] in the User Guide.
+    ///
+    /// [Auto-hiding filtered rows]:
+    ///     https://rustxlsxwriter.github.io/formulas/autofilters.html#auto-hiding-filtered-rows
     #[wasm_bindgen(js_name = "filterAutomaticOff")]
     pub fn filter_automatic_off(&self) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1206,7 +4806,87 @@ impl Worksheet {
         inner.filter_automatic_off();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.add_table).
+    /// Add a table to a worksheet.
+    ///
+    /// Tables in Excel are a way of grouping a range of cells into a single
+    /// entity that has common formatting or that can be referenced from
+    /// formulas. Tables can have column headers, autofilters, total rows,
+    /// column formulas and different formatting styles.
+    ///
+    /// The headers and total row of a table should be configured via a
+    /// {@link Table} class but the table data can be added via standard
+    /// {@link Worksheet#write} methods.
+    ///
+    /// For more information on tables see the Microsoft documentation on
+    /// [Overview of Excel tables].
+    ///
+    /// [Overview of Excel tables]:
+    ///     https://support.microsoft.com/en-us/office/overview-of-excel-tables-7ab0bb7d-3a9e-4b56-a3c9-6c94334e492c
+    ///
+    /// # Parameters
+    ///
+    /// - `first_row`: The first row of the range. (All zero indexed.)
+    /// - `first_col`: The first column of the range.
+    /// - `last_row`: The last row of the range.
+    /// - `last_col`: The last column of the range.
+    ///
+    /// Note, you need to ensure that the `first_row` and `last_row` range
+    /// includes all the rows for the table including the header and the total
+    /// row, if present.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"RowColumnOrderError"` - First row greater than the last
+    ///   row.
+    /// - `"TableError"` - A general error that is raised when a
+    ///   table parameter is incorrect or a table is configured incorrectly.
+    /// - `"TableRangeOverlaps"` - The table range overlaps a
+    ///   previous table range.
+    /// - `"AutofilterRangeOverlaps"` - The table autofilter range
+    ///   overlaps the worksheet autofilter range.
+    /// - `"NameError"` - The table name doesn't meet one of Excel's
+    ///   criteria for table names.
+    ///
+    /// # Examples
+    ///
+    /// ```ts
+    /// import { Table, TableColumn, Workbook } from "wasm-xlsxwriter";
+    ///
+    /// // Create a new Excel file object.
+    /// const workbook = new Workbook();
+    ///
+    /// // Add a worksheet to the workbook.
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// // Some sample data for the table.
+    /// const items = ["Apples", "Pears", "Bananas", "Oranges"];
+    /// const data = [[10000, 5000, 8000, 6000], [2000, 3000, 4000, 5000], [6000, 6000, 6500, 6000], [500, 300, 200, 700]];
+    ///
+    /// // Write the table data.
+    /// worksheet.writeColumn(3, 1, items);
+    /// worksheet.writeRowMatrix(3, 2, data);
+    ///
+    /// // Set the column widths for clarity.
+    /// worksheet.setColumnRangeWidth(1, 6, 12);
+    ///
+    /// // Create a new table and configure it.
+    /// const columns = [new TableColumn().setHeader("Product").setTotalLabel("Totals"), new TableColumn().setHeader("Quarter 1").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 2").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 3").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 4").setTotalFunction("Sum"), new TableColumn().setHeader("Year").setTotalFunction("Sum").setFormula("SUM(Table1[@[Quarter 1]:[Quarter 4]])")];
+    ///
+    /// const table = new Table().setColumns(columns).setTotalRow(true);
+    ///
+    /// // Add the table to the worksheet.
+    /// worksheet.addTable(2, 1, 7, 6, table);
+    ///
+    /// // Save the file to disk.
+    /// workbook.saveToBufferSync();
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/table_set_columns.png">
     #[wasm_bindgen(js_name = "addTable")]
     pub fn add_table(
         &self,
@@ -1221,7 +4901,85 @@ impl Worksheet {
         inner.add_table(first_row, first_col, last_row, last_col, &*table.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.add_pivot_table).
+    /// Add a pivot table to a worksheet.
+    ///
+    /// Pivot tables in Excel are a way of summarizing, grouping and analyzing a
+    /// range of source data. The unique values of the source data fields can be
+    /// arranged as row and column labels, and the numeric fields are
+    /// summarized, for example as a sum or an average, for each label. Pivot
+    /// tables can also have filter fields, different layouts and formatting
+    /// styles.
+    ///
+    /// In `wasm-xlsxwriter` a pivot table is configured via a `PivotTable`
+    /// object. See the {@link PivotTable} docs for more details.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number of the top left cell of the pivot
+    ///   table.
+    /// - `col`: The zero indexed column number of the top left cell of the
+    ///   pivot table.
+    /// - `pivot_table`: A {@link PivotTable} class reference.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits. This also applies to the data source range.
+    /// - `"RowColumnOrderError"` - The first row or column of the
+    ///   data source range is greater than the last row or column.
+    /// - `"PivotTableError"` - A pivot table error such as:
+    ///   - The data source isn't set, isn't a valid range, or doesn't have a
+    ///     header row and at least one data row.
+    ///   - A field is used more than once in the row, column and filter fields,
+    ///     or a value field name is duplicated.
+    ///   - The pivot table overlaps a worksheet table, a merged range, another
+    ///     pivot table or its own source data.
+    ///   - The pivot table is added to a chartsheet.
+    ///
+    /// The field names and the header row of the source data are checked when
+    /// the workbook is saved.
+    ///
+    /// # Examples
+    ///
+    /// Example of creating a pivot table with some of the available features.
+    ///
+    /// ```ts
+    /// import { PivotTable, PivotTableValueField, Workbook } from "wasm-xlsxwriter";
+    ///
+    /// // Create a new Excel file object.
+    /// const workbook = new Workbook();
+    ///
+    /// // Add a worksheet for the source data.
+    /// let worksheet = workbook.addWorksheet().setName("Data");
+    ///
+    /// // Some sample data to summarize.
+    /// const data = [["East", "Apple", 9000, "July"], ["West", "Pear", 5000, "July"], ["North", "Apple", 3000, "August"], ["East", "Grape", 8000, "August"], ["West", "Apple", 6000, "September"], ["North", "Pear", 4000, "September"], ["East", "Pear", 7000, "October"], ["South", "Grape", 2000, "October"]];
+    ///
+    /// // Write the header row and the data.
+    /// worksheet.writeRow(0, 0, ["Region", "Item", "Volume", "Month"]);
+    /// for (const [row, [region, item, volume, month]] of data.entries()) {
+    ///   const row_1 = row + 1;
+    ///   worksheet.write(row_1, 0, region);
+    ///   worksheet.write(row_1, 1, item);
+    ///   worksheet.write(row_1, 2, volume);
+    ///   worksheet.write(row_1, 3, month);
+    /// }
+    ///
+    /// // Create a pivot table that summarizes the "Volume" by "Region" and "Item",
+    /// // with a filter on "Month".
+    /// const pivotTable = new PivotTable().setDataSource("Data!A1:D9").addRowField("Region").addColumnField("Item").addFilterField("Month").addValueField(new PivotTableValueField("Volume").setFunction("Sum").setCustomName("Total Volume").setNumFormat("#,##0")).setStyle("Medium4").setLayout("Tabular");
+    ///
+    /// // Add a worksheet for the pivot table and add the pivot table to it.
+    /// worksheet = workbook.addWorksheet().setName("Pivot");
+    /// worksheet.addPivotTable(2, 0, pivotTable);
+    ///
+    /// // Save the file to disk.
+    /// workbook.saveToBufferSync();
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/pivot_table_demo.png">
     #[wasm_bindgen(js_name = "addPivotTable")]
     pub fn add_pivot_table(
         &self,
@@ -1234,7 +4992,62 @@ impl Worksheet {
         inner.add_pivot_table(row, col, &*pivot_table.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.add_conditional_format).
+    /// Add a conditional format to highlight cells based on rules.
+    ///
+    /// Conditional formatting is a feature of Excel which allows you to apply a
+    /// format to a cell or a range of cells based on certain criteria. This is
+    /// generally used to highlight particular values in a range of data.
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/conditional_format_cell_intro.png">
+    ///
+    /// The `ConditionalFormat` variants are used
+    /// to represent the types of conditional format that can be applied in
+    /// Excel.
+    ///
+    /// Multiple formatting rules that affect the same range or overlapping
+    /// ranges are applied in the order that they are added to the worksheet.
+    ///
+    /// # Parameters
+    ///
+    /// - `first_row`: The first row of the range. (All zero indexed.)
+    /// - `first_col`: The first column of the range.
+    /// - `last_row`: The last row of the range.
+    /// - `last_col`: The last column of the range.
+    /// - `conditional_format`: A conditional format instance that implements
+    ///   the {@link ConditionalFormat} trait.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"RowColumnOrderError"` - First row greater than the last
+    ///   row.
+    /// - `"ConditionalFormatError"` - A general error that is raised
+    ///   when a conditional formatting parameter is incorrect or missing.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a cell type conditional formatting to a worksheet.
+    /// Cells with values >= 50 are in light red. Values < 50 are in light
+    /// green.
+    ///
+    /// ```ts
+    /// // Write a conditional format over a range.
+    /// let conditionalFormat = new ConditionalFormatCell().setRule({ GreaterThanOrEqualTo: 50 }).setFormat(format1);
+    ///
+    /// worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
+    ///
+    /// // Write another conditional format over the same range.
+    /// conditionalFormat = new ConditionalFormatCell().setRule({ LessThan: 50 }).setFormat(format2);
+    ///
+    /// worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/conditional_format_cell1.png">
     #[wasm_bindgen(js_name = "addConditionalFormat")]
     pub fn add_conditional_format(
         &self,
@@ -1257,7 +5070,80 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.add_data_validation).
+    /// Add a data validation to one or more cells to restrict user input based
+    /// on types and rules.
+    ///
+    /// Data validation is a feature of Excel which allows you to restrict the
+    /// data that a user enters in a cell and to display associated help and
+    /// warning messages. It also allows you to restrict input to values in a
+    /// dropdown list.
+    ///
+    /// See {@link DataValidation} for more information and examples.
+    ///
+    /// # Parameters
+    ///
+    /// - `first_row`: The first row of the range. (All zero indexed.)
+    /// - `first_col`: The first column of the range.
+    /// - `last_row`: The last row of the range.
+    /// - `last_col`: The last column of the range.
+    /// - `data_validation`: A {@link DataValidation} data validation instance.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"RowColumnOrderError"` - First row greater than the last
+    ///   row.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a data validation to a worksheet cell. This validation
+    /// uses an input message to explain to the user what type of input is required.
+    ///
+    /// ```ts
+    /// import { DataValidation, Workbook } from "wasm-xlsxwriter";
+    ///
+    /// // Create a new Excel file object.
+    /// const workbook = new Workbook();
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// worksheet.write(1, 0, "Enter rating in cell D2:");
+    ///
+    /// const dataValidation = new DataValidation().allowWholeNumber({ Between: [1, 5] }).setInputTitle("Enter a star rating!").setInputMessage("Enter rating 1-5.\nWhole numbers only.").setErrorTitle("Value outside allowed range").setErrorMessage("The input value must be an integer in the range 1-5.");
+    ///
+    /// worksheet.addDataValidation(1, 3, 1, 3, dataValidation);
+    ///
+    /// // Save the file.
+    /// workbook.saveToBufferSync();
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/data_validation_intro1.png">
+    ///
+    /// Example of adding a data validation to a worksheet cell. This validation
+    /// restricts users to a selection of values from a dropdown list.
+    ///
+    /// ```ts
+    /// import { DataValidation, Workbook } from "wasm-xlsxwriter";
+    ///
+    /// // Create a new Excel file object.
+    /// const workbook = new Workbook();
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// worksheet.write(1, 0, "Select value in cell D2:");
+    ///
+    /// const dataValidation = new DataValidation().allowListStrings(["Pass", "Fail", "Incomplete"]);
+    ///
+    /// worksheet.addDataValidation(1, 3, 1, 3, dataValidation);
+    ///
+    /// // Save the file.
+    /// workbook.saveToBufferSync();
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/data_validation_allow_list_strings.png">
     #[wasm_bindgen(js_name = "addDataValidation")]
     pub fn add_data_validation(
         &self,
@@ -1279,7 +5165,60 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.add_sparkline).
+    /// Add a sparkline to a worksheet cell.
+    ///
+    /// Sparklines are a feature of Excel 2010+ which allows you to add small
+    /// charts to worksheet cells. These are useful for showing data trends in a
+    /// compact visual format.
+    ///
+    /// The `addSparkline()` method allows you to add a sparkline to a single
+    /// cell that displays data from a 1D range of cells.
+    ///
+    /// The sparkline can be configured with all the parameters supported by
+    /// Excel. See {@link Sparkline} for details.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `sparkline`: The {@link Sparkline} to insert into the cell.
+    ///
+    /// # Errors
+    ///
+    /// - `"SparklineError"` - An error that is raised when there is
+    ///   an parameter error with the sparkline.
+    /// - `"ChartError"` - An error that is raised when there is an
+    ///   parameter error with the data range for the sparkline.
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"SheetnameCannotBeBlank"` - Worksheet name in chart range
+    ///   cannot be blank.
+    /// - `"SheetnameLengthExceeded"` - Worksheet name in chart range
+    ///   exceeds Excel's limit of 31 characters.
+    /// - `"SheetnameContainsInvalidCharacter"` - Worksheet name in
+    ///   chart range cannot contain invalid characters: `[ ] : * ? / \`
+    /// - `"SheetnameStartsOrEndsWithApostrophe"` - Worksheet name in
+    ///   chart range cannot start or end with an apostrophe.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates adding a sparkline to a worksheet.
+    ///
+    /// ```ts
+    /// // Add some sample data to plot.
+    /// worksheet.writeRow(0, 0, [-2, 2, 3, -1, 0]);
+    ///
+    /// // Create a default line sparkline that plots the 1D data range.
+    /// const sparkline = new Sparkline().setRange(["Sheet1", 0, 0, 0, 4]);
+    ///
+    /// // Add it to the worksheet.
+    /// worksheet.addSparkline(0, 5, sparkline);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_add_sparkline.png">
     #[wasm_bindgen(js_name = "addSparkline")]
     pub fn add_sparkline(
         &self,
@@ -1292,7 +5231,73 @@ impl Worksheet {
         inner.add_sparkline(row, col, &*sparkline.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.add_sparkline_group).
+    /// Add a sparkline group to a worksheet range.
+    ///
+    /// Sparklines are a feature of Excel 2010+ which allows you to add small
+    /// charts to worksheet cells. These are useful for showing data trends in a
+    /// compact visual format.
+    ///
+    /// In Excel sparklines can be added as a single entity in a cell that
+    /// refers to a 1D data range or as a "group" sparkline that is applied
+    /// across a 1D range and refers to data in a 2D range. A grouped sparkline
+    /// uses one sparkline for the specified range and any changes to it are
+    /// applied to the entire sparkline group.
+    ///
+    /// The {@link Worksheet#addSparkline} method shown above allows you to add
+    /// a sparkline to a single cell that displays data from a 1D range of cells
+    /// whereas `addSparklineGroup()` applies the group sparkline to a range.
+    ///
+    /// The sparkline can be configured with all the parameters supported by
+    /// Excel. See {@link Sparkline} for details.
+    ///
+    /// # Parameters
+    ///
+    /// - `first_row`: The first row of the range. (All zero indexed.)
+    /// - `first_col`: The first column of the range.
+    /// - `last_row`: The last row of the range.
+    /// - `last_col`: The last column of the range.
+    /// - `sparkline`: The {@link Sparkline} to insert into the cell.
+    ///
+    /// # Errors
+    ///
+    /// # Errors
+    ///
+    /// - `"SparklineError"` - An error that is raised when there is
+    ///   an parameter error with the sparkline.
+    /// - `"ChartError"` - An error that is raised when there is an
+    ///   parameter error with the data range for the sparkline.
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"SheetnameCannotBeBlank"` - Worksheet name in chart range
+    ///   cannot be blank.
+    /// - `"SheetnameLengthExceeded"` - Worksheet name in chart range
+    ///   exceeds Excel's limit of 31 characters.
+    /// - `"SheetnameContainsInvalidCharacter"` - Worksheet name in
+    ///   chart range cannot contain invalid characters: `[ ] : * ? / \`
+    /// - `"SheetnameStartsOrEndsWithApostrophe"` - Worksheet name in
+    ///   chart range cannot start or end with an apostrophe.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates adding a sparkline group to a
+    /// worksheet.
+    ///
+    /// ```ts
+    /// // Add some sample data to plot.
+    /// const data = [[-2, 2, 3, -1, 0], [30, 20, 33, 20, 15], [1, -1, -1, 1, -1]];
+    /// worksheet.writeRowMatrix(0, 0, data);
+    ///
+    /// // Create a default line sparkline that plots the 2D data range.
+    /// const sparkline = new Sparkline().setRange(["Sheet1", 0, 0, 2, 4]);
+    ///
+    /// // Add it to the worksheet as a sparkline group.
+    /// worksheet.addSparklineGroup(0, 5, 2, 5, sparkline);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_add_sparkline_group.png">
     #[wasm_bindgen(js_name = "addSparklineGroup")]
     pub fn add_sparkline_group(
         &self,
@@ -1314,7 +5319,52 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.protect).
+    /// Protect a worksheet from modification.
+    ///
+    /// The `protect()` method protects a worksheet from modification. It works
+    /// by enabling a cell's `locked` and `hidden` properties, if they have been
+    /// set. A **locked** cell cannot be edited and this property is on by
+    /// default for all cells. A **hidden** cell will display the results of a
+    /// formula but not the formula itself.
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/protection_alert.png">
+    ///
+    /// These properties can be set using the
+    /// {@link Format#setLocked}
+    /// {@link Format#setUnlocked} and
+    /// {@link Format#setHidden} format methods. All cells
+    /// have the `locked` property turned on by default (see the example below)
+    /// so in general you don't have to explicitly turn it on.
+    ///
+    /// # Examples
+    ///
+    /// Example of cell locking and formula hiding in an Excel worksheet
+    /// `wasm-xlsxwriter` library.
+    ///
+    /// ```ts
+    /// // Create some format objects.
+    /// const unlocked = new Format().setUnlocked();
+    /// const hidden = new Format().setHidden();
+    ///
+    /// // Protect the worksheet to turn on cell locking.
+    /// worksheet.protect();
+    ///
+    /// // Examples of cell locking and hiding.
+    /// worksheet.writeString(0, 0, "Cell B1 is locked. It cannot be edited.");
+    /// worksheet.writeFormula(0, 1, "=1+2");
+    ///
+    /// worksheet.writeString(1, 0, "Cell B2 is unlocked. It can be edited.");
+    /// worksheet.writeFormulaWithFormat(1, 1, "=1+2", unlocked);
+    ///
+    /// worksheet.writeString(2, 0, "Cell B3 is hidden. The formula isn't visible.");
+    /// worksheet.writeFormulaWithFormat(2, 1, "=1+2", hidden);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/app_worksheet_protection.png">
     #[wasm_bindgen(js_name = "protect")]
     pub fn protect(&self) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1322,7 +5372,47 @@ impl Worksheet {
         inner.protect();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.protect_with_password).
+    /// Protect a worksheet from modification with a password.
+    ///
+    /// The `protectWithPassword()` method is like the
+    /// {@link Worksheet#protect} method, see above, except that you can add an
+    /// optional, weak, password to prevent modification.
+    ///
+    /// **Note**: Worksheet level passwords in Excel offer very weak protection.
+    /// They do not encrypt your data and are very easy to deactivate. Full
+    /// workbook encryption is not supported by `wasm-xlsxwriter`. However, it
+    /// is possible to encrypt an `wasm-xlsxwriter` file using a third party
+    /// open source tool called
+    /// [msoffice-crypt](https://github.com/herumi/msoffice). This works for
+    /// macOS, Linux and Windows:
+    ///
+    /// ```text
+    /// msoffice-crypt.exe -e -p password clear.xlsx encrypted.xlsx
+    /// ```
+    ///
+    /// # Parameters
+    ///
+    /// - `password`: The password string. Note, only ascii text passwords are
+    ///   supported. Passing the empty string "" is the same as turning on
+    ///   protection without a password.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates protecting a worksheet from editing
+    /// with a password.
+    ///
+    /// ```ts
+    /// // Add a worksheet to the workbook.
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// // Protect the worksheet from modification.
+    /// worksheet.protectWithPassword("abc123");
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_protect_with_password.png">
     #[wasm_bindgen(js_name = "protectWithPassword")]
     pub fn protect_with_password(&self, password: &str) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1330,7 +5420,43 @@ impl Worksheet {
         inner.protect_with_password(password);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.protect_with_options).
+    /// Specify which worksheet elements should, or shouldn't, be protected.
+    ///
+    /// The `protectWithPassword()` method is like the
+    /// {@link Worksheet#protect} method, see above, except it also specifies
+    /// which worksheet elements should, or shouldn't, be protected.
+    ///
+    /// You can specify which worksheet elements protection should be on or off
+    /// via a {@link ProtectionOptions} class reference. The Excel options with
+    /// their default states are shown below:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_protect_with_options1.png">
+    ///
+    /// # Parameters
+    ///
+    /// `options` - Worksheet protection options as defined by a
+    /// {@link ProtectionOptions} class reference.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the worksheet properties to
+    /// be protected in a protected worksheet. In this case we protect the
+    /// overall worksheet but allow columns and rows to be inserted.
+    ///
+    /// ```ts
+    /// // Set some of the options and use the defaults for everything else.
+    /// const options = Object.assign(new ProtectionOptions(), { insertColumns: true, insertRows: true });
+    ///
+    /// // Set the protection options.
+    /// worksheet.protectWithOptions(options);
+    /// ```
+    ///
+    /// Excel dialog for the output file, compare this with the default image
+    /// above:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_protect_with_options2.png">
     #[wasm_bindgen(js_name = "protectWithOptions")]
     pub fn protect_with_options(
         &self,
@@ -1341,7 +5467,48 @@ impl Worksheet {
         inner.protect_with_options(&*options.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.unprotect_range).
+    /// Unprotect a range of cells in a protected worksheet.
+    ///
+    /// As shown in the example for the {@link Worksheet#protect} method it is
+    /// possible to unprotect a cell by setting the format `unprotect` property.
+    /// Excel also offers an interface to unprotect larger ranges of cells. This
+    /// is replicated in `wasm-xlsxwriter` using the `unprotectRange()` method,
+    /// see the example below.
+    ///
+    /// # Parameters
+    ///
+    /// - `first_row`: The first row of the range. (All zero indexed.)
+    /// - `first_col`: The first column of the range.
+    /// - `last_row`: The last row of the range.
+    /// - `last_col`: The last column of the range.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"RowColumnOrderError"` - First row greater than the last
+    ///   row.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates unprotecting ranges in a protected
+    /// worksheet.
+    ///
+    /// ```ts
+    /// // Protect the worksheet from modification.
+    /// worksheet.protect();
+    ///
+    /// // Unprotect range D4:F10.
+    /// worksheet.unprotectRange(4, 3, 9, 5);
+    ///
+    /// // Unprotect single cell B3 by repeating (row, col).
+    /// worksheet.unprotectRange(2, 1, 2, 1);
+    /// ```
+    ///
+    /// Dialog from the output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_unprotect_range.png">
     #[wasm_bindgen(js_name = "unprotectRange")]
     pub fn unprotect_range(
         &self,
@@ -1355,7 +5522,50 @@ impl Worksheet {
         inner.unprotect_range(first_row, first_col, last_row, last_col)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.unprotect_range_with_options).
+    /// Unprotect a range of cells in a protected worksheet, with options.
+    ///
+    /// This method is similar to {@link Worksheet#unprotectRange}, see above,
+    /// expect that it allows you to specify two additional parameters to set
+    /// the name of the range (instead of the default `Range1` .. `RangeN`) and
+    /// also a optional weak password (see
+    /// {@link Worksheet#protectWithPassword} for an explanation of what weak
+    /// means here).
+    ///
+    /// # Parameters
+    ///
+    /// - `first_row`: The first row of the range. (All zero indexed.)
+    /// - `first_col`: The first column of the range.
+    /// - `last_row`: The last row of the range.
+    /// - `last_col`: The last column of the range.
+    /// - `name`: The name of the range instead of `RangeN`. Can be blank if not
+    ///   required.
+    /// - `password`: The password to prevent modification of the range. Can be
+    ///   blank if not required.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"RowColumnOrderError"` - First row greater than the last
+    ///   row.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates unprotecting ranges in a protected
+    /// worksheet, with additional options.
+    ///
+    /// ```ts
+    /// // Protect the worksheet from modification.
+    /// worksheet.protect();
+    ///
+    /// // Unprotect range D4:F10 and give it a user defined name.
+    /// worksheet.unprotectRangeWithOptions(4, 3, 9, 5, "MyRange", "");
+    /// ```
+    ///
+    /// Dialog from the output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_unprotect_range_with_options.png">
     #[wasm_bindgen(js_name = "unprotectRangeWithOptions")]
     pub fn unprotect_range_with_options(
         &self,
@@ -1379,7 +5589,50 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_selection).
+    /// Set the selected cell or cells in a worksheet.
+    ///
+    /// The `setSelection()` method can be used to specify which cell or range
+    /// of cells is selected in a worksheet. The most common requirement is to
+    /// select a single cell, in which case the `first_` and `last_` parameters
+    /// should be the same.
+    ///
+    /// The active cell within a selected range is determined by the order in
+    /// which `first_` and `last_` are specified.
+    ///
+    /// Only one range of cells can be selected. The default cell selection is
+    /// (0, 0, 0, 0), "A1".
+    ///
+    /// # Parameters
+    ///
+    /// - `first_row`: The first row of the range. (All zero indexed.)
+    /// - `first_col`: The first column of the range.
+    /// - `last_row`: The last row of the range.
+    /// - `last_col`: The last column of the range.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates selecting cells in worksheets. The order
+    /// of selection within the range depends on the order of `first` and `last`.
+    ///
+    /// ```ts
+    /// const worksheet1 = workbook.addWorksheet();
+    /// worksheet1.setSelection(3, 2, 3, 2);
+    ///
+    /// const worksheet2 = workbook.addWorksheet();
+    /// worksheet2.setSelection(3, 2, 6, 6);
+    ///
+    /// const worksheet3 = workbook.addWorksheet();
+    /// worksheet3.setSelection(6, 6, 3, 2);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/worksheet_set_selection.png">
     #[wasm_bindgen(js_name = "setSelection")]
     pub fn set_selection(
         &self,
@@ -1393,7 +5646,39 @@ impl Worksheet {
         inner.set_selection(first_row, first_col, last_row, last_col)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_top_left_cell).
+    /// Set the first visible cell at the top left of a worksheet.
+    ///
+    /// This `setTopLeftCell()` method can be used to set the top leftmost
+    /// visible cell in the worksheet.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the top and leftmost visible
+    /// cell in the worksheet. Often used in conjunction with `setSelection()`
+    /// to activate the same cell.
+    ///
+    /// ```ts
+    /// // Set top-left cell to AA32.
+    /// worksheet.setTopLeftCell(31, 26);
+    ///
+    /// // Also make this the active/selected cell.
+    /// worksheet.setSelection(31, 26, 31, 26);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_set_top_left_cell.png">
     #[wasm_bindgen(js_name = "setTopLeftCell")]
     pub fn set_top_left_cell(
         &self,
@@ -1405,7 +5690,46 @@ impl Worksheet {
         inner.set_top_left_cell(row, col)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_formula_result).
+    /// Write a user defined result to a worksheet formula cell.
+    ///
+    /// The `wasm-xlsxwriter` library doesn’t calculate the result of a formula
+    /// written using {@link Worksheet#writeFormulaWithFormat} or
+    /// {@link Worksheet#writeFormula}. Instead it stores the value 0 as the
+    /// formula result. It then sets a global flag in the xlsx file to say that
+    /// all formulas and functions should be recalculated when the file is
+    /// opened.
+    ///
+    /// This works fine with Excel and other spreadsheet applications. However,
+    /// applications that don’t have a facility to calculate formulas will only
+    /// display the 0 results.
+    ///
+    /// If required, it is possible to specify the calculated result of a
+    /// formula using the `setFormulaResult()` method.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `result`: The formula result to write to the cell.
+    ///
+    /// # Warnings
+    ///
+    /// You will get a warning if you try to set a formula result for a cell
+    /// that doesn't have a formula.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates manually setting the result of a
+    /// formula. Note, this is only required for non-Excel applications that
+    /// don't calculate formula results.
+    ///
+    /// ```ts
+    /// // Using string syntax.
+    /// worksheet.writeFormula(0, 0, "1+1").setFormulaResult(0, 0, "2");
+    ///
+    /// // Or using a Formula type.
+    /// worksheet.writeFormula(1, 0, new Formula("2+2").setResult("4"));
+    /// ```
     #[wasm_bindgen(js_name = "setFormulaResult")]
     pub fn set_formula_result(
         &self,
@@ -1418,7 +5742,31 @@ impl Worksheet {
         inner.set_formula_result(row, col, result);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_formula_result_default).
+    /// Write the default formula result for worksheet formulas.
+    ///
+    /// The `wasm-xlsxwriter` library doesn’t calculate the result of a formula
+    /// written using {@link Worksheet#writeFormulaWithFormat} or
+    /// {@link Worksheet#writeFormula}. Instead it stores the value 0 as the
+    /// formula result. It then sets a global flag in the xlsx file to say that
+    /// all formulas and functions should be recalculated when the file is
+    /// opened.
+    ///
+    /// However, for `LibreOffice` the default formula result should be set to
+    /// the empty string literal `""`, via the `setFormulaResultDefault()`
+    /// method, to force calculation of the result.
+    ///
+    /// # Parameters
+    ///
+    /// - `result`: The default formula result to write to the cell.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates manually setting the default result
+    /// for all non-calculated formulas in a worksheet.
+    ///
+    /// ```ts
+    /// worksheet.setFormulaResultDefault("");
+    /// ```
     #[wasm_bindgen(js_name = "setFormulaResultDefault")]
     pub fn set_formula_result_default(&self, result: &str) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1426,7 +5774,56 @@ impl Worksheet {
         inner.set_formula_result_default(result);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_cell_format).
+    /// Add formatting to a cell without overwriting the cell data.
+    ///
+    /// In Excel the data in a worksheet cell is comprised of a type, a value
+    /// and a format. When using `wasm-xlsxwriter` the type is inferred and the
+    /// value and format are generally written at the same time using methods
+    /// like {@link Worksheet#writeWithFormat}. However, if required you can
+    /// write the data separately and then add the format using methods like
+    /// `setCellFormat()`.
+    ///
+    /// Although this method requires an additional step it allows for use cases
+    /// where it is easier to write a large amount of data in one go and then
+    /// figure out where formatting should be applied. See also the
+    /// documentation section on [Worksheet Cell
+    /// formatting](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/worksheet/index.html#cell-formatting).
+    ///
+    /// For use cases where the cell formatting changes based on cell values
+    /// Conditional Formatting may be a better option (see [Working with
+    /// Conditional Formats](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/conditional_format/index.html)).
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `format`: The {@link Format} property for the cell.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the format of a worksheet
+    /// cell separately from writing the cell data.
+    ///
+    /// ```ts
+    /// // Write an array of data.
+    /// const data = [[10, 11, 12, 13, 14], [20, 21, 22, 23, 24], [30, 31, 32, 33, 34]];
+    /// worksheet.writeRowMatrix(1, 1, data);
+    ///
+    /// // Add formatting to some of the cells.
+    /// worksheet.setCellFormat(1, 1, red);
+    /// worksheet.setCellFormat(2, 3, green);
+    /// worksheet.setCellFormat(3, 5, red);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_set_cell_format.png">
     #[wasm_bindgen(js_name = "setCellFormat")]
     pub fn set_cell_format(
         &self,
@@ -1439,7 +5836,67 @@ impl Worksheet {
         inner.set_cell_format(row, col, &*format.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_range_format).
+    /// Add formatting to a range of cells without overwriting the cell data.
+    ///
+    /// In Excel the data in a worksheet cell is comprised of a type, a value
+    /// and a format. When using `wasm-xlsxwriter` the type is inferred and the
+    /// value and format are generally written at the same time using methods
+    /// like {@link Worksheet#writeWithFormat}. However, if required you can
+    /// write the data separately and then add the format using methods like
+    /// `setRangeFormat()` or {@link Worksheet#setCellFormat} (see above).
+    ///
+    /// Although this method requires an additional step it allows for use cases
+    /// where it is easier to write a large amount of data in one go and then
+    /// figure out where formatting should be applied. See also the
+    /// documentation section on [Worksheet Cell
+    /// formatting](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/worksheet/index.html#cell-formatting).
+    ///
+    /// For use cases where the cell formatting changes based on cell values
+    /// Conditional Formatting may be a better option (see [Working with
+    /// Conditional Formats](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/conditional_format/index.html)).
+    ///
+    /// Note, this method should **not** be used to set the formatting for an
+    /// entire worksheet since it would add an XML element for each of the 34
+    /// billion cells in the worksheet which would result in a very large and
+    /// slow output file. To set the format for the entire worksheet see the
+    /// {@link Worksheet#setColumnRangeFormat} method.
+    ///
+    /// # Parameters
+    ///
+    /// - `first_row`: The first row of the range. (All zero indexed.)
+    /// - `first_col`: The first column of the range.
+    /// - `last_row`: The last row of the range.
+    /// - `last_col`: The last column of the range.
+    /// - `format`: The {@link Format} property for the cell.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"RowColumnOrderError"` - First row greater than the last
+    ///   row.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the format of worksheet cells
+    /// separately from writing the cell data.
+    ///
+    /// ```ts
+    /// // Add a format.
+    /// const border = new Format().setBorder("Thin");
+    ///
+    /// // Write an array of data.
+    /// const data = [[10, 11, 12, 13, 14], [20, 21, 22, 23, 24], [30, 31, 32, 33, 34]];
+    /// worksheet.writeRowMatrix(1, 1, data);
+    ///
+    /// // Add formatting to the cells.
+    /// worksheet.setRangeFormat(1, 1, 3, 5, border);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_set_range_format.png">
     #[wasm_bindgen(js_name = "setRangeFormat")]
     pub fn set_range_format(
         &self,
@@ -1461,7 +5918,72 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_range_format_with_border).
+    /// Add formatting to a range of cells with an external border.
+    ///
+    /// This method is similar to the  {@link Worksheet#setRangeFormat} method
+    /// (see above) except it also adds a border around the cell range.
+    ///
+    /// Add a border around a range of cells in Excel is generally easy to do
+    /// using the GUI interface. However, creating a border around a range of
+    /// cells programmatically is much harder since it requires the creation of
+    /// up to 9 separate formats and the tracking of where cells are relative to
+    /// the border.
+    ///
+    /// The `setRangeFormatWithBorder()` method is provided to simplify this
+    /// task. It allows you to specify one format for the cells and another for
+    /// the border.
+    ///
+    /// You should also consider formatting a range of cells as a Worksheet
+    /// Table may be a better option than simple cell formatting (see the
+    /// {@link Table} section of the documentation).
+    ///
+    /// Note, this method should **not** be used to set the formatting for an
+    /// entire worksheet since it would add an XML element for each of the 34
+    /// billion cells in the worksheet which would result in a very large and
+    /// slow output file. To set the format for the entire worksheet see the
+    /// {@link Worksheet#setColumnRangeFormat} method.
+    ///
+    /// # Parameters
+    ///
+    /// - `first_row`: The first row of the range. (All zero indexed.)
+    /// - `first_col`: The first column of the range.
+    /// - `last_row`: The last row of the range.
+    /// - `last_col`: The last column of the range.
+    /// - `cell_format`: The {@link Format} property for the cells in the range. If
+    ///   you don't require internal formatting you can use {@link Format | `new Format()`}.
+    /// - `border_format`: The {@link Format} property for the border. Only the
+    ///   {@link Format#setBorder} and {@link Format#setBorderColor} properties
+    ///   are used.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"RowColumnOrderError"` - First row greater than the last
+    ///   row.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the format of worksheet cells
+    /// separately from writing the cell data.
+    ///
+    /// ```ts
+    /// // Add some formats.
+    /// const innerBorder = new Format().setBorder("Thin");
+    /// const outerBorder = new Format().setBorder("Double");
+    ///
+    /// // Write an array of data.
+    /// const data = [[10, 11, 12, 13, 14], [20, 21, 22, 23, 24], [30, 31, 32, 33, 34]];
+    /// worksheet.writeRowMatrix(1, 1, data);
+    ///
+    /// // Add formatting to the cells.
+    /// worksheet.setRangeFormatWithBorder(1, 1, 3, 5, innerBorder, outerBorder);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_set_range_format_with_border.png">
     #[wasm_bindgen(js_name = "setRangeFormatWithBorder")]
     pub fn set_range_format_with_border(
         &self,
@@ -1485,7 +6007,48 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.clear_cell).
+    /// Clear the data and formatting from a worksheet cell.
+    ///
+    /// This method can be used to clear data and formatting previously written
+    /// to a worksheet cell using one of the worksheet `write()` methods.
+    ///
+    /// This can occasionally be useful for scenarios where it is easier to add
+    /// data in bulk but then remove certain elements.
+    ///
+    /// This method only clears data, it doesn't clear images or conditional
+    /// formatting, or other non-data elements.
+    ///
+    /// Note, this method doesn't return a `Result` or errors. Instructions to
+    /// clear non-existent cells are simply ignored.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates clearing some previously written cell
+    /// data and formatting from a worksheet.
+    ///
+    /// ```ts
+    /// // Some array data to write.
+    /// const data = [[10, 11, 12, 13, 14], [20, 21, 22, 23, 24], [30, 31, 32, 33, 34]];
+    ///
+    /// // Write the array data as a series of rows.
+    /// worksheet.writeRowWithFormat(0, 0, data[0], format);
+    /// worksheet.writeRowWithFormat(1, 0, data[1], format);
+    /// worksheet.writeRowWithFormat(2, 0, data[2], format);
+    ///
+    /// // Clear the first and last cell in the written data.
+    /// worksheet.clearCell(0, 0);
+    /// worksheet.clearCell(2, 4);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_clear_cell.png">
     #[wasm_bindgen(js_name = "clearCell")]
     pub fn clear_cell(
         &self,
@@ -1497,7 +6060,49 @@ impl Worksheet {
         inner.clear_cell(row, col);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.clear_cell_format).
+    /// Clear the formatting from a worksheet cell.
+    ///
+    /// This method can be used to clear the formatting previously added to a
+    /// worksheet cell using one of the worksheet `writeWithFormat()` methods.
+    ///
+    /// This can occasionally be useful for scenarios where it is easier to add
+    /// formatted data in bulk but then remove the formatting from certain
+    /// elements.
+    ///
+    /// See also the {@link Worksheet#setCellFormat} method for a similar
+    /// method to change the format of a cell.
+    ///
+    /// Note, this method doesn't return a `Result` or errors. Instructions to
+    /// clear non-existent cells are simply ignored.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates clearing the formatting from some
+    /// previously written cells in a worksheet.
+    ///
+    /// ```ts
+    /// // Some array data to write.
+    /// const data = [[10, 11, 12, 13, 14], [20, 21, 22, 23, 24], [30, 31, 32, 33, 34]];
+    ///
+    /// // Write the array data as a series of rows.
+    /// worksheet.writeRowWithFormat(0, 0, data[0], format);
+    /// worksheet.writeRowWithFormat(1, 0, data[1], format);
+    /// worksheet.writeRowWithFormat(2, 0, data[2], format);
+    ///
+    /// // Clear the format from the first and last cells in the data.
+    /// worksheet.clearCellFormat(0, 0);
+    /// worksheet.clearCellFormat(2, 4);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_clear_cell_format.png">
     #[wasm_bindgen(js_name = "clearCellFormat")]
     pub fn clear_cell_format(
         &self,
@@ -1509,7 +6114,62 @@ impl Worksheet {
         inner.clear_cell_format(row, col);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_right_to_left).
+    /// Display the worksheet cells from right to left for some versions of
+    /// Excel.
+    ///
+    /// The `setRightToLeft()` method is used to change the default direction
+    /// of the worksheet from left-to-right, with the A1 cell in the top left,
+    /// to right-to-left, with the A1 cell in the top right.
+    ///
+    /// This is useful when creating Arabic, Hebrew or other near or far eastern
+    /// worksheets that use right-to-left as the default direction.
+    ///
+    /// Depending on your use case, and text, you may also need to use the
+    /// {@link Format#setReadingDirection}
+    /// method to set the direction of the text within the cells.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates changing the default worksheet and
+    /// cell text direction changed from left-to-right to right-to-left, as
+    /// required by some middle eastern versions of Excel.
+    ///
+    /// ```ts
+    /// // Add the cell formats.
+    /// const formatLeftToRight = new Format().setReadingDirection(1);
+    /// const formatRightToLeft = new Format().setReadingDirection(2);
+    ///
+    /// // Add a worksheet in the standard left to right direction.
+    /// const worksheet1 = workbook.addWorksheet();
+    ///
+    /// // Make the column wider for clarity.
+    /// worksheet1.setColumnWidth(0, 25);
+    ///
+    /// // Standard direction:         | A1 | B1 | C1 | ...
+    /// worksheet1.write(0, 0, "نص عربي / English text");
+    /// worksheet1.writeWithFormat(1, 0, "نص عربي / English text", formatLeftToRight);
+    /// worksheet1.writeWithFormat(2, 0, "نص عربي / English text", formatRightToLeft);
+    ///
+    /// // Add a worksheet and change it to right to left direction.
+    /// const worksheet2 = workbook.addWorksheet();
+    /// worksheet2.setRightToLeft(true);
+    ///
+    /// // Make the column wider for clarity.
+    /// worksheet2.setColumnWidth(0, 25);
+    ///
+    /// // Right to left direction:    ... | C1 | B1 | A1 |
+    /// worksheet2.write(0, 0, "نص عربي / English text");
+    /// worksheet2.writeWithFormat(1, 0, "نص عربي / English text", formatLeftToRight);
+    /// worksheet2.writeWithFormat(2, 0, "نص عربي / English text", formatRightToLeft);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/worksheet_set_right_to_left.png">
     #[wasm_bindgen(js_name = "setRightToLeft")]
     pub fn set_right_to_left(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1517,7 +6177,26 @@ impl Worksheet {
         inner.set_right_to_left(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_active).
+    /// Make a worksheet the active/initially visible worksheet in a workbook.
+    ///
+    /// The `setActive()` method is used to specify which worksheet is
+    /// initially visible in a multi-sheet workbook. If no worksheet is set then
+    /// the first worksheet is made the active worksheet, like in Excel.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting a worksheet as the visible
+    /// worksheet when a file is opened.
+    ///
+    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_active).
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/worksheet_set_active.png">
     #[wasm_bindgen(js_name = "setActive")]
     pub fn set_active(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1525,7 +6204,32 @@ impl Worksheet {
         inner.set_active(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_selected).
+    /// Set a worksheet tab as selected.
+    ///
+    /// The `setSelected()` method is used to indicate that a worksheet is
+    /// selected in a multi-sheet workbook.
+    ///
+    /// A selected worksheet has its tab highlighted. Selecting worksheets is a
+    /// way of grouping them together so that, for example, several worksheets
+    /// could be printed in one go. A worksheet that has been activated via the
+    /// {@link Worksheet#setActive} method will also appear as selected.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates selecting worksheet in a workbook.
+    /// The active worksheet is selected by default so in this example the first
+    /// two worksheets are selected.
+    ///
+    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_selected).
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_set_selected.png">
     #[wasm_bindgen(js_name = "setSelected")]
     pub fn set_selected(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1533,7 +6237,32 @@ impl Worksheet {
         inner.set_selected(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_hidden).
+    /// Hide a worksheet.
+    ///
+    /// The `setHidden()` method is used to hide a worksheet. This can be used
+    /// to hide a worksheet in order to avoid confusing a user with intermediate
+    /// data or calculations.
+    ///
+    /// In Excel a hidden worksheet can not be activated or selected so this
+    /// method is mutually exclusive with the {@link Worksheet#setActive} and
+    /// {@link Worksheet#setSelected} methods. In addition, since the first
+    /// worksheet will default to being the active worksheet, you cannot hide
+    /// the first worksheet without activating another sheet.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates hiding a worksheet.
+    ///
+    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_hidden).
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_set_hidden.png">
     #[wasm_bindgen(js_name = "setHidden")]
     pub fn set_hidden(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1541,7 +6270,17 @@ impl Worksheet {
         inner.set_hidden(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_very_hidden).
+    /// Hide a worksheet. Can only be unhidden in Excel by VBA.
+    ///
+    /// The `setVeryHidden()` method can be used to hide a worksheet similar
+    /// to the {@link Worksheet#setHidden} method. The difference is that the
+    /// worksheet cannot be unhidden in the the Excel user interface. The Excel
+    /// worksheet `xlSheetVeryHidden` option can only be unset programmatically
+    /// by VBA.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "setVeryHidden")]
     pub fn set_very_hidden(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1549,7 +6288,39 @@ impl Worksheet {
         inner.set_very_hidden(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_first_tab).
+    /// Set current worksheet as the first visible sheet tab.
+    ///
+    /// The {@link Worksheet#setActive}  method determines which worksheet is
+    /// initially selected. However, if there are a large number of worksheets
+    /// the selected worksheet may not appear on the screen. To avoid this you
+    /// can select which is the leftmost visible worksheet tab using
+    /// `setFirstTab()`.
+    ///
+    /// This method is not required very often. The default is the first
+    /// worksheet.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the first visible worksheet
+    /// tab in a workbook with a large number of worksheets.
+    ///
+    /// ```ts
+    /// for (let _ = 0; _ < 16; _++) {
+    ///   workbook.addWorksheet();
+    /// }
+    ///
+    /// // Make "Sheet13" the leftmost visible tab and "Sheet16" the active tab.
+    /// workbook.worksheetFromIndex(12).setFirstTab(true);
+    /// workbook.worksheetFromIndex(15).setActive(true);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/worksheet_set_first_tab.png">
     #[wasm_bindgen(js_name = "setFirstTab")]
     pub fn set_first_tab(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1557,7 +6328,26 @@ impl Worksheet {
         inner.set_first_tab(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_tab_color).
+    /// Set the color of the worksheet tab.
+    ///
+    /// The `setTabColor()` method can be used to change the color of the
+    /// worksheet tab. This is useful for highlighting the important tab in a
+    /// group of worksheets.
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The tab color property defined by a {@link Color} enum
+    ///   value.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates set the tab color of worksheets.
+    ///
+    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_tab_color).
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/worksheet_set_tab_color.png">
     #[wasm_bindgen(js_name = "setTabColor")]
     pub fn set_tab_color(
         &self,
@@ -1569,7 +6359,77 @@ impl Worksheet {
         inner.set_tab_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_paper_size).
+    /// Set the paper type/size when printing.
+    ///
+    /// This method is used to set the paper format for the printed output of a
+    /// worksheet. The following paper styles are available:
+    ///
+    /// | Index    | Paper format            | Paper size           |
+    /// | :------- | :---------------------- | :------------------- |
+    /// | 0        | Printer default         | Printer default      |
+    /// | 1        | Letter                  | 8 1/2 x 11 in        |
+    /// | 2        | Letter Small            | 8 1/2 x 11 in        |
+    /// | 3        | Tabloid                 | 11 x 17 in           |
+    /// | 4        | Ledger                  | 17 x 11 in           |
+    /// | 5        | Legal                   | 8 1/2 x 14 in        |
+    /// | 6        | Statement               | 5 1/2 x 8 1/2 in     |
+    /// | 7        | Executive               | 7 1/4 x 10 1/2 in    |
+    /// | 8        | A3                      | 297 x 420 mm         |
+    /// | 9        | A4                      | 210 x 297 mm         |
+    /// | 10       | A4 Small                | 210 x 297 mm         |
+    /// | 11       | A5                      | 148 x 210 mm         |
+    /// | 12       | B4                      | 250 x 354 mm         |
+    /// | 13       | B5                      | 182 x 257 mm         |
+    /// | 14       | Folio                   | 8 1/2 x 13 in        |
+    /// | 15       | Quarto                  | 215 x 275 mm         |
+    /// | 16       | ---                     | 10x14 in             |
+    /// | 17       | ---                     | 11x17 in             |
+    /// | 18       | Note                    | 8 1/2 x 11 in        |
+    /// | 19       | Envelope 9              | 3 7/8 x 8 7/8        |
+    /// | 20       | Envelope 10             | 4 1/8 x 9 1/2        |
+    /// | 21       | Envelope 11             | 4 1/2 x 10 3/8       |
+    /// | 22       | Envelope 12             | 4 3/4 x 11           |
+    /// | 23       | Envelope 14             | 5 x 11 1/2           |
+    /// | 24       | C size sheet            | ---                  |
+    /// | 25       | D size sheet            | ---                  |
+    /// | 26       | E size sheet            | ---                  |
+    /// | 27       | Envelope DL             | 110 x 220 mm         |
+    /// | 28       | Envelope C3             | 324 x 458 mm         |
+    /// | 29       | Envelope C4             | 229 x 324 mm         |
+    /// | 30       | Envelope C5             | 162 x 229 mm         |
+    /// | 31       | Envelope C6             | 114 x 162 mm         |
+    /// | 32       | Envelope C65            | 114 x 229 mm         |
+    /// | 33       | Envelope B4             | 250 x 353 mm         |
+    /// | 34       | Envelope B5             | 176 x 250 mm         |
+    /// | 35       | Envelope B6             | 176 x 125 mm         |
+    /// | 36       | Envelope                | 110 x 230 mm         |
+    /// | 37       | Monarch                 | 3.875 x 7.5 in       |
+    /// | 38       | Envelope                | 3 5/8 x 6 1/2 in     |
+    /// | 39       | Fanfold                 | 14 7/8 x 11 in       |
+    /// | 40       | German Std Fanfold      | 8 1/2 x 12 in        |
+    /// | 41       | German Legal Fanfold    | 8 1/2 x 13 in        |
+    ///
+    /// Note, it is likely that not all of these paper types will be available
+    /// to the end user since it will depend on the paper formats that the
+    /// user's printer supports. Therefore, it is best to stick to standard
+    /// paper types of 1 for US Letter and 9 for A4.
+    ///
+    /// If you do not specify a paper type the worksheet will print using the
+    /// printer's default paper style.
+    ///
+    /// # Parameters
+    ///
+    /// - `paper_size`: The paper size index from the list above .
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the worksheet paper size/type for
+    /// the printed output.
+    ///
+    /// ```ts
+    /// // Set the printer paper size.
+    /// worksheet.setPaperSize(9);
+    /// ```
     #[wasm_bindgen(js_name = "setPaperSize")]
     pub fn set_paper_size(&self, paper_size: u8) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1577,7 +6437,34 @@ impl Worksheet {
         inner.set_paper_size(paper_size);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_page_order).
+    /// Set the order in which pages are printed.
+    ///
+    /// The `setPageOrder()` method is used to change the default print
+    /// direction. This is referred to by Excel as the sheet "page order":
+    ///
+    /// The default page order is shown below for a worksheet that extends over
+    /// 4 pages. The order is called "down then over":
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_set_page_order.png">
+    ///
+    /// However, by using `set_page_order(false)` the print order will be
+    /// changed to "over then down".
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. Set `true` to get "Down, then
+    ///   over" (the default) and `false` to get "Over, then down".
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the worksheet printed page
+    /// order.
+    ///
+    /// ```ts
+    /// // Set the page print to "over then down"
+    /// worksheet.setPageOrder(false);
+    /// ```
     #[wasm_bindgen(js_name = "setPageOrder")]
     pub fn set_page_order(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1585,7 +6472,19 @@ impl Worksheet {
         inner.set_page_order(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_landscape).
+    /// Set the page orientation to landscape.
+    ///
+    /// The `setLandscape()` method is used to set the orientation of a
+    /// worksheet's printed page to landscape.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the worksheet page orientation to
+    /// landscape.
+    ///
+    /// ```ts
+    /// worksheet.setLandscape();
+    /// ```
     #[wasm_bindgen(js_name = "setLandscape")]
     pub fn set_landscape(&self) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1593,7 +6492,11 @@ impl Worksheet {
         inner.set_landscape();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_portrait).
+    /// Set the page orientation to portrait.
+    ///
+    ///  This `setPortrait()` method  is used to set the orientation of a
+    ///  worksheet's printed page to portrait. The default worksheet orientation
+    ///  is portrait, so this function is rarely required.
     #[wasm_bindgen(js_name = "setPortrait")]
     pub fn set_portrait(&self) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1601,7 +6504,10 @@ impl Worksheet {
         inner.set_portrait();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_view_normal).
+    /// Set the page view mode to normal layout.
+    ///
+    /// This method is used to display the worksheet in “View -> Normal”
+    /// mode. This is the default.
     #[wasm_bindgen(js_name = "setViewNormal")]
     pub fn set_view_normal(&self) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1609,7 +6515,10 @@ impl Worksheet {
         inner.set_view_normal();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_view_page_layout).
+    /// Set the page view mode to page layout.
+    ///
+    /// This method is used to display the worksheet in “View -> Page Layout”
+    /// mode.
     #[wasm_bindgen(js_name = "setViewPageLayout")]
     pub fn set_view_page_layout(&self) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1617,7 +6526,10 @@ impl Worksheet {
         inner.set_view_page_layout();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_view_page_break_preview).
+    /// Set the page view mode to page break preview.
+    ///
+    /// This method is used to display the worksheet in “View -> Page Break
+    /// Preview” mode.
     #[wasm_bindgen(js_name = "setViewPageBreakPreview")]
     pub fn set_view_page_break_preview(&self) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1625,7 +6537,40 @@ impl Worksheet {
         inner.set_view_page_break_preview();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_page_breaks).
+    /// Set the horizontal page breaks on a worksheet.
+    ///
+    /// The `setPageBreaks()` method adds horizontal page breaks to a
+    /// worksheet. A page break causes all the data that follows it to be
+    /// printed on the next page. Horizontal page breaks act between rows.
+    ///
+    /// # Parameters
+    ///
+    /// - `breaks`: A list of one or more row numbers where the page breaks
+    ///   occur. To create a page break between rows 20 and 21 you must specify
+    ///   the break at row 21. However in zero index notation this is actually
+    ///   row 20. So you can pretend for a small while that you are using 1
+    ///   index notation.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"ParameterError"` - The number of page breaks exceeds
+    ///   Excel's limit of 1023 page breaks.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting page breaks for a worksheet.
+    ///
+    /// ```ts
+    /// // Set a page break at rows 20, 40 and 60.
+    /// worksheet.setPageBreaks([20, 40, 60]);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_set_page_breaks.png">
     #[wasm_bindgen(js_name = "setPageBreaks")]
     pub fn set_page_breaks(
         &self,
@@ -1637,7 +6582,23 @@ impl Worksheet {
         inner.set_page_breaks(&breaks.iter().map(|v| *v as u32).collect::<Vec<_>>())?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_vertical_page_breaks).
+    /// Set the vertical page breaks on a worksheet.
+    ///
+    /// The `setVerticalPageBreaks()` method adds vertical page breaks to a
+    /// worksheet. This is much less common than the
+    /// {@link Worksheet#setPageBreaks} method shown above.
+    ///
+    /// # Parameters
+    ///
+    /// - `breaks`: A list of one or more column numbers where the page breaks
+    ///   occur.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"ParameterError"` - The number of page breaks exceeds
+    ///   Excel's limit of 1023 page breaks.
     #[wasm_bindgen(js_name = "setVerticalPageBreaks")]
     pub fn set_vertical_page_breaks(
         &self,
@@ -1652,7 +6613,31 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_zoom).
+    /// Set the worksheet zoom factor.
+    ///
+    /// Set the worksheet zoom factor in the range 10 <= zoom <= 400.
+    ///
+    /// The default zoom level is 100. The `setZoom()` method does not affect
+    /// the scale of the printed page in Excel. For that you should use
+    /// {@link Worksheet#setPrintScale}.
+    ///
+    /// # Parameters
+    ///
+    /// - `zoom`: The worksheet zoom level.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the worksheet zoom level.
+    ///
+    /// ```ts
+    /// worksheet.writeString(0, 0, "Hello");
+    /// worksheet.setZoom(200);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_set_zoom.png">
     #[wasm_bindgen(js_name = "setZoom")]
     pub fn set_zoom(&self, zoom: u16) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1660,7 +6645,18 @@ impl Worksheet {
         inner.set_zoom(zoom);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_zoom_to_fit).
+    /// Set a chartsheet to automatically zoom to fit the screen.
+    ///
+    /// The `setZoomToFit()` method only has an effect on a
+    /// Chartsheet object. It ensures that the
+    /// chartsheet is zoomed automatically by Excel to fit the screen even when
+    /// the window is resized.
+    ///
+    /// This method doesn't have an effect on a standard worksheet.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: A boolean value to enable or disable the zoom to fit.
     #[wasm_bindgen(js_name = "setZoomToFit")]
     pub fn set_zoom_to_fit(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1668,7 +6664,39 @@ impl Worksheet {
         inner.set_zoom_to_fit(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_freeze_panes).
+    /// Freeze panes in a worksheet.
+    ///
+    /// The `setFreezePanes()` method can be used to divide a worksheet into
+    /// horizontal or vertical regions known as panes and to “freeze” these
+    /// panes so that the splitter bars are not visible.
+    ///
+    /// As with Excel the split is to the top and left of the cell. So to freeze
+    /// the top row and leftmost column you would use `(1, 1)` (zero-indexed).
+    /// Also, you can set one of the row and col parameters as 0 if you do not
+    /// want either the vertical or horizontal split. See the example below.
+    ///
+    /// In Excel it is also possible to set "split" panes without freezing them.
+    /// That feature isn't currently supported by `wasm-xlsxwriter`.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the worksheet panes.
+    ///
+    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_freeze_panes).
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/worksheet_set_freeze_panes.png">
     #[wasm_bindgen(js_name = "setFreezePanes")]
     pub fn set_freeze_panes(
         &self,
@@ -1680,7 +6708,41 @@ impl Worksheet {
         inner.set_freeze_panes(row, col)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_freeze_panes_top_cell).
+    /// Set the top most cell in the scrolling area of a freeze pane.
+    ///
+    /// This method is used in conjunction with the
+    /// {@link Worksheet#setFreezePanes} method to set the top most visible
+    /// cell in the scrolling range. For example you may want to freeze the top
+    /// row but have the worksheet pre-scrolled so that cell `A20` is visible in
+    /// the scrolled area. See the example below.
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the worksheet panes and also
+    /// setting the topmost visible cell in the scrolled area.
+    ///
+    /// ```ts
+    /// // Freeze the top row only.
+    /// worksheet.setFreezePanes(1, 0);
+    ///
+    /// // Pre-scroll to the row 20.
+    /// worksheet.setFreezePanesTopCell(19, 0);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_set_freeze_panes_top_cell.png">
     #[wasm_bindgen(js_name = "setFreezePanesTopCell")]
     pub fn set_freeze_panes_top_cell(
         &self,
@@ -1692,7 +6754,176 @@ impl Worksheet {
         inner.set_freeze_panes_top_cell(row, col)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_header).
+    /// Set the printed page header caption.
+    ///
+    /// The `setHeader()` method can be used to set the header for a worksheet.
+    ///
+    /// Headers and footers are generated using a string which is a combination
+    /// of plain text and optional control characters.
+    ///
+    /// The available control characters are:
+    ///
+    /// | Control              | Category      | Description           |
+    /// | -------------------- | ------------- | --------------------- |
+    /// | `&L`                 | Alignment     | Left                  |
+    /// | `&C`                 |               | Center                |
+    /// | `&R`                 |               | Right                 |
+    /// | `&[Page]`  or `&P`   | Information   | Page number           |
+    /// | `&[Pages]` or `&N`   |               | Total number of pages |
+    /// | `&[Date]`  or `&D`   |               | Date                  |
+    /// | `&[Time]`  or `&T`   |               | Time                  |
+    /// | `&[File]`  or `&F`   |               | File name             |
+    /// | `&[Tab]`   or `&A`   |               | Worksheet name        |
+    /// | `&[Path]`  or `&Z`   |               | Workbook path         |
+    /// | `&fontsize`          | Font          | Font size             |
+    /// | `&"font,style"`      |               | Font name and style   |
+    /// | `&U`                 |               | Single underline      |
+    /// | `&E`                 |               | Double underline      |
+    /// | `&S`                 |               | Strikethrough         |
+    /// | `&X`                 |               | Superscript           |
+    /// | `&Y`                 |               | Subscript             |
+    /// | `&[Picture]` or `&G` | Images        | Picture/image         |
+    /// | `&&`                 | Miscellaneous | Literal ampersand &   |
+    ///
+    /// Some of the placeholder variables have a long version like `&[Page]` and
+    /// a short version like `&P`. The longer version is displayed in the Excel
+    /// interface but the shorter version is the way that it is stored in the
+    /// file format. Either version is okay since `wasm-xlsxwriter` will
+    /// translate as required.
+    ///
+    /// Headers and footers have 3 edit areas to the left, center and right.
+    /// Text can be aligned to these areas by prefixing the text with the
+    /// control characters `&L`, `&C` and `&R`.
+    ///
+    /// For example:
+    ///
+    /// ```text
+    /// worksheet.set_header("&LHello");
+    ///
+    ///  ---------------------------------------------------------------
+    /// |                                                               |
+    /// | Hello                                                         |
+    /// |                                                               |
+    ///
+    /// worksheet.set_header("&CHello");
+    ///
+    ///  ---------------------------------------------------------------
+    /// |                                                               |
+    /// |                          Hello                                |
+    /// |                                                               |
+    ///
+    /// worksheet.set_header("&RHello");
+    ///
+    ///  ---------------------------------------------------------------
+    /// |                                                               |
+    /// |                                                         Hello |
+    /// |                                                               |
+    /// ```
+    ///
+    /// You can also have text in each of the alignment areas:
+    ///
+    /// ```text
+    /// worksheet.set_header("&LCiao&CBello&RCielo");
+    ///
+    ///  ---------------------------------------------------------------
+    /// |                                                               |
+    /// | Ciao                     Bello                          Cielo |
+    /// |                                                               |
+    /// ```
+    ///
+    /// The information control characters act as variables/templates that Excel
+    /// will update/expand as the workbook or worksheet changes.
+    ///
+    /// ```text
+    /// worksheet.set_header("&CPage &[Page] of &[Pages]");
+    ///
+    ///  ---------------------------------------------------------------
+    /// |                                                               |
+    /// |                        Page 1 of 6                            |
+    /// |                                                               |
+    /// ```
+    ///
+    /// Times and dates are in the user's default format:
+    ///
+    /// ```text
+    /// worksheet.set_header("&CUpdated at &[Time]");
+    ///
+    ///  ---------------------------------------------------------------
+    /// |                                                               |
+    /// |                    Updated at 12:30 PM                        |
+    /// |                                                               |
+    /// ```
+    ///
+    /// To include a single literal ampersand `&` in a header or footer you
+    /// should use a double ampersand `&&`:
+    ///
+    /// ```text
+    /// worksheet.set_header("&CCuriouser && Curiouser - Attorneys at Law");
+    ///
+    ///  ---------------------------------------------------------------
+    /// |                                                               |
+    /// |                   Curiouser & Curiouser                       |
+    /// |                                                               |
+    /// ```
+    ///
+    /// You can specify the font size of a section of the text by prefixing it
+    /// with the control character `&n` where `n` is the font size:
+    ///
+    /// ```text
+    /// worksheet1.set_header("&C&30Hello Big");
+    /// worksheet2.set_header("&C&10Hello Small");
+    /// ```
+    ///
+    /// You can specify the font of a section of the text by prefixing it with
+    /// the control sequence `&"font,style"` where `fontname` is a font name
+    /// such as Windows font descriptions: "Regular", "Italic", "Bold" or "Bold
+    /// Italic": "Courier New" or "Times New Roman" and `style` is one of the
+    /// standard Windows font descriptions like “Regular”, “Italic”, “Bold” or
+    /// “Bold Italic”:
+    ///
+    /// ```text
+    /// worksheet1.set_header(r#"&C&"Courier New,Italic"Hello"#);
+    /// worksheet2.set_header(r#"&C&"Courier New,Bold Italic"Hello"#);
+    /// worksheet3.set_header(r#"&C&"Times New Roman,Regular"Hello"#);
+    /// ```
+    ///
+    /// It is possible to combine all of these features together to create
+    /// complex headers and footers. If you set up a complex header in Excel you
+    /// can transfer it to `wasm-xlsxwriter` by inspecting the string in the
+    /// Excel file. For example the following shows how unzip and grep the Excel
+    /// XML sub-files on a Linux system. The example uses libxml's xmllint to
+    /// format the XML for clarity:
+    ///
+    /// ```text
+    /// $ unzip myfile.xlsm -d myfile
+    /// $ xmllint --format `find myfile -name "*.xml" | xargs` | \
+    ///     egrep "Header|Footer" | sed 's/&amp;/\&/g'
+    ///
+    ///  <headerFooter scaleWithDoc="0">
+    ///    <oddHeader>&L&P</oddHeader>
+    ///  </headerFooter>
+    /// ```
+    ///
+    /// Note: Excel requires that the header or footer string be less than 256
+    /// characters, including the control characters. Strings longer than this
+    /// will not be written, and a warning will be output.
+    ///
+    /// # Parameters
+    ///
+    /// - `header`: The header string with optional control characters.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the worksheet header.
+    ///
+    /// ```ts
+    /// worksheet.setHeader("&CPage &P of &N");
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_set_header.png">
     #[wasm_bindgen(js_name = "setHeader")]
     pub fn set_header(&self, header: &str) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1700,7 +6931,16 @@ impl Worksheet {
         inner.set_header(header);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_footer).
+    /// Set the printed page footer caption.
+    ///
+    /// The `setFooter()` method can be used to set the footer for a worksheet.
+    ///
+    /// See the documentation for {@link Worksheet#setHeader} for more details
+    /// on the syntax of the header/footer string.
+    ///
+    /// # Parameters
+    ///
+    /// - `footer`: The footer string with optional control characters.
     #[wasm_bindgen(js_name = "setFooter")]
     pub fn set_footer(&self, footer: &str) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1708,7 +6948,58 @@ impl Worksheet {
         inner.set_footer(footer);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_header_image).
+    /// Insert an image in a worksheet header.
+    ///
+    /// Insert an image in a worksheet header in one of the 3 sections supported
+    /// by Excel: Left, Center and Right. This needs to be preceded by a call to
+    /// {@link Worksheet#setHeader} where a corresponding `&[Picture]` element
+    /// is added to the header formatting string such as `"&L&[Picture]"`.
+    ///
+    /// # Parameters
+    ///
+    /// - `position`: The image position as defined by the
+    ///   {@link HeaderImagePosition} enum.
+    ///
+    /// # Errors
+    ///
+    /// - `"ParameterError"` - Parameter error if there isn't a
+    ///   corresponding `&[Picture]`/`&[G]` variable in the header string.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates adding a header image to a worksheet.
+    ///
+    /// ```ts
+    /// const image = new Image(readFileSync("examples/rust_logo.png")).setScaleHeight(0.5).setScaleWidth(0.5);
+    /// // Insert the watermark image in the header.
+    /// worksheet.setHeader("&C&[Picture]");
+    /// worksheet.setHeaderImage(image, "Center");
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_set_header_image.png">
+    ///
+    /// An example of adding a worksheet watermark image using the
+    /// `wasm-xlsxwriter` library. This is based on the method of putting an
+    /// image in the worksheet header as suggested in the [Microsoft
+    /// documentation].
+    ///
+    /// [Microsoft documentation]:
+    ///     https://support.microsoft.com/en-us/office/add-a-watermark-in-excel-a372182a-d733-484e-825c-18ddf3edf009
+    ///
+    /// ```ts
+    /// const image = new Image(readFileSync("examples/watermark.png"));
+    ///
+    /// // Insert the watermark image in the header.
+    /// worksheet.setHeader("&C&[Picture]");
+    /// worksheet.setHeaderImage(image, "Center");
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/app_watermark.png">
     #[wasm_bindgen(js_name = "setHeaderImage")]
     pub fn set_header_image(
         &self,
@@ -1724,7 +7015,20 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_footer_image).
+    /// Insert an image in a worksheet footer.
+    ///
+    /// See the documentation for {@link Worksheet#setHeaderImage} for more
+    /// details.
+    ///
+    /// # Parameters
+    ///
+    /// - `position`: The image position as defined by the
+    ///   {@link HeaderImagePosition} enum.
+    ///
+    /// # Errors
+    ///
+    /// - `"ParameterError"` - Parameter error if there isn't a
+    ///   corresponding `&[Picture]`/`&[G]` variable in the header string.
     #[wasm_bindgen(js_name = "setFooterImage")]
     pub fn set_footer_image(
         &self,
@@ -1740,7 +7044,17 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_header_footer_scale_with_doc).
+    /// Set the page setup option to scale the header/footer with the document.
+    ///
+    /// This option determines whether the headers and footers use the same
+    /// scaling as the worksheet. This defaults to "on" in Excel.
+    ///
+    /// See also the documentation on [Worksheet Page Setup -
+    /// Header/Footer](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/worksheet/index.html#page-setup---headerfooter).
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is on by default.
     #[wasm_bindgen(js_name = "setHeaderFooterScaleWithDoc")]
     pub fn set_header_footer_scale_with_doc(
         &self,
@@ -1751,7 +7065,17 @@ impl Worksheet {
         inner.set_header_footer_scale_with_doc(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_header_footer_align_with_page).
+    /// Set the page setup option to align the header/footer with the margins.
+    ///
+    /// This option determines whether the headers and footers align with the
+    /// left and right margins of the worksheet. This defaults to "on" in Excel.
+    ///
+    /// See also the documentation on [Worksheet Page Setup -
+    /// Header/Footer](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/worksheet/index.html#page-setup---headerfooter).
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is on by default. S
     #[wasm_bindgen(js_name = "setHeaderFooterAlignWithPage")]
     pub fn set_header_footer_align_with_page(
         &self,
@@ -1762,7 +7086,34 @@ impl Worksheet {
         inner.set_header_footer_align_with_page(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_margins).
+    /// Set the page margins.
+    ///
+    /// The `setMargins()` method is used to set the margins of the worksheet
+    /// when it is printed. The units are in inches. Specifying `-1.0` for any
+    /// parameter will give the default Excel value. The defaults are shown
+    /// below.
+    ///
+    /// # Parameters
+    ///
+    /// - `left`: Left margin in inches. Excel default is 0.7.
+    /// - `right`: Right margin in inches. Excel default is 0.7.
+    /// - `top`: Top margin in inches. Excel default is 0.75.
+    /// - `bottom`: Bottom margin in inches. Excel default is 0.75.
+    /// - `header`: Header margin in inches. Excel default is 0.3.
+    /// - `footer`: Footer margin in inches. Excel default is 0.3.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the worksheet margins.
+    ///
+    /// ```ts
+    /// worksheet.setMargins(1.0, 1.25, 1.5, 1.75, 0.75, 0.25);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_set_margins.png">
     #[wasm_bindgen(js_name = "setMargins")]
     pub fn set_margins(
         &self,
@@ -1778,7 +7129,29 @@ impl Worksheet {
         inner.set_margins(left, right, top, bottom, header, footer);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_print_first_page_number).
+    /// Set the first page number when printing.
+    ///
+    /// The `setPrintFirstPageNumber()` method is used to set the page
+    /// number of the first page when the worksheet is printed out. This option
+    /// will only have and effect if you have a header/footer with the `&[Page]`
+    /// control character, see {@link Worksheet#setHeader}.
+    ///
+    /// See also the documentation on [Worksheet Page Setup -
+    /// Page](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/worksheet/index.html#page-setup---page).
+    ///
+    /// # Parameters
+    ///
+    /// - `page_number`: The page number of the first printed page.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the page number on the
+    /// printed page.
+    ///
+    /// ```ts
+    /// worksheet.setHeader("&CPage &P of &N");
+    /// worksheet.setPrintFirstPageNumber(2);
+    /// ```
     #[wasm_bindgen(js_name = "setPrintFirstPageNumber")]
     pub fn set_print_first_page_number(
         &self,
@@ -1789,7 +7162,31 @@ impl Worksheet {
         inner.set_print_first_page_number(page_number);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_print_scale).
+    /// Set the page setup option to set the print scale.
+    ///
+    /// Set the scale factor of the printed page, in the range 10 <= scale <=
+    /// 400.
+    ///
+    /// The default scale factor is 100. The `setPrintScale()` method
+    /// does not affect the scale of the visible page in Excel. For that you
+    /// should use {@link Worksheet#setZoom}.
+    ///
+    /// See also the documentation on [Worksheet Page Setup -
+    /// Page](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/worksheet/index.html#page-setup---page).
+    ///
+    /// # Parameters
+    ///
+    /// - `scale`: The print scale factor.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the scale of the worksheet page
+    /// when printed.
+    ///
+    /// ```ts
+    /// // Scale the printed worksheet to 50%.
+    /// worksheet.setPrintScale(50);
+    /// ```
     #[wasm_bindgen(js_name = "setPrintScale")]
     pub fn set_print_scale(&self, scale: u16) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1797,7 +7194,60 @@ impl Worksheet {
         inner.set_print_scale(scale);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_print_fit_to_pages).
+    /// Fit the printed area to a specific number of pages both vertically and
+    /// horizontally.
+    ///
+    /// The `setPrintFitToPages()` method is used to fit the printed area to
+    /// a specific number of pages both vertically and horizontally. If the
+    /// printed area exceeds the specified number of pages it will be scaled
+    /// down to fit. This ensures that the printed area will always appear on
+    /// the specified number of pages even if the page size or margins change:
+    ///
+    /// ```text
+    ///     worksheet1.set_print_fit_to_pages(1, 1); // Fit to 1x1 pages.
+    ///     worksheet2.set_print_fit_to_pages(2, 1); // Fit to 2x1 pages.
+    ///     worksheet3.set_print_fit_to_pages(1, 2); // Fit to 1x2 pages.
+    /// ```
+    ///
+    /// The print area can be defined using the `setPrintArea()` method.
+    ///
+    /// A common requirement is to fit the printed output to `n` pages wide but
+    /// have the height be as long as necessary. To achieve this set the
+    /// `height` to 0, see the example below.
+    ///
+    /// **Notes**:
+    ///
+    /// - The `setPrintFitToPages()` will override any manual page breaks
+    ///   that are defined in the worksheet.
+    ///
+    /// - When using `setPrintFitToPages()` it may also be required to set
+    ///   the printer paper size using {@link Worksheet#setPaperSize} or else
+    ///   Excel will default to "US Letter".
+    ///
+    /// See also the documentation on [Worksheet Page Setup -
+    /// Page](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/worksheet/index.html#page-setup---page).
+    ///
+    /// # Parameters
+    ///
+    /// - `width`: Number of pages horizontally.
+    /// - `height`: Number of pages vertically.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the scale of the worksheet to
+    /// fit a defined number of pages vertically and horizontally. This example
+    /// shows a common use case which is to fit the printed output to 1 page
+    /// wide but have the height be as long as necessary.
+    ///
+    /// ```ts
+    /// // Set the printed output to fit 1 page wide and as long as necessary.
+    /// worksheet.setPrintFitToPages(1, 0);
+    /// ```
+    ///
+    /// Output:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_set_print_fit_to_pages.png">
     #[wasm_bindgen(js_name = "setPrintFitToPages")]
     pub fn set_print_fit_to_pages(
         &self,
@@ -1809,7 +7259,17 @@ impl Worksheet {
         inner.set_print_fit_to_pages(width, height);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_print_center_horizontally).
+    /// Center the printed page horizontally.
+    ///
+    /// Center the worksheet data horizontally between the margins on the
+    /// printed page
+    ///
+    /// See also the documentation on [Worksheet Page Setup -
+    /// Margins](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/worksheet/index.html#page-setup---margins).
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "setPrintCenterHorizontally")]
     pub fn set_print_center_horizontally(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1817,7 +7277,17 @@ impl Worksheet {
         inner.set_print_center_horizontally(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_print_center_vertically).
+    /// Center the printed page vertically.
+    ///
+    /// Center the worksheet data vertically between the margins on the printed
+    /// page
+    ///
+    /// See also the documentation on [Worksheet Page Setup -
+    /// Margins](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/worksheet/index.html#page-setup---margins).
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "setPrintCenterVertically")]
     pub fn set_print_center_vertically(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1825,7 +7295,33 @@ impl Worksheet {
         inner.set_print_center_vertically(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_screen_gridlines).
+    /// Set the option to turn on/off the screen gridlines.
+    ///
+    /// The `setScreenGridlines()` method is use to turn on/off gridlines on
+    /// displayed worksheet. It is on by default.
+    ///
+    /// To turn on/off the printed gridlines see the
+    /// {@link Worksheet#setPrintGridlines} method below.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is on by default.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates turn off the worksheet worksheet screen
+    /// gridlines.
+    ///
+    /// ```ts
+    /// worksheet.write(0, 0, "Hello");
+    ///
+    /// // Turn off the screen gridlines.
+    /// worksheet.setScreenGridlines(false);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/worksheet_set_screen_gridlines.png">
     #[wasm_bindgen(js_name = "setScreenGridlines")]
     pub fn set_screen_gridlines(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1833,7 +7329,20 @@ impl Worksheet {
         inner.set_screen_gridlines(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_print_gridlines).
+    /// Set the page setup option to turn on printed gridlines.
+    ///
+    /// The `setPrintGridlines()` method is use to turn on/off gridlines on
+    /// the printed pages. It is off by default.
+    ///
+    /// To turn on/off the screen gridlines see the
+    /// {@link Worksheet#setScreenGridlines} method above.
+    ///
+    /// See also the documentation on [Worksheet Page Setup -
+    /// Sheet](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/worksheet/index.html#page-setup---sheet).
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "setPrintGridlines")]
     pub fn set_print_gridlines(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1841,7 +7350,17 @@ impl Worksheet {
         inner.set_print_gridlines(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_print_black_and_white).
+    /// Set the page setup option to print in black and white.
+    ///
+    /// This `setPrintBlackAndWhite()` method can be used to force printing
+    /// in black and white only. It is off by default.
+    ///
+    /// See also the documentation on [Worksheet Page Setup -
+    /// Sheet](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/worksheet/index.html#page-setup---sheet).
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "setPrintBlackAndWhite")]
     pub fn set_print_black_and_white(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1849,7 +7368,14 @@ impl Worksheet {
         inner.set_print_black_and_white(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_print_draft).
+    /// Set the page setup option to print in draft quality.
+    ///
+    /// See also the documentation on [Worksheet Page Setup -
+    /// Sheet](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/worksheet/index.html#page-setup---sheet).
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "setPrintDraft")]
     pub fn set_print_draft(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1857,7 +7383,18 @@ impl Worksheet {
         inner.set_print_draft(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_print_headings).
+    /// Set the page setup option to print the row and column headers on the
+    /// printed page.
+    ///
+    /// The `setPrintHeadings()` method turns on the row and column headers
+    /// when printing a worksheet. This option is off by default.
+    ///
+    /// See also the documentation on [Worksheet Page Setup -
+    /// Sheet](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/worksheet/index.html#page-setup---sheet).
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "setPrintHeadings")]
     pub fn set_print_headings(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1865,7 +7402,61 @@ impl Worksheet {
         inner.set_print_headings(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_print_area).
+    /// Set the print area for the worksheet.
+    ///
+    /// This method is used to specify the area of the worksheet that will be
+    /// printed.
+    ///
+    /// In order to specify an entire row or column range such as `1:20` or
+    /// `A:H` you must specify the corresponding maximum column or row range.
+    /// For example:
+    ///
+    /// - `(0, 0, 31, 16_383) == 1:32`.
+    /// - `(0, 0, 1_048_575, 12) == A:M`.
+    ///
+    /// In these examples 16,383 is the maximum column and 1,048,575 is the
+    /// maximum row (zero indexed).
+    ///
+    /// See also the example below and the documentation on
+    /// [Worksheet Page Setup - Sheet](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/worksheet/index.html#page-setup---sheet).
+    ///
+    /// # Parameters
+    ///
+    /// - `first_row`: The first row of the range. (All zero indexed.)
+    /// - `first_col`: The first column of the range.
+    /// - `last_row`: The last row of the range.
+    /// - `last_col`: The last column of the range.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"RowColumnOrderError"` - First row or column is larger
+    ///   than the last row or column.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the print area for several
+    /// worksheets.
+    ///
+    /// ```ts
+    /// const worksheet1 = workbook.addWorksheet();
+    /// // Set the print area to "A1:M32"
+    /// worksheet1.setPrintArea(0, 0, 31, 12);
+    ///
+    /// const worksheet2 = workbook.addWorksheet();
+    /// // Set the print area to "1:32"
+    /// worksheet2.setPrintArea(0, 0, 31, 16_383);
+    ///
+    /// const worksheet3 = workbook.addWorksheet();
+    /// // Set the print area to "A:M"
+    /// worksheet3.setPrintArea(0, 0, 1_048_575, 12);
+    /// ```
+    ///
+    /// Output file, page setup dialog for worksheet1:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_set_print_area.png">
     #[wasm_bindgen(js_name = "setPrintArea")]
     pub fn set_print_area(
         &self,
@@ -1879,7 +7470,45 @@ impl Worksheet {
         inner.set_print_area(first_row, first_col, last_row, last_col)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_repeat_rows).
+    /// Set the number of rows to repeat at the top of each printed page.
+    ///
+    /// For large Excel documents it is often desirable to have the first row or
+    /// rows of the worksheet print out at the top of each page.
+    ///
+    /// See the example below and the documentation on [Worksheet Page Setup -
+    /// Sheet](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/worksheet/index.html#page-setup---sheet).
+    ///
+    /// # Parameters
+    ///
+    /// - `first_row`: The first row of the range. (Zero indexed.)
+    /// - `last_row`: The last row of the range.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"RowColumnOrderError"` - First row greater than the last
+    ///   row.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the rows to repeat on each
+    /// printed page.
+    ///
+    /// ```ts
+    /// const worksheet1 = workbook.addWorksheet();
+    /// // Repeat the first row in the printed output.
+    /// worksheet1.setRepeatRows(0, 0);
+    ///
+    /// const worksheet2 = workbook.addWorksheet();
+    /// // Repeat the first 2 rows in the printed output.
+    /// worksheet2.setRepeatRows(0, 1);
+    /// ```
+    ///
+    /// Output file, page setup dialog for worksheet2:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_set_repeat_rows.png">
     #[wasm_bindgen(js_name = "setRepeatRows")]
     pub fn set_repeat_rows(
         &self,
@@ -1891,7 +7520,46 @@ impl Worksheet {
         inner.set_repeat_rows(first_row, last_row)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_repeat_columns).
+    /// Set the columns to repeat at the left hand side of each printed page.
+    ///
+    /// For large Excel documents it is often desirable to have the first column
+    /// or columns of the worksheet print out at the left hand side of each
+    /// page.
+    ///
+    /// See the example below and the documentation on [Worksheet Page Setup -
+    /// Sheet](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/worksheet/index.html#page-setup---sheet).
+    ///
+    /// # Parameters
+    ///
+    /// - `first_col`: The first column of the range. (Zero indexed.)
+    /// - `last_col`: The last column of the range.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"RowColumnOrderError"` - First row or column is larger
+    ///   than the last row or column.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the columns to repeat on each
+    /// printed page.
+    ///
+    /// ```ts
+    /// const worksheet1 = workbook.addWorksheet();
+    /// // Repeat the first column in the printed output.
+    /// worksheet1.setRepeatColumns(0, 0);
+    ///
+    /// const worksheet2 = workbook.addWorksheet();
+    /// // Repeat the first 2 columns in the printed output.
+    /// worksheet2.setRepeatColumns(0, 1);
+    /// ```
+    ///
+    /// Output file, page setup dialog for worksheet2:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_set_repeat_columns.png">
     #[wasm_bindgen(js_name = "setRepeatColumns")]
     pub fn set_repeat_columns(
         &self,
@@ -1903,7 +7571,99 @@ impl Worksheet {
         inner.set_repeat_columns(first_col, last_col)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.autofit).
+    /// Autofit the worksheet column widths to the widest data in the column,
+    /// approximately.
+    ///
+    /// Excel autofits columns at runtime when it has access to all of the
+    /// required worksheet information as well as the Windows functions for
+    /// calculating display areas based on fonts and formatting.
+    ///
+    /// The `wasm-xlsxwriter` library doesn't have access to these Windows
+    /// functions so it simulates autofit by calculating string widths based on
+    /// font character metrics taken from Excel.
+    ///
+    /// This isn't perfect but for most cases it should be sufficient and
+    /// indistinguishable from the output of Excel. However there are some
+    /// limitations to be aware of when using this method:
+    ///
+    /// - It is based on the default Excel font type and size of Calibri 11. It
+    ///   will not give accurate results for other fonts or font sizes.
+    /// - It only takes formatting of numbers or dates into account if the
+    ///   `enhanced_autofit` feature is enabled, which requires the [`ssfmt`]
+    ///   crate. See the second example below.
+    /// - Autofit is a relatively expensive operation since it performs a
+    ///   calculation for all the populated cells in a worksheet. This can be
+    ///   mitigated by using the {@link Worksheet#setAutofitMaxRow} method,
+    ///   see below.
+    ///
+    /// For cases that don't match your desired output you can set explicit
+    /// column widths via {@link Worksheet#setColumnWidth} or
+    /// {@link Worksheet#setColumnWidthPixels}. The `autofit()` method ignores
+    /// columns that have already been explicitly set if the width is greater
+    /// than the calculated autofit width. Alternatively, setting the column
+    /// width explicitly after calling `autofit()` will override the autofit
+    /// value.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates auto-fitting the worksheet column
+    /// widths based on the data in the columns. See all the [Autofitting
+    /// Columns] example in the user guide/examples directory.
+    ///
+    /// [Autofitting Columns]:
+    ///     https://rustxlsxwriter.github.io/examples/autofit.html
+    /// [`ssfmt`]: https://crates.io/crates/ssfmt
+    ///
+    /// ```ts
+    /// // Add some data to the worksheet.
+    /// worksheet.writeString(0, 0, "Hello");
+    /// worksheet.writeString(0, 1, "Hello");
+    /// worksheet.writeString(1, 1, "Hello World");
+    /// worksheet.writeNumber(0, 2, 123);
+    /// worksheet.writeNumber(0, 3, 123456);
+    ///
+    /// // Autofit the columns.
+    /// worksheet.autofit();
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_autofit.png">
+    ///
+    /// The following example demonstrates autofitting data with different
+    /// number formats. This requires the `enhanced_autofit` feature to be
+    /// enabled.
+    ///
+    /// ```ts
+    /// // Create some formats to use with the data below.
+    /// const format1 = new Format().setNumFormat("0");
+    /// const format2 = new Format().setNumFormat("000");
+    /// const format3 = new Format().setNumFormat("00000");
+    /// const format4 = new Format().setNumFormat("0000000");
+    /// const format5 = new Format().setNumFormat("000000000");
+    ///
+    /// // Write a number with different Excel formats.
+    /// worksheet.writeWithFormat(0, 0, 1, format1);
+    /// worksheet.writeWithFormat(0, 1, 1, format2);
+    /// worksheet.writeWithFormat(0, 2, 1, format3);
+    /// worksheet.writeWithFormat(0, 3, 1, format4);
+    /// worksheet.writeWithFormat(0, 4, 1, format5);
+    ///
+    /// // Autofit the data.
+    /// worksheet.autofit();
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_autofit_with_format1.png">
+    ///
+    /// Note, if the `enhanced_autofit` feature is not enabled the output will
+    /// look like this:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_autofit_with_format2.png">
     #[wasm_bindgen(js_name = "autofit")]
     pub fn autofit(&self) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1911,7 +7671,24 @@ impl Worksheet {
         inner.autofit();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_autofit_max_row).
+    /// Set the maximum row used for autofitting worksheet columns.
+    ///
+    /// The {@link Worksheet#autofit} method simulates Excel's column autofit by
+    /// calculating the width of each cell based on its contents formatted as a
+    /// string which, for large datasets, this can be an expensive operation. In
+    /// order to mitigate this the `setAutofitMaxRow()` method can be used to
+    /// limit the number of rows processed for autofitting. This takes advantage
+    /// of the fact that a user will typically only see about 50 to 100 rows on
+    /// a screen so it is often sufficient to autofit just the first few hundred
+    /// rows. This can significantly speed up the autofit operation for large
+    /// datasets.
+    ///
+    /// A value of 200 rows is recommended as a good compromise between
+    /// performance and visual accuracy.
+    ///
+    /// # Parameters
+    ///
+    /// - `max_row`: The maximum row number to use for autofitting.
     #[wasm_bindgen(js_name = "setAutofitMaxRow")]
     pub fn set_autofit_max_row(&self, max_row: xlsx::RowNum) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1919,7 +7696,21 @@ impl Worksheet {
         inner.set_autofit_max_row(max_row);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_autofit_max_width).
+    /// Set the maximum autofit width for worksheet columns.
+    ///
+    /// The {@link Worksheet#autofit} method simulates Excel's column autofit.
+    /// One undesirable side-effect of this is that Excel autofits very long
+    /// strings up to limit of 255 characters/1790 pixels. This is often too
+    /// wide to display on a single screen at normal zoom. As such the
+    /// `setAutofitMaxWidth()` method can be used to set a smaller upper
+    /// limit for autofitting long strings.
+    ///
+    /// A value of 300 pixels is recommended as a good compromise between column
+    /// width and readability.
+    ///
+    /// # Parameters
+    ///
+    /// - `max_width`: The maximum column width, in pixels, to use for autofitting.
     #[wasm_bindgen(js_name = "setAutofitMaxWidth")]
     pub fn set_autofit_max_width(&self, max_width: u32) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1927,7 +7718,37 @@ impl Worksheet {
         inner.set_autofit_max_width(max_width);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_vba_name).
+    /// Set the worksheet name used in VBA macros.
+    ///
+    /// This method can be used to set the VBA name for the worksheet. This is
+    /// sometimes required when a VBA macro included via
+    /// `Workbook.addVbaProject()`
+    /// makes reference to the worksheet with a name other than the default
+    /// Excel VBA names of `Sheet1`, `Sheet2`, etc.
+    ///
+    /// See also the
+    /// {@link Workbook#setVbaName} method for
+    /// setting the workbook VBA name.
+    ///
+    /// The name must be a valid Excel VBA object name as defined by the
+    /// following rules:
+    ///
+    /// - The name must be less than 32 characters.
+    /// - The name can only contain word characters: letters, numbers and
+    ///   underscores.
+    /// - The name must start with a letter.
+    /// - The name cannot be blank.
+    ///
+    /// The name must be also be unique across the worksheets in the workbook.
+    ///
+    /// # Parameters
+    ///
+    /// - `name`: The vba name. It must follow the Excel rules, shown above.
+    ///
+    /// # Errors
+    ///
+    /// - `"VbaNameError"` - The name doesn't meet one of Excel's
+    ///   criteria, shown above.
     #[wasm_bindgen(js_name = "setVbaName")]
     pub fn set_vba_name(&self, name: &str) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1935,7 +7756,49 @@ impl Worksheet {
         inner.set_vba_name(name)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_nan_value).
+    /// Set the default string used for NaN values.
+    ///
+    /// Excel doesn't support storing `NaN` (Not a Number) values. If a `NAN` is
+    /// generated as the result of a calculation Excel stores and displays the
+    /// error `#NUM!`. However, this error isn't usually used outside of a
+    /// formula result and it isn't stored as a number.
+    ///
+    /// In order to deal with [`f64::NAN`] in a reasonable way `wasm-xlsxwriter`
+    /// writes it as the string "NAN". The `setNanValue()` method allows you
+    /// to override this default value.
+    ///
+    /// # Parameters
+    ///
+    /// - `value`: The string to use for NaN values.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates handling NaN and Infinity values and
+    /// also setting custom string representations.
+    ///
+    /// ```ts
+    /// // Write NaN and Infinity default values.
+    /// worksheet.write(0, 0, "Default:");
+    /// worksheet.write(0, 1, NaN);
+    /// worksheet.write(1, 1, Infinity);
+    /// worksheet.write(2, 1, -Infinity);
+    ///
+    /// // Overwrite the default values.
+    /// worksheet.setNanValue("Nan");
+    /// worksheet.setInfinityValue("Infinity");
+    /// worksheet.setNegInfinityValue("NegInfinity");
+    ///
+    /// // Write NaN and Infinity custom values.
+    /// worksheet.write(4, 0, "Custom:");
+    /// worksheet.write(4, 1, NaN);
+    /// worksheet.write(5, 1, Infinity);
+    /// worksheet.write(6, 1, -Infinity);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_set_nan_string.png">
     #[wasm_bindgen(js_name = "setNanValue")]
     pub fn set_nan_value(&self, value: &str) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1943,7 +7806,22 @@ impl Worksheet {
         inner.set_nan_value(value);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_infinity_value).
+    /// Set the default string used for Infinite values.
+    ///
+    /// Excel doesn't support storing `Inf` (infinity) values. If an `Inf` is
+    /// generated as the result of a calculation Excel stores and displays the
+    /// error `#DIV/0`. However, this error isn't usually used outside of a
+    /// formula result and it isn't stored as a number.
+    ///
+    /// In order to deal with [`f64::INFINITY`] in a reasonable way
+    /// `wasm-xlsxwriter` writes it as the string "INF". The
+    /// `setInfiniteValue()` method allows you to override this default value.
+    ///
+    /// See the example for {@link Worksheet#setNanValue} above.
+    ///
+    /// # Parameters
+    ///
+    /// - `value`: The string to use for `Inf` values.
     #[wasm_bindgen(js_name = "setInfinityValue")]
     pub fn set_infinity_value(&self, value: &str) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1951,7 +7829,23 @@ impl Worksheet {
         inner.set_infinity_value(value);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_neg_infinity_value).
+    /// Set the default string used for negative Infinite values.
+    ///
+    /// Excel doesn't support storing `-Inf` (negative infinity) values. If a
+    /// `-Inf` is generated as the result of a calculation Excel stores and
+    /// displays the error `#DIV/0`. However, this error isn't usually used
+    /// outside of a formula result and it isn't stored as a number.
+    ///
+    /// In order to deal with [`f64::NEG_INFINITY`] in a reasonable way
+    /// `wasm-xlsxwriter` writes it as the string "-INF". The
+    /// `setInfiniteValue()` method method allows you to override this default
+    /// value.
+    ///
+    /// See the example for {@link Worksheet#setNanValue} above.
+    ///
+    /// # Parameters
+    ///
+    /// - `value`: The string to use for `-Inf` values.
     #[wasm_bindgen(js_name = "setNegInfinityValue")]
     pub fn set_neg_infinity_value(&self, value: &str) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1959,7 +7853,35 @@ impl Worksheet {
         inner.set_neg_infinity_value(value);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_hidden_zeroes).
+    /// Set the option to hide zero values in worksheet cells.
+    ///
+    /// The `setHiddenZeroes()` method is used to hide any zero values that
+    /// appear in the cells of the displayed worksheet. This is the equivalent
+    /// of turning off the Excel option "Show a zero in cells that have zero
+    /// value".
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates hiding zero values in worksheet cells.
+    ///
+    /// ```ts
+    /// // Write some numbers, including a zero.
+    /// worksheet.write(0, 0, 0);
+    /// worksheet.write(1, 0, 1);
+    /// worksheet.write(2, 0, 2);
+    /// worksheet.write(3, 0, 3);
+    ///
+    /// // Hide the zero values.
+    /// worksheet.setHiddenZeroes(true);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/worksheet_set_hidden_zeros.png">
     #[wasm_bindgen(js_name = "setHiddenZeroes")]
     pub fn set_hidden_zeroes(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1967,7 +7889,83 @@ impl Worksheet {
         inner.set_hidden_zeroes(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.ignore_error).
+    /// Ignore an Excel error or warning in a worksheet cell.
+    ///
+    /// Excel flags a number of data errors and inconsistencies with a a small
+    /// green triangle in the top left hand corner of the cell. For example the
+    /// following causes a warning of "Number Stored as Text":
+    ///
+    /// ```ts
+    /// // Write a string that looks like a number.
+    /// worksheet.writeString(1, 2, "123");
+    /// ```
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_ignore_error1.png">
+    ///
+    /// These warnings can be useful indicators that there is an issue in the
+    /// spreadsheet but sometimes it is preferable to turn them off. At the file
+    /// level these errors can be ignored for a cell or cell range using
+    /// {@link Worksheet#ignoreError} and {@link Worksheet#ignoreErrorRange} (see
+    /// below).
+    ///
+    /// The errors and warnings that can be turned off at the file level are
+    /// represented by the {@link IgnoreError} enum values. These equate, with some
+    /// minor exceptions, to the error categories shown in the Excel Error
+    /// Checking dialog:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/ignore_errors_dialog.png">
+    ///
+    /// (Note: some of the items shown in the above dialog such as "Misleading
+    /// Number Formats" aren't saved in the output file by Excel and can't be
+    /// turned off permanently.)
+    ///
+    /// <br>
+    ///
+    /// The {@link Worksheet#ignoreError} method can be called repeatedly to
+    /// ignore errors in different cells but **Excel only allows one ignored
+    /// error per cell**.
+    ///
+    /// An error can be turned off for a range of cells using the
+    /// {@link Worksheet#ignoreErrorRange} method (see below).
+    ///
+    /// # Parameters
+    ///
+    /// - `row`: The zero indexed row number.
+    /// - `col`: The zero indexed column number.
+    /// - `error_type`: An {@link IgnoreError} enum value.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"ParameterError"` - Parameter error if more than one rule
+    ///   is added to the same cell.
+    ///
+    /// # Examples
+    ///
+    /// An example of turning off worksheet cells errors/warnings using using
+    /// the `wasm-xlsxwriter` library.
+    ///
+    /// ```ts
+    /// // Write strings that looks like numbers. This will cause an Excel warning.
+    /// worksheet.writeString(1, 2, "123");
+    /// worksheet.writeString(2, 2, "123");
+    ///
+    /// // Write a divide by zero formula. This will also cause an Excel warning.
+    /// worksheet.writeFormula(4, 2, "=1/0");
+    /// worksheet.writeFormula(5, 2, "=1/0");
+    ///
+    /// // Turn off some of the warnings:
+    /// worksheet.ignoreError(2, 2, "NumberStoredAsText");
+    /// worksheet.ignoreError(5, 2, "FormulaError");
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/app_ignore_errors.png">
     #[wasm_bindgen(js_name = "ignoreError")]
     pub fn ignore_error(
         &self,
@@ -1980,7 +7978,37 @@ impl Worksheet {
         inner.ignore_error(row, col, xlsx::IgnoreError::from(error_type.to_rust()?))?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.ignore_error_range).
+    /// Ignore an Excel error or warning in a range of worksheet cells.
+    ///
+    /// See {@link Worksheet#ignoreError} above for a detailed explanation of
+    /// Excel worksheet errors.
+    ///
+    /// The {@link Worksheet#ignoreErrorRange} method can be used to ignore an
+    /// error in a range, a row, a column, or the entire worksheet and it can be
+    /// called repeatedly to ignore errors in different cells ranges. It should
+    /// be noted however that **Excel only allows one ignored error per cell**.
+    /// The `wasm-xlsxwriter` library verifies that multiple rules aren't added
+    /// to the same cell or cell range and will raise an error if this occurs.
+    /// However it doesn't currently verify whether cells within ranges overlap.
+    /// It is up to the user to ensure that this doesn't happen when using
+    /// ranges.
+    ///
+    /// # Parameters
+    ///
+    /// - `first_row`: The first row of the range. (All zero indexed.)
+    /// - `first_col`: The first column of the range.
+    /// - `last_row`: The last row of the range.
+    /// - `last_col`: The last column of the range.
+    /// - `error_type`: An {@link IgnoreError} enum value.
+    ///
+    /// # Errors
+    ///
+    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    ///   worksheet limits.
+    /// - `"RowColumnOrderError"` - First row or column is larger
+    ///   than the last row or column.
+    /// - `"ParameterError"` - Parameter error if more than one rule
+    ///   is added to the same range.
     #[wasm_bindgen(js_name = "ignoreErrorRange")]
     pub fn ignore_error_range(
         &self,

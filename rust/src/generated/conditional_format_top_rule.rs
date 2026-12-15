@@ -3,16 +3,17 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatTopRule.html).
+/// The `ConditionalFormatTopRule` enum defines the conditional format rule for
+/// {@link ConditionalFormatCell}.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ConditionalFormatTopRule {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatTopRule.html#variant.Top).
+    /// Show the conditional format for cells that are in the top X.
     Top(u16),
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatTopRule.html#variant.Bottom).
+    /// Show the conditional format for cells that are in the bottom X.
     Bottom(u16),
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatTopRule.html#variant.TopPercent).
+    /// Show the conditional format for cells that are in the top X%.
     TopPercent(u16),
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatTopRule.html#variant.BottomPercent).
+    /// Show the conditional format for cells that are in the bottom X%.
     BottomPercent(u16),
 }
 impl From<ConditionalFormatTopRule> for xlsx::ConditionalFormatTopRule {

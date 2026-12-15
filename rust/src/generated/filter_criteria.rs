@@ -3,32 +3,41 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FilterCriteria.html).
+/// The `FilterCriteria` enum defines logical filter criteria used in an
+/// autofilter.
+///
+/// These filter criteria are used with the {@link FilterCondition}
+/// {@link FilterCondition#addCustomFilter} method.
+///
+/// Currently only Excel's string and number filter operations are supported.
+/// The numeric style criteria such as `>=` can also be applied to strings (like
+/// in Rust) but the string operations like `BeginsWith` are only applied to
+/// strings in Excel.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum FilterCriteria {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FilterCriteria.html#variant.EqualTo).
+    /// Show numbers or strings that are equal to the filter value.
     EqualTo,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FilterCriteria.html#variant.NotEqualTo).
+    /// Show numbers or strings that are not equal to the filter value.
     NotEqualTo,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FilterCriteria.html#variant.GreaterThan).
+    /// Show numbers or strings that are greater than the filter value.
     GreaterThan,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FilterCriteria.html#variant.GreaterThanOrEqualTo).
+    /// Show numbers or strings that are greater than or equal to the filter value.
     GreaterThanOrEqualTo,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FilterCriteria.html#variant.LessThan).
+    /// Show numbers or strings that are less than the filter value.
     LessThan,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FilterCriteria.html#variant.LessThanOrEqualTo).
+    /// Show numbers or strings that are less than or equal to the filter value.
     LessThanOrEqualTo,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FilterCriteria.html#variant.BeginsWith).
+    /// Show strings that begin with the filter string value.
     BeginsWith,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FilterCriteria.html#variant.DoesNotBeginWith).
+    /// Show strings that do not begin with the filter string value.
     DoesNotBeginWith,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FilterCriteria.html#variant.EndsWith).
+    /// Show strings that end with the filter string value.
     EndsWith,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FilterCriteria.html#variant.DoesNotEndWith).
+    /// Show strings that do not end with the filter string value.
     DoesNotEndWith,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FilterCriteria.html#variant.Contains).
+    /// Show strings that contain with the filter string value.
     Contains,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FilterCriteria.html#variant.DoesNotContain).
+    /// Show strings that do not contain with the filter string value.
     DoesNotContain,
 }
 impl From<FilterCriteria> for xlsx::FilterCriteria {

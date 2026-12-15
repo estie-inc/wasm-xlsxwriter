@@ -4,7 +4,93 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartLayout.html).
+/// The `ChartLayout` class represents the dimensions required to position some
+/// chart objects.
+///
+/// Excel allows the user to positions chart objects like axis labels or the
+/// legend is two ways.
+///
+/// The first method is via standard positions such as top, bottom, left and
+/// right. The `wasm-xlsxwriter` library replicates this via enums such as
+/// {@link ChartAxisLabelPosition} and {@link ChartLegendPosition} and the associated
+/// methods that use them.
+///
+/// The second method Excel supports is manual positioning of elements such as
+/// the chart axis labels, the chart legend, the chart plot area and the chart
+/// title. The `wasm-xlsxwriter` library replicates this type of positioning via
+/// the `ChartLayout` class.
+///
+/// The layout units used by Excel are relative units expressed as a percentage
+/// of the chart dimensions and are `number` values in the range `0.0 < x <= 1.0`.
+/// Excel calculates these dimensions as shown below:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/chart_layout.png">
+///
+/// With reference to the above figure the layout units are calculated as
+/// follows:
+///
+/// ```text
+///     x = a / W
+///     y = b / H
+/// ```
+///
+/// These units are cumbersome and can vary depending on other elements in the
+/// chart such as text lengths. However, these are the units that are required
+/// by Excel to allow relative positioning. Some trial and error is generally
+/// required.
+///
+/// For {@link ChartPlotArea} and {@link ChartLegend} you can also set the width and
+/// height based on the following calculation:
+///
+/// ```text
+///     width  = w / W
+///     height = h / H
+/// ```
+///
+/// For other text based objects the width and height are changed by the font
+/// dimensions.
+///
+/// The {@link Chart} objects and methods that support `ChartLayout` are:
+///
+/// - {@link ChartTitle#setLayout}
+/// - {@link ChartLegend#setLayout}
+/// - {@link ChartPlotArea#setLayout}
+/// - {@link ChartAxis#setLabelLayout}
+///
+/// # Examples
+///
+/// An example of setting the layout of a chart element, in this case the chart
+/// plot area.
+///
+/// ```ts
+/// const chart = new Chart("Column");
+/// chart.pushSeries(new ChartSeries().setValues(["Sheet1", 0, 0, 5, 0]));
+///
+/// // Set a chart title and turn off legend for clarity.
+/// chart.title().setName("Standard layout");
+/// chart.legend().setHidden();
+///
+/// // Add the stand chart to the worksheet.
+/// worksheet.insertChart(0, 2, chart);
+///
+/// // Create a new layout.
+/// const layout = new ChartLayout().setOffset(0.20, 0.30).setDimensions(0.70, 0.50);
+///
+/// // Apply the layout to the chart plot area.
+/// chart.plotArea().setLayout(layout);
+///
+/// // Set a chart title and turn off legend for clarity.
+/// chart.title().setName("Modified layout");
+/// chart.legend().setHidden();
+///
+/// // Add the modified chart to the worksheet.
+/// worksheet.insertChart(16, 2, chart);
+/// ```
+///
+/// Output file:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/chart_plot_area_set_layout.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartLayout {
@@ -39,19 +125,58 @@ impl ChartLayout {
     pub fn deep_clone(&self) -> WasmResult<ChartLayout> {
         Ok(ChartLayout::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartLayout.html#method.new).
+    /// Create a new `ChartLayout` object to represent the layout dimensions for
+    /// a chart object.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ChartLayout> {
         Ok(ChartLayout::from_inner(xlsx::ChartLayout::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartLayout.html#method.set_offset).
+    /// Set the offset for a layout.
+    ///
+    /// With reference to the figure below the layout units are calculated as
+    /// follows:
+    ///
+    /// ```text
+    ///     x = a / W
+    ///     y = b / H
+    /// ```
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_layout.png">
+    ///
+    /// See {@link ChartLayout} above for an explanation of chart layouts and the
+    /// units used.
+    ///
+    /// # Parameters
+    ///
+    /// - `x_offset`: A `number` value in the range `0.0 < x <= 1.0`.
+    /// - `y_offset`: A `number` value in the range `0.0 < y <= 1.0`.
     #[wasm_bindgen(js_name = "setOffset")]
     pub fn set_offset(&self, x_offset: f64, y_offset: f64) -> WasmResult<ChartLayout> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_offset(x_offset, y_offset);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartLayout.html#method.set_dimensions).
+    /// Set the dimensions for a layout.
+    ///
+    /// With reference to the figure above the dimension units are calculated as
+    /// follows:
+    ///
+    /// ```text
+    ///     width  = w / W
+    ///     height = h / H
+    /// ```
+    ///
+    /// The dimensions are only used for {@link ChartPlotArea} and {@link ChartLegend}.
+    /// For other text based objects the width and height are changed by the
+    /// font dimensions.
+    ///
+    /// See {@link ChartLayout} above for an explanation of chart layouts and the
+    /// units used.
+    ///
+    /// # Parameters
+    ///
+    /// - `width`: A `number` value in the range `0.0 < width <= 1.0`.
+    /// - `height`: A `number` value in the range `0.0 < height <= 1.0`.
     #[wasm_bindgen(js_name = "setDimensions")]
     pub fn set_dimensions(&self, width: f64, height: f64) -> WasmResult<ChartLayout> {
         let mut inner = self.lock()?;

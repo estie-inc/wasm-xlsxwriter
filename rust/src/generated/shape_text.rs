@@ -7,7 +7,38 @@ use crate::wrapper::{lock, WasmResult};
 use super::{
     ShapeTextDirection, ShapeTextHorizontalAlignment, ShapeTextVerticalAlignment,
 };
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeText.html).
+/// The `ShapeText` class represents the text options for a shape element.
+///
+/// The {@link ShapeText} class represents the text option properties for a Shape
+///  element:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/shape_text_options_dialog.png">
+///
+/// Currently only the vertical, horizontal and text direction properties are
+/// supported.
+///
+/// `ShapeText` is a sub property of the {@link ShapeFormat} class and is used with
+/// the {@link Shape#setTextOptions} method. See also {@link ShapeFont}.
+///
+/// It is used in conjunction with the {@link Shape} class.
+///
+/// # Examples
+///
+/// This example demonstrates adding a Textbox shape and setting some of the
+/// text option properties.
+///
+/// ```ts
+/// // Create a textbox shape and add some text.
+/// const textbox = Shape.textbox().setText("古池や\n蛙飛び込む\n水の音").setTextOptions(new ShapeText().setDirection("Rotate90EastAsian"));
+///
+/// // Insert a textbox in a cell.
+/// worksheet.insertShape(1, 1, textbox);
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/shape_text_options_set_direction.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ShapeText {
@@ -42,12 +73,34 @@ impl ShapeText {
     pub fn deep_clone(&self) -> WasmResult<ShapeText> {
         Ok(ShapeText::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeText.html#method.new).
+    /// Create a new `ShapeText` object to represent the text options for a
+    /// Shape element.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ShapeText> {
         Ok(ShapeText::from_inner(xlsx::ShapeText::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeText.html#method.set_horizontal_alignment).
+    /// Set the horizontal alignment for the text in a shape textbox.
+    ///
+    /// This method sets the horizontal alignment for the text in a shape while
+    /// {@link ShapeText#setVerticalAlignment} sets the alignment for the text
+    /// bounding box. See the example below.
+    ///
+    /// # Parameters
+    ///
+    /// - `alignment`: A {@link ShapeTextHorizontalAlignment} enum value.
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding a Textbox shape and setting some of the
+    /// text option properties. This highlights the difference between
+    /// horizontal and vertical centering.
+    ///
+    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeText.html#method.set_horizontal_alignment).
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/shape_text_set_horizontal_alignment.png">
     #[wasm_bindgen(js_name = "setHorizontalAlignment")]
     pub fn set_horizontal_alignment(
         &self,
@@ -61,7 +114,15 @@ impl ShapeText {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeText.html#method.set_vertical_alignment).
+    /// Set the vertical alignment for the textbox in a shape.
+    ///
+    /// This method sets the vertical alignment of the textbox in a shape while
+    /// {@link ShapeText#setHorizontalAlignment} sets the alignment for the
+    /// text within the textbox. See the example above.
+    ///
+    /// # Parameters
+    ///
+    /// - `alignment`: A {@link ShapeTextVerticalAlignment} enum value.
     #[wasm_bindgen(js_name = "setVerticalAlignment")]
     pub fn set_vertical_alignment(
         &self,
@@ -75,7 +136,30 @@ impl ShapeText {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeText.html#method.set_direction).
+    /// Set the text direction of the text in the text box.
+    ///
+    /// This is useful for languages that display text vertically.
+    ///
+    /// # Parameters
+    ///
+    /// - `direction`: The {@link ShapeTextDirection} of the text.
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding a Textbox shape and setting some of the
+    /// text option properties.
+    ///
+    /// ```ts
+    /// // Create a textbox shape and add some text.
+    /// const textbox = Shape.textbox().setText("古池や\n蛙飛び込む\n水の音").setTextOptions(new ShapeText().setDirection("Rotate90EastAsian"));
+    ///
+    /// // Insert a textbox in a cell.
+    /// worksheet.insertShape(1, 1, textbox);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/shape_text_options_set_direction.png">
     #[wasm_bindgen(js_name = "setDirection")]
     pub fn set_direction(
         &self,

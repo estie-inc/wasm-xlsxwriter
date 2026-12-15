@@ -4,7 +4,29 @@ use std::sync::{Arc, Mutex};
 use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartArea.html).
+/// The `ChartArea` class is a representation of the background area object of
+/// an Excel chart.
+///
+/// <img src="https://rustxlsxwriter.github.io/images/chart_area_dialog.png">
+///
+/// The `ChartArea` class can be used to configure properties of the chart area
+/// such as the formatting and is usually obtained via the
+/// {@link Chart#chartArea} method.
+///
+/// It is used in conjunction with the {@link Chart} class.
+///
+/// # Examples
+///
+/// An example of formatting the chart area of a chart.
+///
+/// ```ts
+/// chart.chartArea().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFFFB3")));
+/// ```
+///
+/// Output file:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/chart_set_chart_area_format.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartArea {
@@ -13,7 +35,51 @@ pub struct ChartArea {
 }
 #[wasm_bindgen]
 impl ChartArea {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartArea.html#method.set_format).
+    /// Set the formatting properties for the chart area.
+    ///
+    /// Set the formatting properties for a chart area via a {@link ChartFormat}
+    /// object or a sub object that implements `IntoChartFormat`. In Excel the
+    /// chart area is the background area behind the chart.
+    ///
+    /// The formatting that can be applied via a {@link ChartFormat} object are:
+    ///
+    /// - {@link ChartFormat#setSolidFill}: Set the {@link ChartSolidFill} properties.
+    /// - {@link ChartFormat#setPatternFill}: Set the {@link ChartPatternFill} properties.
+    /// - {@link ChartFormat#setGradientFill}: Set the {@link ChartGradientFill} properties.
+    /// - {@link ChartFormat#setNoFill}: Turn off the fill for the chart object.
+    /// - {@link ChartFormat#setLine}: Set the {@link ChartLine} properties.
+    /// - {@link ChartFormat#setBorder}: Set the {@link ChartBorder} properties.
+    ///   A synonym for {@link ChartLine} depending on context.
+    /// - {@link ChartFormat#setNoLine}: Turn off the line for the chart object.
+    /// - {@link ChartFormat#setNoBorder}: Turn off the border for the chart object.
+    ///
+    /// # Parameters
+    ///
+    /// `format`: A {@link ChartFormat} class reference or a sub object that will
+    /// convert into a `ChartFormat` instance. See the docs for
+    /// `IntoChartFormat` for details.
+    ///
+    /// # Examples
+    ///
+    /// An example of formatting the chart "area" of a chart. In Excel the chart
+    /// area is the background area behind the chart.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series with formatting.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
+    ///
+    /// chart.chartArea().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFFFB3")));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_set_chart_area_format.png">
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,

@@ -3,24 +3,40 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeLineDashType.html).
+/// The `ShapeLineDashType` enum defines the {@link Shape} line dash types.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ShapeLineDashType {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeLineDashType.html#variant.Solid).
+    /// Solid - shape line/border dash type.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_line_dash_solid.png">
     Solid,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeLineDashType.html#variant.RoundDot).
+    /// Round dot - shape line/border dash type.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_line_dash_round_dot.png">
     RoundDot,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeLineDashType.html#variant.SquareDot).
+    /// Square dot - shape line/border dash type.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_line_dash_square_dot.png">
     SquareDot,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeLineDashType.html#variant.Dash).
+    /// Dash - shape line/border dash type.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_line_dash_dash.png">
     Dash,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeLineDashType.html#variant.DashDot).
+    /// Dash dot - shape line/border dash type.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_line_dash_dash_dot.png">
     DashDot,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeLineDashType.html#variant.LongDash).
+    /// Long dash - shape line/border dash type.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_line_dash_longdash.png">
     LongDash,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeLineDashType.html#variant.LongDashDot).
+    /// Long dash dot - shape line/border dash type.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_line_dash_longdash_dot.png">
     LongDashDot,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeLineDashType.html#variant.LongDashDotDot).
+    /// Long dash dot dot - shape line/border dash type.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_line_dash_longdash_dot_dot.png">
     LongDashDotDot,
 }
 impl From<ShapeLineDashType> for xlsx::ShapeLineDashType {

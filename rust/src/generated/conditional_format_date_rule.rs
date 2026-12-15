@@ -3,28 +3,39 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatDateRule.html).
+/// The `ConditionalFormatDateRule` enum defines the conditional format
+/// criteria for {@link ConditionalFormatDate}.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ConditionalFormatDateRule {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatDateRule.html#variant.Yesterday).
+    /// Show the conditional format for dates occurring yesterday. This is the
+    /// default.
     Yesterday,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatDateRule.html#variant.Today).
+    /// Show the conditional format for dates occurring today, relative to when
+    /// the file is opened.
     Today,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatDateRule.html#variant.Tomorrow).
+    /// Show the conditional format for dates occurring tomorrow, relative to
+    /// when the file is opened.
     Tomorrow,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatDateRule.html#variant.Last7Days).
+    /// Show the conditional format for dates occurring in the last 7 days,
+    /// relative to when the file is opened.
     Last7Days,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatDateRule.html#variant.LastWeek).
+    /// Show the conditional format for dates occurring in the last week,
+    /// relative to when the file is opened.
     LastWeek,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatDateRule.html#variant.ThisWeek).
+    /// Show the conditional format for dates occurring this week, relative to
+    /// when the file is opened.
     ThisWeek,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatDateRule.html#variant.NextWeek).
+    /// Show the conditional format for dates occurring in the next week,
+    /// relative to when the file is opened.
     NextWeek,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatDateRule.html#variant.LastMonth).
+    /// Show the conditional format for dates occurring in the last month,
+    /// relative to when the file is opened.
     LastMonth,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatDateRule.html#variant.ThisMonth).
+    /// Show the conditional format for dates occurring this month, relative to
+    /// when the file is opened.
     ThisMonth,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatDateRule.html#variant.NextMonth).
+    /// Show the conditional format for dates occurring in the next month,
+    /// relative to when the file is opened.
     NextMonth,
 }
 impl From<ConditionalFormatDateRule> for xlsx::ConditionalFormatDateRule {

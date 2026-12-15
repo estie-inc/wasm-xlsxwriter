@@ -53,7 +53,7 @@ pub fn generate(model: &Model, kinds: &BTreeMap<String, Kind>, docs: &Docs) -> G
         .iter()
         .filter(|alias| is_owned(&alias.target))
         .map(|alias| {
-            let alias_docs = docs.convert(Page::Alias(&alias.name));
+            let alias_docs = docs.convert(&alias.docs, Page::Alias(&alias.name));
             let alias_docs = alias_docs
                 .lines()
                 .map(|line| format!(" * {line}").trim_end().to_string())
@@ -134,7 +134,7 @@ fn function_tokens(
         _ => return Err("unsupported return type".to_string()),
     };
 
-    let function_docs = doc_attrs(docs, Page::Function(&function.name));
+    let function_docs = doc_attrs(docs, &function.docs, Page::Function(&function.name));
     let js_name = function.name.to_lower_camel_case();
     Ok(quote! {
         #function_docs

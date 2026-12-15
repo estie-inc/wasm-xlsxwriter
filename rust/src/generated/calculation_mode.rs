@@ -3,14 +3,23 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.CalculationMode.html).
+/// The `CalculationMode` enum defines the formula calculation modes for a
+/// workbook.
+///
+/// It is used with {@link Workbook#setCalculationMode}.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum CalculationMode {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.CalculationMode.html#variant.Automatic).
+    /// Excel recalculates all formulas in the workbook when it is opened, and
+    /// whenever a formula or a value that it depends on changes. This is the
+    /// default.
     Automatic,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.CalculationMode.html#variant.Manual).
+    /// Excel only recalculates the formulas in the workbook when the user
+    /// requests it, generally by pressing F9. The formulas aren't recalculated
+    /// when the file is opened or saved.
     Manual,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.CalculationMode.html#variant.Partial).
+    /// Excel recalculates the formulas in the workbook automatically, except
+    /// for formulas in Data Tables (What-If analysis tables, not worksheet
+    /// tables).
     Partial,
 }
 impl From<CalculationMode> for xlsx::CalculationMode {

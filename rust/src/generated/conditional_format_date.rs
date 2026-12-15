@@ -5,7 +5,38 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{ConditionalFormatDateRule, Format};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatDate.html).
+/// The `ConditionalFormatDate` class represents a Dates Occurring style
+/// conditional format.
+///
+/// `ConditionalFormatDate` is used to represent a Dates Occurring style
+/// conditional format in Excel. This is used to identify dates in ranges like
+/// "Last Week" or "Last Month".
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/conditional_format_date_intro.png">
+///
+/// For more information see [Working with Conditional
+/// Formats](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/conditional_format/index.html).
+///
+/// # Examples
+///
+/// Example of adding a Dates Occurring type conditional formatting to a
+/// worksheet. Note, the rules in this example such as "Last month", "This
+/// month" and "Next month" are applied to the sample dates which by default are
+/// for November 2023. Changes the dates to some range closer to the time you
+/// run the example.
+///
+/// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatDate.html).
+///
+/// This creates conditional format rules like this:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/conditional_format_date_rules.png">
+///
+/// And the following output file:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/conditional_format_date.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ConditionalFormatDate {
@@ -44,12 +75,17 @@ impl ConditionalFormatDate {
     pub fn deep_clone(&self) -> WasmResult<ConditionalFormatDate> {
         Ok(ConditionalFormatDate::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatDate.html#method.new).
+    /// Create a new Date conditional format object.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ConditionalFormatDate> {
         Ok(ConditionalFormatDate::from_inner(xlsx::ConditionalFormatDate::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatDate.html#method.set_rule).
+    /// Set the rule for the Dates Occurring  conditional format rule such
+    /// "Today" or "Last Week".
+    ///
+    /// # Parameters
+    ///
+    /// - `rule`: A {@link ConditionalFormatDateRule} enum value.
     #[wasm_bindgen(js_name = "setRule")]
     pub fn set_rule(
         &self,
@@ -61,7 +97,19 @@ impl ConditionalFormatDate {
             .set_rule(xlsx::ConditionalFormatDateRule::from(criteria.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatDate.html#method.set_format).
+    /// Set the {@link Format} of the conditional format rule.
+    ///
+    /// Set the {@link Format} that will be applied to the cell range if the conditional
+    /// format rule applies. Not all cell format properties can be set in a
+    /// conditional format. See [Excel's limitations on conditional format
+    /// properties](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/conditional_format/index.html#excels-limitations-on-conditional-format-properties) for
+    /// more information.
+    ///
+    /// See the examples above.
+    ///
+    /// # Parameters
+    ///
+    /// - `format`: The {@link Format} property for the conditional format.
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,
@@ -78,14 +126,47 @@ impl ConditionalFormatDate {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatDate.html#method.set_multi_range).
+    /// Set an additional multi-cell range for the conditional format.
+    ///
+    /// The `setMultiRange()` method is used to extend a conditional
+    /// format over non-contiguous ranges like `"B3:D6 I3:K6 B9:D12
+    /// I9:K12"`.
+    ///
+    /// See [Selecting a non-contiguous
+    /// range](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/conditional_format/index.html#selecting-a-non-contiguous-range)
+    /// for more information.
+    ///
+    /// # Parameters
+    ///
+    /// - `range`: A string like type representing an Excel range.
+    ///
+    ///   Note, you can use an Excel range like `"$B$3:$D$6,$I$3:$K$6"` or
+    ///   omit the `$` anchors and replace the commas with spaces to have a
+    ///   clearer range like `"B3:D6 I3:K6"`. The documentation and examples
+    ///   use the latter format for clarity but it you are copying and
+    ///   pasting from Excel you can use the first format.
+    ///
+    ///   Note, if the range is invalid then Excel will omit it silently.
     #[wasm_bindgen(js_name = "setMultiRange")]
     pub fn set_multi_range(&self, range: &str) -> WasmResult<ConditionalFormatDate> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_multi_range(range);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatDate.html#method.set_stop_if_true).
+    /// Set the "Stop if True" option for the conditional format rule.
+    ///
+    /// The `setStopIfTrue()` method can be used to set the “Stop if true”
+    /// feature of a conditional formatting rule when more than one rule is
+    /// applied to a cell or a range of cells. When this parameter is set then
+    /// subsequent rules are not evaluated if the current rule is true.
+    ///
+    /// Note, Excel doesn't support "Stop if True" for Data Bar, Color
+    /// Scale or Icon Set conditional formats so the option is ignored for
+    /// those types.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "setStopIfTrue")]
     pub fn set_stop_if_true(&self, enable: bool) -> WasmResult<ConditionalFormatDate> {
         let mut inner = self.lock()?;

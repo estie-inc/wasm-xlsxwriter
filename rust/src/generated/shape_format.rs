@@ -5,7 +5,47 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{ShapeGradientFill, ShapeLine, ShapePatternFill, ShapeSolidFill};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeFormat.html).
+/// The `ShapeFormat` class represents formatting for various shape objects.
+///
+/// Excel uses a standard formatting dialog for the shape elements which
+/// generally looks like this:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/shape_format_dialog.png">
+///
+/// The {@link ShapeFormat} class represents many of these format options and just
+/// like Excel it offers a similar formatting interface for a number of the
+/// shape sub-elements supported by `wasm-xlsxwriter`.
+///
+/// It is used in conjunction with the {@link Shape} class.
+///
+/// The {@link ShapeFormat} class is generally passed to the `setFormat()` method
+/// of a shape element. It supports several shape formatting elements such as:
+///
+/// - {@link ShapeFormat#setSolidFill}: Set the {@link ShapeSolidFill} properties.
+/// - {@link ShapeFormat#setPatternFill}: Set the {@link ShapePatternFill}
+///   properties.
+/// - {@link ShapeFormat#setGradientFill}: Set the {@link ShapeGradientFill}
+///   properties.
+/// - {@link ShapeFormat#setNoFill}: Turn off the fill for the shape object.
+/// - {@link ShapeFormat#setLine}: Set the {@link ShapeLine} properties.
+/// - {@link ShapeFormat#setNoLine}: Turn off the line for the shape object.
+///
+/// # Examples
+///
+/// This example demonstrates adding a Textbox shape and setting some of its
+/// properties.
+///
+/// ```ts
+/// // Create a textbox shape with formatting.
+/// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeFormat().setSolidFill(new ShapeSolidFill().setColor("#8ED154").setTransparency(50)).setLine(new ShapeLine().setColor("#FF0000").setDashType("DashDot")));
+///
+/// // Insert a textbox in a cell.
+/// worksheet.insertShape(1, 1, textbox);
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/shape_format.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ShapeFormat {
@@ -40,47 +80,183 @@ impl ShapeFormat {
     pub fn deep_clone(&self) -> WasmResult<ShapeFormat> {
         Ok(ShapeFormat::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeFormat.html#method.new).
+    /// Create a new `ShapeFormat` instance to set formatting for a shape element.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ShapeFormat> {
         Ok(ShapeFormat::from_inner(xlsx::ShapeFormat::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeFormat.html#method.set_line).
+    /// Set the line formatting for a shape element.
+    ///
+    /// See the {@link ShapeLine} class for details on the line properties that can
+    /// be set.
+    ///
+    /// # Parameters
+    ///
+    /// - `line`: A {@link ShapeLine} class reference.
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding a Textbox shape and setting some of the
+    /// line properties.
+    ///
+    /// ```ts
+    /// // Create a textbox shape with formatting.
+    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeFormat().setLine(new ShapeLine().setColor("#FF0000").setDashType("DashDot")));
+    ///
+    /// // Insert a textbox in a cell.
+    /// worksheet.insertShape(1, 1, textbox);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/shape_line.png">
     #[wasm_bindgen(js_name = "setLine")]
     pub fn set_line(&self, line: &ShapeLine) -> WasmResult<ShapeFormat> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_line(&*line.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeFormat.html#method.set_no_line).
+    /// Turn off the line property for a shape element.
+    ///
+    /// The line property for a shape element can be turned off if you wish to
+    /// hide it.
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding a Textbox shape and turning off its
+    /// border.
+    ///
+    /// ```ts
+    /// // Create a textbox shape with formatting.
+    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeFormat().setNoLine());
+    ///
+    /// // Insert a textbox in a cell.
+    /// worksheet.insertShape(1, 1, textbox);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/shape_line_set_hidden.png">
     #[wasm_bindgen(js_name = "setNoLine")]
     pub fn set_no_line(&self) -> WasmResult<ShapeFormat> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_no_line();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeFormat.html#method.set_solid_fill).
+    /// Set the solid fill formatting for a shape element.
+    ///
+    /// See the {@link ShapeSolidFill} class for details on the solid fill
+    /// properties that can be set.
+    ///
+    /// # Parameters
+    ///
+    /// - `fill`: A {@link ShapeSolidFill} class reference.
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding a Textbox shape and setting some of the
+    /// solid fill properties.
+    ///
+    /// ```ts
+    /// // Create a textbox shape with formatting.
+    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeSolidFill().setColor("#8ED154").setTransparency(50));
+    ///
+    /// // Insert a textbox in a cell.
+    /// worksheet.insertShape(1, 1, textbox);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/shape_solid_fill_set_transparency.png">
     #[wasm_bindgen(js_name = "setSolidFill")]
     pub fn set_solid_fill(&self, fill: &ShapeSolidFill) -> WasmResult<ShapeFormat> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_solid_fill(&*fill.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeFormat.html#method.set_no_fill).
+    /// Turn off the fill property for a shape element.
+    ///
+    /// The fill property for a shape element can be turned off if you wish to
+    /// hide it and display only the border line.
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding a Textbox shape and turning off its
+    /// border.
+    ///
+    /// ```ts
+    /// // Create a textbox shape with formatting.
+    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeFormat().setNoFill());
+    ///
+    /// // Insert a textbox in a cell.
+    /// worksheet.insertShape(1, 1, textbox);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/shape_format_set_no_fill.png">
     #[wasm_bindgen(js_name = "setNoFill")]
     pub fn set_no_fill(&self) -> WasmResult<ShapeFormat> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_no_fill();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeFormat.html#method.set_pattern_fill).
+    /// Set the pattern fill formatting for a shape element.
+    ///
+    /// See the {@link ShapePatternFill} class for details on the pattern fill
+    /// properties that can be set.
+    ///
+    /// # Parameters
+    ///
+    /// - `fill`: A {@link ShapePatternFill} class reference.
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding a Textbox shape and setting some of the
+    /// pattern fill properties.
+    ///
+    /// ```ts
+    /// // Create a textbox shape with formatting.
+    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapePatternFill().setPattern("Dotted20Percent").setBackgroundColor("Yellow").setForegroundColor("Red"));
+    ///
+    /// // Insert a textbox in a cell.
+    /// worksheet.insertShape(1, 1, textbox);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/shape_pattern_fill.png">
     #[wasm_bindgen(js_name = "setPatternFill")]
     pub fn set_pattern_fill(&self, fill: &ShapePatternFill) -> WasmResult<ShapeFormat> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_pattern_fill(&*fill.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeFormat.html#method.set_gradient_fill).
+    /// Set the gradient fill formatting for a shape element.
+    ///
+    /// See the {@link ShapeGradientFill} class for details on the gradient fill
+    /// properties that can be set.
+    ///
+    /// # Parameters
+    ///
+    /// - `fill`: A {@link ShapeGradientFill} class reference.
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding a Textbox shape and setting some of its
+    /// properties.
+    ///
+    /// ```ts
+    /// // Create a textbox shape with formatting.
+    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeFormat().setGradientFill(new ShapeGradientFill().setGradientStops([new ShapeGradientStop("#F1DCDB", 0), new ShapeGradientStop("#963735", 100)])));
+    ///
+    /// // Insert a textbox in a cell.
+    /// worksheet.insertShape(1, 1, textbox);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/shape_format_set_gradient_fill.png">
     #[wasm_bindgen(js_name = "setGradientFill")]
     pub fn set_gradient_fill(
         &self,

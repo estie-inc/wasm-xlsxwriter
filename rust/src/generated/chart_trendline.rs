@@ -5,7 +5,53 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{ChartFont, ChartTrendlineType};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTrendline.html).
+/// The `ChartTrendline` class represents a trendline for a chart series.
+///
+/// Excel allows you to add a trendline to a data series that represents the
+/// trend or regression of the data using different types of fit. The
+/// `ChartTrendline` class represents the options of Excel trendlines and can
+/// be added to a series via the {@link ChartSeries#setTrendline} method.
+///
+/// <img src="https://rustxlsxwriter.github.io/images/trendline_options.png">
+///
+/// # Examples
+///
+/// An example of adding a trendline to a chart data series. The options used
+/// are shown in the image above.
+///
+/// ```ts
+/// const workbook = new Workbook();
+/// const worksheet = workbook.addWorksheet();
+///
+/// // Add some data for the chart.
+/// worksheet.write(0, 0, 11.1);
+/// worksheet.write(1, 0, 18.8);
+/// worksheet.write(2, 0, 33.2);
+/// worksheet.write(3, 0, 37.5);
+/// worksheet.write(4, 0, 52.1);
+/// worksheet.write(5, 0, 58.9);
+///
+/// // Create a trendline.
+/// const trendline = new ChartTrendline();
+/// trendline.setType("Linear").displayEquation(true).displayRSquared(true);
+///
+/// // Create a new chart.
+/// const chart = new Chart("Line");
+///
+/// // Add a data series with a trendline.
+/// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setTrendline(trendline));
+///
+/// // Add the chart to the worksheet.
+/// worksheet.insertChart(0, 2, chart);
+///
+/// // Save the file.
+/// workbook.saveToBufferSync();
+/// ```
+///
+/// Output file:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/chart_trendline_intro.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartTrendline {
@@ -40,12 +86,46 @@ impl ChartTrendline {
     pub fn deep_clone(&self) -> WasmResult<ChartTrendline> {
         Ok(ChartTrendline::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTrendline.html#method.new).
+    /// Create a new `ChartTrendline` object to represent a Chart series trendline.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ChartTrendline> {
         Ok(ChartTrendline::from_inner(xlsx::ChartTrendline::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTrendline.html#method.set_type).
+    /// Set the type of the Chart series trendlines.
+    ///
+    /// Set the trendline type to one of the Excel allowable types represented
+    /// by the {@link ChartTrendlineType} enum.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/trendline_types.png">
+    ///
+    /// # Parameters
+    ///
+    /// - `trend`: A {@link ChartTrendlineType} enum reference.
+    ///
+    /// # Examples
+    ///
+    /// An example of adding a trendline to a chart data series. Demonstrates
+    /// setting the polynomial trendline type.
+    ///
+    /// ```ts
+    /// // Create a trendline.
+    /// const trendline = new ChartTrendline();
+    /// trendline.setType({ Polynomial: 3 }).displayEquation(true);
+    ///
+    /// // Create a new chart.
+    /// const chart = new Chart("Line");
+    ///
+    /// // Add a data series with a trendline.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setTrendline(trendline));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_trendline_set_type.png">
     #[wasm_bindgen(js_name = "setType")]
     pub fn set_type(
         &self,
@@ -55,7 +135,52 @@ impl ChartTrendline {
         inner.set_type(xlsx::ChartTrendlineType::from(trend.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTrendline.html#method.set_format).
+    /// Set the formatting properties for a chart trendline.
+    ///
+    /// Set the formatting properties for a chart trendline via a
+    /// {@link ChartFormat} object or a sub object that implements
+    /// `IntoChartFormat`.
+    ///
+    /// The formatting that can be applied via a {@link ChartFormat} object are:
+    /// - {@link ChartFormat#setSolidFill}: Set the {@link ChartSolidFill} properties.
+    /// - {@link ChartFormat#setPatternFill}: Set the {@link ChartPatternFill} properties.
+    /// - {@link ChartFormat#setGradientFill}: Set the {@link ChartGradientFill} properties.
+    /// - {@link ChartFormat#setNoFill}: Turn off the fill for the chart object.
+    /// - {@link ChartFormat#setLine}: Set the {@link ChartLine} properties.
+    /// - {@link ChartFormat#setBorder}: Set the {@link ChartBorder} properties.
+    ///   A synonym for {@link ChartLine} depending on context.
+    /// - {@link ChartFormat#setNoLine}: Turn off the line for the chart object.
+    /// - {@link ChartFormat#setNoBorder}: Turn off the border for the chart object.
+    /// - `set_no_border`: Turn off the border for the chart object.
+    ///
+    /// # Parameters
+    ///
+    /// `format`: A {@link ChartFormat} class reference or a sub object that will
+    /// convert into a `ChartFormat` instance. See the docs for
+    /// `IntoChartFormat` for details.
+    ///
+    /// # Examples
+    ///
+    /// An example of adding a trendline to a chart data series with formatting.
+    ///
+    /// ```ts
+    /// // Create a trendline.
+    /// const trendline = new ChartTrendline();
+    /// trendline.setType("Linear").setFormat(new ChartLine().setColor("Red").setWidth(1).setDashType("LongDash"));
+    ///
+    /// // Create a new chart.
+    /// const chart = new Chart("Line");
+    ///
+    /// // Add a data series with a trendline.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setTrendline(trendline));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_trendline_set_format.png">
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,
@@ -68,7 +193,55 @@ impl ChartTrendline {
         inner.set_format(&mut crate::wrapper::chart_format_of_js(&format)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTrendline.html#method.set_label_format).
+    /// Set the formatting properties for a chart trendline label.
+    ///
+    /// Set the formatting properties for a chart trendline label via a
+    /// {@link ChartFormat} object or a sub object that implements
+    /// `IntoChartFormat`. The label is displayed when you use the
+    /// {@link ChartTrendline#displayEquation} or
+    /// {@link ChartTrendline#displayRSquared} methods.
+    ///
+    /// The formatting that can be applied via a {@link ChartFormat} object are:
+    ///
+    /// - {@link ChartFormat#setSolidFill}: Set the {@link ChartSolidFill} properties.
+    /// - {@link ChartFormat#setPatternFill}: Set the {@link ChartPatternFill} properties.
+    /// - {@link ChartFormat#setGradientFill}: Set the {@link ChartGradientFill} properties.
+    /// - {@link ChartFormat#setNoFill}: Turn off the fill for the chart object.
+    /// - {@link ChartFormat#setLine}: Set the {@link ChartLine} properties.
+    /// - {@link ChartFormat#setBorder}: Set the {@link ChartBorder} properties.
+    ///   A synonym for {@link ChartLine} depending on context.
+    /// - {@link ChartFormat#setNoLine}: Turn off the line for the chart object.
+    /// - {@link ChartFormat#setNoBorder}: Turn off the border for the chart object.
+    ///
+    /// # Parameters
+    ///
+    /// `format`: A {@link ChartFormat} class reference or a sub object that will
+    /// convert into a `ChartFormat` instance. See the docs for
+    /// `IntoChartFormat` for details.
+    ///
+    /// # Examples
+    ///
+    /// An example of adding a trendline to a chart data series and adding
+    /// formatting to the trendline data label.
+    ///
+    /// ```ts
+    /// // Create a trendline.
+    /// const trendline = new ChartTrendline();
+    /// trendline.setType("Linear").displayEquation(true).setLabelFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("Yellow")).setBorder(new ChartLine().setColor("Red")));
+    ///
+    /// // Create a new chart.
+    /// const chart = new Chart("Line");
+    ///
+    /// // Add a data series with a trendline.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setTrendline(trendline));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_trendline_set_label_format.png">
     #[wasm_bindgen(js_name = "setLabelFormat")]
     pub fn set_label_format(
         &self,
@@ -81,56 +254,189 @@ impl ChartTrendline {
         inner.set_label_format(&mut crate::wrapper::chart_format_of_js(&format)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTrendline.html#method.set_label_font).
+    /// Set the font properties of a chart trendline label.
+    ///
+    /// Set the font properties of a chart trendline label using a {@link ChartFont}
+    /// reference. The label is displayed when you use the
+    /// {@link ChartTrendline#displayEquation} or
+    /// {@link ChartTrendline#displayRSquared} methods.
+    ///
+    /// Example font properties that can be set are:
+    ///
+    /// - {@link ChartFont#setBold}
+    /// - {@link ChartFont#setItalic}
+    /// - {@link ChartFont#setName}
+    /// - {@link ChartFont#setSize}
+    /// - {@link ChartFont#setRotation}
+    ///
+    /// See {@link ChartFont} for full details.
+    ///
+    /// # Parameters
+    ///
+    /// `font`: A {@link ChartFont} class reference to represent the font
+    /// properties.
     #[wasm_bindgen(js_name = "setLabelFont")]
     pub fn set_label_font(&self, font: &ChartFont) -> WasmResult<ChartTrendline> {
         let mut inner = self.lock()?;
         inner.set_label_font(&*font.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTrendline.html#method.set_name).
+    /// Set the name for a chart trendline.
+    ///
+    /// Set a custom name for a the trendline when it is displayed in the chart
+    /// legend.
+    ///
+    /// # Parameters
+    ///
+    /// - `name`: The custom string to name the trendline in the chart legend.
+    ///
+    /// # Examples
+    ///
+    /// An example of adding a trendline to a chart data series with a custom
+    /// name.
+    ///
+    /// ```ts
+    /// // Create a trendline.
+    /// const trendline = new ChartTrendline();
+    /// trendline.setType("Linear").setName("My trend name");
+    ///
+    /// // Create a new chart.
+    /// const chart = new Chart("Line");
+    ///
+    /// // Add a data series with a trendline.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setTrendline(trendline));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_trendline_set_name.png">
     #[wasm_bindgen(js_name = "setName")]
     pub fn set_name(&self, name: &str) -> WasmResult<ChartTrendline> {
         let mut inner = self.lock()?;
         inner.set_name(name);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTrendline.html#method.set_forward_period).
+    /// Set the forward period for a chart trendline.
+    ///
+    /// Extend the trendline forward by a multiplier of the default length.
+    ///
+    /// # Parameters
+    ///
+    /// - `period`: The forward period value.
     #[wasm_bindgen(js_name = "setForwardPeriod")]
     pub fn set_forward_period(&self, period: f64) -> WasmResult<ChartTrendline> {
         let mut inner = self.lock()?;
         inner.set_forward_period(period);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTrendline.html#method.set_backward_period).
+    /// Set the backward period for a chart trendline.
+    ///
+    /// Extend the trendline backward by a multiplier of the default length.
+    ///
+    /// # Parameters
+    ///
+    /// - `period`: The backward period value.
     #[wasm_bindgen(js_name = "setBackwardPeriod")]
     pub fn set_backward_period(&self, period: f64) -> WasmResult<ChartTrendline> {
         let mut inner = self.lock()?;
         inner.set_backward_period(period);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTrendline.html#method.display_equation).
+    /// Display the trendline equation for a chart trendline.
+    ///
+    /// Note, the equation is calculated by Excel at runtime. It isn't
+    /// calculated by `wasm-xlsxwriter` or stored in the Excel file format.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "displayEquation")]
     pub fn display_equation(&self, enable: bool) -> WasmResult<ChartTrendline> {
         let mut inner = self.lock()?;
         inner.display_equation(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTrendline.html#method.display_r_squared).
+    /// Display the R-squared value for a chart trendline.
+    ///
+    /// Display the R-squared [coefficient of determination] for the trendline
+    /// as an indicator of how accurate the fit is.
+    ///
+    /// Note, the R-squared value is calculated by Excel at runtime. It isn't
+    /// calculated by `wasm-xlsxwriter` or stored in the Excel file format.
+    ///
+    /// [coefficient of determination]:
+    ///     https://en.wikipedia.org/wiki/Coefficient_of_determination
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "displayRSquared")]
     pub fn display_r_squared(&self, enable: bool) -> WasmResult<ChartTrendline> {
         let mut inner = self.lock()?;
         inner.display_r_squared(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTrendline.html#method.set_intercept).
+    /// Set the Y-axis intercept for a chart trendline.
+    ///
+    /// Set the point where the trendline will intercept the Y-axis.
+    ///
+    /// # Parameters
+    ///
+    /// - `intercept`: The intercept with the Y-axis.
     #[wasm_bindgen(js_name = "setIntercept")]
     pub fn set_intercept(&self, intercept: f64) -> WasmResult<ChartTrendline> {
         let mut inner = self.lock()?;
         inner.set_intercept(intercept);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTrendline.html#method.delete_from_legend).
+    /// Delete/hide the trendline name from the chart legend.
+    ///
+    /// The `deleteFromLegend()` method deletes/hides the trendline name from
+    /// the chart legend. This is often desirable since the trendlines are
+    /// generally obvious relative to their series and their names can clutter
+    /// the chart legend.
+    ///
+    /// See also the {@link ChartSeries#deleteFromLegend} and the
+    /// {@link ChartLegend#deleteEntries} methods.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
+    ///
+    /// # Examples
+    ///
+    /// An example of adding a trendline to a chart data series. This
+    /// demonstrates deleting/hiding the trendline name from the chart legend.
+    ///
+    /// ```ts
+    /// // Create a trendline.
+    /// const trendline = new ChartTrendline();
+    /// trendline.setType("Linear").deleteFromLegend(true);
+    ///
+    /// // Create a new chart.
+    /// const chart = new Chart("Line");
+    ///
+    /// // Add a data series with a trendline.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setTrendline(trendline));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_trendline_delete_from_legend.png">
+    ///
+    /// The default display without deleting the name from the legend would look
+    /// like this:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_trendline_delete_from_legend2.png">
     #[wasm_bindgen(js_name = "deleteFromLegend")]
     pub fn delete_from_legend(&self, enable: bool) -> WasmResult<ChartTrendline> {
         let mut inner = self.lock()?;

@@ -5,7 +5,9 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{ChartFont, ChartLayout};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTitle.html).
+/// The `ChartTitle` class represents a chart title.
+///
+/// It is used in conjunction with the {@link Chart} class.
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartTitle {
@@ -14,7 +16,45 @@ pub struct ChartTitle {
 }
 #[wasm_bindgen]
 impl ChartTitle {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTitle.html#method.set_name).
+    /// Add a title for a chart.
+    ///
+    /// Set the name (title) for the chart. The name is displayed above the
+    /// chart.
+    ///
+    /// The name can be a simple string, a formula such as `Sheet1!$A$1` or a
+    /// tuple with a sheet name, row and column such as `('Sheet1', 0, 0)`.
+    ///
+    /// # Parameters
+    ///
+    /// - `range`: The range property which can be one of the following generic
+    ///   types:
+    ///    - A simple string title.
+    ///    - A string with an Excel like range formula such as `"Sheet1!$A$1"`.
+    ///    - A tuple that can be used to create the range programmatically using
+    ///      a sheet name and zero indexed row and column values like:
+    ///      `("Sheet1", 0, 0)` (this gives the same range as the previous
+    ///      string value).
+    ///
+    /// # Examples
+    ///
+    /// A chart example demonstrating setting the chart title.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3"));
+    ///
+    /// // Set the chart title.
+    /// chart.title().setName("This is the chart title");
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_title_set_name.png">
     #[wasm_bindgen(js_name = "setName")]
     pub fn set_name(
         &self,
@@ -26,7 +66,35 @@ impl ChartTitle {
         inner.set_name(&crate::wrapper::chart_range_of_js(&name)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTitle.html#method.set_hidden).
+    /// Hide the chart title.
+    ///
+    /// By default Excel adds an automatic chart title to charts with a single
+    /// series and a user defined series name. The `setHidden()` method turns
+    /// this default title off.
+    ///
+    /// # Examples
+    ///
+    /// A simple chart example using the `wasm-xlsxwriter` library.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3").setName("Yearly results"));
+    ///
+    /// // Hide the default chart title.
+    /// chart.title().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    ///  The output file is shown below. Note how there is a default title of
+    /// "Yearly results" in the `"=SERIES("Yearly results",,Sheet1!$A$1:$A$3,1)"`
+    /// formula in Excel but that it isn't displayed on the chart.
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_title_set_hidden.png">
     #[wasm_bindgen(js_name = "setHidden")]
     pub fn set_hidden(&self) -> WasmResult<ChartTitle> {
         let mut parent = lock(&self.parent)?;
@@ -34,7 +102,28 @@ impl ChartTitle {
         inner.set_hidden();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTitle.html#method.set_format).
+    /// Set the formatting properties for a chart title.
+    ///
+    /// Set the formatting properties for a chart title via a {@link ChartFormat}
+    /// object or a sub object that implements `IntoChartFormat`.
+    ///
+    /// The formatting that can be applied via a {@link ChartFormat} object are:
+    ///
+    /// - {@link ChartFormat#setSolidFill}: Set the {@link ChartSolidFill} properties.
+    /// - {@link ChartFormat#setPatternFill}: Set the {@link ChartPatternFill} properties.
+    /// - {@link ChartFormat#setGradientFill}: Set the {@link ChartGradientFill} properties.
+    /// - {@link ChartFormat#setNoFill}: Turn off the fill for the chart object.
+    /// - {@link ChartFormat#setLine}: Set the {@link ChartLine} properties.
+    /// - {@link ChartFormat#setBorder}: Set the {@link ChartBorder} properties.
+    ///   A synonym for {@link ChartLine} depending on context.
+    /// - {@link ChartFormat#setNoLine}: Turn off the line for the chart object.
+    /// - {@link ChartFormat#setNoBorder}: Turn off the border for the chart object.
+    ///
+    /// # Parameters
+    ///
+    /// `format`: A {@link ChartFormat} class reference or a sub object that will
+    /// convert into a `ChartFormat` instance. See the docs for
+    /// `IntoChartFormat` for details.
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,
@@ -48,7 +137,48 @@ impl ChartTitle {
         inner.set_format(&mut crate::wrapper::chart_format_of_js(&format)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTitle.html#method.set_font).
+    /// Set the font properties of a chart title.
+    ///
+    /// Set the font properties of a chart title using a {@link ChartFont}
+    /// reference. Example font properties that can be set are:
+    ///
+    /// - {@link ChartFont#setBold}
+    /// - {@link ChartFont#setItalic}
+    /// - {@link ChartFont#setName}
+    /// - {@link ChartFont#setSize}
+    /// - {@link ChartFont#setRotation}
+    ///
+    /// See {@link ChartFont} for full details.
+    ///
+    /// # Parameters
+    ///
+    /// `font`: A {@link ChartFont} class reference to represent the font
+    /// properties.
+    ///
+    /// # Examples
+    ///
+    /// An example of setting the font for a chart title.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
+    ///
+    /// // Set the font.
+    /// chart.title().setName("Title").setFont(new ChartFont().setBold().setColor("#FF0000"));
+    ///
+    /// // Hide legend for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_title_set_font.png">
     #[wasm_bindgen(js_name = "setFont")]
     pub fn set_font(&self, font: &ChartFont) -> WasmResult<ChartTitle> {
         let mut parent = lock(&self.parent)?;
@@ -56,7 +186,17 @@ impl ChartTitle {
         inner.set_font(&*font.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTitle.html#method.set_layout).
+    /// Set the manual position of the chart title.
+    ///
+    /// This method is used to simulate manual positioning of a chart title. See
+    /// {@link ChartLayout} for more details.
+    ///
+    /// Note, to position the title over the plot area of the chart you will
+    /// also need to set the {@link ChartTitle#setOverlay} property.
+    ///
+    /// # Parameters
+    ///
+    /// - `layout`: A {@link ChartLayout} class reference.
     #[wasm_bindgen(js_name = "setLayout")]
     pub fn set_layout(&self, layout: &ChartLayout) -> WasmResult<ChartTitle> {
         let mut parent = lock(&self.parent)?;
@@ -64,7 +204,11 @@ impl ChartTitle {
         inner.set_layout(&*layout.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTitle.html#method.set_overlay).
+    /// Set the chart title as overlaid on the chart.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "setOverlay")]
     pub fn set_overlay(&self, enable: bool) -> WasmResult<ChartTitle> {
         let mut parent = lock(&self.parent)?;

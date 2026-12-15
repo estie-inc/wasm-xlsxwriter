@@ -3,16 +3,47 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisLabelPosition.html).
+/// The `ChartAxisLabelPosition` enum defines the {@link Chart} axis label
+/// positions.
+///
+/// This property is used in conjunction with
+/// {@link ChartAxis#setLabelPosition}.
+///
+/// # Examples
+///
+/// A chart example demonstrating setting the label position for an axis.
+///
+/// ```ts
+/// const chart = new Chart("Column");
+///
+/// // Add a data series using Excel formula syntax to describe the range.
+/// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
+///
+/// // Set the axis label position to the bottom of the chart.
+/// chart.xAxis().setLabelPosition("Low");
+///
+/// // Hide legend for clarity.
+/// chart.legend().setHidden();
+///
+/// // Add the chart to the worksheet.
+/// worksheet.insertChart(0, 2, chart);
+/// ```
+///
+/// Output file:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/chart_axis_set_label_position.png">
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartAxisLabelPosition {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisLabelPosition.html#variant.NextTo).
+    /// Position the axis labels next to the axis. The default.
     NextTo,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisLabelPosition.html#variant.High).
+    /// Position the axis labels at the top of the chart, for horizontal axes,
+    /// or to the right for vertical axes.
     High,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisLabelPosition.html#variant.Low).
+    /// Position the axis labels at the bottom of the chart, for horizontal
+    /// axes, or to the left for vertical axes.
     Low,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisLabelPosition.html#variant.None).
+    /// Turn off the the axis labels.
     None,
 }
 impl From<ChartAxisLabelPosition> for xlsx::ChartAxisLabelPosition {

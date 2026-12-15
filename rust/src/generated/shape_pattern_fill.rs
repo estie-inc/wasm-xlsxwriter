@@ -5,7 +5,45 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::ShapePatternFillType;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapePatternFill.html).
+/// The `ShapePatternFill` class represents a the pattern fill for a shape
+/// element.
+///
+/// The {@link ShapePatternFill} class represents the formatting properties for the
+/// pattern fill of a Shape element. In Excel a pattern fill is comprised of a
+/// simple pixelated pattern and background and foreground colors
+///
+/// `ShapePatternFill` is a sub property of the {@link ShapeFormat} class and is
+/// used with the {@link ShapeFormat#setPatternFill} method.
+///
+/// It is used in conjunction with the {@link Shape} class.
+///
+/// # Examples
+///
+/// This example demonstrates adding a Textbox shape and setting some of the
+/// pattern fill properties.
+///
+/// ```ts
+/// import { Shape, ShapePatternFill, Workbook } from "wasm-xlsxwriter";
+///
+/// // Create a new Excel file object.
+/// const workbook = new Workbook();
+///
+/// // Add a worksheet to the workbook.
+/// const worksheet = workbook.addWorksheet();
+///
+/// // Create a textbox shape with formatting.
+/// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapePatternFill().setPattern("Dotted20Percent").setBackgroundColor("Yellow").setForegroundColor("Red"));
+///
+/// // Insert a textbox in a cell.
+/// worksheet.insertShape(1, 1, textbox);
+///
+/// // Save the file to disk.
+/// workbook.saveToBufferSync();
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/shape_pattern_fill.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ShapePatternFill {
@@ -40,12 +78,35 @@ impl ShapePatternFill {
     pub fn deep_clone(&self) -> WasmResult<ShapePatternFill> {
         Ok(ShapePatternFill::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapePatternFill.html#method.new).
+    /// Create a new `ShapePatternFill` object to represent a Shape pattern fill.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ShapePatternFill> {
         Ok(ShapePatternFill::from_inner(xlsx::ShapePatternFill::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapePatternFill.html#method.set_pattern).
+    /// Set the pattern of a Shape pattern fill element.
+    ///
+    /// See the example above.
+    ///
+    /// # Parameters
+    ///
+    /// - `pattern`: The pattern property defined by a {@link ShapePatternFillType} enum value.
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding a Textbox shape and setting some of the
+    /// pattern fill properties.
+    ///
+    /// ```ts
+    /// // Create a textbox shape with formatting.
+    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapePatternFill().setPattern("Dotted20Percent").setBackgroundColor("Yellow").setForegroundColor("Red"));
+    ///
+    /// // Insert a textbox in a cell.
+    /// worksheet.insertShape(1, 1, textbox);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/shape_pattern_fill.png">
     #[wasm_bindgen(js_name = "setPattern")]
     pub fn set_pattern(
         &self,
@@ -57,7 +118,14 @@ impl ShapePatternFill {
             .set_pattern(xlsx::ShapePatternFillType::from(pattern.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapePatternFill.html#method.set_background_color).
+    /// Set the background color of a Shape pattern fill element.
+    ///
+    /// See the example above.
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The color property defined by a {@link Color} enum value or
+    ///   a type that can convert `Into` a {@link Color}.
     #[wasm_bindgen(js_name = "setBackgroundColor")]
     pub fn set_background_color(
         &self,
@@ -70,7 +138,14 @@ impl ShapePatternFill {
             .set_background_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapePatternFill.html#method.set_foreground_color).
+    /// Set the foreground color of a Shape pattern fill element.
+    ///
+    /// See the example above.
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The color property defined by a {@link Color} enum value or
+    ///   a type that can convert `Into` a {@link Color}.
     #[wasm_bindgen(js_name = "setForegroundColor")]
     pub fn set_foreground_color(
         &self,

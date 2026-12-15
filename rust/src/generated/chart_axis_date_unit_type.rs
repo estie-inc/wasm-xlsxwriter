@@ -3,14 +3,16 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisDateUnitType.html).
+/// The `ChartAxisDateUnitType` enum defines the {@link Chart} axis date unit types.
+///
+/// Define the unit type for the major or minor unit in a Chart Date axis.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartAxisDateUnitType {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisDateUnitType.html#variant.Days).
+    /// The major or minor unit is expressed in days.
     Days,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisDateUnitType.html#variant.Months).
+    /// The major or minor unit is expressed in months.
     Months,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisDateUnitType.html#variant.Years).
+    /// The major or minor unit is expressed in years.
     Years,
 }
 impl From<ChartAxisDateUnitType> for xlsx::ChartAxisDateUnitType {

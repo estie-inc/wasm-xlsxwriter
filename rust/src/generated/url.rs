@@ -4,7 +4,137 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Url.html).
+/// The `Url` class is used to define a worksheet URL.
+///
+/// The `Url` class creates a URL type that can be used to write worksheet
+/// URLs.
+///
+/// In general, you would use the
+/// {@link Worksheet#writeUrl} with a string
+/// representation of the URL, like this:
+///
+/// ```ts
+/// worksheet.writeUrl(0, 0, "https://www.rust-lang.org");
+/// ```
+///
+/// The URL will then be displayed as expected in Excel:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/url_intro1.png">
+///
+/// To differentiate a URL from an ordinary string (for example, when storing it
+/// in a data structure), you can also represent the URL with a {@link Url} class:
+///
+/// ```ts
+/// worksheet.writeUrl(0, 0, new Url("https://www.rust-lang.org"));
+/// ```
+///
+/// Using a `Url` class also allows you to write a URL using the generic
+/// {@link Worksheet#write} method:
+///
+/// ```ts
+/// worksheet.write(0, 0, new Url("https://www.rust-lang.org"));
+/// ```
+///
+/// There are three types of URLs/links supported by Excel and the
+/// `wasm-xlsxwriter` library:
+///
+/// 1. Web-based URIs like:
+///
+///    * `http://`, `https://`, `ftp://`, `ftps://`, `mailto:` and custom user
+///      links like `protocol://domain`.
+///
+/// 2. Local file links using the `file://` URI.
+///
+///    * `file:///Book2.xlsx`
+///    * `file:///..\Sales\Book2.xlsx`
+///    * `file:///C:\Temp\Book1.xlsx`
+///    * `file:///Book2.xlsx#Sheet1!A1`
+///    * `file:///Book2.xlsx#'Sales Data'!A1:G5`
+///
+///    Most paths will be relative to the root folder, following the Windows
+///    convention, so most paths should start with `file:///`. For links to
+///    other Excel files, the URL string can include a sheet and cell reference
+///    after the `"#"` anchor, as shown in the last two examples above. When
+///    using Windows paths, like in the examples above, it is best to use a Rust
+///    raw string to avoid issues with the backslashes:
+///    `r"file:///C:\Temp\Book1.xlsx"`.
+///
+/// 3. Internal links to a cell or range of cells in the workbook using the
+///    pseudo-URI `internal:`:
+///
+///    * `internal:Sheet2!A1`
+///    * `internal:Sheet2!A1:G5`
+///    * `internal:'Sales Data'!A1`
+///
+///    Worksheet references are typically of the form `Sheet1!A1`, where a
+///    worksheet and target cell should be specified. You can also link to a
+///    worksheet range using the standard Excel range notation like
+///    `Sheet1!A1:B2`. Excel requires that worksheet names containing spaces or
+///    non-alphanumeric characters are single-quoted as follows: `'Sales
+///    Data'!A1`.
+///
+/// The library will escape the following characters in URLs as required by
+/// Excel: ``\s " < > \ [ ] ` ^ { }``, unless the URL already contains `%xx`
+/// style escapes. In that case, it is assumed that the URL was escaped
+/// correctly by the user and will be passed directly to Excel.
+///
+/// Excel has a limit of around 2080 characters in the URL string. URLs beyond
+/// this limit will raise an error when written.
+///
+/// # Examples
+///
+/// An example of some of the features of URLs/hyperlinks.
+///
+/// ```ts
+/// import { Format, Workbook } from "wasm-xlsxwriter";
+///
+/// // Create a new Excel file object.
+/// const workbook = new Workbook();
+///
+/// // Create a format to use in the worksheet.
+/// const linkFormat = new Format().setFontColor("Red").setUnderline("Single");
+///
+/// // Add a worksheet to the workbook.
+/// const worksheet1 = workbook.addWorksheet();
+///
+/// // Set the column width for clarity.
+/// worksheet1.setColumnWidth(0, 26);
+///
+/// // Write some URL links.
+/// worksheet1.writeUrl(0, 0, "https://www.rust-lang.org");
+/// worksheet1.writeUrlWithText(1, 0, "https://www.rust-lang.org", "Learn Rust");
+/// worksheet1.writeUrlWithFormat(2, 0, "https://www.rust-lang.org", linkFormat);
+///
+/// // Write some internal links.
+/// worksheet1.writeUrl(4, 0, "internal:Sheet1!A1");
+/// worksheet1.writeUrl(5, 0, "internal:Sheet2!C4");
+///
+/// // Write some external links.
+/// worksheet1.writeUrl(7, 0, "file:///C:\\Temp\\Book1.xlsx");
+/// worksheet1.writeUrl(8, 0, "file:///C:\\Temp\\Book1.xlsx#Sheet1!C4");
+///
+/// // Add another sheet to link to.
+/// const worksheet2 = workbook.addWorksheet();
+/// worksheet2.writeString(3, 2, "Here I am");
+/// worksheet2.writeUrlWithText(4, 2, "internal:Sheet1!A6", "Go back");
+///
+/// // Save the file to disk.
+/// workbook.saveToBufferSync();
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/app_hyperlinks.png">
+///
+/// This is an example of creating a "Table of Contents" worksheet with links to
+/// other worksheets in the workbook.
+///
+/// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Url.html).
+///
+/// Output file:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/app_table_of_contents.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct Url {
@@ -39,19 +169,48 @@ impl Url {
     pub fn deep_clone(&self) -> WasmResult<Url> {
         Ok(Url::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Url.html#method.new).
+    /// Create a new Url object.
+    ///
+    /// # Parameters
+    ///
+    /// `link` - A string like type representing a URL.
     #[wasm_bindgen(constructor)]
     pub fn new(link: &str) -> WasmResult<Url> {
         Ok(Url::from_inner(xlsx::Url::new(link)))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Url.html#method.set_text).
+    /// Set the alternative text for the URL.
+    ///
+    /// Set an alternative, user friendly, text for the URL.
+    ///
+    /// # Parameters
+    ///
+    /// `text` - The alternative text, as a string or string like type.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates writing a URL to a worksheet with
+    /// alternative text.
+    ///
+    /// ```ts
+    /// worksheet.write(0, 0, new Url("https://www.rust-lang.org").setText("Learn Rust"));
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/url_set_text.png">
     #[wasm_bindgen(js_name = "setText")]
     pub fn set_text(&self, text: &str) -> WasmResult<Url> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_text(text);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Url.html#method.set_tip).
+    /// Set the screen tip for the URL.
+    ///
+    /// Set a screen tip when the user does a mouseover of the URL.
+    ///
+    /// # Parameters
+    ///
+    /// `tip` - The URL tip, as a string or string like type.
     #[wasm_bindgen(js_name = "setTip")]
     pub fn set_tip(&self, tip: &str) -> WasmResult<Url> {
         let mut inner = self.lock()?;

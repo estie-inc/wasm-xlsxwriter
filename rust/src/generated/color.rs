@@ -3,48 +3,158 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.Color.html).
+/// The `Color` enum defines Excel colors that can be used throughout the
+/// `wasm-xlsxwriter` APIs.
+///
+/// There are 3 types of colors within the enum:
+///
+/// 1. Predefined named colors like `Color::Green`.
+/// 2. User defined RGB colors such as `Color::RGB(0x4F026A)` using a format
+///    similar to html colors like `#RRGGBB`, except as an integer.
+/// 3. Theme colors from the standard palette of 60 colors like `Color::Theme(9,
+///    4)`. The theme colors are shown in the image below.
+///
+///    <img
+///    src="https://rustxlsxwriter.github.io/images/theme_color_palette.png">
+///
+///    The syntax for theme colors in `Color` is `Theme(color, shade)` where
+///    `color` is one of the 0-9 values on the top row and `shade` is the
+///    variant in the associated column from 0-5. For example "White, background
+///    1" in the top left is `Theme(0, 0)` and "Orange, Accent 6, Darker 50%" in
+///    the bottom right is `Theme(9, 5)`.
+///
+/// Note, there are no plans to support anything other than the default Excel
+/// "Office" theme.
+///
+/// # Examples
+///
+/// The following example demonstrates using different `Color` enum values to
+/// set the color of some text in a worksheet.
+///
+/// ```ts
+/// const format1 = new Format().setFontColor("Red");
+/// const format2 = new Format().setFontColor("Green");
+/// const format3 = new Format().setFontColor({ RGB: 0x4F026A });
+/// const format4 = new Format().setFontColor({ RGB: 0x73CC5F });
+/// const format5 = new Format().setFontColor({ Theme: [4, 0] });
+/// const format6 = new Format().setFontColor({ Theme: [9, 4] });
+///
+/// worksheet.writeStringWithFormat(0, 0, "Red", format1);
+/// worksheet.writeStringWithFormat(1, 0, "Green", format2);
+/// worksheet.writeStringWithFormat(2, 0, "#4F026A", format3);
+/// worksheet.writeStringWithFormat(3, 0, "#73CC5F", format4);
+/// worksheet.writeStringWithFormat(4, 0, "Theme (4, 0)", format5);
+/// worksheet.writeStringWithFormat(5, 0, "Theme (9, 4)", format6);
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/enum_xlsxcolor.png">
+///
+/// An example of the different types of color syntax that is supported by the
+/// APIs that accept {@link Color} values and that support the `impl Into<Color>`
+/// trait.
+///
+/// ```ts
+/// import { Format, Workbook } from "wasm-xlsxwriter";
+///
+/// // Create a new Excel file object.
+/// const workbook = new Workbook();
+///
+/// // Add a worksheet.
+/// const worksheet = workbook.addWorksheet();
+///
+/// // Widen the column for clarity.
+/// worksheet.setColumnWidthPixels(0, 80);
+///
+/// // Some examples with named color enum values.
+/// let colorFormat = new Format().setBackgroundColor("Green");
+/// worksheet.writeString(0, 0, "Green");
+/// worksheet.writeBlank(0, 1, colorFormat);
+///
+/// colorFormat = new Format().setBackgroundColor("Red");
+/// worksheet.writeString(1, 0, "Red");
+/// worksheet.writeBlank(1, 1, colorFormat);
+///
+/// // Write a RGB color using the Color::RGB() enum method.
+/// colorFormat = new Format().setBackgroundColor({ RGB: 0xFF7F50 });
+/// worksheet.writeString(2, 0, "#FF7F50");
+/// worksheet.writeBlank(2, 1, colorFormat);
+///
+/// // Write a RGB color with the shorter Html string variant.
+/// colorFormat = new Format().setBackgroundColor("#6495ED");
+/// worksheet.writeString(3, 0, "#6495ED");
+/// worksheet.writeBlank(3, 1, colorFormat);
+///
+/// // Write a RGB color with a Html string (but without the `#`).
+/// colorFormat = new Format().setBackgroundColor("DCDCDC");
+/// worksheet.writeString(4, 0, "#DCDCDC");
+/// worksheet.writeBlank(4, 1, colorFormat);
+///
+/// // Write a RGB color with the optional u32 variant.
+/// colorFormat = new Format().setBackgroundColor(0xDAA520);
+/// worksheet.writeString(5, 0, "#DAA520");
+/// worksheet.writeBlank(5, 1, colorFormat);
+///
+/// // Add a Theme color.
+/// colorFormat = new Format().setBackgroundColor({ Theme: [4, 3] });
+/// worksheet.writeString(6, 0, "Theme(4, 3)");
+/// worksheet.writeBlank(6, 1, colorFormat);
+///
+/// // Save the file to disk.
+/// workbook.saveToBufferSync();
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/into_color.png">
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum Color {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.Color.html#variant.RGB).
+    /// A user-defined RGB color in the range 0x000000 (black) to 0xFFFFFF
+    /// (white). Any values outside this range will be ignored with a warning.
     RGB(u32),
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.Color.html#variant.Theme).
+    /// A theme color on the default palette (see the image above). The syntax
+    /// for theme colors is `Theme(color, shade)` where `color` is one of the
+    /// 0-9 values on the top row and `shade` is the variant in the associated
+    /// column from 0-5. Any values outside these ranges will be ignored with a
+    /// warning.
     Theme(u8, u8),
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.Color.html#variant.Default).
+    /// The default color for an Excel property.
     Default,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.Color.html#variant.Automatic).
+    /// The Automatic color for an Excel property. This is usually the same as
+    /// the `Default` color but can vary according to system settings.
     Automatic,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.Color.html#variant.Black).
+    /// The color Black with an RGB value of 0x000000.
     Black,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.Color.html#variant.Blue).
+    /// The color Blue with an RGB value of 0x0000FF.
     Blue,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.Color.html#variant.Brown).
+    /// The color Brown with an RGB value of 0x800000.
     Brown,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.Color.html#variant.Cyan).
+    /// The color Cyan with an RGB value of 0x00FFFF.
     Cyan,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.Color.html#variant.Gray).
+    /// The color Gray with an RGB value of 0x808080.
     Gray,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.Color.html#variant.Green).
+    /// The color Green with an RGB value of 0x008000.
     Green,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.Color.html#variant.Lime).
+    /// The color Lime with an RGB value of 0x00FF00.
     Lime,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.Color.html#variant.Magenta).
+    /// The color Magenta with an RGB value of 0xFF00FF.
     Magenta,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.Color.html#variant.Navy).
+    /// The color Navy with an RGB value of 0x000080.
     Navy,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.Color.html#variant.Orange).
+    /// The color Orange with an RGB value of 0xFF6600.
     Orange,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.Color.html#variant.Pink).
+    /// The color Pink with an RGB value of 0xFFC0CB.
     Pink,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.Color.html#variant.Purple).
+    /// The color Purple with an RGB value of 0x800080.
     Purple,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.Color.html#variant.Red).
+    /// The color Red with an RGB value of 0xFF0000.
     Red,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.Color.html#variant.Silver).
+    /// The color Silver with an RGB value of 0xC0C0C0.
     Silver,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.Color.html#variant.White).
+    /// The color White with an RGB value of 0xFFFFFF.
     White,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.Color.html#variant.Yellow).
+    /// The color Yellow with an RGB value of 0xFFFF00.
     Yellow,
 }
 impl From<Color> for xlsx::Color {

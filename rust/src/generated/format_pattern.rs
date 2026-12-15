@@ -3,46 +3,47 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatPattern.html).
+/// The `FormatPattern` enum defines the Excel pattern types that can be added to
+/// a {@link Format}.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum FormatPattern {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatPattern.html#variant.None).
+    /// Automatic or Empty pattern.
     None,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatPattern.html#variant.Solid).
+    /// Solid pattern.
     Solid,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatPattern.html#variant.MediumGray).
+    /// Medium gray pattern.
     MediumGray,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatPattern.html#variant.DarkGray).
+    /// Dark gray pattern.
     DarkGray,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatPattern.html#variant.LightGray).
+    /// Light gray pattern.
     LightGray,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatPattern.html#variant.DarkHorizontal).
+    /// Dark horizontal line pattern.
     DarkHorizontal,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatPattern.html#variant.DarkVertical).
+    /// Dark vertical line pattern.
     DarkVertical,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatPattern.html#variant.DarkDown).
+    /// Dark diagonal stripe pattern.
     DarkDown,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatPattern.html#variant.DarkUp).
+    /// Reverse dark diagonal stripe pattern.
     DarkUp,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatPattern.html#variant.DarkGrid).
+    /// Dark grid pattern.
     DarkGrid,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatPattern.html#variant.DarkTrellis).
+    /// Dark trellis pattern.
     DarkTrellis,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatPattern.html#variant.LightHorizontal).
+    /// Light horizontal Line pattern.
     LightHorizontal,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatPattern.html#variant.LightVertical).
+    /// Light vertical line pattern.
     LightVertical,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatPattern.html#variant.LightDown).
+    /// Light diagonal stripe pattern.
     LightDown,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatPattern.html#variant.LightUp).
+    /// Reverse light diagonal stripe pattern.
     LightUp,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatPattern.html#variant.LightGrid).
+    /// Light grid pattern.
     LightGrid,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatPattern.html#variant.LightTrellis).
+    /// Light trellis pattern.
     LightTrellis,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatPattern.html#variant.Gray125).
+    /// 12.5% gray pattern.
     Gray125,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatPattern.html#variant.Gray0625).
+    /// 6.25% gray pattern.
     Gray0625,
 }
 impl From<FormatPattern> for xlsx::FormatPattern {

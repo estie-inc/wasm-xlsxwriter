@@ -3,18 +3,70 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisCrossing.html).
+/// The `ChartAxisCrossing` enum defines the {@link ChartAxis} crossing point for
+/// the opposite axis.
+///
+/// By default Excel sets chart axes to cross at 0. If required you can use
+/// {@link ChartAxis#setCrossing} and {@link ChartAxisCrossing} to define another
+/// point where the opposite axis will cross the current axis.
+///
+/// # Examples
+///
+/// A chart example demonstrating setting the point where the axes will cross.
+///
+/// ```ts
+/// const chart = new Chart("Column");
+///
+/// // Add a data series using Excel formula syntax to describe the range.
+/// chart.pushSeries(new ChartSeries().setCategories("Sheet1!$A$1:$A$5").setValues("Sheet1!$B$1:$B$5"));
+///
+/// // Set the X-axis crossing at a category index.
+/// chart.xAxis().setCrossing({ CategoryNumber: 3 });
+///
+/// // Set the Y-axis crossing at a value.
+/// chart.yAxis().setCrossing({ AxisValue: 20.0 });
+///
+/// // Hide legend for clarity.
+/// chart.legend().setHidden();
+///
+/// // Add the chart to the worksheet.
+/// worksheet.insertChart(0, 2, chart);
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/chart_axis_set_crossing1.png">
+///
+/// For reference here is the default chart without default crossings:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/chart_axis_set_crossing2.png">
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartAxisCrossing {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisCrossing.html#variant.Automatic).
+    /// The axis crossing is at the default value which is generally zero. This
+    /// is the default.
     Automatic,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisCrossing.html#variant.Min).
+    /// The axis crossing is at the minimum value for the axis.
     Min,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisCrossing.html#variant.Max).
+    /// The axis crossing is at the maximum value for the axis.
     Max,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisCrossing.html#variant.CategoryNumber).
+    /// The axis crossing is at a category index number.
+    ///
+    /// This is for Category style axes only. For example say you are plotting 4
+    /// categories on the X-axis ("North", "South", "East", "West"). By setting
+    /// the category number as `CategoryNumber(3)` the Y-axis will cross at
+    /// "East".
+    ///
+    /// See [Chart Value and Category
+    /// Axes](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/chart/index.html#chart-value-and-category-axes) for an
+    /// explanation of the difference between Value and Category axes in Excel.
     CategoryNumber(u32),
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisCrossing.html#variant.AxisValue).
+    /// The axis crossing is at a value.
+    ///
+    /// This is for Value and Date style axes only.
+    ///
+    /// See [Chart Value and Category
+    /// Axes](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/chart/index.html#chart-value-and-category-axes) for an
+    /// explanation of the difference between Value and Category axes in Excel.
     AxisValue(f64),
 }
 impl From<ChartAxisCrossing> for xlsx::ChartAxisCrossing {

@@ -3,16 +3,27 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeTextHorizontalAlignment.html).
+/// The `ShapeTextHorizontalAlignment` enum defines the horizontal alignment for
+/// {@link Shape} text.
+///
+/// See {@link ShapeText#setHorizontalAlignment}.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ShapeTextHorizontalAlignment {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeTextHorizontalAlignment.html#variant.Default).
+    /// Horizontally align text in the default position (usually to the left).
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/shape_text_horizontal_alignment_default.png">
     Default,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeTextHorizontalAlignment.html#variant.Left).
+    /// Horizontally align text to the left of the shape.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/shape_text_horizontal_alignment_default.png">
     Left,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeTextHorizontalAlignment.html#variant.Center).
+    /// Horizontally align text to the center of the shape.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/shape_text_horizontal_alignment_center.png">
     Center,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeTextHorizontalAlignment.html#variant.Right).
+    /// Horizontally align text to the right of the shape.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/shape_text_horizontal_alignment_right.png">
     Right,
 }
 impl From<ShapeTextHorizontalAlignment> for xlsx::ShapeTextHorizontalAlignment {

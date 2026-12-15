@@ -3,16 +3,52 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisTickType.html).
+/// The `ChartAxisTickType` enum defines the {@link Chart} axis tick types.
+///
+/// Excel supports 4 types of tick position:
+///
+/// - None
+/// - Inside only
+/// - Outside only
+/// - Cross - inside and outside
+///
+/// Used in conjunction with {@link ChartAxis#setMajorTickType} and
+/// {@link ChartAxis#setMinorTickType}.
+///
+/// # Examples
+///
+/// A chart example demonstrating setting the tick types for chart axes.
+///
+/// ```ts
+/// const chart = new Chart("Column");
+///
+/// // Add a data series using Excel formula syntax to describe the range.
+/// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
+///
+/// // Set the tick types for chart axes.
+/// chart.xAxis().setMajorTickType("None");
+/// chart.yAxis().setMajorTickType("Outside").setMinorTickType("Cross");
+///
+/// // Hide legend for clarity.
+/// chart.legend().setHidden();
+///
+/// // Add the chart to the worksheet.
+/// worksheet.insertChart(0, 2, chart);
+/// ```
+///
+/// Output file:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/chart_axis_set_major_tick_type.png">
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartAxisTickType {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisTickType.html#variant.None).
+    /// No tick mark for the axis.
     None,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisTickType.html#variant.Inside).
+    /// The tick mark is inside the axis only.
     Inside,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisTickType.html#variant.Outside).
+    /// The tick mark is outside the axis only.
     Outside,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisTickType.html#variant.Cross).
+    /// The tick mark crosses inside and outside the axis.
     Cross,
 }
 impl From<ChartAxisTickType> for xlsx::ChartAxisTickType {

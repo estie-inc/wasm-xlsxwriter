@@ -3,104 +3,200 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html).
+/// The `ShapePatternFillType` enum defines the {@link Shape} pattern fill types.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ShapePatternFillType {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.Dotted5Percent).
+    /// Dotted 5 percent - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_dotted_5_percent.png">
     Dotted5Percent,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.Dotted10Percent).
+    /// Dotted 10 percent - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_dotted_10_percent.png">
     Dotted10Percent,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.Dotted20Percent).
+    /// Dotted 20 percent - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_dotted_20_percent.png">
     Dotted20Percent,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.Dotted25Percent).
+    /// Dotted 25 percent - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_dotted_25_percent.png">
     Dotted25Percent,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.Dotted30Percent).
+    /// Dotted 30 percent - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_dotted_30_percent.png">
     Dotted30Percent,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.Dotted40Percent).
+    /// Dotted 40 percent - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_dotted_40_percent.png">
     Dotted40Percent,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.Dotted50Percent).
+    /// Dotted 50 percent - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_dotted_50_percent.png">
     Dotted50Percent,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.Dotted60Percent).
+    /// Dotted 60 percent - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_dotted_60_percent.png">
     Dotted60Percent,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.Dotted70Percent).
+    /// Dotted 70 percent - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_dotted_70_percent.png">
     Dotted70Percent,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.Dotted75Percent).
+    /// Dotted 75 percent - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_dotted_75_percent.png">
     Dotted75Percent,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.Dotted80Percent).
+    /// Dotted 80 percent - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_dotted_80_percent.png">
     Dotted80Percent,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.Dotted90Percent).
+    /// Dotted 90 percent - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_dotted_90_percent.png">
     Dotted90Percent,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.DiagonalStripesLightDownwards).
+    /// Diagonal stripes light downwards - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_diagonal_stripes_light_downwards.png">
     DiagonalStripesLightDownwards,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.DiagonalStripesLightUpwards).
+    /// Diagonal stripes light upwards - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_diagonal_stripes_light_upwards.png">
     DiagonalStripesLightUpwards,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.DiagonalStripesDarkDownwards).
+    /// Diagonal stripes dark downwards - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_diagonal_stripes_dark_downwards.png">
     DiagonalStripesDarkDownwards,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.DiagonalStripesDarkUpwards).
+    /// Diagonal stripes dark upwards - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_diagonal_stripes_dark_upwards.png">
     DiagonalStripesDarkUpwards,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.DiagonalStripesWideDownwards).
+    /// Diagonal stripes wide downwards - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_diagonal_stripes_wide_downwards.png">
     DiagonalStripesWideDownwards,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.DiagonalStripesWideUpwards).
+    /// Diagonal stripes wide upwards - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_diagonal_stripes_wide_upwards.png">
     DiagonalStripesWideUpwards,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.VerticalStripesLight).
+    /// Vertical stripes light - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_vertical_stripes_light.png">
     VerticalStripesLight,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.HorizontalStripesLight).
+    /// Horizontal stripes light - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_horizontal_stripes_light.png">
     HorizontalStripesLight,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.VerticalStripesNarrow).
+    /// Vertical stripes narrow - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_vertical_stripes_narrow.png">
     VerticalStripesNarrow,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.HorizontalStripesNarrow).
+    /// Horizontal stripes narrow - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_horizontal_stripes_narrow.png">
     HorizontalStripesNarrow,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.VerticalStripesDark).
+    /// Vertical stripes dark - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_vertical_stripes_dark.png">
     VerticalStripesDark,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.HorizontalStripesDark).
+    /// Horizontal stripes dark - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_horizontal_stripes_dark.png">
     HorizontalStripesDark,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.StripesBackslashes).
+    /// Stripes backslashes - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_stripes_backslashes.png">
     StripesBackslashes,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.StripesForwardSlashes).
+    /// Stripes forward slashes - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_stripes_forward_slashes.png">
     StripesForwardSlashes,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.HorizontalStripesAlternating).
+    /// Horizontal stripes alternating - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_horizontal_stripes_alternating.png">
     HorizontalStripesAlternating,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.VerticalStripesAlternating).
+    /// Vertical stripes alternating - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_vertical_stripes_alternating.png">
     VerticalStripesAlternating,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.SmallConfetti).
+    /// Small confetti - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_small_confetti.png">
     SmallConfetti,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.LargeConfetti).
+    /// Large confetti - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_large_confetti.png">
     LargeConfetti,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.Zigzag).
+    /// Zigzag - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_zigzag.png">
     Zigzag,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.Wave).
+    /// Wave - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_wave.png">
     Wave,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.DiagonalBrick).
+    /// Diagonal brick - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_diagonal_brick.png">
     DiagonalBrick,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.HorizontalBrick).
+    /// Horizontal brick - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_horizontal_brick.png">
     HorizontalBrick,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.Weave).
+    /// Weave - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_weave.png">
     Weave,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.Plaid).
+    /// Plaid - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_plaid.png">
     Plaid,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.Divot).
+    /// Divot - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_divot.png">
     Divot,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.DottedGrid).
+    /// Dotted grid - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_dotted_grid.png">
     DottedGrid,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.DottedDiamond).
+    /// Dotted diamond - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_dotted_diamond.png">
     DottedDiamond,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.Shingle).
+    /// Shingle - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_shingle.png">
     Shingle,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.Trellis).
+    /// Trellis - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_trellis.png">
     Trellis,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.Sphere).
+    /// Sphere - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_sphere.png">
     Sphere,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.SmallGrid).
+    /// Small grid - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_small_grid.png">
     SmallGrid,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.LargeGrid).
+    /// Large grid - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_large_grid.png">
     LargeGrid,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.SmallCheckerboard).
+    /// Small checkerboard - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_small_checkerboard.png">
     SmallCheckerboard,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.LargeCheckerboard).
+    /// Large checkerboard - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_large_checkerboard.png">
     LargeCheckerboard,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.OutlinedDiamondGrid).
+    /// Outlined diamond grid - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_outlined_diamond_grid.png">
     OutlinedDiamondGrid,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapePatternFillType.html#variant.SolidDiamondGrid).
+    /// Solid diamond grid - shape fill pattern.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill_solid_diamond_grid.png">
     SolidDiamondGrid,
 }
 impl From<ShapePatternFillType> for xlsx::ShapePatternFillType {

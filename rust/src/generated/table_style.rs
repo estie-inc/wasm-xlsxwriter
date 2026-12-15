@@ -3,130 +3,155 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html).
+/// The `TableStyle` enum defines the worksheet table styles.
+///
+/// Excel supports 61 different styles for tables divided into Light, Medium and
+/// Dark categories. You can set one of these styles using a `TableStyle` enum
+/// value.
+///
+/// <img src="https://rustxlsxwriter.github.io/images/table_styles.png">
+///
+/// The style is set via the {@link Table#setStyle} method. The default table
+/// style in Excel is equivalent to `"Medium9"`.
+///
+/// # Examples
+///
+/// Example of setting the style of a worksheet table.
+///
+/// ```ts
+/// // Create a new table and set the style.
+/// const table = new Table().setStyle("Medium10");
+///
+/// // Add the table to the worksheet.
+/// worksheet.addTable(2, 1, 6, 5, table);
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/table_set_style.png">
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum TableStyle {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.None).
+    /// No table style.
     None,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Light1).
+    /// Table Style Light 1, White.
     Light1,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Light2).
+    /// Table Style Light 2, Light Blue.
     Light2,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Light3).
+    /// Table Style Light 3, Light Orange.
     Light3,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Light4).
+    /// Table Style Light 4, White.
     Light4,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Light5).
+    /// Table Style Light 5, Light Yellow.
     Light5,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Light6).
+    /// Table Style Light 6, Light Blue.
     Light6,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Light7).
+    /// Table Style Light 7, Light Green.
     Light7,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Light8).
+    /// Table Style Light 8, White.
     Light8,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Light9).
+    /// Table Style Light 9, Blue.
     Light9,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Light10).
+    /// Table Style Light 10, Orange.
     Light10,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Light11).
+    /// Table Style Light 11, White.
     Light11,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Light12).
+    /// Table Style Light 12, Gold.
     Light12,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Light13).
+    /// Table Style Light 13, Blue.
     Light13,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Light14).
+    /// Table Style Light 14, Green.
     Light14,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Light15).
+    /// Table Style Light 15, White.
     Light15,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Light16).
+    /// Table Style Light 16, Light Blue.
     Light16,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Light17).
+    /// Table Style Light 17, Light Orange.
     Light17,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Light18).
+    /// Table Style Light 18, White.
     Light18,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Light19).
+    /// Table Style Light 19, Light Yellow.
     Light19,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Light20).
+    /// Table Style Light 20, Light Blue.
     Light20,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Light21).
+    /// Table Style Light 21, Light Green.
     Light21,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Medium1).
+    /// Table Style Medium 1, White.
     Medium1,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Medium2).
+    /// Table Style Medium 2, Blue.
     Medium2,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Medium3).
+    /// Table Style Medium 3, Orange.
     Medium3,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Medium4).
+    /// Table Style Medium 4, White.
     Medium4,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Medium5).
+    /// Table Style Medium 5, Gold.
     Medium5,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Medium6).
+    /// Table Style Medium 6, Blue.
     Medium6,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Medium7).
+    /// Table Style Medium 7, Green.
     Medium7,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Medium8).
+    /// Table Style Medium 8, Light Grey.
     Medium8,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Medium9).
+    /// Table Style Medium 9, Blue.
     Medium9,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Medium10).
+    /// Table Style Medium 10, Orange.
     Medium10,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Medium11).
+    /// Table Style Medium 11, Light Grey.
     Medium11,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Medium12).
+    /// Table Style Medium 12, Gold.
     Medium12,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Medium13).
+    /// Table Style Medium 13, Blue.
     Medium13,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Medium14).
+    /// Table Style Medium 14, Green.
     Medium14,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Medium15).
+    /// Table Style Medium 15, White.
     Medium15,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Medium16).
+    /// Table Style Medium 16, Blue.
     Medium16,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Medium17).
+    /// Table Style Medium 17, Orange.
     Medium17,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Medium18).
+    /// Table Style Medium 18, White.
     Medium18,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Medium19).
+    /// Table Style Medium 19, Gold.
     Medium19,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Medium20).
+    /// Table Style Medium 20, Blue.
     Medium20,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Medium21).
+    /// Table Style Medium 21, Green.
     Medium21,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Medium22).
+    /// Table Style Medium 22, Light Grey.
     Medium22,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Medium23).
+    /// Table Style Medium 23, Light Blue.
     Medium23,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Medium24).
+    /// Table Style Medium 24, Light Orange.
     Medium24,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Medium25).
+    /// Table Style Medium 25, Light Grey.
     Medium25,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Medium26).
+    /// Table Style Medium 26, Light Yellow.
     Medium26,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Medium27).
+    /// Table Style Medium 27, Light Blue.
     Medium27,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Medium28).
+    /// Table Style Medium 28, Light Green.
     Medium28,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Dark1).
+    /// Table Style Dark 1, Dark Grey.
     Dark1,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Dark2).
+    /// Table Style Dark 2, Dark Blue.
     Dark2,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Dark3).
+    /// Table Style Dark 3, Brown.
     Dark3,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Dark4).
+    /// Table Style Dark 4, Grey.
     Dark4,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Dark5).
+    /// Table Style Dark 5, Dark Yellow.
     Dark5,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Dark6).
+    /// Table Style Dark 6, Blue.
     Dark6,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Dark7).
+    /// Table Style Dark 7, Dark Green.
     Dark7,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Dark8).
+    /// Table Style Dark 8, Light Grey.
     Dark8,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Dark9).
+    /// Table Style Dark 9, Light Orange.
     Dark9,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Dark10).
+    /// Table Style Dark 10, Gold.
     Dark10,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.TableStyle.html#variant.Dark11).
+    /// Table Style Dark 11, Green.
     Dark11,
 }
 impl From<TableStyle> for xlsx::TableStyle {

@@ -3,22 +3,55 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatType.html).
+/// The `ConditionalFormatType` enum defines the conditional format type
+/// for {@link ConditionalFormat2ColorScale}, {@link ConditionalFormat3ColorScale} and
+/// {@link ConditionalFormatDataBar}.
+///
+/// # Examples
+///
+/// Example of adding a 2 color scale type conditional formatting to a worksheet
+/// with user defined minimum and maximum values.
+///
+/// ```ts
+/// // Write a 2 color scale formats with standard Excel colors. The conditional
+/// // format is applied from the lowest to the highest value.
+/// let conditionalFormat = new ConditionalFormat2ColorScale();
+///
+/// worksheet.addConditionalFormat(2, 1, 11, 1, conditionalFormat);
+///
+/// // Write a 2 color scale formats with standard Excel colors but a user
+/// // defined range. Values <= 3 will be shown with the minimum color while
+/// // values >= 7 will be shown with the maximum color.
+/// conditionalFormat = new ConditionalFormat2ColorScale().setMinimum("Number", 3).setMaximum("Number", 7);
+///
+/// worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
+/// ```
+///
+/// Output file:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/conditional_format_2color_set_minimum.png">
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ConditionalFormatType {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatType.html#variant.Automatic).
+    /// Set the color scale/data bar to use the minimum or maximum value in the range. This is the
+    /// default for data bars.
     Automatic,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatType.html#variant.Lowest).
+    /// Set the color scale/data bar to use the minimum value in the range. This is the
+    /// default for the minimum value in color scales.
     Lowest,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatType.html#variant.Number).
+    /// Set the color scale/data bar to use a number value other than the
+    /// maximum/minimum.
     Number,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatType.html#variant.Percent).
+    /// Set the color scale/data bar to use a percentage. This must be in the range
+    /// 0-100.
     Percent,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatType.html#variant.Formula).
+    /// Set the color scale/data bar to use a formula value.
     Formula,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatType.html#variant.Percentile).
+    /// Set the color scale/data bar to use a percentile. This must be in the range
+    /// 0-100.
     Percentile,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatType.html#variant.Highest).
+    /// Set the color scale/data bar to use the maximum value in the range. This is the
+    /// default for the maximum value in value in color scales.
     Highest,
 }
 impl From<ConditionalFormatType> for xlsx::ConditionalFormatType {

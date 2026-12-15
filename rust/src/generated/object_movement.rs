@@ -3,16 +3,29 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ObjectMovement.html).
+/// The `ObjectMovement` enum defines the movement of worksheet objects such as
+/// images and charts.
+///
+/// This enum defines the way control a worksheet object such as [Image],
+/// {@link Chart}, {@link Note}, {@link Shape} or
+/// {@link Button} moves when the cells underneath it are moved,
+/// resized or deleted. This equates to the following Excel options:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/object_movement.png">
+///
+/// Used with {@link Image#setObjectMovement}.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ObjectMovement {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ObjectMovement.html#variant.MoveAndSizeWithCells).
+    /// Move and size the worksheet object with the cells. Default for charts.
     MoveAndSizeWithCells,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ObjectMovement.html#variant.MoveButDontSizeWithCells).
+    /// Move but don't size the worksheet object with the cells. Default for
+    /// images.
     MoveButDontSizeWithCells,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ObjectMovement.html#variant.DontMoveOrSizeWithCells).
+    /// Don't move or size the worksheet object with the cells.
     DontMoveOrSizeWithCells,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ObjectMovement.html#variant.MoveAndSizeWithCellsAfter).
+    /// Same as `MoveAndSizeWithCells` except hidden cells are applied after the
+    /// object is inserted. This allows the insertion of objects into hidden
+    /// rows or columns.
     MoveAndSizeWithCellsAfter,
 }
 impl From<ObjectMovement> for xlsx::ObjectMovement {

@@ -5,7 +5,63 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{ChartGradientFill, ChartLine, ChartPatternFill, ChartSolidFill};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFormat.html).
+/// The `ChartFormat` class represents formatting for various chart objects.
+///
+/// Excel uses a standard formatting dialog for the elements of a chart such as
+/// data series, the plot area, the chart area, the legend or individual points.
+/// It looks like this:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/chart_format_dialog.png">
+///
+/// The {@link ChartFormat} class represents many of these format options and just
+/// like Excel it offers a similar formatting interface for a number of the
+/// chart sub-elements supported by `wasm-xlsxwriter`.
+///
+/// It is used in conjunction with the {@link Chart} class.
+///
+/// The {@link ChartFormat} class is generally passed to the `setFormat()` method
+/// of a chart element. It supports several chart formatting elements such as:
+///
+/// - {@link ChartFormat#setSolidFill}: Set the {@link ChartSolidFill} properties.
+/// - {@link ChartFormat#setPatternFill}: Set the {@link ChartPatternFill}
+///   properties.
+/// - {@link ChartFormat#setGradientFill}: Set the {@link ChartGradientFill}
+///   properties.
+/// - {@link ChartFormat#setNoFill}: Turn off the fill for the chart object.
+/// - {@link ChartFormat#setLine}: Set the {@link ChartLine} properties.
+/// - {@link ChartFormat#setBorder}: Set the {@link ChartBorder} properties. A
+///   synonym for {@link ChartLine} depending on context.
+/// - {@link ChartFormat#setNoLine}: Turn off the line for the chart object.
+/// - {@link ChartFormat#setNoBorder}: Turn off the border for the chart
+///   object.
+///
+/// # Examples
+///
+/// An example of accessing the {@link ChartFormat} for data series in a chart and
+/// using them to apply formatting.
+///
+/// ```ts
+/// const chart = new Chart("Column");
+///
+/// // Configure the first data series and add fill patterns.
+/// chart.pushSeries(new ChartSeries().setName("Sheet1!$A$1").setValues("Sheet1!$A$2:$A$5").setGap(70).setFormat(new ChartFormat().setPatternFill(new ChartPatternFill().setPattern("Shingle").setForegroundColor("#804000").setBackgroundColor("#C68C53")).setBorder(new ChartLine().setColor("#804000"))));
+///
+/// chart.pushSeries(new ChartSeries().setName("Sheet1!$B$1").setValues("Sheet1!$B$2:$B$5").setFormat(new ChartFormat().setPatternFill(new ChartPatternFill().setPattern("HorizontalBrick").setForegroundColor("#B30000").setBackgroundColor("#FF6666")).setBorder(new ChartLine().setColor("#B30000"))));
+///
+/// // Add a chart title and some axis labels.
+/// chart.title().setName("Cladding types");
+/// chart.xAxis().setName("Region");
+/// chart.yAxis().setName("Number of houses");
+///
+/// // Add the chart to the worksheet.
+/// worksheet.insertChart(1, 3, chart);
+///
+/// workbook.saveToBufferSync();
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/app_chart_pattern.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartFormat {
@@ -40,61 +96,233 @@ impl ChartFormat {
     pub fn deep_clone(&self) -> WasmResult<ChartFormat> {
         Ok(ChartFormat::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFormat.html#method.new).
+    /// Create a new `ChartFormat` instance to set formatting for a chart element.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ChartFormat> {
         Ok(ChartFormat::from_inner(xlsx::ChartFormat::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFormat.html#method.set_line).
+    /// Set the line formatting for a chart element.
+    ///
+    /// See the {@link ChartLine} class for details on the line properties that can
+    /// be set.
+    ///
+    /// # Parameters
+    ///
+    /// - `line`: A {@link ChartLine} class reference.
     #[wasm_bindgen(js_name = "setLine")]
     pub fn set_line(&self, line: &ChartLine) -> WasmResult<ChartFormat> {
         let mut inner = self.lock()?;
         inner.set_line(&*line.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFormat.html#method.set_border).
+    /// Set the border formatting for a chart element.
+    ///
+    /// See the {@link ChartLine} class for details on the border properties that
+    /// can be set. As a syntactic shortcut you can use the type alias
+    /// {@link ChartBorder} instead
+    /// of `ChartLine`.
+    ///
+    /// # Parameters
+    ///
+    /// - `line`: A {@link ChartLine} class reference.
+    ///
+    /// # Examples
+    ///
+    /// An example of formatting the border in a chart element.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series with formatting.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setBorder(new ChartLine().setColor("#FF9900").setWidth(5.25).setDashType("SquareDot").setTransparency(70)).setNoFill()));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_border_formatting.png">
     #[wasm_bindgen(js_name = "setBorder")]
     pub fn set_border(&self, line: &ChartLine) -> WasmResult<ChartFormat> {
         let mut inner = self.lock()?;
         inner.set_border(&*line.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFormat.html#method.set_no_line).
+    /// Turn off the line property for a chart element.
+    ///
+    /// The line property for a chart element can be turned off if you wish to
+    /// hide it.
+    ///
+    /// # Examples
+    ///
+    /// An example of turning off a default line in a chart format.
+    ///
+    /// ```ts
+    /// const chart = new Chart("ScatterStraightWithMarkers");
+    ///
+    /// // Add a data series with formatting.
+    /// chart.pushSeries(new ChartSeries().setCategories("Sheet1!$A$1:$A$6").setValues("Sheet1!$B$1:$B$6").setFormat(new ChartFormat().setNoLine()));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_format_set_no_line.png">
     #[wasm_bindgen(js_name = "setNoLine")]
     pub fn set_no_line(&self) -> WasmResult<ChartFormat> {
         let mut inner = self.lock()?;
         inner.set_no_line();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFormat.html#method.set_no_border).
+    /// Turn off the border property for a chart element.
+    ///
+    /// The border property for a chart element can be turned off if you wish to
+    /// hide it.
+    ///
+    /// # Examples
+    ///
+    /// An example of turning off the border of a chart element.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series with formatting.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setNoBorder()));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_format_set_no_border.png">
     #[wasm_bindgen(js_name = "setNoBorder")]
     pub fn set_no_border(&self) -> WasmResult<ChartFormat> {
         let mut inner = self.lock()?;
         inner.set_no_border();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFormat.html#method.set_no_fill).
+    /// Turn off the fill property for a chart element.
+    ///
+    /// The fill property for a chart element can be turned off if you wish to
+    /// hide it and display only the border (if set).
+    ///
+    /// # Examples
+    ///
+    /// An example of turning off the fill of a chart element.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series with formatting.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setBorder(new ChartLine().setColor("Black")).setNoFill()));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_format_set_no_fill.png">
     #[wasm_bindgen(js_name = "setNoFill")]
     pub fn set_no_fill(&self) -> WasmResult<ChartFormat> {
         let mut inner = self.lock()?;
         inner.set_no_fill();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFormat.html#method.set_solid_fill).
+    /// Set the solid fill formatting for a chart element.
+    ///
+    /// See the {@link ChartSolidFill} class for details on the solid fill
+    /// properties that can be set.
+    ///
+    /// # Parameters
+    ///
+    /// - `fill`: A {@link ChartSolidFill} class reference.
+    ///
+    /// # Examples
+    ///
+    /// An example of setting a solid fill for a chart element.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series with formatting.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FF9900").setTransparency(60))));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_solid_fill.png">
     #[wasm_bindgen(js_name = "setSolidFill")]
     pub fn set_solid_fill(&self, fill: &ChartSolidFill) -> WasmResult<ChartFormat> {
         let mut inner = self.lock()?;
         inner.set_solid_fill(&*fill.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFormat.html#method.set_pattern_fill).
+    /// Set the pattern fill formatting for a chart element.
+    ///
+    /// See the {@link ChartPatternFill} class for details on the pattern fill
+    /// properties that can be set.
+    ///
+    /// # Parameters
+    ///
+    /// - `fill`: A {@link ChartPatternFill} class reference.
+    ///
+    /// # Examples
+    ///
+    /// An example of setting a pattern fill for a chart element.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series with formatting.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setPatternFill(new ChartPatternFill().setPattern("Dotted20Percent").setBackgroundColor("Yellow").setForegroundColor("Red"))));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill.png">
     #[wasm_bindgen(js_name = "setPatternFill")]
     pub fn set_pattern_fill(&self, fill: &ChartPatternFill) -> WasmResult<ChartFormat> {
         let mut inner = self.lock()?;
         inner.set_pattern_fill(&*fill.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFormat.html#method.set_gradient_fill).
+    /// Set the gradient fill formatting for a chart element.
+    ///
+    /// See the {@link ChartGradientFill} class for details on the gradient fill
+    /// properties that can be set.
+    ///
+    /// # Parameters
+    ///
+    /// - `fill`: A {@link ChartGradientFill} class reference.
+    ///
+    /// # Examples
+    ///
+    /// An example of setting a gradient fill for a chart element.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series with formatting.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setGradientFill(new ChartGradientFill().setGradientStops([new ChartGradientStop("#963735", 0), new ChartGradientStop("#F1DCDB", 100)]))));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_gradient_fill.png">
     #[wasm_bindgen(js_name = "setGradientFill")]
     pub fn set_gradient_fill(
         &self,

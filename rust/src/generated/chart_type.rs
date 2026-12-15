@@ -3,54 +3,116 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartType.html).
+/// The `ChartType` enum define the type of a {@link Chart} object.
+///
+/// The main original chart types are supported, see below.
+///
+/// Support for newer Excel chart types such as Treemap, Sunburst, Box and
+/// Whisker, Statistical Histogram, Waterfall, Funnel and Maps is not currently
+/// planned since the underlying structure is substantially different from the
+/// implemented chart types.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartType {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartType.html#variant.Area).
+    /// An Area chart type.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_type_area.png">
     Area,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartType.html#variant.AreaStacked).
+    /// A stacked Area chart type.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_type_area_stacked.png">
     AreaStacked,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartType.html#variant.AreaPercentStacked).
+    /// A percent stacked Area chart type.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_type_area_percent_stacked.png">
     AreaPercentStacked,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartType.html#variant.Bar).
+    /// A Bar (horizontal histogram) chart type.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_type_bar.png">
     Bar,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartType.html#variant.BarStacked).
+    /// A stacked Bar chart type.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_type_bar_stacked.png">
     BarStacked,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartType.html#variant.BarPercentStacked).
+    /// A percent stacked Bar chart type.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_type_bar_percent_stacked.png">
     BarPercentStacked,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartType.html#variant.Column).
+    /// A Column (vertical histogram) chart type.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_type_column.png">
     Column,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartType.html#variant.ColumnStacked).
+    /// A stacked Column chart type.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_type_column_stacked.png">
     ColumnStacked,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartType.html#variant.ColumnPercentStacked).
+    /// A percent stacked Column chart type.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_type_column_percent_stacked.png">
     ColumnPercentStacked,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartType.html#variant.Doughnut).
+    /// A Doughnut chart type.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_type_doughnut.png">
     Doughnut,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartType.html#variant.Line).
+    /// An Line chart type.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_type_line.png">
     Line,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartType.html#variant.LineStacked).
+    /// A stacked Line chart type.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_type_line_stacked.png">
     LineStacked,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartType.html#variant.LinePercentStacked).
+    /// A percent stacked Line chart type.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_type_line_percent_stacked.png">
     LinePercentStacked,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartType.html#variant.Pie).
+    /// A Pie chart type.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_type_pie.png">
     Pie,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartType.html#variant.Radar).
+    /// A Radar chart type.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_type_radar.png">
     Radar,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartType.html#variant.RadarWithMarkers).
+    /// A Radar with markers chart type.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_type_radar_with_markers.png">
     RadarWithMarkers,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartType.html#variant.RadarFilled).
+    /// A filled Radar chart type.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_type_radar_filled.png">
     RadarFilled,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartType.html#variant.Scatter).
+    /// A Scatter chart type. Scatter charts, and their variant, are the only
+    /// type that have values (as opposed to categories) for their X-Axis. The
+    /// default scatter chart in Excel has markers for each point but no
+    /// connecting lines.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_type_scatter.png">
     Scatter,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartType.html#variant.ScatterStraight).
+    /// A Scatter chart type where the points are connected by straight lines.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_type_scatter_straight.png">
     ScatterStraight,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartType.html#variant.ScatterStraightWithMarkers).
+    /// A Scatter chart type where the points have markers and are connected by
+    /// straight lines.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_type_scatter_straight_with_markers.png">
     ScatterStraightWithMarkers,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartType.html#variant.ScatterSmooth).
+    /// A Scatter chart type where the points are connected by smoothed lines.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_type_scatter_smooth.png">
     ScatterSmooth,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartType.html#variant.ScatterSmoothWithMarkers).
+    /// A Scatter chart type where the points have markers and are connected by
+    /// smoothed lines.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_type_scatter_smooth_with_markers.png">
     ScatterSmoothWithMarkers,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartType.html#variant.Stock).
+    /// A Stock chart showing Open-High-Low-Close data. It is also possible to
+    /// show High-Low-Close data.
+    ///
+    /// Note, Volume variants of the Excel stock charts aren't currently
+    /// supported but will be in a future release.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_type_stock.png">
     Stock,
 }
 impl From<ChartType> for xlsx::ChartType {

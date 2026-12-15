@@ -5,7 +5,65 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{Formula, ObjectMovement, ShapeFont, ShapeText, Url};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Shape.html).
+/// The `Shape` class represents a worksheet shape object.
+///
+/// Currently, the only Excel shape type that is implemented is the `Textbox`
+/// shape:
+///
+/// ```ts
+/// import { Shape, Workbook } from "wasm-xlsxwriter";
+///
+/// // Create a new Excel file object.
+/// const workbook = new Workbook();
+///
+/// // Add a worksheet to the workbook.
+/// const worksheet = workbook.addWorksheet();
+///
+/// // Some text to add to the text box.
+/// const text = "This is an example of adding a textbox with some text in it";
+///
+/// // Create a textbox shape and add the text.
+/// const textbox = Shape.textbox().setText(text);
+///
+/// // Insert a textbox in a cell.
+/// worksheet.insertShape(1, 1, textbox);
+///
+/// // Save the file to disk.
+/// workbook.saveToBufferSync();
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/app_textbox.png">
+///
+/// See also the {@link Worksheet#insertShape}
+/// and
+/// {@link Worksheet#insertShapeWithOffset}
+/// methods. Note that it isn't possible to insert textboxes into other
+/// `wasm-xlsxwriter` objects such as {@link Chart}.
+///
+/// ## Support for other Excel shape types
+///
+/// Currently, the only Excel shape type that is supported is the `Textbox`
+/// shape.
+///
+/// The internal structure of {@link Shape} and the associated XML-generating code
+/// is structured to support other shape types, but none are currently
+/// implemented. The rationale for this is:
+///
+/// - Unlike applications like `PowerPoint`, the shape object is not widely used
+///   in Excel.
+/// - The most common shape used in Excel is the Textbox/Rectangle.
+/// - Alternative ways of displaying information, such as {@link Image}
+///   or {@link Note}, are already supported.
+/// - Each shape or connector type requires a significant number of test cases
+///   to verify their functionality and interaction.
+///
+/// The last is the main reason that I don't wish to support other shape types.
+/// The implementation burden is small, but the test and maintenance burden is
+/// large. As such, I won't accept Pull Requests to add more shape types.
+/// However, I will leave the door open for feature requests that provide a
+/// justification.
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct Shape {
@@ -40,19 +98,98 @@ impl Shape {
     pub fn deep_clone(&self) -> WasmResult<Shape> {
         Ok(Shape::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Shape.html#method.textbox).
+    /// Create a new Shape object to represent an Excel Textbox shape.
+    ///
+    /// See also the
+    /// {@link Worksheet#insertShape} and
+    /// {@link Worksheet#insertShapeWithOffset}
+    /// methods. Note, it isn't possible to insert textboxes into other
+    /// `wasm-xlsxwriter` objects such as {@link Chart}.
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding a Textbox shape and setting some of the
+    /// text option properties.
+    ///
+    /// ```ts
+    /// // Create a textbox shape and add some text.
+    /// const textbox = Shape.textbox().setText("古池や\n蛙飛び込む\n水の音").setTextOptions(new ShapeText().setDirection("Rotate90EastAsian"));
+    ///
+    /// // Insert a textbox in a cell.
+    /// worksheet.insertShape(1, 1, textbox);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/shape_text_options_set_direction.png">
     #[wasm_bindgen(js_name = "textbox")]
     pub fn textbox() -> WasmResult<Shape> {
         Ok(Shape::from_inner(xlsx::Shape::textbox()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Shape.html#method.set_text).
+    /// Set the text in the shape.
+    ///
+    /// This only applies to shapes that have a textbox option.
+    ///
+    /// See also {@link Shape#setFont} and {@link Shape#setTextOptions} for
+    /// formatting options for text.
+    ///
+    /// # Parameters
+    ///
+    /// - `text`: The text for the shape.
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding a Textbox shape with text to a worksheet.
+    ///
+    /// ```ts
+    /// // Create a textbox shape and add some text.
+    /// const textbox = Shape.textbox().setText("This is some text");
+    ///
+    /// // Insert a textbox in a cell.
+    /// worksheet.insertShape(1, 1, textbox);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/shape_set_text.png">
     #[wasm_bindgen(js_name = "setText")]
     pub fn set_text(&self, text: &str) -> WasmResult<Shape> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_text(text);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Shape.html#method.set_text_link).
+    /// Set the text in the shape from a worksheet cell.
+    ///
+    /// Set the textbox text from a link to a worksheet cell like `=A1` or
+    /// `=Sheet2!A1`.
+    ///
+    /// This only applies to shapes that have a textbox option.
+    ///
+    /// # Parameters
+    ///
+    /// - `cell`: The cell from which the text is linked. Should be a simple
+    ///   string or a {@link Formula}.
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding a Textbox shape with text from a cell
+    /// to a worksheet.
+    ///
+    /// ```ts
+    /// // Write some text to a cell.
+    /// worksheet.write(1, 5, "This is some text");
+    ///
+    /// // Create a textbox shape and add some text from a cell.
+    /// const textbox = Shape.textbox().setTextLink("=F2");
+    ///
+    /// // Insert a textbox in a cell.
+    /// worksheet.insertShape(1, 1, textbox);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/shape_set_text_link.png">
     #[wasm_bindgen(js_name = "setTextLink")]
     pub fn set_text_link(
         &self,
@@ -69,21 +206,90 @@ impl Shape {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Shape.html#method.set_width).
+    /// Set the width of the shape in pixels.
+    ///
+    /// The default width for an Excel shape created by `wasm-xlsxwriter` is 192
+    /// pixels.
+    ///
+    /// # Parameters
+    ///
+    /// - `width`: The shape width in pixels. Values less than 5 pixels are
+    ///   ignored.
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding a resized Textbox shape to a worksheet.
+    ///
+    /// ```ts
+    /// const textbox = Shape.textbox().setText("This is some text").setWidth(100).setHeight(100);
+    ///
+    /// // Insert a textbox in a cell.
+    /// worksheet.insertShape(1, 1, textbox);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/shape_set_width.png">
     #[wasm_bindgen(js_name = "setWidth")]
     pub fn set_width(&self, width: u32) -> WasmResult<Shape> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_width(width);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Shape.html#method.set_height).
+    /// Set the height of the shape in pixels.
+    ///
+    /// The default height for an Excel shape created by `wasm-xlsxwriter` is
+    /// 120 pixels.
+    ///
+    /// See the example above.
+    ///
+    /// # Parameters
+    ///
+    /// - `height`: The shape height in pixels. Values less than 5 pixels are
+    ///   ignored.
     #[wasm_bindgen(js_name = "setHeight")]
     pub fn set_height(&self, height: u32) -> WasmResult<Shape> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_height(height);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Shape.html#method.set_format).
+    /// Set the formatting properties for a shape.
+    ///
+    /// Set the formatting properties for a shape via a {@link ShapeFormat}
+    /// object or a sub-struct that implements `IntoShapeFormat`.
+    ///
+    /// The formatting that can be applied via a {@link ShapeFormat} object are:
+    ///
+    /// - {@link ShapeFormat#setSolidFill}: Set the {@link ShapeSolidFill} properties.
+    /// - {@link ShapeFormat#setPatternFill}: Set the {@link ShapePatternFill} properties.
+    /// - {@link ShapeFormat#setGradientFill}: Set the {@link ShapeGradientFill} properties.
+    /// - {@link ShapeFormat#setNoFill}: Turn off the fill for the shape object.
+    /// - {@link ShapeFormat#setLine}: Set the {@link ShapeLine} properties.
+    ///   A synonym for {@link ShapeLine} depending on context.
+    /// - {@link ShapeFormat#setNoLine}: Turn off the line for the shape object.
+    ///
+    /// # Parameters
+    ///
+    /// `format`: A {@link ShapeFormat} class reference or a sub-struct that will
+    /// convert into a `ShapeFormat` instance. See the docs for
+    /// `IntoShapeFormat` for details.
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding a Textbox shape and setting some of its
+    /// properties.
+    ///
+    /// ```ts
+    /// // Create a textbox shape with formatting.
+    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeFormat().setSolidFill(new ShapeSolidFill().setColor("#8ED154").setTransparency(50)).setLine(new ShapeLine().setColor("#FF0000").setDashType("DashDot")));
+    ///
+    /// // Insert a textbox in a cell.
+    /// worksheet.insertShape(1, 1, textbox);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/shape_format.png">
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,
@@ -96,21 +302,98 @@ impl Shape {
         *inner = inner.clone().set_format(&crate::wrapper::shape_format_of_js(&format)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Shape.html#method.set_font).
+    /// Set the font properties of of the shape.
+    ///
+    /// Set the font properties of a shape text using a {@link ShapeFont} reference.
+    /// Example font properties that can be set are:
+    ///
+    /// - {@link ShapeFont#setBold}
+    /// - {@link ShapeFont#setItalic}
+    /// - {@link ShapeFont#setColor}
+    /// - {@link ShapeFont#setName}
+    /// - {@link ShapeFont#setSize}
+    /// - {@link ShapeFont#setUnderline}
+    /// - {@link ShapeFont#setStrikethrough}
+    /// - {@link ShapeFont#setRightToLeft}
+    ///
+    /// See {@link ShapeFont} for full details.
+    ///
+    /// # Parameters
+    ///
+    /// `font`: A {@link ShapeFont} class reference to represent the font
+    /// properties.
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding a Textbox shape and setting some of the
+    /// font properties.
+    ///
+    /// ```ts
+    /// // Create a textbox shape with formatting.
+    /// const textbox = Shape.textbox().setText("This is some text").setFont(new ShapeFont().setBold().setItalic().setName("American Typewriter").setColor("#0000FF").setSize(15));
+    ///
+    /// // Insert a textbox in a cell.
+    /// worksheet.insertShape(1, 1, textbox);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/shape_set_font.png">
     #[wasm_bindgen(js_name = "setFont")]
     pub fn set_font(&self, font: &ShapeFont) -> WasmResult<Shape> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_font(&*font.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Shape.html#method.set_text_options).
+    /// Set the text option properties of of the shape.
+    ///
+    /// # Parameters
+    ///
+    /// - `text_options`: The {@link ShapeText} options.
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding a Textbox shape and setting some of the
+    /// text option properties.
+    ///
+    /// ```ts
+    /// // Create a textbox shape and add some text.
+    /// const textbox = Shape.textbox().setText("古池や\n蛙飛び込む\n水の音").setTextOptions(new ShapeText().setDirection("Rotate90EastAsian"));
+    ///
+    /// // Insert a textbox in a cell.
+    /// worksheet.insertShape(1, 1, textbox);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/shape_text_options_set_direction.png">
     #[wasm_bindgen(js_name = "setTextOptions")]
     pub fn set_text_options(&self, text_options: &ShapeText) -> WasmResult<Shape> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_text_options(&*text_options.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Shape.html#method.set_url).
+    /// Set a Url/Hyperlink for a shape.
+    ///
+    /// Set a Url/Hyperlink for an shape so that when the user clicks on it they
+    /// are redirected to an internal or external location.
+    ///
+    /// See {@link Url} for an explanation of the URIs supported by Excel and for
+    /// other options that can be set.
+    ///
+    /// # Parameters
+    ///
+    /// - `link`: The url/hyperlink associate with the shape as a string or
+    ///   {@link Url}.
+    ///
+    /// # Errors
+    ///
+    /// - `"MaxUrlLengthExceeded"` - URL string or anchor exceeds
+    ///   Excel's limit of 2080 characters.
+    /// - `"UnknownUrlType"` - The URL has an unknown URI type. See
+    ///   {@link Worksheet#writeUrl}.
+    /// - `"ParameterError"` - URL mouseover tool tip exceeds Excel's
+    ///   limit of 255 characters.
     #[wasm_bindgen(js_name = "setUrl")]
     pub fn set_url(
         &self,
@@ -125,14 +408,47 @@ impl Shape {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Shape.html#method.set_alt_text).
+    /// Set the alt text for the shape to help accessibility.
+    ///
+    /// The alt text is used with screen readers to help people with visual
+    /// disabilities.
+    ///
+    /// See the following Microsoft documentation on [Everything you need to
+    /// know to write effective alt
+    /// text](https://support.microsoft.com/en-us/office/everything-you-need-to-know-to-write-effective-alt-text-df98f884-ca3d-456c-807b-1a1fa82f5dc2).
+    ///
+    /// # Parameters
+    ///
+    /// - `alt_text`: The alt text string to add to the shape.
     #[wasm_bindgen(js_name = "setAltText")]
     pub fn set_alt_text(&self, alt_text: &str) -> WasmResult<Shape> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_alt_text(alt_text);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Shape.html#method.set_object_movement).
+    /// Set the object movement options for a worksheet shape.
+    ///
+    /// Set the option to define how an shape will behave in Excel if the cells
+    /// under the shape are moved, deleted, or have their size changed. In
+    /// Excel the options are:
+    ///
+    /// 1. Move and size with cells.
+    /// 2. Move but don't size with cells.
+    /// 3. Don't move or size with cells.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/object_movement.png">
+    ///
+    /// These values are defined in the {@link ObjectMovement} enum.
+    ///
+    /// The {@link ObjectMovement} enum also provides an additional option to "Move
+    /// and size with cells - after the shape is inserted" to allow shapes to
+    /// be hidden in rows or columns. In Excel this equates to option 1 above
+    /// but the internal shape position calculations are handled differently.
+    ///
+    /// # Parameters
+    ///
+    /// - `option`: An shape/object positioning behavior defined by the
+    ///   {@link ObjectMovement} enum.
     #[wasm_bindgen(js_name = "setObjectMovement")]
     pub fn set_object_movement(
         &self,

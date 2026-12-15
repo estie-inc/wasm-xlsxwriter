@@ -4,7 +4,41 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeGradientStop.html).
+/// The `ShapeGradientStop` class represents a gradient fill data point.
+///
+/// The {@link ShapeGradientStop} class represents the properties of a data point
+/// (a stop) that is used to generate a gradient fill.
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/gradient_fill_options.png">
+///
+/// Excel supports between 2 and 10 gradient stops which define the a color and
+/// its position in the gradient as a percentage. These colors and positions
+/// are used to interpolate a gradient fill.
+///
+/// Gradient formats are generally used with the
+/// {@link ShapeGradientFill#setGradientStops} method and
+/// {@link ShapeGradientFill}.
+///
+/// # Examples
+///
+/// This example demonstrates adding a Textbox shape and setting some of the
+/// gradient fill properties.
+///
+/// ```ts
+/// // Set the properties of the gradient stops.
+/// const gradientStops = [new ShapeGradientStop("#DDEBCF", 0), new ShapeGradientStop("#9CB86E", 50), new ShapeGradientStop("#156B13", 100)];
+///
+/// // Create a textbox shape with formatting.
+/// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeGradientFill().setGradientStops(gradientStops));
+///
+/// // Insert a textbox in a cell.
+/// worksheet.insertShape(1, 1, textbox);
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/shape_gradient_fill_set_gradient_stops.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ShapeGradientStop {
@@ -39,7 +73,21 @@ impl ShapeGradientStop {
     pub fn deep_clone(&self) -> WasmResult<ShapeGradientStop> {
         Ok(ShapeGradientStop::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeGradientStop.html#method.new).
+    /// Create a new `ShapeGradientStop` object to represent a Shape gradient fill stop.
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The gradient stop color property defined by a {@link Color} enum
+    ///   value.
+    /// - `position`: The gradient stop position in the range 0-100.
+    ///
+    /// # Examples
+    ///
+    /// An example of creating gradient stops for a gradient fill for a shape element.
+    ///
+    /// ```ts
+    /// const gradientStops = [new ShapeGradientStop("#156B13", 0), new ShapeGradientStop("#9CB86E", 50), new ShapeGradientStop("#DDEBCF", 100)];
+    /// ```
     #[wasm_bindgen(constructor)]
     pub fn new(
         #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
