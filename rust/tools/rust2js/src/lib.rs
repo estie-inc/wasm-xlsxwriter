@@ -3,7 +3,6 @@
 
 mod translate;
 
-use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
@@ -20,16 +19,7 @@ pub fn read_api(dts: &Path, coverage: &Path) -> Result<Api> {
     let member = Regex::new(r"(?m)^    (static )?(\w+)\(")?;
     let enum_ = Regex::new(r#"(?m)^export type (\w+)(?:<\w+>)? =\s+\|?\s*(?:"|\{)"#)?;
     let mut api = Api {
-        classes: HashSet::new(),
         enums: enum_
-            .captures_iter(&text)
-            .map(|c| c[1].to_string())
-            .collect(),
-        methods: HashSet::new(),
-        statics: HashSet::new(),
-        members: HashSet::new(),
-        constructors: HashSet::new(),
-        properties: Regex::new(r"(?m)^    (\w+): ")?
             .captures_iter(&text)
             .map(|c| c[1].to_string())
             .collect(),
@@ -37,15 +27,11 @@ pub fn read_api(dts: &Path, coverage: &Path) -> Result<Api> {
             .captures_iter(&text)
             .map(|c| c[1].to_string())
             .collect(),
-        types: Regex::new(r"(?m)^export (?:type|interface|class) (\w+)")?
-            .captures_iter(&text)
-            .map(|c| c[1].to_string())
-            .collect(),
         aliases: Regex::new(r"(?m)^export type (\w+) = (\w+);$")?
             .captures_iter(&text)
             .map(|c| (c[1].to_string(), c[2].to_string()))
             .collect(),
-        missing: Default::default(),
+        ..Default::default()
     };
     for found in class.captures_iter(&text) {
         let name = found[1].to_string();
@@ -59,7 +45,6 @@ pub fn read_api(dts: &Path, coverage: &Path) -> Result<Api> {
                 }
                 (None, method) => {
                     api.methods.insert(method.to_string());
-                    api.members.insert(format!("{name}#{method}"));
                 }
             }
         }

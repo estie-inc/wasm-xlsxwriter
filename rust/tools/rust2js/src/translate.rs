@@ -10,7 +10,7 @@ use syn::{BinOp, Block, Expr, ExprMethodCall, Lit, Pat, Stmt, Token, UnOp};
 
 type R<T> = Result<T, String>;
 
-/// Names exported by the JavaScript package, read from the API report.
+/// Names exported by the JavaScript package.
 #[derive(Default)]
 pub struct Api {
     pub classes: HashSet<String>,
@@ -19,19 +19,13 @@ pub struct Api {
     pub methods: HashSet<String>,
     /// `Class.method` for static methods.
     pub statics: HashSet<String>,
-    /// `Class#method` for instance methods and properties.
-    pub members: HashSet<String>,
     pub constructors: HashSet<String>,
-    /// Instance property names of all classes.
-    pub properties: HashSet<String>,
     /// Top-level functions.
     pub functions: HashSet<String>,
-    /// Every exported class, type and interface name.
-    pub types: HashSet<String>,
     /// Type aliases such as `ChartBorder` mapped to the class they name.
     pub aliases: HashMap<String, String>,
-    /// Why a JavaScript method name is missing, from docs/coverage.md.
-    pub missing: std::collections::HashMap<String, String>,
+    /// Why a JavaScript method name is missing.
+    pub missing: HashMap<String, String>,
 }
 
 impl Api {
@@ -52,7 +46,7 @@ pub const CONSTRUCTORS: &[(&str, &str)] = &[("Image", "new_from_buffer")];
 
 pub struct Translator<'a> {
     api: &'a Api,
-    pub classes: BTreeSet<String>,
+    pub imports: BTreeSet<String>,
     pub helpers: BTreeSet<String>,
     pub inputs: BTreeSet<String>,
     /// Rust names declared in each block, mapped to their JavaScript names.
@@ -62,8 +56,8 @@ pub struct Translator<'a> {
     reassigned: HashSet<String>,
     /// The `ChartType` variant of each chart binding, by JavaScript name.
     chart_types: HashMap<String, String>,
-    /// The last `workbook.save(filename)` of the function, which returns the
-    /// workbook to compare. Earlier saves stay as saves.
+    /// The last `workbook.save(filename)` of the function, which becomes its
+    /// return value. Earlier saves stay as saves.
     final_save: Option<*const Expr>,
 }
 
@@ -71,7 +65,7 @@ impl<'a> Translator<'a> {
     pub fn new(api: &'a Api) -> Self {
         Translator {
             api,
-            classes: BTreeSet::new(),
+            imports: BTreeSet::new(),
             helpers: BTreeSet::new(),
             inputs: BTreeSet::new(),
             scopes: Vec::new(),
@@ -84,7 +78,9 @@ impl<'a> Translator<'a> {
 
     /// Declare a Rust binding in the current block. Rust lets a binding
     /// shadow one of the same name, even in its own initializer, which
-    /// JavaScript does not, so a shadowing binding gets a new name.
+    /// JavaScript does not, so a binding that shadows one of an outer block
+    /// gets a new name, and one that shadows a binding of the same block
+    /// assigns to it.
     fn declare(&mut self, name: &str) -> (String, bool) {
         if let Some(existing) = self
             .scopes
@@ -117,8 +113,6 @@ impl<'a> Translator<'a> {
 
     /// Translate the body of `fn create_new_xlsx_file(filename: &str)`.
     pub fn function_body(&mut self, block: &Block) -> R<Vec<String>> {
-        self.scopes.clear();
-        self.reassigned.clear();
         self.final_save = block.stmts.iter().rev().find_map(|stmt| match stmt {
             Stmt::Expr(expr, _) if saved_workbook(expr).is_some() => Some(expr as *const Expr),
             _ => None,
@@ -159,15 +153,14 @@ impl<'a> Translator<'a> {
                     out.push(format!("{pad}let {name} = {value};"));
                 }
             }
+            Stmt::Expr(expr, _) if is_pinning_call(expr) || is_ok_unit(expr) => {}
             Stmt::Expr(expr, _) => {
-                if is_pinning_call(expr) {
-                } else if let Some(target) = saved_workbook(expr) {
+                if let Some(target) = saved_workbook(expr) {
                     if self.final_save == Some(expr as *const Expr) {
                         out.push(format!("{pad}return {};", self.expr(target)?));
                     } else {
                         out.push(format!("{pad}{}.saveToBufferSync();", self.expr(target)?));
                     }
-                } else if is_ok_unit(expr) {
                 } else if let Expr::ForLoop(for_loop) = expr {
                     // The loop binding lives in its own scope around the body.
                     self.scopes.push(HashMap::new());
@@ -194,22 +187,6 @@ impl<'a> Translator<'a> {
                 } else {
                     out.push(format!("{pad}{};", self.expr(expr)?));
                 }
-            }
-            Stmt::Macro(mac)
-                if mac.mac.path.is_ident("assert_eq") || mac.mac.path.is_ident("assert") =>
-            {
-                let args = mac
-                    .mac
-                    .parse_body_with(Punctuated::<Expr, Token![,]>::parse_terminated)
-                    .map_err(|e| format!("assert body: {e}"))?;
-                let condition = match args.iter().collect::<Vec<_>>().as_slice() {
-                    [left, right, ..] if mac.mac.path.is_ident("assert_eq") => {
-                        format!("{} === {}", self.expr(left)?, self.expr(right)?)
-                    }
-                    [condition, ..] => self.expr(condition)?,
-                    [] => return Err("assert without arguments".to_string()),
-                };
-                out.push(format!("{pad}console.assert({condition});"));
             }
             Stmt::Macro(mac) => {
                 return Err(format!(
@@ -342,7 +319,6 @@ impl<'a> Translator<'a> {
                     Ok(format!("range({start}, {end})"))
                 }
             }
-            Expr::Struct(literal) => self.struct_literal(literal),
             Expr::Field(field) => match &field.member {
                 syn::Member::Unnamed(index) => {
                     Ok(format!("{}[{}]", self.expr(&field.base)?, index.index))
@@ -394,7 +370,7 @@ impl<'a> Translator<'a> {
             [type_name, constant]
                 if self.api.statics.contains(&static_name(type_name, constant)) =>
             {
-                self.classes.insert(type_name.clone());
+                self.imports.insert(type_name.clone());
                 Ok(format!("{}()", static_name(type_name, constant)))
             }
             _ => Err(format!("path {}", segments.join("::"))),
@@ -406,15 +382,11 @@ impl<'a> Translator<'a> {
             return Err("call of a non-path".to_string());
         };
         let segments = self.segments(&func.path);
-        let args = self.list(call.args.iter())?;
+        let mut parts: Vec<String> = call.args.iter().map(|a| self.expr(a)).collect::<R<_>>()?;
+        let args = parts.join(", ");
         match segments.as_slice() {
             [name] if name == "Some" => Ok(args),
             [.., module, name] if module == "civil" && (name == "date" || name == "datetime") => {
-                let mut parts: Vec<String> =
-                    call.args.iter().map(|a| self.expr(a)).collect::<R<_>>()?;
-                if parts.len() < 3 {
-                    return Err(format!("civil::{name} arguments"));
-                }
                 parts[1] = format!("{} - 1", parts[1]);
                 if let Some(nanos) = parts.get_mut(6) {
                     *nanos = format!("{nanos} / 1e6");
@@ -425,7 +397,7 @@ impl<'a> Translator<'a> {
             [.., ty, name] if (ty == "String" || ty == "Cow") && name == "from" => Ok(args),
             [name] if self.api.functions.contains(&name.to_lower_camel_case()) => {
                 let js_name = name.to_lower_camel_case();
-                self.classes.insert(js_name.clone());
+                self.imports.insert(js_name.clone());
                 Ok(format!("{js_name}({args})"))
             }
             [module, name] if module == "common" => {
@@ -441,7 +413,7 @@ impl<'a> Translator<'a> {
                 }
             }
             [type_name, name] if self.api.classes.contains(type_name) => {
-                self.classes.insert(type_name.clone());
+                self.imports.insert(type_name.clone());
                 if type_name == "Image" && name == "new" {
                     let path = image_path(call.args.first())?;
                     self.helpers.insert("readInput".to_string());
@@ -488,7 +460,7 @@ impl<'a> Translator<'a> {
             if resets_marker && links[..pos].iter().any(|c| c.method == "set_marker") {
                 return Err("Chart.pushSeries resets the marker set on the series (jmcnamara/rust_xlsxwriter#247)".to_string());
             }
-            self.classes.insert("ChartSeries".to_string());
+            self.imports.insert("ChartSeries".to_string());
             let mut out = format!("{receiver}.pushSeries(new ChartSeries()");
             for link in links[..pos].iter().rev() {
                 out.push_str(&self.link(link)?);
@@ -531,39 +503,6 @@ impl<'a> Translator<'a> {
             }
         }
         Ok(Some(format!("new Date(Date.UTC({}))", parts.join(", "))))
-    }
-
-    fn struct_literal(&mut self, literal: &syn::ExprStruct) -> R<String> {
-        let segments = self.segments(&literal.path);
-        let [type_name] = segments.as_slice() else {
-            return Err(format!("struct literal {}", segments.join("::")));
-        };
-        if !self.api.constructors.contains(type_name) {
-            return Err(self.api.unavailable(&format!("new {type_name}()")));
-        }
-        if let Some(rest) = &literal.rest {
-            let is_default = matches!(rest.as_ref(), Expr::Call(call)
-                if matches!(call.func.as_ref(), Expr::Path(p) if p.path.segments.last().is_some_and(|s| s.ident == "default")));
-            if !is_default {
-                return Err("struct literal with a non-default base".to_string());
-            }
-        }
-        let mut fields = Vec::new();
-        for field in &literal.fields {
-            let syn::Member::Named(name) = &field.member else {
-                return Err("struct literal with unnamed fields".to_string());
-            };
-            let js_name = name.to_string().to_lower_camel_case();
-            if !self.api.properties.contains(&js_name) {
-                return Err(self.api.unavailable(&js_name));
-            }
-            fields.push(format!("{js_name}: {}", self.expr(&field.expr)?));
-        }
-        self.classes.insert(type_name.clone());
-        Ok(format!(
-            "Object.assign(new {type_name}(), {{ {} }})",
-            fields.join(", ")
-        ))
     }
 
     fn link(&mut self, call: &ExprMethodCall) -> R<String> {
@@ -664,7 +603,7 @@ fn static_name(type_name: &str, name: &str) -> String {
     format!("{type_name}.{}", name.to_lower_camel_case())
 }
 
-/// `workbook.save(filename)?` ends the test function.
+/// The workbook of a `workbook.save(filename)?` statement.
 fn saved_workbook(expr: &Expr) -> Option<&Expr> {
     let expr = match expr {
         Expr::Try(try_) => try_.expr.as_ref(),
@@ -719,10 +658,8 @@ fn literal(lit: &Lit) -> R<String> {
                 .to_string())
         }
         Lit::Float(float) => Ok(float.base10_digits().to_string()),
-        Lit::Str(text) => Ok(serde_json::to_string(&text.value()).map_err(|e| e.to_string())?),
-        Lit::Char(ch) => {
-            Ok(serde_json::to_string(&ch.value().to_string()).map_err(|e| e.to_string())?)
-        }
+        Lit::Str(text) => Ok(serde_json::Value::from(text.value()).to_string()),
+        Lit::Char(ch) => Ok(serde_json::Value::from(ch.value().to_string()).to_string()),
         Lit::Bool(b) => Ok(b.value.to_string()),
         _ => Err("literal".to_string()),
     }
@@ -750,8 +687,6 @@ fn kind(expr: &Expr) -> &'static str {
         Expr::While(_) => "while",
         Expr::Loop(_) => "loop",
         Expr::Struct(_) => "struct literal",
-        Expr::Assign(_) => "assignment",
-        Expr::Range(_) => "range",
         Expr::Return(_) => "return",
         Expr::Let(_) => "let expression",
         _ => "other",

@@ -23,7 +23,6 @@ const HEADER: &str =
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //
-// Copyright 2022-2026, John McNamara, jmcnamara@cpan.org
 ";
 
 struct Case {
@@ -67,7 +66,7 @@ struct Converted {
     cases: Vec<Case>,
     /// Functions that could not be converted, with the reason.
     failed: HashMap<String, String>,
-    classes: BTreeSet<String>,
+    imports: BTreeSet<String>,
     helpers: BTreeSet<String>,
     inputs: BTreeSet<String>,
 }
@@ -76,7 +75,7 @@ enum Outcome {
     Converted(Converted),
     Skipped {
         stem: String,
-        cases: Vec<String>,
+        cases: usize,
         reason: String,
     },
 }
@@ -96,12 +95,19 @@ fn main() -> Result<()> {
         &repo.join("docs/coverage.md"),
     )?;
     let tests_dir = upstream.join("tests/integration");
+    let copyright = Regex::new(r"(?m)^// Copyright .*$")?;
 
     let mut groups: BTreeMap<String, Vec<Outcome>> = BTreeMap::new();
+    let mut copyrights: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     for stem in enabled_modules(&tests_dir.join("main.rs"))? {
         let source = fs::read_to_string(tests_dir.join(format!("{stem}.rs")))?;
         let outcome = convert_file(&api, &stem, &source);
-        groups.entry(group_of(&stem)).or_default().push(outcome);
+        let group = group_of(&stem);
+        copyrights
+            .entry(group.clone())
+            .or_default()
+            .extend(copyright.find_iter(&source).map(|m| m.as_str().to_string()));
+        groups.entry(group).or_default().push(outcome);
     }
 
     clean(&out_dir)?;
@@ -111,7 +117,7 @@ fn main() -> Result<()> {
     for (group, outcomes) in &groups {
         fs::write(
             out_dir.join(format!("{group}.test.ts")),
-            render_group(outcomes),
+            render_group(outcomes, &copyrights[group]),
         )?;
         for outcome in outcomes {
             match outcome {
@@ -131,7 +137,7 @@ fn main() -> Result<()> {
                     stem,
                     cases,
                     reason,
-                } => skipped.push((stem.clone(), cases.len(), reason.clone())),
+                } => skipped.push((stem.clone(), *cases, reason.clone())),
             }
         }
     }
@@ -214,20 +220,9 @@ fn group_of(stem: &str) -> String {
 }
 
 fn convert_file(api: &Api, stem: &str, source: &str) -> Outcome {
-    let cases = match test_cases(source) {
-        Ok(cases) => cases,
-        Err(e) => {
-            return Outcome::Skipped {
-                stem: stem.to_string(),
-                cases: Vec::new(),
-                reason: format!("not converted: {e}"),
-            }
-        }
-    };
-    let case_names = cases.iter().map(|c| c.name.clone()).collect();
-    match convert_functions(api, stem, source, &cases) {
-        Ok((functions, failed, _)) if functions.is_empty() => {
-            let mut reasons: Vec<&String> = failed.values().collect();
+    match convert(api, stem, source) {
+        Ok(converted) if converted.functions.is_empty() => {
+            let mut reasons: Vec<&String> = converted.failed.values().collect();
             reasons.sort();
             reasons.dedup();
             let reason = reasons
@@ -237,25 +232,69 @@ fn convert_file(api: &Api, stem: &str, source: &str) -> Outcome {
                 .join("; ");
             Outcome::Skipped {
                 stem: stem.to_string(),
-                cases: case_names,
+                cases: converted.cases.len(),
                 reason,
             }
         }
-        Ok((functions, failed, translator)) => Outcome::Converted(Converted {
-            stem: stem.to_string(),
-            functions,
-            cases,
-            failed,
-            classes: translator.classes,
-            helpers: translator.helpers,
-            inputs: translator.inputs,
-        }),
+        Ok(converted) => Outcome::Converted(converted),
         Err(e) => Outcome::Skipped {
             stem: stem.to_string(),
-            cases: case_names,
+            cases: 0,
             reason: format!("not converted: {e}"),
         },
     }
+}
+
+/// Convert the functions that the `TestRunner` chains of a file call, leaving
+/// out the cases whose function is disabled by `cfg` in the wasm build.
+fn convert(api: &Api, stem: &str, source: &str) -> Result<Converted> {
+    let file = syn::parse_file(source)?;
+    let disabled: HashSet<String> = file
+        .items
+        .iter()
+        .filter_map(|item| match item {
+            Item::Fn(function) if !function.attrs.iter().all(cfg_enabled) => {
+                Some(function.sig.ident.to_string())
+            }
+            _ => None,
+        })
+        .collect();
+    let mut cases = test_cases(source)?;
+    cases.retain(|case| !disabled.contains(&case.function));
+    let mut converted = Converted {
+        stem: stem.to_string(),
+        functions: Vec::new(),
+        cases: Vec::new(),
+        failed: HashMap::new(),
+        imports: BTreeSet::new(),
+        helpers: BTreeSet::new(),
+        inputs: BTreeSet::new(),
+    };
+    let used: HashSet<&str> = cases.iter().map(|c| c.function.as_str()).collect();
+    for item in &file.items {
+        let Item::Fn(function) = item else { continue };
+        let name = function.sig.ident.to_string();
+        if !used.contains(name.as_str()) {
+            continue;
+        }
+        let mut translator = Translator::new(api);
+        match translator.function_body(&function.block) {
+            Ok(body) => {
+                converted.functions.push(format!(
+                    "function {stem}_{name}(): Workbook {{\n{}\n}}\n",
+                    body.join("\n")
+                ));
+                converted.imports.extend(translator.imports);
+                converted.helpers.extend(translator.helpers);
+                converted.inputs.extend(translator.inputs);
+            }
+            Err(reason) => {
+                converted.failed.insert(name, reason);
+            }
+        }
+    }
+    converted.cases = cases;
+    Ok(converted)
 }
 
 impl Converted {
@@ -274,45 +313,6 @@ impl Case {
             format!("{} ({})", self.name, self.unique)
         }
     }
-}
-
-type Functions<'a> = (Vec<String>, HashMap<String, String>, Translator<'a>);
-
-fn convert_functions<'a>(
-    api: &'a Api,
-    stem: &str,
-    source: &str,
-    cases: &[Case],
-) -> Result<Functions<'a>, String> {
-    let file = syn::parse_file(source).map_err(|e| e.to_string())?;
-    let used: HashSet<&str> = cases.iter().map(|c| c.function.as_str()).collect();
-    let mut names = Translator::new(api);
-    names.classes.insert("Workbook".to_string());
-    let mut functions = Vec::new();
-    let mut failed = HashMap::new();
-    for item in &file.items {
-        let Item::Fn(function) = item else { continue };
-        let name = function.sig.ident.to_string();
-        if !used.contains(name.as_str()) {
-            continue;
-        }
-        let mut translator = Translator::new(api);
-        match translator.function_body(&function.block) {
-            Ok(body) => {
-                functions.push(format!(
-                    "function {stem}_{name}(): Workbook {{\n{}\n}}\n",
-                    body.join("\n")
-                ));
-                names.classes.extend(translator.classes);
-                names.helpers.extend(translator.helpers);
-                names.inputs.extend(translator.inputs);
-            }
-            Err(reason) => {
-                failed.insert(name, reason);
-            }
-        }
-    }
-    Ok((functions, failed, names))
 }
 
 /// Read every `TestRunner` chain of the `#[test]` functions in a file.
@@ -353,7 +353,7 @@ fn test_cases(source: &str) -> Result<Vec<Case>> {
                     _ => bail!("ignore_elements takes a file and a pattern"),
                 },
                 "ignore_worksheet_spans" => case.ignore_spans = true,
-                "has_macros" => bail!("uses a macro-enabled workbook"),
+                "has_macros" => {}
                 other => bail!("unknown TestRunner option {other}"),
             }
         }
@@ -383,22 +383,25 @@ fn json(text: &str) -> String {
     serde_json::Value::from(text).to_string()
 }
 
-fn render_group(outcomes: &[Outcome]) -> String {
-    let mut classes = BTreeSet::new();
+fn render_group(outcomes: &[Outcome], copyrights: &BTreeSet<String>) -> String {
+    let mut imports = BTreeSet::new();
     let mut helpers: BTreeSet<String> = BTreeSet::from(["assertMatchesExcel".to_string()]);
     for outcome in outcomes {
         if let Outcome::Converted(c) = outcome {
-            classes.extend(c.classes.iter().cloned());
+            imports.extend(c.imports.iter().cloned());
             helpers.extend(c.helpers.iter().cloned());
         }
     }
     let mut out = String::from(HEADER);
+    for line in copyrights {
+        let _ = writeln!(out, "{line}");
+    }
     out.push('\n');
-    if !classes.is_empty() {
+    if !imports.is_empty() {
         let _ = writeln!(
             out,
             "import {{ {} }} from \"wasm-xlsxwriter/web\";",
-            classes.into_iter().collect::<Vec<_>>().join(", ")
+            imports.into_iter().collect::<Vec<_>>().join(", ")
         );
     }
     let _ = writeln!(out, "import {{ beforeAll, test }} from \"vitest\";");
@@ -476,13 +479,10 @@ fn render_readme(converted: usize, skipped: &[(String, usize, String)]) -> Strin
 }
 
 fn clean(out_dir: &Path) -> Result<()> {
-    fs::create_dir_all(out_dir)?;
     for entry in fs::read_dir(out_dir)? {
-        let path = entry?.path();
-        let name = path
-            .file_name()
-            .map(|n| n.to_string_lossy().into_owned())
-            .unwrap_or_default();
+        let entry = entry?;
+        let path = entry.path();
+        let name = entry.file_name().to_string_lossy().into_owned();
         if name.ends_with(".test.ts") {
             fs::remove_file(&path)?;
         } else if name == "input" {

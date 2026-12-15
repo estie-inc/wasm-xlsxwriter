@@ -105,7 +105,7 @@ pub const EXCLUDED: &[(&str, &str)] = &[
 ];
 
 /// Methods hidden from the upstream docs that are exposed anyway.
-pub const EXPOSED_HIDDEN: &[&str] = &[
+const EXPOSED_HIDDEN: &[&str] = &[
     "Note::set_font_family",
     "Note::set_format",
     "Worksheet::write_date_with_format",
