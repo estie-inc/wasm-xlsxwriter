@@ -104,6 +104,20 @@ pub const EXCLUDED: &[(&str, &str)] = &[
     ),
 ];
 
+/// Methods hidden from the upstream docs that are exposed anyway.
+pub const EXPOSED_HIDDEN: &[&str] = &[
+    "Note::set_font_family",
+    "Note::set_format",
+    "Worksheet::write_date_with_format",
+    "Worksheet::write_url_with_options",
+];
+
+pub fn is_exposed_hidden(type_name: &str, method: &str) -> bool {
+    EXPOSED_HIDDEN
+        .iter()
+        .any(|key| key.split_once("::") == Some((type_name, method)))
+}
+
 /// Upstream functions exposed as the JavaScript constructor, besides `new`.
 const CONSTRUCTORS: &[(&str, &str)] = &[("Image", "new_from_buffer")];
 

@@ -547,6 +547,34 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
+    /// @hidden
+    #[wasm_bindgen(js_name = "writeUrlWithOptions")]
+    pub fn write_url_with_options(
+        &self,
+        row: xlsx::RowNum,
+        col: xlsx::ColNum,
+        #[wasm_bindgen(unchecked_param_type = "string | Url")]
+        link: JsValue,
+        text: &str,
+        tip: &str,
+        #[wasm_bindgen(unchecked_param_type = "Format | undefined")]
+        format: JsValue,
+    ) -> WasmResult<Worksheet> {
+        let mut workbook = lock(&self.workbook)?;
+        let inner = workbook.worksheet_from_index(self.index)?;
+        inner
+            .write_url_with_options(
+                row,
+                col,
+                crate::wrapper::owned_or_str::<
+                    Url,
+                >(&link, |text| xlsx::Url::from(text))?,
+                text,
+                tip,
+                crate::wrapper::optional_of_js::<Format>(&format)?.as_ref(),
+            )?;
+        Ok(self.clone())
+    }
     /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_datetime_with_format).
     #[wasm_bindgen(js_name = "writeDatetimeWithFormat")]
     pub fn write_datetime_with_format(
@@ -580,6 +608,27 @@ impl Worksheet {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
         inner.write_datetime(row, col, crate::wrapper::datetime_of_js(&datetime)?)?;
+        Ok(self.clone())
+    }
+    /// @hidden
+    #[wasm_bindgen(js_name = "writeDateWithFormat")]
+    pub fn write_date_with_format(
+        &self,
+        row: xlsx::RowNum,
+        col: xlsx::ColNum,
+        #[wasm_bindgen(unchecked_param_type = "Date | ExcelDateTime")]
+        date: JsValue,
+        format: &Format,
+    ) -> WasmResult<Worksheet> {
+        let mut workbook = lock(&self.workbook)?;
+        let inner = workbook.worksheet_from_index(self.index)?;
+        inner
+            .write_date_with_format(
+                row,
+                col,
+                crate::wrapper::datetime_of_js(&date)?,
+                &*format.lock()?,
+            )?;
         Ok(self.clone())
     }
     /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_boolean).
