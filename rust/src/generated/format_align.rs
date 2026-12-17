@@ -3,34 +3,39 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatAlign.html).
+/// The `FormatAlign` enum defines the vertical and horizontal alignment properties
+/// of a {@link Format}.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum FormatAlign {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatAlign.html#variant.General).
+    /// General/default alignment. The cell will use Excel's default for the
+    /// data type, for example Left for text and Right for numbers.
     General,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatAlign.html#variant.Left).
+    /// Align text to the left.
     Left,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatAlign.html#variant.Center).
+    /// Center text horizontally.
     Center,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatAlign.html#variant.Right).
+    /// Align text to the right.
     Right,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatAlign.html#variant.Fill).
+    /// Fill (repeat) the text horizontally across the cell.
     Fill,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatAlign.html#variant.Justify).
+    /// Aligns the text to the left and right of the cell, if the text exceeds
+    /// the width of the cell.
     Justify,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatAlign.html#variant.CenterAcross).
+    /// Center the text across the cell or cells that have this alignment. This
+    /// is an older form of merged cells.
     CenterAcross,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatAlign.html#variant.Distributed).
+    /// Distribute the words in the text evenly across the cell.
     Distributed,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatAlign.html#variant.Top).
+    /// Align text to the top.
     Top,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatAlign.html#variant.Bottom).
+    /// Align text to the bottom.
     Bottom,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatAlign.html#variant.VerticalCenter).
+    /// Center text vertically.
     VerticalCenter,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatAlign.html#variant.VerticalJustify).
+    /// Aligns the text to the top and bottom of the cell, if the text exceeds
+    /// the height of the cell.
     VerticalJustify,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatAlign.html#variant.VerticalDistributed).
+    /// Distribute the words in the text evenly from top to bottom in the cell.
     VerticalDistributed,
 }
 impl From<FormatAlign> for xlsx::FormatAlign {

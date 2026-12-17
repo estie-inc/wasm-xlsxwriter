@@ -3,28 +3,32 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisDisplayUnitType.html).
+/// The `ChartAxisDisplayUnitType` enum defines the {@link Chart} axis date display
+/// unit types.
+///
+/// Define the display unit type for chart axes such as "Thousands" or
+/// "Millions".
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartAxisDisplayUnitType {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisDisplayUnitType.html#variant.None).
+    /// Don't display any units for the axis values, the default.
     None,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisDisplayUnitType.html#variant.Hundreds).
+    /// Display the axis values in units of Hundreds.
     Hundreds,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisDisplayUnitType.html#variant.Thousands).
+    /// Display the axis values in units of Thousands.
     Thousands,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisDisplayUnitType.html#variant.TenThousands).
+    /// Display the axis values in units of Ten Thousands.
     TenThousands,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisDisplayUnitType.html#variant.HundredThousands).
+    /// Display the axis values in units of Hundred Thousands.
     HundredThousands,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisDisplayUnitType.html#variant.Millions).
+    /// Display the axis values in units of Millions.
     Millions,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisDisplayUnitType.html#variant.TenMillions).
+    /// Display the axis values in units of Ten Millions.
     TenMillions,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisDisplayUnitType.html#variant.HundredMillions).
+    /// Display the axis values in units of Hundred Millions.
     HundredMillions,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisDisplayUnitType.html#variant.Billions).
+    /// Display the axis values in units of Billions.
     Billions,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisDisplayUnitType.html#variant.Trillions).
+    /// Display the axis values in units of Trillions.
     Trillions,
 }
 impl From<ChartAxisDisplayUnitType> for xlsx::ChartAxisDisplayUnitType {

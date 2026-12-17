@@ -5,7 +5,41 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{ConditionalFormatIconType, ConditionalFormatType};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatCustomIcon.html).
+/// The `ConditionalFormatCustomIcon` class represents an icon in an Icon Set
+/// style conditional format.
+///
+/// The `ConditionalFormatCustomIcon` class is create user defined icons for a
+/// {@link ConditionalFormatIconSet} conditional format.
+///
+/// # Examples
+///
+/// Example of adding icon style conditional formatting to a worksheet. In the
+/// second example the default rules are changed.
+///
+/// ```ts
+/// // Three Traffic lights with default rules.
+/// let conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights");
+///
+/// worksheet.addConditionalFormat(1, 1, 1, 3, conditionalFormat);
+///
+/// // Create some user defined rules. The number of rules (3-5) must match the
+/// // number of symbols in the icon type and the first rule should always be
+/// // "0%" (this is the default in Excel).
+/// const icons = [new ConditionalFormatCustomIcon().setRule("Percent", 0), new ConditionalFormatCustomIcon().setRule("Percentile", 50), new ConditionalFormatCustomIcon().setRule("Percentile", 90)];
+///
+/// // Three Traffic lights with user defined rules.
+/// conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights").setIcons(icons);
+///
+/// worksheet.addConditionalFormat(2, 1, 2, 3, conditionalFormat);
+/// ```
+///
+/// The default rules in the output file look like this:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/conditional_format_icon_set_icons1.png">
+///
+/// The user defined rules in the output file look like this:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/conditional_format_icon_set_icons2.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ConditionalFormatCustomIcon {
@@ -46,7 +80,8 @@ impl ConditionalFormatCustomIcon {
     pub fn deep_clone(&self) -> WasmResult<ConditionalFormatCustomIcon> {
         Ok(ConditionalFormatCustomIcon::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatCustomIcon.html#method.new).
+    /// Create a new Custom Icon object for an Icon Set style conditional
+    /// format.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ConditionalFormatCustomIcon> {
         Ok(
@@ -55,7 +90,14 @@ impl ConditionalFormatCustomIcon {
             ),
         )
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatCustomIcon.html#method.set_rule).
+    /// Set the rule for the custom icon.
+    ///
+    /// # Parameters
+    ///
+    /// - `rule_type`: A {@link ConditionalFormatType} enum value.
+    /// - `value`: Any type that can convert into a {@link ConditionalFormatValue}
+    ///   such as numbers, dates, times and formula ranges. String values are
+    ///   ignored in this type of conditional format.
     #[wasm_bindgen(js_name = "setRule")]
     pub fn set_rule(
         &self,
@@ -72,7 +114,53 @@ impl ConditionalFormatCustomIcon {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatCustomIcon.html#method.set_icon_type).
+    /// Set a custom icon type.
+    ///
+    /// In Excel you can specify a custom icon for one of more icons in the
+    /// default set using the following dialog:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/conditional_format_icon_custom_dialog.png">
+    ///
+    /// In `wasm-xlsxwriter` you can emulate this by using the `setIconType()`
+    /// API to specify the {@link ConditionalFormatIconType} and index to the icon
+    /// within the icon type. For example the following are the
+    /// `"FiveBoxes"` icons:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/icons_five_boxes.png">
+    ///
+    /// So to use the fully filled box icon we would use index 4, see the
+    /// example below.
+    ///
+    /// # Parameters
+    ///
+    /// - `icon_type`: A {@link ConditionalFormatIconType} enum value.
+    /// - `index`: Index to the icon within the type. See the indexes shown in
+    ///   the images for {@link ConditionalFormatIconType}.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding icon style conditional formatting to a worksheet. In the
+    /// second example the default icons are changed.
+    ///
+    /// ```ts
+    /// // Three Traffic lights with default icons.
+    /// let conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights");
+    ///
+    /// worksheet.addConditionalFormat(1, 1, 1, 3, conditionalFormat);
+    ///
+    /// // Create some custom icons. Note, it is also required to set the default rules.
+    /// const icons = [new ConditionalFormatCustomIcon().setRule("Percent", 0), new ConditionalFormatCustomIcon().setRule("Percent", 33).setIconType("FourHistograms", 0), new ConditionalFormatCustomIcon().setRule("Percent", 67).setIconType("FiveBoxes", 4)];
+    ///
+    /// // Three Traffic lights with user defined icons.
+    /// conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights").setIcons(icons);
+    ///
+    /// worksheet.addConditionalFormat(2, 1, 2, 3, conditionalFormat);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/conditional_format_icon_set_custom.png">
     #[wasm_bindgen(js_name = "setIconType")]
     pub fn set_icon_type(
         &self,
@@ -88,14 +176,28 @@ impl ConditionalFormatCustomIcon {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatCustomIcon.html#method.set_no_icon).
+    /// Turn off the icon in the cell.
+    ///
+    /// This is a variant of a custom icon setting:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/conditional_format_icon_custom_dialog.png">
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "setNoIcon")]
     pub fn set_no_icon(&self, enable: bool) -> WasmResult<ConditionalFormatCustomIcon> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_no_icon(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatCustomIcon.html#method.set_greater_than).
+    /// Set the rule to be "greater than" instead of the Excel default of
+    /// "greater than or equal to".
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "setGreaterThan")]
     pub fn set_greater_than(
         &self,

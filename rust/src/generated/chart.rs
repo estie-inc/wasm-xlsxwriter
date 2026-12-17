@@ -8,7 +8,50 @@ use super::{
     ChartArea, ChartAxis, ChartDataTable, ChartEmptyCells, ChartLegend, ChartPlotArea,
     ChartSeries, ChartTitle, ChartType, ObjectMovement,
 };
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html).
+/// The `Chart` class is used to create an object to represent an chart that
+/// can be inserted into a worksheet.
+///
+/// <img src="https://rustxlsxwriter.github.io/images/chart_intro.png">
+///
+/// The `Chart` class exposes other chart related structs that allow you to
+/// configure the chart such as {@link ChartSeries}, {@link ChartAxis} and
+/// {@link ChartTitle}.
+///
+/// Charts are added to the worksheets using the
+/// {@link Worksheet#insertChart} or
+/// {@link Worksheet#insertChartWithOffset}
+/// methods.
+///
+/// See also [Working with Charts](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/chart/index.html) for a general introduction to
+/// working with charts in `wasm-xlsxwriter`.
+///
+/// Code to generate the above file:
+///
+/// ```ts
+/// import { Chart, ChartSeries, Workbook } from "wasm-xlsxwriter";
+///
+/// const workbook = new Workbook();
+/// const worksheet = workbook.addWorksheet();
+///
+/// // Add some test data for the charts.
+/// worksheet.write(0, 0, 10);
+/// worksheet.write(1, 0, 60);
+/// worksheet.write(2, 0, 30);
+/// worksheet.write(3, 0, 10);
+/// worksheet.write(4, 0, 50);
+///
+/// // Create a new chart.
+/// const chart = new Chart("Column");
+///
+/// // Add a data series using Excel formula syntax to describe the range.
+/// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
+///
+/// // Add the chart to the worksheet.
+/// worksheet.insertChart(0, 2, chart);
+///
+/// // Save the file.
+/// workbook.saveToBufferSync();
+/// ```
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct Chart {
@@ -43,7 +86,40 @@ impl Chart {
     pub fn deep_clone(&self) -> WasmResult<Chart> {
         Ok(Chart::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.new).
+    /// Create a new `Chart` class.
+    ///
+    /// Create a new {@link Chart} object that can be configured and inserted into a
+    /// worksheet using the
+    /// {@link Worksheet#insertChart}.
+    ///
+    /// Once you have created a chart you will need to add at least one data
+    /// series via `Chart.addSeries()` and set a value range for that series
+    /// using {@link ChartSeries#setValues}. See the example below.
+    ///
+    /// There are some shortcut versions of `new()` such as {@link Chart.newPie}
+    /// that are more useful/succinct for charts that don't have subtypes.
+    ///
+    /// # Parameters
+    ///
+    /// `chart_type` - The chart type defined by {@link ChartType}.
+    ///
+    /// # Examples
+    ///
+    /// A simple chart example using the `wasm-xlsxwriter` library.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3"));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_simple.png">
     #[wasm_bindgen(constructor)]
     pub fn new(chart_type: tsify::Ts<ChartType>) -> WasmResult<Chart> {
         Ok(
@@ -52,59 +128,166 @@ impl Chart {
             ),
         )
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.new_area).
+    /// Create a new Area `Chart`.
+    ///
+    /// This is a syntactic shortcut for `Chart::new(ChartType::Area)` to
+    /// create a default Area chart.
+    ///
+    /// See {@link Chart | `new Chart()`} for further details.
     #[wasm_bindgen(js_name = "newArea")]
     pub fn new_area() -> WasmResult<Chart> {
         Ok(Chart::from_inner(xlsx::Chart::new_area()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.new_bar).
+    /// Create a new Bar `Chart`.
+    ///
+    /// This is a syntactic shortcut for `Chart::new(ChartType::Bar)` to
+    /// create a default Bar chart.
+    ///
+    /// See {@link Chart | `new Chart()`} for further details.
     #[wasm_bindgen(js_name = "newBar")]
     pub fn new_bar() -> WasmResult<Chart> {
         Ok(Chart::from_inner(xlsx::Chart::new_bar()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.new_column).
+    /// Create a new Column `Chart`.
+    ///
+    /// This is a syntactic shortcut for `Chart::new(ChartType::Column)` to
+    /// create a default Column chart.
+    ///
+    /// See {@link Chart | `new Chart()`} for further details.
     #[wasm_bindgen(js_name = "newColumn")]
     pub fn new_column() -> WasmResult<Chart> {
         Ok(Chart::from_inner(xlsx::Chart::new_column()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.new_doughnut).
+    /// Create a new Doughnut `Chart`.
+    ///
+    /// This is a syntactic shortcut for {@link Chart.newDoughnut} to
+    /// create a default Doughnut chart.
+    ///
+    /// See {@link Chart | `new Chart()`} for further details.
     #[wasm_bindgen(js_name = "newDoughnut")]
     pub fn new_doughnut() -> WasmResult<Chart> {
         Ok(Chart::from_inner(xlsx::Chart::new_doughnut()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.new_line).
+    /// Create a new Line `Chart`.
+    ///
+    /// This is a syntactic shortcut for `Chart::new(ChartType::Line)` to
+    /// create a default Line chart.
+    ///
+    /// See {@link Chart | `new Chart()`} for further details.
     #[wasm_bindgen(js_name = "newLine")]
     pub fn new_line() -> WasmResult<Chart> {
         Ok(Chart::from_inner(xlsx::Chart::new_line()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.new_pie).
+    /// Create a new Pie `Chart`.
+    ///
+    /// This is a syntactic shortcut for `Chart::new(ChartType::Pie)` to
+    /// create a default Pie chart.
+    ///
+    /// See {@link Chart | `new Chart()`} for further details.
     #[wasm_bindgen(js_name = "newPie")]
     pub fn new_pie() -> WasmResult<Chart> {
         Ok(Chart::from_inner(xlsx::Chart::new_pie()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.new_radar).
+    /// Create a new Radar `Chart`.
+    ///
+    /// This is a syntactic shortcut for `Chart::new(ChartType::Radar)` to
+    /// create a default Radar chart.
+    ///
+    /// See {@link Chart | `new Chart()`} for further details.
     #[wasm_bindgen(js_name = "newRadar")]
     pub fn new_radar() -> WasmResult<Chart> {
         Ok(Chart::from_inner(xlsx::Chart::new_radar()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.new_scatter).
+    /// Create a new Scatter `Chart`.
+    ///
+    /// This is a syntactic shortcut for `Chart::new(ChartType::Scatter)` to
+    /// create a default Scatter chart.
+    ///
+    /// See {@link Chart | `new Chart()`} for further details.
     #[wasm_bindgen(js_name = "newScatter")]
     pub fn new_scatter() -> WasmResult<Chart> {
         Ok(Chart::from_inner(xlsx::Chart::new_scatter()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.new_stock).
+    /// Create a new Stock `Chart`.
+    ///
+    /// This is a syntactic shortcut for `Chart::new(ChartType::Stock)` to
+    /// create a default Stock chart.
+    ///
+    /// See {@link Chart | `new Chart()`} for further details.
     #[wasm_bindgen(js_name = "newStock")]
     pub fn new_stock() -> WasmResult<Chart> {
         Ok(Chart::from_inner(xlsx::Chart::new_stock()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.push_series).
+    /// Add a chart series to a chart.
+    ///
+    /// Add a standalone chart series to a chart. The chart series represents
+    /// the category and value ranges as well as formatting and display options.
+    /// A chart in Excel must contain at least one data series. A series is
+    /// represented by a {@link ChartSeries} class.
+    ///
+    /// A chart series is usually created via the
+    /// `Chart.addSeries()` method, see above. However, if
+    /// required you can create a standalone `ChartSeries` object and add it to
+    /// a chart via this `chart.push_series()` method.
+    ///
+    /// # Parameters
+    ///
+    /// `series` - a {@link ChartSeries} instance.
+    ///
+    /// # Examples
+    ///
+    /// An example of creating a chart series as a standalone object and then
+    /// adding it to a chart via the `chart.push_series()` method.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Create a chart series and set the range for the values.
+    /// const series = new ChartSeries();
+    /// series.setValues("Sheet1!$A$1:$A$3");
+    ///
+    /// // Add the data series to the chart.
+    /// chart.pushSeries(series);
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file for both examples:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_simple.png">
     #[wasm_bindgen(js_name = "pushSeries")]
     pub fn push_series(&self, series: &ChartSeries) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.push_series(&*series.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.title).
+    /// Get the chart title object in order to set its properties.
+    ///
+    /// Get a reference to the chart's X-Axis {@link ChartTitle} object in order to
+    /// set its properties.
+    ///
+    /// # Examples
+    ///
+    /// A chart example demonstrating setting properties of the chart title.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3"));
+    ///
+    /// // Set the chart title.
+    /// chart.title().setName("This is the chart title");
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_title_set_name.png">
     #[wasm_bindgen(js_name = "title")]
     pub fn title(&self) -> WasmResult<ChartTitle> {
         Ok(ChartTitle {
@@ -112,7 +295,32 @@ impl Chart {
             get: xlsx::Chart::title,
         })
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.x_axis).
+    /// Get the chart X-Axis object in order to set its properties.
+    ///
+    /// Get a reference to the chart's X-Axis {@link ChartAxis} object in order to
+    /// set its properties.
+    ///
+    /// # Examples
+    ///
+    /// A chart example demonstrating setting properties of the axes.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3"));
+    ///
+    /// // Set the chart axis titles.
+    /// chart.xAxis().setName("Test number");
+    /// chart.yAxis().setName("Sample length (mm)");
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_axis_set_name.png">
     #[wasm_bindgen(js_name = "xAxis")]
     pub fn x_axis(&self) -> WasmResult<ChartAxis> {
         Ok(ChartAxis {
@@ -120,7 +328,12 @@ impl Chart {
             get: xlsx::Chart::x_axis,
         })
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.y_axis).
+    /// Get the chart Y-Axis object in order to set its properties.
+    ///
+    /// Get a reference to the chart's Y-Axis {@link ChartAxis} object in order to
+    /// set its properties.
+    ///
+    /// See the {@link Chart#xAxis} method above.
     #[wasm_bindgen(js_name = "yAxis")]
     pub fn y_axis(&self) -> WasmResult<ChartAxis> {
         Ok(ChartAxis {
@@ -128,7 +341,12 @@ impl Chart {
             get: xlsx::Chart::y_axis,
         })
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.x2_axis).
+    /// Get the chart X2-Axis object in order to set its properties.
+    ///
+    /// Get a reference to the chart's X2-Axis {@link ChartAxis} object in order to
+    /// set its properties.
+    ///
+    /// See the {@link Chart#xAxis} method above.
     #[wasm_bindgen(js_name = "x2Axis")]
     pub fn x2_axis(&self) -> WasmResult<ChartAxis> {
         Ok(ChartAxis {
@@ -136,7 +354,12 @@ impl Chart {
             get: xlsx::Chart::x2_axis,
         })
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.y2_axis).
+    /// Get the chart Y2-Axis object in order to set its properties.
+    ///
+    /// Get a reference to the chart's Y2-Axis {@link ChartAxis} object in order to
+    /// set its properties.
+    ///
+    /// See the {@link Chart#xAxis} method above.
     #[wasm_bindgen(js_name = "y2Axis")]
     pub fn y2_axis(&self) -> WasmResult<ChartAxis> {
         Ok(ChartAxis {
@@ -144,7 +367,33 @@ impl Chart {
             get: xlsx::Chart::y2_axis,
         })
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.legend).
+    /// Get the chart legend object in order to set its properties.
+    ///
+    /// Get a reference to the chart's {@link ChartLegend} object in order to set
+    /// its properties.
+    ///
+    /// # Examples
+    ///
+    /// An example of getting the chart legend object and setting some of its
+    /// properties.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3"));
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$B$1:$B$3"));
+    ///
+    /// // Turn on the chart legend and place it at the bottom of the chart.
+    /// chart.legend().setPosition("Bottom");
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 3, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_legend.png">
     #[wasm_bindgen(js_name = "legend")]
     pub fn legend(&self) -> WasmResult<ChartLegend> {
         Ok(ChartLegend {
@@ -152,7 +401,25 @@ impl Chart {
             get: xlsx::Chart::legend,
         })
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.chart_area).
+    /// Get the chart area object in order to set its properties.
+    ///
+    /// Get a reference to the chart's {@link ChartArea} object in order to set its
+    /// properties. The `ChartArea` is a representation of the background area
+    /// object of an Excel chart.
+    ///
+    /// # Examples
+    ///
+    /// An example of getting a reference to and formatting the chart area of a
+    /// chart. In Excel the chart area is the background area behind the chart.
+    ///
+    /// ```ts
+    /// chart.chartArea().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFFFB3")));
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_set_chart_area_format.png">
     #[wasm_bindgen(js_name = "chartArea")]
     pub fn chart_area(&self) -> WasmResult<ChartArea> {
         Ok(ChartArea {
@@ -160,7 +427,25 @@ impl Chart {
             get: xlsx::Chart::chart_area,
         })
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.plot_area).
+    /// Get the chart plot area object in order to set its properties.
+    ///
+    /// Get a reference to the chart's {@link ChartPlotArea} object in order to set
+    /// its properties. The `ChartPlotArea` class is a representation of the
+    /// plotting area an Excel chart.
+    ///
+    /// # Examples
+    ///
+    /// An example of getting a reference to and formatting the chart plot area
+    /// of a chart.
+    ///
+    /// ```ts
+    /// chart.plotArea().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFFFB3")));
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_set_plot_area_format.png">
     #[wasm_bindgen(js_name = "plotArea")]
     pub fn plot_area(&self) -> WasmResult<ChartPlotArea> {
         Ok(ChartPlotArea {
@@ -168,42 +453,274 @@ impl Chart {
             get: xlsx::Chart::plot_area,
         })
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.combine).
+    /// Create a combined chart from two different chart types.
+    ///
+    /// In Excel is also possible to combine two different chart types, for
+    /// example a column and line chart to create a Pareto chart. In
+    /// `wasm-xlsxwriter` you can replicate this by creating a new chart
+    /// instance as the primary chart and then create a secondary chart of a
+    /// different type and combine it with the primary chart using the
+    /// {@link Chart#combine} method.
+    ///
+    /// The combined secondary chart can share the same Y axis as the primary
+    /// chart or it can use a secondary Y2 axis. An example of each is shown
+    /// below.
+    ///
+    /// See [Combined Charts](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/chart/index.html#combined-charts) for additional
+    /// information on combined charts and also some limitations.
+    ///
+    /// # Parameters
+    ///
+    /// - `chart`: The {@link Chart} to insert into the cell.
+    ///
+    /// # Examples
+    ///
+    /// An example of creating a combined Column and Line chart. In this example
+    /// they share the same primary Y axis.
+    ///
+    /// ```ts
+    /// // Create a new Column chart. This will be the primary chart.
+    /// const columnChart = new Chart("Column");
+    ///
+    /// // Configure the data series for the primary chart.
+    /// columnChart.pushSeries(new ChartSeries().setCategories("Sheet1!$A$1:$A$6").setValues("Sheet1!$B$1:$B$6"));
+    ///
+    /// // Create a new line chart. This will use this as the secondary chart.
+    /// const lineChart = new Chart("Line");
+    ///
+    /// // Configure the data series for the secondary chart.
+    /// lineChart.pushSeries(new ChartSeries().setCategories("Sheet1!$A$1:$A$6").setValues("Sheet1!$C$1:$C$6"));
+    ///
+    /// // Combine the charts.
+    /// columnChart.combine(lineChart);
+    ///
+    /// // Add some axis labels. Note, this is done via the primary chart.
+    /// columnChart.xAxis().setName("X axis");
+    /// columnChart.yAxis().setName("Y axis");
+    ///
+    /// // Add the primary chart to the worksheet.
+    /// worksheet.insertChartWithOffset(0, 3, columnChart, 5, 5);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_combine1.png">
+    ///
+    /// An example of creating a combined Column and Line chart. In this example
+    /// the Column values are on the primary Y axis and the Line chart values
+    /// are on the secondary Y2 axis.
+    ///
+    /// ```ts
+    /// const columnChart = new Chart("Column");
+    ///
+    /// // Configure the data series for the primary chart.
+    /// columnChart.pushSeries(new ChartSeries().setCategories("Sheet1!$A$1:$A$6").setValues("Sheet1!$B$1:$B$6"));
+    ///
+    /// // Create a new line chart. This will use this as the secondary chart.
+    /// const lineChart = new Chart("Line");
+    ///
+    /// // Configure the data series for the secondary chart. This series is also
+    /// // assigned to the secondary Y2 axis.
+    /// lineChart.pushSeries(new ChartSeries().setCategories("Sheet1!$A$1:$A$6").setValues("Sheet1!$C$1:$C$6").setSecondaryAxis(true));
+    ///
+    /// // Combine the charts.
+    /// columnChart.combine(lineChart);
+    ///
+    /// // Add some axis labels. Note, this is done via the primary chart.
+    /// columnChart.xAxis().setName("X axis");
+    /// columnChart.yAxis().setName("Y axis");
+    ///
+    /// // The y2 axis properties are set also via the primary chart.
+    /// columnChart.y2Axis().setName("Y2 axis");
+    ///
+    /// // Add the primary chart to the worksheet.
+    /// worksheet.insertChartWithOffset(0, 3, columnChart, 5, 5);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_combine2.png">
     #[wasm_bindgen(js_name = "combine")]
     pub fn combine(&self, chart: &Chart) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.combine(&*chart.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_style).
+    /// Set the chart style type.
+    ///
+    /// The `setStyle()` method is used to set the style of the chart to one of
+    /// 48 built-in styles.
+    ///
+    /// These styles were available in the original Excel 2007 interface. In
+    /// later versions they have been replaced with "layouts" on the "Chart
+    /// Design" tab. These layouts are not defined in the file format. They are
+    /// a collection of modifications to the base chart type. They can be
+    /// replicated using the Chart APIs but they cannot be defined by the
+    /// `setStyle()` method.
+    ///
+    /// # Parameters
+    ///
+    /// - `style`: A integer value in the range 1-48.
+    ///
+    /// # Examples
+    ///
+    /// An example showing all 48 default chart styles available in Excel 2007
+    /// using `wasm-xlsxwriter`.
+    ///
+    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_style).
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_styles.png">
     #[wasm_bindgen(js_name = "setStyle")]
     pub fn set_style(&self, style: u8) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_style(style);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_rotation).
+    /// Set the Pie/Doughnut chart rotation.
+    ///
+    /// The `setRotation()` method is used to set the rotation of the first
+    /// segment of a Pie/Doughnut chart. This has the effect of rotating the
+    /// entire chart.
+    ///
+    /// # Parameters
+    ///
+    /// - `rotation`: The rotation of the first segment of a Pie/Doughnut chart.
+    ///   The range is 0 <= rotation <= 360 and the default is 0.
+    ///
+    /// # Examples
+    ///
+    /// An example of formatting the chart rotation for pie and doughnut charts.
+    ///
+    /// ```ts
+    /// const chart = Chart.newPie();
+    ///
+    /// // Add a data series with formatting.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3"));
+    ///
+    /// // Set the rotation of the chart.
+    /// chart.setRotation(270);
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_set_rotation.png">
     #[wasm_bindgen(js_name = "setRotation")]
     pub fn set_rotation(&self, rotation: u16) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_rotation(rotation);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_hole_size).
+    /// Set the hole size for a Doughnut chart.
+    ///
+    /// Set the center hole size for a Doughnut chart.
+    ///
+    /// # Parameters
+    ///
+    /// - `hole_size`: The hole size for a Doughnut chart. The range is 0 <=
+    ///   `hole_size` <= 90 and the default is 50.
+    ///
+    /// # Examples
+    ///
+    /// An example of formatting the chart hole size for doughnut charts.
+    ///
+    /// ```ts
+    /// const chart = Chart.newDoughnut();
+    ///
+    /// // Add a data series with formatting.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3"));
+    ///
+    /// // Set the home size of the chart.
+    /// chart.setHoleSize(80);
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_set_hole_size.png">
     #[wasm_bindgen(js_name = "setHoleSize")]
     pub fn set_hole_size(&self, hole_size: u8) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_hole_size(hole_size);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_up_down_bars).
+    /// Set Up-Down bar indicators for a Line chart.
+    ///
+    /// Set Up-Down bar indicator to indicate change between two or more series.
+    /// In Excel these can only be added to Line and Stock charts.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
+    ///
+    /// # Examples
+    ///
+    /// An example of setting up-down bars for a chart.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Line");
+    /// chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 1, 4, 1]));
+    ///
+    /// chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 2, 4, 2]));
+    ///
+    /// // Set the up-down bars.
+    /// chart.setUpDownBars(true);
+    ///
+    /// worksheet.insertChart(0, 4, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_set_up_down_bars.png">
     #[wasm_bindgen(js_name = "setUpDownBars")]
     pub fn set_up_down_bars(&self, enable: bool) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_up_down_bars(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_up_bar_format).
+    /// Set the formatting properties for Line chart up bars.
+    ///
+    /// Set the formatting properties for Line chart positive "Up" bars via a
+    /// {@link ChartFormat} object or a sub object that implements
+    /// `IntoChartFormat`.
+    ///
+    /// See {@link ChartFormat} for the format properties that can be set.
+    ///
+    /// # Parameters
+    ///
+    /// `format`: A {@link ChartFormat} class reference or a sub object that will
+    /// convert into a `ChartFormat` instance. See the docs for
+    /// `IntoChartFormat` for details.
+    ///
+    /// # Examples
+    ///
+    /// An example of setting up-down bars for a chart, with formatting.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Line");
+    /// chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 1, 4, 1]));
+    ///
+    /// chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 2, 4, 2]));
+    ///
+    /// // Set the up-down bars.
+    /// chart.setUpDownBars(true).setUpBarFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#00B050"))).setDownBarFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FF0000")));
+    ///
+    /// worksheet.insertChart(0, 4, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_set_up_down_bars_format.png">
     #[wasm_bindgen(js_name = "setUpBarFormat")]
     pub fn set_up_bar_format(
         &self,
@@ -216,7 +733,15 @@ impl Chart {
         inner.set_up_bar_format(&mut crate::wrapper::chart_format_of_js(&format)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_down_bar_format).
+    /// Set the formatting properties for Line chart down bars.
+    ///
+    /// Set the formatting for negative "Down" bars on an "Up-Down" chart
+    /// element. See the documentation for {@link Chart#setUpBarFormat}.
+    /// # Parameters
+    ///
+    /// - `format`: A {@link ChartFormat} class reference or a sub object that will
+    ///   convert into a `ChartFormat` instance. See the docs for
+    ///   `IntoChartFormat` for details.
     #[wasm_bindgen(js_name = "setDownBarFormat")]
     pub fn set_down_bar_format(
         &self,
@@ -229,14 +754,75 @@ impl Chart {
         inner.set_down_bar_format(&mut crate::wrapper::chart_format_of_js(&format)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_high_low_lines).
+    /// Set High-Low lines for a Line chart.
+    ///
+    /// Set High-Low lines for a Line chart to indicate the high and low values
+    /// between two or more series. In Excel these can only be added to Line and
+    /// Stock charts.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
+    ///
+    /// # Examples
+    ///
+    /// An example of setting high-low lines for a chart.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Line");
+    /// chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 1, 4, 1]));
+    ///
+    /// chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 2, 4, 2]));
+    ///
+    /// // Set the high_low lines.
+    /// chart.setHighLowLines(true);
+    ///
+    /// worksheet.insertChart(0, 4, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_set_high_low_lines.png">
     #[wasm_bindgen(js_name = "setHighLowLines")]
     pub fn set_high_low_lines(&self, enable: bool) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_high_low_lines(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_high_low_lines_format).
+    /// Set the formatting properties for Line chart High-Low lines.
+    ///
+    /// Set the formatting properties for line chart high-low lines via a
+    /// {@link ChartFormat} object or a sub object that implements
+    /// `IntoChartFormat`. In general you will only need to use a
+    /// {@link ChartLine} to define the line format properties.
+    ///
+    /// # Parameters
+    ///
+    /// - `format`: A {@link ChartFormat} class reference or a sub object that will
+    ///   convert into a `ChartFormat` instance. See the docs for
+    ///   `IntoChartFormat` for details.
+    ///
+    /// # Examples
+    ///
+    /// An example of setting high-low lines for a chart, with formatting.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Line");
+    /// chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 1, 4, 1]));
+    ///
+    /// chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 2, 4, 2]));
+    ///
+    /// // Set the high_low lines.
+    /// chart.setHighLowLines(true).setHighLowLinesFormat(new ChartLine().setColor("#FF0000"));
+    ///
+    /// worksheet.insertChart(0, 4, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_set_high_low_lines_format.png">
     #[wasm_bindgen(js_name = "setHighLowLinesFormat")]
     pub fn set_high_low_lines_format(
         &self,
@@ -252,14 +838,74 @@ impl Chart {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_drop_lines).
+    /// Set drop lines for a chart.
+    ///
+    /// Set drop lines for a chart between the maximum value and the associated
+    /// category value. In Excel these can only be added to Line, Area and Stock
+    /// charts.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
+    /// # Examples
+    ///
+    /// An example of setting drop lines for a chart.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Line");
+    /// chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 1, 4, 1]));
+    ///
+    /// chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 2, 4, 2]));
+    ///
+    /// // Set the drop lines.
+    /// chart.setDropLines(true);
+    ///
+    /// worksheet.insertChart(0, 4, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_set_drop_lines.png">
     #[wasm_bindgen(js_name = "setDropLines")]
     pub fn set_drop_lines(&self, enable: bool) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_drop_lines(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_drop_lines_format).
+    /// Set the formatting properties for a chart drop lines.
+    ///
+    /// Set the formatting properties for a chart drop lines via a
+    /// {@link ChartFormat} object or a sub object that implements
+    /// `IntoChartFormat`. In general you will only need to use a
+    /// {@link ChartLine} to define the line format properties.
+    ///
+    /// # Parameters
+    ///
+    /// - `format`: A {@link ChartFormat} class reference or a sub object that will
+    ///   convert into a `ChartFormat` instance. See the docs for
+    ///   `IntoChartFormat` for details.
+    ///
+    /// # Examples
+    ///
+    /// An example of setting drop lines for a chart, with formatting.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Line");
+    /// chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 1, 4, 1]));
+    ///
+    /// chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 2, 4, 2]));
+    ///
+    /// // Set the drop lines.
+    /// chart.setDropLines(true).setDropLinesFormat(new ChartLine().setColor("#FF0000"));
+    ///
+    /// worksheet.insertChart(0, 4, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_set_drop_lines_format.png">
     #[wasm_bindgen(js_name = "setDropLinesFormat")]
     pub fn set_drop_lines_format(
         &self,
@@ -272,63 +918,201 @@ impl Chart {
         inner.set_drop_lines_format(&mut crate::wrapper::chart_format_of_js(&format)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_data_table).
+    /// Set a data table for a chart.
+    ///
+    /// A chart data table in Excel is an additional table below a chart that
+    /// shows the plotted data in tabular form.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_data_table.png">
+    ///
+    /// The chart data table has the following default properties which can be
+    /// set via the {@link ChartDataTable} class.
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_data_table_options.png">
+    ///
+    /// # Parameters
+    ///
+    /// - `table`: A {@link ChartDataTable} reference.
+    ///
+    /// # Examples
+    ///
+    /// An example of adding a data table to a chart.
+    ///
+    /// ```ts
+    /// const chart = Chart.newColumn();
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$B$1:$B$5"));
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$C$1:$C$5"));
+    ///
+    /// // Add a default data table to the chart.
+    /// const table = new ChartDataTable();
+    /// chart.setDataTable(table);
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 4, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_set_data_table.png">
     #[wasm_bindgen(js_name = "setDataTable")]
     pub fn set_data_table(&self, table: &ChartDataTable) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_data_table(&*table.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_width).
+    /// Set the width of the chart.
+    ///
+    /// The default width of an Excel chart is 480 pixels. The `setWidth()`
+    /// method allows you to set it to some other non-zero size.
+    ///
+    /// # Parameters
+    ///
+    /// - `width`: The chart width in pixels.
+    ///
+    /// # Examples
+    ///
+    /// A simple chart example using the `wasm-xlsxwriter` library.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3"));
+    ///
+    /// // Hide the legend, for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Resize the chart.
+    /// chart.setHeight(200).setWidth(240);
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_set_width.png">
     #[wasm_bindgen(js_name = "setWidth")]
     pub fn set_width(&self, width: u32) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_width(width);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_height).
+    /// Set the height of the chart.
+    ///
+    /// The default height of an Excel chart is 480 pixels. The `setHeight()`
+    /// method allows you to set it to some other non-zero size. See the example
+    /// above.
+    ///
+    /// # Parameters
+    ///
+    /// - `height`: The chart height in pixels.
     #[wasm_bindgen(js_name = "setHeight")]
     pub fn set_height(&self, height: u32) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_height(height);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_scale_height).
+    /// Set the height scale for the chart.
+    ///
+    /// Set the height scale for the chart relative to 1.0 (i.e. 100%). This is
+    /// a syntactic alternative to {@link Chart#setHeight}.
+    ///
+    /// # Parameters
+    ///
+    /// - `scale`: The scale ratio.
     #[wasm_bindgen(js_name = "setScaleHeight")]
     pub fn set_scale_height(&self, scale: f64) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_scale_height(scale);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_scale_width).
+    /// Set the width scale for the chart.
+    ///
+    /// Set the width scale for the chart relative to 1.0 (i.e. 100%). This is a
+    /// syntactic alternative to {@link Chart#setWidth}.
+    ///
+    /// # Parameters
+    ///
+    /// - `scale`: The scale ratio.
     #[wasm_bindgen(js_name = "setScaleWidth")]
     pub fn set_scale_width(&self, scale: f64) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_scale_width(scale);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_name).
+    /// Set a user defined name for a chart.
+    ///
+    /// By default Excel names charts as "Chart 1", "Chart 2", etc. This name
+    /// shows up in the formula bar and can be used to find or reference a
+    /// chart.
+    ///
+    /// The {@link Chart#setName} method allows you to give the chart a user
+    /// defined name.
+    ///
+    /// # Parameters
+    ///
+    /// - `name`: A user defined name for the chart.
     #[wasm_bindgen(js_name = "setName")]
     pub fn set_name(&self, name: &str) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_name(name);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_alt_text).
+    /// Set the alt text for the chart.
+    ///
+    /// Set the alt text for the chart to help accessibility. The alt text is
+    /// used with screen readers to help people with visual disabilities.
+    ///
+    /// See the following Microsoft documentation on [Everything you need to
+    /// know to write effective alt
+    /// text](https://support.microsoft.com/en-us/office/everything-you-need-to-know-to-write-effective-alt-text-df98f884-ca3d-456c-807b-1a1fa82f5dc2).
+    ///
+    /// # Parameters
+    ///
+    /// - `alt_text`: The alt text string to add to the chart.
     #[wasm_bindgen(js_name = "setAltText")]
     pub fn set_alt_text(&self, alt_text: &str) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_alt_text(alt_text);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_decorative).
+    /// Mark a chart as decorative.
+    ///
+    /// Charts don't always need an alt text description. Some charts may contain
+    /// little or no useful visual information. Such charts can be marked as
+    /// "decorative" so that screen readers can inform the users that they don't
+    /// contain important information.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "setDecorative")]
     pub fn set_decorative(&self, enable: bool) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_decorative(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_object_movement).
+    /// Set the object movement options for a chart.
+    ///
+    /// Set the option to define how an chart will behave in Excel if the cells
+    /// under the chart are moved, deleted, or have their size changed. In Excel
+    /// the options are:
+    ///
+    /// 1. Move and size with cells. Default for charts.
+    /// 2. Move but don't size with cells.
+    /// 3. Don't move or size with cells.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/object_movement.png">
+    ///
+    /// These values are defined in the {@link ObjectMovement} enum.
+    ///
+    /// # Parameters
+    ///
+    /// `option` - A {@link ObjectMovement} enum value.
     #[wasm_bindgen(js_name = "setObjectMovement")]
     pub fn set_object_movement(
         &self,
@@ -338,14 +1122,46 @@ impl Chart {
         inner.set_object_movement(xlsx::ObjectMovement::from(option.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.validate).
+    /// Check a chart instance for configuration errors.
+    ///
+    /// Charts are validated using this methods when they are added to a
+    /// worksheet using the
+    /// {@link Worksheet#insertChart} or
+    /// {@link Worksheet#insertChartWithOffset}
+    /// methods. However, you can also call {@link Chart#validate} directly if you
+    /// wish to do your own error handling.
+    ///
+    /// # Errors
+    ///
+    /// - `"ChartError"` - A general error that is raised when a
+    ///   chart parameter is incorrect or a chart is configured incorrectly.
+    /// - `"SheetnameCannotBeBlank"` - Worksheet name in chart range
+    ///   cannot be blank.
+    /// - `"SheetnameLengthExceeded"` - Worksheet name in chart range
+    ///   exceeds Excel's limit of 31 characters.
+    /// - `"SheetnameContainsInvalidCharacter"` - Worksheet name in
+    ///   chart range cannot contain invalid characters: `[ ] : * ? / \`
+    /// - `"SheetnameStartsOrEndsWithApostrophe"` - Worksheet name in
+    ///   chart range cannot start or end with an apostrophe.
     #[wasm_bindgen(js_name = "validate")]
     pub fn validate(&self) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.validate()?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.show_empty_cells_as).
+    /// Set the option for displaying empty cells in a chart.
+    ///
+    /// The options are:
+    ///
+    /// - `"Gaps"`: Show empty cells in the chart as gaps. The
+    ///   default.
+    /// - `"Zero"`: Show empty cells in the chart as zeroes.
+    /// - `"Connected"`: Show empty cells in the chart
+    ///   connected by a line to the previous point.
+    ///
+    /// # Parameters
+    ///
+    /// `option` - A {@link ChartEmptyCells} enum value.
     #[wasm_bindgen(js_name = "showEmptyCellsAs")]
     pub fn show_empty_cells_as(
         &self,
@@ -355,14 +1171,14 @@ impl Chart {
         inner.show_empty_cells_as(xlsx::ChartEmptyCells::from(option.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.show_na_as_empty_cell).
+    /// Display #N/A on charts as blank/empty cells.
     #[wasm_bindgen(js_name = "showNaAsEmptyCell")]
     pub fn show_na_as_empty_cell(&self) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.show_na_as_empty_cell();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.show_hidden_data).
+    /// Display data on charts from hidden rows or columns.
     #[wasm_bindgen(js_name = "showHiddenData")]
     pub fn show_hidden_data(&self) -> WasmResult<Chart> {
         let mut inner = self.lock()?;

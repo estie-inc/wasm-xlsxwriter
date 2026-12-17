@@ -4,7 +4,35 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeFont.html).
+/// The `ShapeFont` class represents the font format for shape objects.
+///
+/// Excel uses a standard font dialog for text elements of a shape such as the
+/// shape title or axes data labels. It looks like this:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/chart_font_dialog.png">
+///
+/// The {@link ShapeFont} class represents many of these font options such as font
+/// type, size, color and properties such as bold and italic. It is used in
+/// conjunction with the {@link Shape#setFont} method.
+///
+/// It is used in conjunction with the {@link Shape} class.
+///
+/// # Examples
+///
+/// This example demonstrates adding a Textbox shape and setting some of the
+/// font properties.
+///
+/// ```ts
+/// // Create a textbox shape with formatting.
+/// const textbox = Shape.textbox().setText("This is some text").setFont(new ShapeFont().setBold().setItalic().setName("American Typewriter").setColor("#0000FF").setSize(15));
+///
+/// // Insert a textbox in a cell.
+/// worksheet.insertShape(1, 1, textbox);
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/shape_set_font.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ShapeFont {
@@ -39,26 +67,82 @@ impl ShapeFont {
     pub fn deep_clone(&self) -> WasmResult<ShapeFont> {
         Ok(ShapeFont::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeFont.html#method.new).
+    /// Create a new `ShapeFont` object to represent a Shape font.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ShapeFont> {
         Ok(ShapeFont::from_inner(xlsx::ShapeFont::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeFont.html#method.set_bold).
+    /// Set the bold property for the font of a shape element.
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding a Textbox shape and setting some of the
+    /// font properties.
+    ///
+    /// ```ts
+    /// // Create a textbox shape with formatting.
+    /// const textbox = Shape.textbox().setText("This is some text").setFont(new ShapeFont().setBold());
+    ///
+    /// // Insert a textbox in a cell.
+    /// worksheet.insertShape(1, 1, textbox);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/shape_font_set_bold.png">
     #[wasm_bindgen(js_name = "setBold")]
     pub fn set_bold(&self) -> WasmResult<ShapeFont> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_bold();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeFont.html#method.set_italic).
+    /// Set the italic property for the font of a shape element.
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding a Textbox shape and setting some of the
+    /// font properties.
+    ///
+    /// ```ts
+    /// // Create a textbox shape with formatting.
+    /// const textbox = Shape.textbox().setText("This is some text").setFont(new ShapeFont().setItalic());
+    ///
+    /// // Insert a textbox in a cell.
+    /// worksheet.insertShape(1, 1, textbox);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/shape_font_set_italic.png">
     #[wasm_bindgen(js_name = "setItalic")]
     pub fn set_italic(&self) -> WasmResult<ShapeFont> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_italic();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeFont.html#method.set_color).
+    /// Set the color property for the font of a shape element.
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The font color property defined by a {@link Color} enum
+    ///   value.
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding a Textbox shape and setting some of the
+    /// font properties.
+    ///
+    /// ```ts
+    /// // Create a textbox shape with formatting.
+    /// const textbox = Shape.textbox().setText("This is some text").setFont(new ShapeFont().setColor("#FF0000"));
+    ///
+    /// // Insert a textbox in a cell.
+    /// worksheet.insertShape(1, 1, textbox);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/shape_font_set_color.png">
     #[wasm_bindgen(js_name = "setColor")]
     pub fn set_color(
         &self,
@@ -69,56 +153,127 @@ impl ShapeFont {
         *inner = inner.clone().set_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeFont.html#method.set_name).
+    /// Set the shape font name property.
+    ///
+    /// Set the name/type of a font for a shape element.
+    ///
+    /// # Parameters
+    ///
+    /// - `font_name`: The font name property.
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding a Textbox shape and setting some of the
+    /// font properties.
+    ///
+    /// ```ts
+    /// // Create a textbox shape with formatting.
+    /// const textbox = Shape.textbox().setText("This is some text").setFont(new ShapeFont().setName("American Typewriter"));
+    ///
+    /// // Insert a textbox in a cell.
+    /// worksheet.insertShape(1, 1, textbox);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/shape_font_set_name.png">
     #[wasm_bindgen(js_name = "setName")]
     pub fn set_name(&self, font_name: &str) -> WasmResult<ShapeFont> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_name(font_name);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeFont.html#method.set_size).
+    /// Set the size property for the font of a shape element.
+    ///
+    /// # Parameters
+    ///
+    /// - `font_size`: The font size property.
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding a Textbox shape and setting some of the
+    /// font properties.
+    ///
+    /// ```ts
+    /// // Create a textbox shape with formatting.
+    /// const textbox = Shape.textbox().setText("This is some text").setFont(new ShapeFont().setSize(20));
+    ///
+    /// // Insert a textbox in a cell.
+    /// worksheet.insertShape(1, 1, textbox);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/shape_font_set_size.png">
     #[wasm_bindgen(js_name = "setSize")]
     pub fn set_size(&self, font_size: f64) -> WasmResult<ShapeFont> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_size(font_size);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeFont.html#method.set_underline).
+    /// Set the underline property for the font of a shape element.
+    ///
+    /// The default underline type is the only type supported.
     #[wasm_bindgen(js_name = "setUnderline")]
     pub fn set_underline(&self) -> WasmResult<ShapeFont> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_underline();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeFont.html#method.set_strikethrough).
+    /// Set the strikethrough property for the font of a shape element.
     #[wasm_bindgen(js_name = "setStrikethrough")]
     pub fn set_strikethrough(&self) -> WasmResult<ShapeFont> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_strikethrough();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeFont.html#method.unset_bold).
+    /// Unset the bold property for a font.
+    ///
+    /// Some shape elements such as titles have a default bold property in
+    /// Excel. This method can be used to turn it off.
     #[wasm_bindgen(js_name = "unsetBold")]
     pub fn unset_bold(&self) -> WasmResult<ShapeFont> {
         let mut inner = self.lock()?;
         *inner = inner.clone().unset_bold();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeFont.html#method.set_right_to_left).
+    /// Display the shape font from right to left for some language support.
+    ///
+    /// See
+    /// {@link Worksheet#setRightToLeft}
+    /// for details.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "setRightToLeft")]
     pub fn set_right_to_left(&self, enable: bool) -> WasmResult<ShapeFont> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_right_to_left(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeFont.html#method.set_pitch_family).
+    /// Set the pitch family property for the font of a shape element.
+    ///
+    /// This function is implemented for completeness but is rarely used in
+    /// practice.
+    ///
+    /// # Parameters
+    ///
+    /// - `family`: The font family property.
     #[wasm_bindgen(js_name = "setPitchFamily")]
     pub fn set_pitch_family(&self, family: u8) -> WasmResult<ShapeFont> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_pitch_family(family);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeFont.html#method.set_character_set).
+    /// Set the character set property for the font of a shape element.
+    ///
+    /// Set the font character set. This function is implemented for
+    /// completeness but is rarely required in practice.
+    ///
+    /// # Parameters
+    ///
+    /// - `character_set`: The font character set property.
     #[wasm_bindgen(js_name = "setCharacterSet")]
     pub fn set_character_set(&self, character_set: u8) -> WasmResult<ShapeFont> {
         let mut inner = self.lock()?;

@@ -5,7 +5,32 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{ObjectMovement, Url};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Image.html).
+/// The `Image` class is used to create an object to represent an image that
+/// can be inserted into a worksheet.
+///
+/// ```ts
+/// import { readFileSync } from "node:fs";
+/// import { Image, Workbook } from "wasm-xlsxwriter";
+///
+/// // Create a new Excel file object.
+/// const workbook = new Workbook();
+///
+/// // Add a worksheet to the workbook.
+/// const worksheet = workbook.addWorksheet();
+///
+/// // Create a new image object.
+/// const image = new Image(readFileSync("examples/rust_logo.png"));
+///
+/// // Insert the image.
+/// worksheet.insertImage(1, 2, image);
+///
+/// // Save the file to disk.
+/// workbook.saveToBufferSync();
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/image_intro.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct Image {
@@ -40,40 +65,226 @@ impl Image {
     pub fn deep_clone(&self) -> WasmResult<Image> {
         Ok(Image::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Image.html#method.new_from_buffer).
+    /// Create an `Image` object from a `number` buffer. The image can then be inserted
+    /// into a worksheet.
+    ///
+    /// This method is similar to [`Image::new`], see above, except the image
+    /// data can be in a buffer instead of a file path.
+    ///
+    /// # Parameters
+    ///
+    /// - `buffer`: The image data as a `number` array or vector.
+    ///
+    /// # Errors
+    ///
+    /// - `"UnknownImageType"` - Unknown image type. The supported
+    ///   image formats are PNG, JPG, GIF, and BMP.
+    /// - `"ImageDimensionError"` - The image has 0 width or height, or
+    ///   the dimensions couldn't be read.
+    ///
+    /// # Examples
+    ///
+    /// This example shows how to create an image object from a u8 buffer.
+    ///
+    /// ```ts
+    /// // Create a new image object from a u8 buffer.
+    /// const image = new Image(buf);
+    ///
+    /// // Insert the image.
+    /// worksheet.insertImage(1, 2, image);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/image_new_from_buffer.png">
     #[wasm_bindgen(constructor)]
     pub fn new_from_buffer(buffer: &[u8]) -> WasmResult<Image> {
         Ok(Image::from_inner(xlsx::Image::new_from_buffer(buffer)?))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Image.html#method.set_width).
+    /// Set the width of the chart.
+    ///
+    /// Set the displayed width of the image in pixels. As with Excel this sets
+    /// a logical size for the image, it doesn't rescale the actual image. This
+    /// allows the user to get back the original unscaled image.
+    ///
+    /// **Note for macOS Excel users**: the width shown on Excel for macOS can
+    /// be different from the width on Windows. This is an Excel issue and not a
+    /// `wasm-xlsxwriter` issue. See this [Microsoft support article].
+    ///
+    /// [Microsoft support article]: https://learn.microsoft.com/en-us/answers/questions/4938947/size-of-images-changes-(mac-windows)?forum=msoffice-all&referrer=answers
+    ///
+    /// # Parameters
+    ///
+    /// - `width`: The logical image width in pixels.
+    ///
+    /// # Examples
+    ///
+    /// This example shows how to create an image object and use it to insert
+    /// the image into a worksheet. The image in this case is scaled by setting
+    /// the height and width.
+    ///
+    /// ```ts
+    /// // Create a new image object and set the image logical sizes.
+    /// const image = new Image(readFileSync("examples/rust_logo.png")).setHeight(80).setWidth(80);
+    ///
+    /// // Insert the image.
+    /// worksheet.insertImage(1, 2, image);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/image_set_scale_width.png">
     #[wasm_bindgen(js_name = "setWidth")]
     pub fn set_width(&self, width: u32) -> WasmResult<Image> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_width(width);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Image.html#method.set_height).
+    /// Set the height of the image.
+    ///
+    /// Set the displayed height of the image in pixels. As with Excel this sets
+    /// a logical size for the image, it doesn't rescale the actual image. This
+    /// allows the user to get back the original unscaled image. See the example
+    /// above.
+    ///
+    /// # Parameters
+    ///
+    /// - `height`: The logical image height in pixels.
     #[wasm_bindgen(js_name = "setHeight")]
     pub fn set_height(&self, height: u32) -> WasmResult<Image> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_height(height);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Image.html#method.set_scale_height).
+    /// Set the height scale for the image.
+    ///
+    /// Set the height scale for the image relative to 1.0 (i.e. 100%). As with Excel
+    /// this sets a logical scale for the image, it doesn't rescale the actual
+    /// image. This allows the user to get back the original unscaled image.
+    ///
+    /// **Note for macOS Excel users**: the scale shown on Excel for macOS is
+    /// different from the scale on Windows. This is an Excel issue and not a
+    /// `wasm-xlsxwriter` issue. See this [Microsoft support article].
+    ///
+    /// [Microsoft support article]: https://learn.microsoft.com/en-us/answers/questions/4938947/size-of-images-changes-(mac-windows)?forum=msoffice-all&referrer=answers
+    ///
+    /// # Parameters
+    ///
+    /// - `scale`: The scale ratio.
+    ///
+    /// # Examples
+    ///
+    /// This example shows how to create an image object and use it to insert
+    /// the image into a worksheet. The image in this case is scaled.
+    ///
+    /// ```ts
+    /// // Create a new image object and set the image scale.
+    /// const image = new Image(readFileSync("examples/rust_logo.png")).setScaleHeight(0.75).setScaleWidth(0.75);
+    ///
+    /// // Insert the image.
+    /// worksheet.insertImage(1, 2, image);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/image_set_scale_width.png">
     #[wasm_bindgen(js_name = "setScaleHeight")]
     pub fn set_scale_height(&self, scale: f64) -> WasmResult<Image> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_scale_height(scale);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Image.html#method.set_scale_width).
+    /// Set the width scale for the image.
+    ///
+    /// Set the width scale for the image relative to 1.0 (i.e. 100%). See the
+    /// {@link Image#setScaleHeight} method for details.
+    ///
+    /// **Note for macOS Excel users**: the scale shown on Excel for macOS is
+    /// different from the scale on Windows. This is an Excel issue and not a
+    /// `wasm-xlsxwriter` issue. See this [Microsoft support article].
+    ///
+    /// [Microsoft support article]: https://learn.microsoft.com/en-us/answers/questions/4938947/size-of-images-changes-(mac-windows)?forum=msoffice-all&referrer=answers
+    ///
+    /// # Parameters
+    ///
+    /// - `scale`: The scale ratio.
     #[wasm_bindgen(js_name = "setScaleWidth")]
     pub fn set_scale_width(&self, scale: f64) -> WasmResult<Image> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_scale_width(scale);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Image.html#method.set_scale_to_size).
+    /// Set the width and height scale to achieve a specific size.
+    ///
+    /// Calculate and set the horizontal and vertical scales for an image in
+    /// order to display it at a fixed width and height in a worksheet. This is
+    /// most commonly used to scale an image so that it fits within a cell or a
+    /// specific region in a worksheet. The scaling calculation takes into
+    /// account the DPI of the image in the same way that Excel does.
+    ///
+    /// There are two options, which are controlled by the `keep_aspect_ratio`
+    /// parameter. The image can be scaled vertically and horizontally to give
+    /// the specified with and height or the aspect ratio of the image can be
+    /// maintained so that the image is scaled to the lesser of the horizontal
+    /// or vertical sizes. See the example below.
+    ///
+    /// See also the
+    /// {@link Worksheet#insertImageFitToCell}
+    /// method.
+    ///
+    /// # Parameters
+    ///
+    /// - `width`: The target width in pixels to scale the image to.
+    /// - `height`: The target height in pixels to scale the image to.
+    /// - `keep_aspect_ratio`: Boolean value to maintain the aspect ratio of
+    ///   the image if `true` or scale independently in the horizontal and
+    ///   vertical directions if `false`.
+    ///
+    /// Note: the `width` and `height` can mainly be considered as pixel sizes.
+    /// However, f64 values are allowed for cases where a fractional size is
+    /// required
+    ///
+    /// # Examples
+    ///
+    /// An example of scaling images to a fixed width and height. See also the
+    /// `worksheet.insert_image_fit_to_cell()` method.
+    ///
+    /// ```ts
+    /// // Widen the first column to make the text clearer.
+    /// worksheet.setColumnWidth(0, 30);
+    ///
+    /// // Set larger cells to accommodate the images.
+    /// worksheet.setColumnWidthPixels(1, 200);
+    /// worksheet.setRowHeightPixels(0, 140);
+    /// worksheet.setRowHeightPixels(2, 140);
+    /// worksheet.setRowHeightPixels(4, 140);
+    ///
+    /// // Create a new image object.
+    /// let image = new Image(readFileSync("examples/rust_logo.png"));
+    ///
+    /// // Insert the image as standard, without scaling.
+    /// worksheet.writeWithFormat(0, 0, "Unscaled image inserted into cell:", center);
+    /// worksheet.insertImage(0, 1, image);
+    ///
+    /// // Scale the image to fit the entire cell.
+    /// image = image.setScaleToSize(200, 140, false);
+    /// worksheet.writeWithFormat(2, 0, "Image scaled to fit cell:", center);
+    /// worksheet.insertImage(2, 1, image);
+    ///
+    /// // Scale the image to fit the defined size region while maintaining the
+    /// // aspect ratio. In this case it is scaled to the smaller of the width or
+    /// // height scales.
+    /// image = image.setScaleToSize(200, 140, true);
+    /// worksheet.writeWithFormat(4, 0, "Image scaled with a fixed aspect ratio:", center);
+    /// worksheet.insertImage(4, 1, image);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/image_set_scale_to_size.png">
     #[wasm_bindgen(js_name = "setScaleToSize")]
     pub fn set_scale_to_size(
         &self,
@@ -85,21 +296,113 @@ impl Image {
         *inner = inner.clone().set_scale_to_size(width, height, keep_aspect_ratio);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Image.html#method.set_alt_text).
+    /// Set the alt text for the image.
+    ///
+    /// Set the alt text for the image to help accessibility. The alt text is
+    /// used with screen readers to help people with visual disabilities.
+    ///
+    /// See the following Microsoft documentation on [Everything you need to
+    /// know to write effective alt
+    /// text](https://support.microsoft.com/en-us/office/everything-you-need-to-know-to-write-effective-alt-text-df98f884-ca3d-456c-807b-1a1fa82f5dc2).
+    ///
+    /// # Parameters
+    ///
+    /// - `alt_text`: The alt text string to add to the image.
+    ///
+    /// # Examples
+    ///
+    /// This example shows how to create an image object and set the alternative
+    /// text to help accessibility.
+    ///
+    /// ```ts
+    /// // Create a new image object and set the alternative text.
+    /// const image = new Image(readFileSync("examples/rust_logo.png")).setAltText("A circular logo with gear teeth on the outside and a large letter R on the inside.\n\nThe logo of the Rust programming language.");
+    /// ```
+    ///
+    /// Alt text dialog in Excel:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/image_set_alt_text.png">
     #[wasm_bindgen(js_name = "setAltText")]
     pub fn set_alt_text(&self, alt_text: &str) -> WasmResult<Image> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_alt_text(alt_text);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Image.html#method.set_decorative).
+    /// Mark an image as decorative.
+    ///
+    /// Not all images need an alt text description. Some images may contain
+    /// little or no useful visual information, for example a simple shape with
+    /// color used to divide sections. Such images can be marked as "decorative"
+    /// so that screen readers can inform the users that they don't contain
+    /// important information.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
+    ///
+    /// # Examples
+    ///
+    /// This example shows how to create an image object and set the decorative
+    /// property to indicate the it doesn't contain useful visual information.
+    /// This is used to improve the accessibility of visual elements.
+    ///
+    /// ```ts
+    /// // Create a new image object.
+    /// const image = new Image(readFileSync("examples/rust_logo.png")).setDecorative(true);
+    /// ```
+    ///
+    /// Alt text dialog in Excel:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/image_set_decorative.png">
     #[wasm_bindgen(js_name = "setDecorative")]
     pub fn set_decorative(&self, enable: bool) -> WasmResult<Image> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_decorative(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Image.html#method.set_object_movement).
+    /// Set the object movement options for a worksheet image.
+    ///
+    /// Set the option to define how an image will behave in Excel if the cells
+    /// under the image are moved, deleted, or have their size changed. In Excel
+    /// the options are:
+    ///
+    /// 1. Move and size with cells.
+    /// 2. Move but don't size with cells.
+    /// 3. Don't move or size with cells.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/object_movement.png">
+    ///
+    /// These values are defined in the {@link ObjectMovement} enum.
+    ///
+    /// The {@link ObjectMovement} enum also provides an additional option to
+    /// "Move and size with cells - after the image is inserted" to allow images
+    /// to be hidden in rows or columns. In Excel this equates to option 1 above
+    /// but the internal image position calculations are handled differently.
+    ///
+    /// # Parameters
+    ///
+    /// - `option`: An image/object positioning behavior defined by the
+    ///   {@link ObjectMovement} enum.
+    ///
+    /// # Examples
+    ///
+    /// This example shows how to create an image object and set the option to
+    /// control how it behaves when the cells underneath it are changed.
+    ///
+    /// ```ts
+    /// // Create a new image and set the object movement/positioning options.
+    /// const image = new Image(readFileSync("examples/rust_logo.png")).setObjectMovement("MoveButDontSizeWithCells");
+    ///
+    /// // Insert the image.
+    /// worksheet.insertImage(1, 2, image);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/image_set_object_movement.png">
     #[wasm_bindgen(js_name = "setObjectMovement")]
     pub fn set_object_movement(
         &self,
@@ -111,7 +414,27 @@ impl Image {
             .set_object_movement(xlsx::ObjectMovement::from(option.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Image.html#method.set_url).
+    /// Set a Url/Hyperlink for an image.
+    ///
+    /// Set a Url/Hyperlink for an image so that when the user clicks on it they
+    /// are redirected to an internal or external location.
+    ///
+    /// See {@link Url} for an explanation of the URIs supported by Excel and for
+    /// other options that can be set.
+    ///
+    /// # Parameters
+    ///
+    /// - `link`: The url/hyperlink associate with the image as a string or
+    ///   {@link Url}.
+    ///
+    /// # Errors
+    ///
+    /// - `"MaxUrlLengthExceeded"` - URL string or anchor exceeds
+    ///   Excel's limit of 2080 characters.
+    /// - `"UnknownUrlType"` - The URL has an unknown URI type. See
+    ///   {@link Worksheet#writeUrl}.
+    /// - `"ParameterError"` - URL mouseover tool tip exceeds Excel's
+    ///   limit of 255 characters.
     #[wasm_bindgen(js_name = "setUrl")]
     pub fn set_url(
         &self,
@@ -126,25 +449,54 @@ impl Image {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Image.html#method.width).
+    /// Get the width of the image used for the size calculations in Excel.
+    ///
+    /// Note, this gets the actual pixel width of the image and not the
+    /// logical/scaled width set via {@link Image#setWidth}.
+    ///
+    /// # Examples
+    ///
+    /// This example shows how to get some of the properties of an Image that
+    /// will be used in an Excel worksheet.
+    ///
+    /// ```ts
+    /// const image = new Image(readFileSync("examples/rust_logo.png"));
+    ///
+    /// console.assert(106.0 === image.width());
+    /// console.assert(106.0 === image.height());
+    /// console.assert(96.0 === image.widthDpi());
+    /// console.assert(96.0 === image.heightDpi());
+    /// ```
     #[wasm_bindgen(js_name = "width")]
     pub fn width(&self) -> WasmResult<f64> {
         let inner = self.lock()?;
         Ok(inner.width())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Image.html#method.height).
+    /// Get the height of the image used for the size calculations in Excel. See
+    /// the example above.
+    ///
+    /// Note, this gets the actual pixel height of the image and not the
+    /// logical/scaled height set via {@link Image#setHeight}.
     #[wasm_bindgen(js_name = "height")]
     pub fn height(&self) -> WasmResult<f64> {
         let inner = self.lock()?;
         Ok(inner.height())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Image.html#method.width_dpi).
+    /// Get the width/horizontal DPI of the image used for the size calculations
+    /// in Excel. See the example above.
+    ///
+    /// Excel assumes a default image DPI of 96.0 and scales all other DPIs
+    /// relative to that.
     #[wasm_bindgen(js_name = "widthDpi")]
     pub fn width_dpi(&self) -> WasmResult<f64> {
         let inner = self.lock()?;
         Ok(inner.width_dpi())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Image.html#method.height_dpi).
+    /// Get the height/vertical DPI of the image used for the size calculations
+    /// in Excel. See the example above.
+    ///
+    /// Excel assumes a default image DPI of 96.0 and scales all other DPIs
+    /// relative to that.
     #[wasm_bindgen(js_name = "heightDpi")]
     pub fn height_dpi(&self) -> WasmResult<f64> {
         let inner = self.lock()?;

@@ -26,6 +26,7 @@ dependencies = [
  "prettyplease",
  "proc-macro2",
  "quote",
+ "regex",
  "rust2js",
  "rustdoc-types",
  "serde_json",
@@ -113,6 +114,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "heck",
+ "proc-macro2",
  "quote",
  "regex",
  "serde_json",

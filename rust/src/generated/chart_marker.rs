@@ -5,7 +5,23 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::ChartMarkerType;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartMarker.html).
+/// The `ChartMarker` class represents a chart marker.
+///
+/// The {@link ChartMarker} class represents the properties of a marker on a Line,
+/// Scatter or Radar chart. In Excel a marker is a shape that represents a data
+/// point in a chart series.
+///
+/// It is used in conjunction with the {@link Chart} class.
+///
+/// # Examples
+///
+/// An example of adding markers to a Line chart.
+///
+/// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartMarker.html).
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/chart_marker.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartMarker {
@@ -40,26 +56,60 @@ impl ChartMarker {
     pub fn deep_clone(&self) -> WasmResult<ChartMarker> {
         Ok(ChartMarker::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartMarker.html#method.new).
+    /// Create a new `ChartMarker` object to represent a Chart marker.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ChartMarker> {
         Ok(ChartMarker::from_inner(xlsx::ChartMarker::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartMarker.html#method.set_automatic).
+    /// Set the automatic/default marker type.
+    ///
+    /// Allow the marker type to be set automatically by Excel.
+    ///
+    /// # Examples
+    ///
+    /// An example of adding automatic markers to a Line chart.
+    ///
+    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartMarker.html#method.set_automatic).
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_marker_set_automatic.png">
     #[wasm_bindgen(js_name = "setAutomatic")]
     pub fn set_automatic(&self) -> WasmResult<ChartMarker> {
         let mut inner = self.lock()?;
         inner.set_automatic();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartMarker.html#method.set_none).
+    /// Turn off/hide a chart marker.
+    ///
+    /// This method can be use to turn off markers for an individual data series
+    /// in a chart that has default markers for all series.
     #[wasm_bindgen(js_name = "setNone")]
     pub fn set_none(&self) -> WasmResult<ChartMarker> {
         let mut inner = self.lock()?;
         inner.set_none();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartMarker.html#method.set_type).
+    /// Set the type of the marker.
+    ///
+    /// Change the default type of the marker to one of the shapes supported by
+    /// Excel.
+    ///
+    /// # Parameters
+    ///
+    /// `marker_type`: a {@link ChartMarkerType} enum value.
+    ///
+    /// # Examples
+    ///
+    /// An example of adding markers to a Line chart with user defined marker
+    /// types.
+    ///
+    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartMarker.html#method.set_type).
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_marker_set_type.png">
     #[wasm_bindgen(js_name = "setType")]
     pub fn set_type(
         &self,
@@ -69,14 +119,42 @@ impl ChartMarker {
         inner.set_type(xlsx::ChartMarkerType::from(marker_type.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartMarker.html#method.set_size).
+    /// Set the size of the marker.
+    ///
+    /// Change the default size of the marker.
+    ///
+    /// # Parameters
+    ///
+    /// `size` - The size of the marker.
     #[wasm_bindgen(js_name = "setSize")]
     pub fn set_size(&self, size: u8) -> WasmResult<ChartMarker> {
         let mut inner = self.lock()?;
         inner.set_size(size);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartMarker.html#method.set_format).
+    /// Set the formatting properties for a chart marker.
+    ///
+    /// Set the formatting properties for a chart marker via a {@link ChartFormat}
+    /// object or a sub object that implements `IntoChartFormat`.
+    ///
+    /// The formatting that can be applied via a {@link ChartFormat} object are:
+    ///
+    /// - {@link ChartFormat#setSolidFill}: Set the {@link ChartSolidFill} properties.
+    /// - {@link ChartFormat#setPatternFill}: Set the {@link ChartPatternFill} properties.
+    /// - {@link ChartFormat#setGradientFill}: Set the {@link ChartGradientFill} properties.
+    /// - {@link ChartFormat#setNoFill}: Turn off the fill for the chart object.
+    /// - {@link ChartFormat#setLine}: Set the {@link ChartLine} properties.
+    /// - {@link ChartFormat#setBorder}: Set the {@link ChartBorder} properties.
+    ///   A synonym for {@link ChartLine} depending on context.
+    /// - {@link ChartFormat#setNoLine}: Turn off the line for the chart object.
+    /// - {@link ChartFormat#setNoBorder}: Turn off the border for the chart object.
+    /// - `set_no_border`: Turn off the border for the chart object.
+    ///
+    /// # Parameters
+    ///
+    /// `format`: A {@link ChartFormat} class reference or a sub object that will
+    /// convert into a `ChartFormat` instance. See the docs for
+    /// `IntoChartFormat` for details.
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,

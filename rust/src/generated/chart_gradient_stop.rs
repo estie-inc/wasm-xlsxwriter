@@ -4,7 +4,42 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartGradientStop.html).
+/// The `ChartGradientStop` class represents a gradient fill data point.
+///
+/// The {@link ChartGradientStop} class represents the properties of a data point
+/// (a stop) that is used to generate a gradient fill.
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/gradient_fill_options.png">
+///
+/// Excel supports between 2 and 10 gradient stops which define the a color and
+/// its position in the gradient as a percentage. These colors and positions
+/// are used to interpolate a gradient fill.
+///
+/// Gradient formats are generally used with the
+/// {@link ChartGradientFill#setGradientStops} method and
+/// {@link ChartGradientFill}.
+///
+/// # Examples
+///
+/// An example of setting a gradient fill for a chart element.
+///
+/// ```ts
+/// const chart = new Chart("Column");
+///
+/// // Set the properties of the gradient stops.
+/// const gradientStops = [new ChartGradientStop("#156B13", 0), new ChartGradientStop("#9CB86E", 50), new ChartGradientStop("#DDEBCF", 100)];
+///
+/// // Add a data series with formatting.
+/// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartGradientFill().setGradientStops(gradientStops)));
+///
+/// // Add the chart to the worksheet.
+/// worksheet.insertChart(0, 2, chart);
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/chart_gradient_stops.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartGradientStop {
@@ -39,7 +74,21 @@ impl ChartGradientStop {
     pub fn deep_clone(&self) -> WasmResult<ChartGradientStop> {
         Ok(ChartGradientStop::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartGradientStop.html#method.new).
+    /// Create a new `ChartGradientStop` object to represent a Chart gradient fill stop.
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The gradient stop color property defined by a {@link Color} enum
+    ///   value.
+    /// - `position`: The gradient stop position in the range 0-100.
+    ///
+    /// # Examples
+    ///
+    /// An example of creating gradient stops for a gradient fill for a chart element.
+    ///
+    /// ```ts
+    /// const gradientStops = [new ChartGradientStop("#156B13", 0), new ChartGradientStop("#9CB86E", 50), new ChartGradientStop("#DDEBCF", 100)];
+    /// ```
     #[wasm_bindgen(constructor)]
     pub fn new(
         #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]

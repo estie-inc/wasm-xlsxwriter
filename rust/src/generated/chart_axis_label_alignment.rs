@@ -3,14 +3,15 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisLabelAlignment.html).
+/// The `ChartAxisLabelAlignment` enum defines the {@link ChartAxis} crossing point for
+/// the opposite axis.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartAxisLabelAlignment {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisLabelAlignment.html#variant.Center).
+    /// Center the axis label with the tick mark. This is the default.
     Center,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisLabelAlignment.html#variant.Left).
+    /// Set the axis label to the left of the tick mark.
     Left,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisLabelAlignment.html#variant.Right).
+    /// Set the axis label to the right of the tick mark.
     Right,
 }
 impl From<ChartAxisLabelAlignment> for xlsx::ChartAxisLabelAlignment {

@@ -3,30 +3,38 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.PivotTableFunction.html).
+/// The `PivotTableFunction` enum defines the functions used to summarize
+/// pivot table value fields.
+///
+/// These are the functions in the Excel "Summarize value field by" list. They
+/// are used by the {@link PivotTableValueField#setFunction} method. The
+/// default function is `"Sum"`.
+///
+/// `"Count"` also counts text values, so it can be used
+/// with non-numeric fields.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum PivotTableFunction {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.PivotTableFunction.html#variant.Sum).
+    /// The sum of the values. This is the default.
     Sum,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.PivotTableFunction.html#variant.Count).
+    /// The number of values. This includes text values.
     Count,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.PivotTableFunction.html#variant.Average).
+    /// The average of the values.
     Average,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.PivotTableFunction.html#variant.Max).
+    /// The largest value.
     Max,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.PivotTableFunction.html#variant.Min).
+    /// The smallest value.
     Min,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.PivotTableFunction.html#variant.Product).
+    /// The product of the values.
     Product,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.PivotTableFunction.html#variant.CountNumbers).
+    /// The number of numeric values.
     CountNumbers,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.PivotTableFunction.html#variant.StdDev).
+    /// The standard deviation of a sample of the values.
     StdDev,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.PivotTableFunction.html#variant.StdDevP).
+    /// The standard deviation of the population of the values.
     StdDevP,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.PivotTableFunction.html#variant.Var).
+    /// The variance of a sample of the values.
     Var,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.PivotTableFunction.html#variant.VarP).
+    /// The variance of the population of the values.
     VarP,
 }
 impl From<PivotTableFunction> for xlsx::PivotTableFunction {

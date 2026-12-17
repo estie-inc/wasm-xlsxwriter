@@ -133,7 +133,7 @@ pub fn generate(
             let setter = format_ident!("set_field_{}", field.name);
             let js_name = field.name.to_lower_camel_case();
             let ty = format_ident!("{}", field.ty.rust_name());
-            let field_docs = doc_attrs(docs, Page::Field(&def.name, &field.name));
+            let field_docs = doc_attrs(docs, &field.docs, Page::Field(&def.name, &field.name));
             let value = if field.ty.is_copy() {
                 quote!(self.lock()?.#ident)
             } else {
@@ -200,7 +200,7 @@ pub fn generate(
         }
     }
 
-    let struct_docs = doc_attrs(docs, Page::Struct(&def.name));
+    let struct_docs = doc_attrs(docs, &def.docs, Page::Struct(&def.name));
     let upstream = quote!(xlsx::#name);
     let (fields, helpers, sync_imports) = match kind {
         Kind::Owned => (
@@ -301,7 +301,7 @@ fn method_tokens(
     let method_docs = if method.hidden {
         quote!(#[doc = " @hidden"])
     } else {
-        doc_attrs(docs, Page::Method(&def.name, &method.name))
+        doc_attrs(docs, &method.docs, Page::Method(&def.name, &method.name))
     };
 
     let mut wasm_params = Vec::new();

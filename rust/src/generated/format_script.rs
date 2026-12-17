@@ -3,14 +3,15 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatScript.html).
+/// The `FormatScript` enum defines the {@link Format} font superscript and subscript
+/// properties.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum FormatScript {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatScript.html#variant.None).
+    /// The default/automatic format for an Excel font.
     None,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatScript.html#variant.Superscript).
+    /// The cell text is superscripted.
     Superscript,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatScript.html#variant.Subscript).
+    /// The cell text is subscripted.
     Subscript,
 }
 impl From<FormatScript> for xlsx::FormatScript {

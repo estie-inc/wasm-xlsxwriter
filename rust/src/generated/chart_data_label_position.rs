@@ -3,28 +3,43 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartDataLabelPosition.html).
+/// The `ChartDataLabelPosition` enum defines the {@link Chart} data label positions.
+///
+/// In Excel the available data label positions vary for different chart
+/// types. The available, and default, positions are:
+///
+/// | Position      | Line, Scatter | Bar, Column   | Pie, Doughnut | Area, Radar   |
+/// | :------------ | :------------ | :------------ | :------------ | :------------ |
+/// | `Center`      | Yes           | Yes           | Yes           | Yes (default) |
+/// | `Right`       | Yes (default) |               |               |               |
+/// | `Left`        | Yes           |               |               |               |
+/// | `Above`       | Yes           |               |               |               |
+/// | `Below`       | Yes           |               |               |               |
+/// | `InsideBase`  |               | Yes           |               |               |
+/// | `InsideEnd`   |               | Yes           | Yes           |               |
+/// | `OutsideEnd`  |               | Yes (default) | Yes           |               |
+/// | `BestFit`     |               |               | Yes (default) |               |
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartDataLabelPosition {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartDataLabelPosition.html#variant.Default).
+    /// Series data label position: Default position.
     Default,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartDataLabelPosition.html#variant.Center).
+    /// Series data label position: Center.
     Center,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartDataLabelPosition.html#variant.Right).
+    /// Series data label position: Right.
     Right,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartDataLabelPosition.html#variant.Left).
+    /// Series data label position: Left.
     Left,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartDataLabelPosition.html#variant.Above).
+    /// Series data label position: Above.
     Above,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartDataLabelPosition.html#variant.Below).
+    /// Series data label position: Below.
     Below,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartDataLabelPosition.html#variant.InsideBase).
+    /// Series data label position: Inside base.
     InsideBase,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartDataLabelPosition.html#variant.InsideEnd).
+    /// Series data label position: Inside end.
     InsideEnd,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartDataLabelPosition.html#variant.OutsideEnd).
+    /// Series data label position: Outside end.
     OutsideEnd,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartDataLabelPosition.html#variant.BestFit).
+    /// Series data label position: Best fit.
     BestFit,
 }
 impl From<ChartDataLabelPosition> for xlsx::ChartDataLabelPosition {

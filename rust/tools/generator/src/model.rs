@@ -8,12 +8,14 @@ use rustdoc_types::{
 /// A public enum of `rust_xlsxwriter` and whether it can be generated.
 pub struct EnumDef {
     pub name: String,
+    pub docs: String,
     pub variants: Vec<VariantDef>,
     pub unsupported: Option<String>,
 }
 
 pub struct VariantDef {
     pub name: String,
+    pub docs: String,
     pub fields: Vec<FieldType>,
 }
 
@@ -74,6 +76,7 @@ impl FieldType {
 /// A public struct of `rust_xlsxwriter` with its inherent public methods.
 pub struct StructDef {
     pub name: String,
+    pub docs: String,
     pub is_clone: bool,
     /// Upstream implements `From<&str>` for the struct.
     pub from_str: bool,
@@ -85,6 +88,7 @@ pub struct MethodDef {
     pub name: String,
     /// Hidden from the upstream docs with `#[doc(hidden)]`.
     pub hidden: bool,
+    pub docs: String,
     pub receiver: Receiver,
     pub params: Vec<(String, Type)>,
     pub output: Option<Type>,
@@ -111,6 +115,7 @@ pub struct Bound {
 /// A public field of a struct with a plain JS value.
 pub struct FieldDef {
     pub name: String,
+    pub docs: String,
     pub ty: FieldType,
 }
 
@@ -118,6 +123,7 @@ pub struct FieldDef {
 pub struct AliasDef {
     pub name: String,
     pub target: String,
+    pub docs: String,
 }
 
 pub struct Model {
@@ -144,6 +150,7 @@ impl Model {
                         aliases.push(AliasDef {
                             name: item.name.clone().unwrap_or_default(),
                             target: path.path.clone(),
+                            docs: item.docs.clone().unwrap_or_default(),
                         });
                     }
                 }
@@ -212,6 +219,7 @@ fn struct_def(krate: &Crate, item: &Item, s: &rustdoc_types::Struct) -> StructDe
                 if let Some(ty) = FieldType::from_type(ty) {
                     fields.push(FieldDef {
                         name: field.name.clone().unwrap_or_default(),
+                        docs: field.docs.clone().unwrap_or_default(),
                         ty,
                     });
                 }
@@ -220,6 +228,7 @@ fn struct_def(krate: &Crate, item: &Item, s: &rustdoc_types::Struct) -> StructDe
     }
     StructDef {
         name: item.name.clone().unwrap_or_default(),
+        docs: item.docs.clone().unwrap_or_default(),
         is_clone,
         from_str,
         methods,
@@ -282,6 +291,7 @@ fn method_def(item: &Item, function: &rustdoc_types::Function) -> MethodDef {
     MethodDef {
         name: item.name.clone().unwrap_or_default(),
         hidden: is_hidden(item),
+        docs: item.docs.clone().unwrap_or_default(),
         receiver,
         params,
         output: function.sig.output.clone(),
@@ -375,12 +385,14 @@ fn enum_def(krate: &Crate, item: &Item, e: &rustdoc_types::Enum) -> EnumDef {
         }
         variants.push(VariantDef {
             name: variant_item.name.clone().unwrap_or_default(),
+            docs: variant_item.docs.clone().unwrap_or_default(),
             fields,
         });
     }
 
     EnumDef {
         name,
+        docs: item.docs.clone().unwrap_or_default(),
         variants,
         unsupported,
     }

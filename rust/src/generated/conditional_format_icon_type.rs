@@ -3,48 +3,89 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatIconType.html).
+/// The `ConditionalFormatIconTypes` enum defines the conditional
+/// format icon types for {@link ConditionalFormatIconSet}.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ConditionalFormatIconType {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatIconType.html#variant.ThreeArrows).
+    /// Three arrows showing up, sideways and down.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/icons_three_arrows.png">
     ThreeArrows,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatIconType.html#variant.ThreeArrowsGray).
+    /// Three gray arrows showing up, sideways and down.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/icons_three_arrows_gray.png">
     ThreeArrowsGray,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatIconType.html#variant.ThreeFlags).
+    /// Three flags in red, yellow and green.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/icons_three_flags.png">
     ThreeFlags,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatIconType.html#variant.ThreeTrafficLights).
+    /// Three traffic lights - rounded.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/icons_three_traffic_lights.png">
     ThreeTrafficLights,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatIconType.html#variant.ThreeTrafficLightsWithRim).
+    /// Three traffic lights with a square rim.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/icons_three_traffic_lights_with_rim.png">
     ThreeTrafficLightsWithRim,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatIconType.html#variant.ThreeSigns).
+    /// Three shapes like traffic signs - a circle, triangle and diamond.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/icons_three_signs.png">
     ThreeSigns,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatIconType.html#variant.ThreeSymbolsCircled).
+    /// Three circled symbols with tick mark, exclamation mark and cross.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/icons_three_symbols_circled.png">
     ThreeSymbolsCircled,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatIconType.html#variant.ThreeSymbols).
+    /// Three symbols with tick mark, exclamation mark and cross.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/icons_three_symbols.png">
     ThreeSymbols,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatIconType.html#variant.ThreeStars).
+    /// Three stars showing different levels of rating.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/icons_three_stars.png">
     ThreeStars,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatIconType.html#variant.ThreeTriangles).
+    /// Three triangles.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/icons_three_triangles.png">
     ThreeTriangles,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatIconType.html#variant.FourArrows).
+    /// Four arrows showing up, diagonal up, diagonal down and down.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/icons_four_arrows.png">
     FourArrows,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatIconType.html#variant.FourArrowsGray).
+    /// Four gray arrows showing up, diagonal up, diagonal down and down.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/icons_four_arrows_gray.png">
     FourArrowsGray,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatIconType.html#variant.FourRedToBlack).
+    /// Four circles in colors going from red to black.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/icons_four_red_to_black.png">
     FourRedToBlack,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatIconType.html#variant.FourHistograms).
+    /// Four histogram ratings.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/icons_four_histograms.png">
     FourHistograms,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatIconType.html#variant.FourTrafficLights).
+    /// Four traffic lights.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/icons_four_traffic_lights.png">
     FourTrafficLights,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatIconType.html#variant.FiveArrows).
+    /// Five arrows showing up, diagonal up, sideways, diagonal down and down.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/icons_five_arrows.png">
     FiveArrows,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatIconType.html#variant.FiveArrowsGray).
+    /// Five gray arrows showing up, diagonal up, sideways, diagonal down and down.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/icons_five_arrows_gray.png">
     FiveArrowsGray,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatIconType.html#variant.FiveHistograms).
+    /// Five histogram ratings.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/icons_five_histograms.png">
     FiveHistograms,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatIconType.html#variant.FiveQuadrants).
+    /// Five quarters, from 0 to 4 quadrants filled.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/icons_five_quadrants.png">
     FiveQuadrants,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatIconType.html#variant.FiveBoxes).
+    /// Five boxes rating
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/icons_five_boxes.png">
     FiveBoxes,
 }
 impl From<ConditionalFormatIconType> for xlsx::ConditionalFormatIconType {

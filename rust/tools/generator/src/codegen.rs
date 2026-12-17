@@ -81,8 +81,8 @@ fn render(tokens: TokenStream) -> Result<String> {
     Ok(format!("{HEADER}{}", prettyplease::unparse(&file)))
 }
 
-pub fn doc_attrs(docs: &Docs, page: Page) -> TokenStream {
-    let converted = docs.convert(page);
+pub fn doc_attrs(docs: &Docs, rustdoc: &str, page: Page) -> TokenStream {
+    let converted = docs.convert(rustdoc, page);
     let lines = converted.lines().map(|line| {
         let line = if line.is_empty() {
             String::new()

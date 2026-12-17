@@ -3,36 +3,37 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatBorder.html).
+/// The `FormatBorder` enum defines the Excel border types that can be added to
+/// a {@link Format} pattern.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum FormatBorder {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatBorder.html#variant.None).
+    /// No border.
     None,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatBorder.html#variant.Thin).
+    /// Thin border style.
     Thin,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatBorder.html#variant.Medium).
+    /// Medium border style.
     Medium,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatBorder.html#variant.Dashed).
+    /// Dashed border style.
     Dashed,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatBorder.html#variant.Dotted).
+    /// Dotted border style.
     Dotted,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatBorder.html#variant.Thick).
+    /// Thick border style.
     Thick,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatBorder.html#variant.Double).
+    /// Double border style.
     Double,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatBorder.html#variant.Hair).
+    /// Hair border style.
     Hair,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatBorder.html#variant.MediumDashed).
+    /// Medium dashed border style.
     MediumDashed,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatBorder.html#variant.DashDot).
+    /// Dash-dot border style.
     DashDot,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatBorder.html#variant.MediumDashDot).
+    /// Medium dash-dot border style.
     MediumDashDot,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatBorder.html#variant.DashDotDot).
+    /// Dash-dot-dot border style.
     DashDotDot,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatBorder.html#variant.MediumDashDotDot).
+    /// Medium dash-dot-dot border style.
     MediumDashDotDot,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatBorder.html#variant.SlantDashDot).
+    /// Slant dash-dot border style.
     SlantDashDot,
 }
 impl From<FormatBorder> for xlsx::FormatBorder {

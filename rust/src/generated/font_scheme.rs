@@ -3,14 +3,18 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FontScheme.html).
+/// The `FontScheme` enum defines the font scheme properties of a {@link Format}.
+/// These relate to whether the font is part of the theme or is a custom font.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum FontScheme {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FontScheme.html#variant.Body).
+    /// This is used to indicate a theme font that is used for body text.
     Body,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FontScheme.html#variant.Headings).
+    /// This is used to indicate a theme font that is used for headings. Note,
+    /// this is rarely, if ever, required when using Excel.
     Headings,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FontScheme.html#variant.None).
+    /// This is used to indicate a custom font that is not part of the theme.
+    /// For example, this can also be used to create a Calibri 11 font that is
+    /// not part of the default theme.
     None,
 }
 impl From<FontScheme> for xlsx::FontScheme {

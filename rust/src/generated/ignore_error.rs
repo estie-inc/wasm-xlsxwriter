@@ -3,26 +3,43 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.IgnoreError.html).
+/// The `IgnoreError` enum defines the Excel cell error types that can be
+/// ignored.
+///
+/// The equivalent options in Excel are:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/ignore_errors_dialog.png">
+///
+/// Note, some of the items shown in the above dialog such as "Misleading Number
+/// Formats" aren't saved in the output file by Excel and can't be turned off
+/// permanently.
+///
+/// The enum values are used with the {@link Worksheet#ignoreError} and
+/// {@link Worksheet#ignoreErrorRange} methods.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum IgnoreError {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.IgnoreError.html#variant.NumberStoredAsText).
+    /// Ignore errors/warnings for numbers stored as text.
     NumberStoredAsText,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.IgnoreError.html#variant.FormulaError).
+    /// Ignore errors/warnings for formula evaluation errors (such as divide by
+    /// zero).
     FormulaError,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.IgnoreError.html#variant.FormulaDiffers).
+    /// Ignore errors/warnings for formulas that differ from surrounding
+    /// formulas.
     FormulaDiffers,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.IgnoreError.html#variant.FormulaRefersToEmptyCells).
+    /// Ignore errors/warnings for formulas that refer to empty cells.
     FormulaRefersToEmptyCells,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.IgnoreError.html#variant.FormulaOmitsCells).
+    /// Ignore errors/warnings for formulas that omit cells in a range.
     FormulaOmitsCells,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.IgnoreError.html#variant.DataValidationError).
+    /// Ignore errors/warnings for cells in a table that do not comply with
+    /// applicable data validation rules.
     DataValidationError,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.IgnoreError.html#variant.TwoDigitTextYear).
+    /// Ignore errors/warnings for formulas that contain a two digit text
+    /// representation of a year.
     TwoDigitTextYear,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.IgnoreError.html#variant.UnlockedCellsWithFormula).
+    /// Ignore  errors/warnings for unlocked cells that contain formulas.
     UnlockedCellsWithFormula,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.IgnoreError.html#variant.InconsistentColumnFormula).
+    /// Ignore errors/warnings for cell formulas that differ from the column
+    /// formula.
     InconsistentColumnFormula,
 }
 impl From<IgnoreError> for xlsx::IgnoreError {

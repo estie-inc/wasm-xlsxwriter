@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "lib": ["ESNext"],
+    "noEmit": true
+  },
+  "files": ["wasm_xlsxwriter.d.ts"]
+}

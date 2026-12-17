@@ -3,16 +3,18 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatDiagonalBorder.html).
+/// The `FormatDiagonalBorder` enum defines {@link Format} diagonal border types.
+///
+/// This is used with the {@link Format#setBorderDiagonal} method.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum FormatDiagonalBorder {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatDiagonalBorder.html#variant.None).
+    /// The default/automatic format for an Excel font.
     None,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatDiagonalBorder.html#variant.BorderUp).
+    /// Cell diagonal border from bottom left to top right.
     BorderUp,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatDiagonalBorder.html#variant.BorderDown).
+    /// Cell diagonal border from top left to bottom right.
     BorderDown,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatDiagonalBorder.html#variant.BorderUpDown).
+    /// Cell diagonal border in both directions.
     BorderUpDown,
 }
 impl From<FormatDiagonalBorder> for xlsx::FormatDiagonalBorder {

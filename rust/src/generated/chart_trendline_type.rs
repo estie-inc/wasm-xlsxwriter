@@ -3,22 +3,32 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartTrendlineType.html).
+/// The `ChartTrendlineType` enum defines the trendline types of a
+/// {@link ChartSeries}.
+///
+/// The following are the trendline types supported by Excel.
+///
+/// <img src="https://rustxlsxwriter.github.io/images/trendline_types.png">
+///
+/// The trendline type is used in conjunction with the
+/// {@link ChartTrendline#setType} method and a {@link ChartSeries}.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartTrendlineType {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartTrendlineType.html#variant.None).
+    /// Don't show any trendline for the data series. The default.
     None,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartTrendlineType.html#variant.Exponential).
+    /// Display an exponential fit trendline.
     Exponential,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartTrendlineType.html#variant.Linear).
+    /// Display a linear best fit trendline.
     Linear,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartTrendlineType.html#variant.Logarithmic).
+    /// Display a logarithmic best fit trendline.
     Logarithmic,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartTrendlineType.html#variant.Polynomial).
+    /// Display a polynomial fit trendline. The order of the polynomial can be
+    /// specified in the range 2-6.
     Polynomial(u8),
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartTrendlineType.html#variant.Power).
+    /// Display a power fit trendline.
     Power,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartTrendlineType.html#variant.MovingAverage).
+    /// Display a moving average trendline. The period of the moving average can
+    /// be specified in the range 2-4.
     MovingAverage(u8),
 }
 impl From<ChartTrendlineType> for xlsx::ChartTrendlineType {

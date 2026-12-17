@@ -3,28 +3,38 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatAverageRule.html).
+/// The `ConditionalFormatAverageRule` enum defines the conditional format
+/// criteria for {@link ConditionalFormatCell}.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ConditionalFormatAverageRule {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatAverageRule.html#variant.AboveAverage).
+    /// Show the conditional format for cells above the average for the range.
+    /// This is the default.
     AboveAverage,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatAverageRule.html#variant.BelowAverage).
+    /// Show the conditional format for cells below the average for the range.
     BelowAverage,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatAverageRule.html#variant.EqualOrAboveAverage).
+    /// Show the conditional format for cells above or equal to the average for
+    /// the range.
     EqualOrAboveAverage,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatAverageRule.html#variant.EqualOrBelowAverage).
+    /// Show the conditional format for cells below or equal to the average for
+    /// the range.
     EqualOrBelowAverage,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatAverageRule.html#variant.OneStandardDeviationAbove).
+    /// Show the conditional format for cells 1 standard deviation above the
+    /// average for the range.
     OneStandardDeviationAbove,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatAverageRule.html#variant.OneStandardDeviationBelow).
+    /// Show the conditional format for cells 1 standard deviation below the
+    /// average for the range.
     OneStandardDeviationBelow,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatAverageRule.html#variant.TwoStandardDeviationsAbove).
+    /// Show the conditional format for cells 2 standard deviation above the
+    /// average for the range.
     TwoStandardDeviationsAbove,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatAverageRule.html#variant.TwoStandardDeviationsBelow).
+    /// Show the conditional format for cells 2 standard deviation below the
+    /// average for the range.
     TwoStandardDeviationsBelow,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatAverageRule.html#variant.ThreeStandardDeviationsAbove).
+    /// Show the conditional format for cells 3 standard deviation above the
+    /// average for the range.
     ThreeStandardDeviationsAbove,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatAverageRule.html#variant.ThreeStandardDeviationsBelow).
+    /// Show the conditional format for cells 3 standard deviation below the
+    /// average for the range.
     ThreeStandardDeviationsBelow,
 }
 impl From<ConditionalFormatAverageRule> for xlsx::ConditionalFormatAverageRule {

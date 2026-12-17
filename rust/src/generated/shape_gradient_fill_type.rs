@@ -3,16 +3,25 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeGradientFillType.html).
+/// The `ShapeGradientFillType` enum defines the gradient types of a
+/// {@link ShapeGradientFill}.
+///
+/// The four gradient types supported by Excel are:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/chart_gradient_fill_types.png">
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ShapeGradientFillType {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeGradientFillType.html#variant.Linear).
+    /// The gradient runs linearly from the top of the area vertically to the
+    /// bottom. This is the default.
     Linear,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeGradientFillType.html#variant.Radial).
+    /// The gradient runs radially from the bottom right of the area vertically
+    /// to the top left.
     Radial,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeGradientFillType.html#variant.Rectangular).
+    /// The gradient runs in a rectangular pattern from the bottom right of the
+    /// area vertically to the top left.
     Rectangular,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeGradientFillType.html#variant.Path).
+    /// The gradient runs in a rectangular pattern from the center of the area
+    /// to the outer vertices.
     Path,
 }
 impl From<ShapeGradientFillType> for xlsx::ShapeGradientFillType {

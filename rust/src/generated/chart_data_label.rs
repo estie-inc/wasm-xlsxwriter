@@ -5,7 +5,53 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{ChartDataLabelPosition, ChartFont};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html).
+/// The `ChartDataLabel` class represents a chart data label.
+///
+/// The {@link ChartDataLabel} class represents the properties of the data labels
+/// for a chart series. In Excel a data label can be added to a chart series to
+/// indicate the values of the plotted data points. It can also be used to
+/// indicate other properties such as the category or, for Pie charts, the
+/// percentage.
+///
+/// It is used in conjunction with the {@link Chart} class.
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/chart_data_labels_dialog.png">
+///
+/// # Examples
+///
+/// An example of adding data labels to a chart series.
+///
+/// ```ts
+/// import { Chart, ChartDataLabel, ChartSeries, Workbook } from "wasm-xlsxwriter";
+///
+/// const workbook = new Workbook();
+/// const worksheet = workbook.addWorksheet();
+///
+/// // Add some data for the chart.
+/// worksheet.write(0, 0, 10);
+/// worksheet.write(1, 0, 40);
+/// worksheet.write(2, 0, 50);
+/// worksheet.write(3, 0, 20);
+/// worksheet.write(4, 0, 10);
+/// worksheet.write(5, 0, 50);
+///
+/// // Create a new chart.
+/// const chart = new Chart("Column");
+///
+/// // Add a data series.
+/// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setDataLabel(new ChartDataLabel().showValue()));
+///
+/// // Add the chart to the worksheet.
+/// worksheet.insertChart(0, 2, chart);
+///
+/// // Save the file.
+/// workbook.saveToBufferSync();
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/chart_data_labels.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartDataLabel {
@@ -40,54 +86,166 @@ impl ChartDataLabel {
     pub fn deep_clone(&self) -> WasmResult<ChartDataLabel> {
         Ok(ChartDataLabel::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.new).
+    /// Create a new `ChartDataLabel` object to represent a Chart data label.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ChartDataLabel> {
         Ok(ChartDataLabel::from_inner(xlsx::ChartDataLabel::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.show_value).
+    /// Display the point value on the data label.
+    ///
+    /// This method turns on the option to display the value of the data point.
+    ///
+    /// If no other display options is set, such as `showCategory()`, then this
+    /// value will default to on, like in Excel.
+    ///
+    /// # Examples
+    ///
+    /// An example of adding data labels to a chart series.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setDataLabel(new ChartDataLabel().showValue()));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_data_labels.png">
     #[wasm_bindgen(js_name = "showValue")]
     pub fn show_value(&self) -> WasmResult<ChartDataLabel> {
         let mut inner = self.lock()?;
         inner.show_value();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.show_category_name).
+    /// Display the point category name on the data label.
+    ///
+    /// This method turns on the option to display the category name of the data
+    /// point.
+    ///
+    /// # Examples
+    ///
+    /// An example of adding data labels to a chart series with value and category
+    /// details.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setDataLabel(new ChartDataLabel().showValue().showCategoryName()));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_data_labels_show_category_name.png">
     #[wasm_bindgen(js_name = "showCategoryName")]
     pub fn show_category_name(&self) -> WasmResult<ChartDataLabel> {
         let mut inner = self.lock()?;
         inner.show_category_name();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.show_series_name).
+    /// Display the series name on the data label.
     #[wasm_bindgen(js_name = "showSeriesName")]
     pub fn show_series_name(&self) -> WasmResult<ChartDataLabel> {
         let mut inner = self.lock()?;
         inner.show_series_name();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.show_leader_lines).
+    /// Display leader lines from/to the data label.
+    ///
+    /// **Note**: Even when leader lines are turned on they are not
+    /// automatically visible in a chart. In Excel a leader line only appears if
+    /// the data label is moved manually or if the data labels are very close
+    /// and need to be adjusted automatically.
     #[wasm_bindgen(js_name = "showLeaderLines")]
     pub fn show_leader_lines(&self) -> WasmResult<ChartDataLabel> {
         let mut inner = self.lock()?;
         inner.show_leader_lines();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.show_legend_key).
+    /// Show the legend key/symbol on the data label.
     #[wasm_bindgen(js_name = "showLegendKey")]
     pub fn show_legend_key(&self) -> WasmResult<ChartDataLabel> {
         let mut inner = self.lock()?;
         inner.show_legend_key();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.show_percentage).
+    /// Display the chart value as a percentage.
+    ///
+    /// This method is used to turn on the display of data labels as a
+    /// percentage for a series. It is mainly used for pie charts.
+    ///
+    /// # Examples
+    ///
+    /// An example of setting the percentage for the data labels of a chart
+    /// series. Usually this only applies to a Pie or Doughnut chart.
+    ///
+    /// ```ts
+    /// const chart = Chart.newPie();
+    ///
+    /// // Add a data series with formatting.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3").setDataLabel(new ChartDataLabel().showPercentage()));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_data_labels_show_percentage.png">
     #[wasm_bindgen(js_name = "showPercentage")]
     pub fn show_percentage(&self) -> WasmResult<ChartDataLabel> {
         let mut inner = self.lock()?;
         inner.show_percentage();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.set_position).
+    /// Set the default position of the data label.
+    ///
+    /// In Excel the available data label positions vary for different chart
+    /// types. The available, and default, positions are shown below with their
+    /// {@link ChartDataLabel} value:
+    ///
+    /// | Position     | Line, Scatter | Bar, Column   | Pie, Doughnut | Area, Radar   |
+    /// | :----------- | :------------ | :------------ | :------------ | :------------ |
+    /// | `Center`     | Yes           | Yes           | Yes           | Yes (default) |
+    /// | `Right`      | Yes (default) |               |               |               |
+    /// | `Left`       | Yes           |               |               |               |
+    /// | `Above`      | Yes           |               |               |               |
+    /// | `Below`      | Yes           |               |               |               |
+    /// | `InsideBase` |               | Yes           |               |               |
+    /// | `InsideEnd`  |               | Yes           | Yes           |               |
+    /// | `OutsideEnd` |               | Yes (default) | Yes           |               |
+    /// | `BestFit`    |               |               | Yes (default) |               |
+    ///
+    /// # Parameters
+    ///
+    /// `position`: The label position as defined by the {@link ChartDataLabel} values.
+    ///
+    /// # Examples
+    ///
+    /// An example of adding data labels to a chart series and changing their
+    /// default position.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setDataLabel(new ChartDataLabel().showValue().setPosition("InsideEnd")));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_data_labels_set_position.png">
     #[wasm_bindgen(js_name = "setPosition")]
     pub fn set_position(
         &self,
@@ -97,7 +255,46 @@ impl ChartDataLabel {
         inner.set_position(xlsx::ChartDataLabelPosition::from(position.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.set_format).
+    /// Set the formatting properties for a chart data label.
+    ///
+    /// Set the formatting properties for a chart data label via a {@link ChartFormat}
+    /// object or a sub object that implements `IntoChartFormat`.
+    ///
+    /// The formatting that can be applied via a {@link ChartFormat} object are:
+    /// - {@link ChartFormat#setSolidFill}: Set the {@link ChartSolidFill} properties.
+    /// - {@link ChartFormat#setPatternFill}: Set the {@link ChartPatternFill} properties.
+    /// - {@link ChartFormat#setGradientFill}: Set the {@link ChartGradientFill} properties.
+    /// - {@link ChartFormat#setNoFill}: Turn off the fill for the chart object.
+    /// - {@link ChartFormat#setLine}: Set the {@link ChartLine} properties.
+    /// - {@link ChartFormat#setBorder}: Set the {@link ChartBorder} properties.
+    ///   A synonym for {@link ChartLine} depending on context.
+    /// - {@link ChartFormat#setNoLine}: Turn off the line for the chart object.
+    /// - {@link ChartFormat#setNoBorder}: Turn off the border for the chart object.
+    /// - `set_no_border`: Turn off the border for the chart object.
+    ///
+    /// # Parameters
+    ///
+    /// `format`: A {@link ChartFormat} class reference or a sub object that will
+    /// convert into a `ChartFormat` instance. See the docs for
+    /// `IntoChartFormat` for details.
+    ///
+    /// # Examples
+    ///
+    /// An example of adding data labels to a chart series with formatting.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Line");
+    ///
+    /// // Add a data series.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setDataLabel(new ChartDataLabel().showValue().setFormat(new ChartFormat().setBorder(new ChartLine().setColor("#FF0000")).setSolidFill(new ChartSolidFill().setColor("#FFFF00")))));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_data_labels_set_format.png">
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,
@@ -110,42 +307,193 @@ impl ChartDataLabel {
         inner.set_format(&mut crate::wrapper::chart_format_of_js(&format)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.set_font).
+    /// Set the font properties of a chart data label.
+    ///
+    /// Set the font properties of a chart data labels using a {@link ChartFont}
+    /// reference. Example font properties that can be set are:
+    ///
+    /// - {@link ChartFont#setBold}
+    /// - {@link ChartFont#setItalic}
+    /// - {@link ChartFont#setName}
+    /// - {@link ChartFont#setSize}
+    /// - {@link ChartFont#setRotation}
+    ///
+    /// See {@link ChartFont} for full details. ///
+    /// # Parameters
+    ///
+    /// `font`: A {@link ChartFont} class reference to represent the font
+    /// properties.
+    ///
+    /// # Examples
+    ///
+    /// An example of adding data labels to a chart series with font formatting.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Line");
+    ///
+    /// // Add a data series.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setDataLabel(new ChartDataLabel().showValue().setFont(new ChartFont().setBold().setColor("#FF0000"))));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_data_labels_set_font.png">
     #[wasm_bindgen(js_name = "setFont")]
     pub fn set_font(&self, font: &ChartFont) -> WasmResult<ChartDataLabel> {
         let mut inner = self.lock()?;
         inner.set_font(&*font.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.set_num_format).
+    /// Set the number format for a chart data label.
+    ///
+    /// Excel plots/displays data in charts with the same number formatting that
+    /// it has in the worksheet. The `setNumFormat()` method allows you to
+    /// override this and controls whether a number is displayed as an integer,
+    /// a floating point number, a date, a currency value or some other user
+    /// defined format.
+    ///
+    /// See also [Number Format Categories] and [Number Formats in different
+    /// locales] in the documentation for {@link Format}.
+    ///
+    /// [Number Format Categories]: https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#number-format-categories
+    /// [Number Formats in different locales]:
+    ///     https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#number-formats-in-different-locales
+    ///
+    /// # Parameters
+    ///
+    /// - `num_format`: The number format property.
+    ///
+    /// # Examples
+    ///
+    /// An example of adding data labels to a chart series with number formatting.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Line");
+    ///
+    /// // Add a data series.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setDataLabel(new ChartDataLabel().showValue().setNumFormat("0.00%")));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_data_labels_set_num_format.png">
     #[wasm_bindgen(js_name = "setNumFormat")]
     pub fn set_num_format(&self, num_format: &str) -> WasmResult<ChartDataLabel> {
         let mut inner = self.lock()?;
         inner.set_num_format(num_format);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.set_separator).
+    /// Set the separator for the displayed values of the data label.
+    ///
+    /// The allowable separators are `','` (comma), `';'` (semicolon), `'.'`
+    /// (full stop), `'\n'` (new line) and `' '` (space).
+    ///
+    /// # Parameters
+    ///
+    /// `separator` - The label separator character.
     #[wasm_bindgen(js_name = "setSeparator")]
     pub fn set_separator(&self, separator: &str) -> WasmResult<ChartDataLabel> {
         let mut inner = self.lock()?;
         inner.set_separator(crate::wrapper::char_of_js(separator)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.show_y_value).
+    /// Display the point Y value on the data label.
+    ///
+    /// This is the same as {@link ChartDataLabel#showValue} except it is named
+    /// differently in Excel for Scatter charts. The methods are equivalent and
+    /// either one can be used for any chart type.
     #[wasm_bindgen(js_name = "showYValue")]
     pub fn show_y_value(&self) -> WasmResult<ChartDataLabel> {
         let mut inner = self.lock()?;
         inner.show_y_value();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.show_x_value).
+    /// Display the point X value on the data label.
+    ///
+    /// This is the same as {@link ChartDataLabel#showCategoryName} except it
+    /// is named differently in Excel for Scatter charts. The methods are
+    /// equivalent and either one can be used for any chart type.
     #[wasm_bindgen(js_name = "showXValue")]
     pub fn show_x_value(&self) -> WasmResult<ChartDataLabel> {
         let mut inner = self.lock()?;
         inner.show_x_value();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.set_value).
+    /// Set the value for a custom data label.
+    ///
+    /// This method sets the value of a custom data label used with the
+    /// {@link ChartSeries#setCustomDataLabels} method. It is ignored if used
+    /// with a series {@link ChartDataLabel}.
+    ///
+    /// # Parameters
+    ///
+    /// - `value`: A `IntoChartRange` property which can be one of the
+    ///   following generic types:
+    ///    - A simple string title.
+    ///    - A string with an Excel like range formula such as `"Sheet1!$A$1"`.
+    ///    - A tuple that can be used to create the range programmatically using
+    ///      a sheet name and zero indexed row and column values like:
+    ///      `("Sheet1", 0, 0)` (this gives the same range as the previous
+    ///      string value).
+    ///
+    /// # Examples
+    ///
+    /// An example of adding custom data labels to a chart series. This is
+    /// useful when you want to label the points of a data series with
+    /// information that isn't contained in the value or category names.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Line");
+    ///
+    /// // Create some custom data labels.
+    /// const dataLabels = [new ChartDataLabel().setValue("Alice").toCustom(), new ChartDataLabel().setValue("Bob").toCustom(), new ChartDataLabel().setValue("Carol").toCustom(), new ChartDataLabel().setValue("Dave").toCustom(), new ChartDataLabel().setValue("Eve").toCustom(), new ChartDataLabel().setValue("Frank").toCustom()];
+    ///
+    /// // Add a data series.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setCustomDataLabels(dataLabels));
+    ///
+    /// // Turn legend off for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_set_custom_data_labels1.png">
+    ///
+    /// This example shows how to get the data from cells. In Excel this is a
+    /// single command called "Value from Cells" but in `wasm-xlsxwriter` it
+    /// needs to be broken down into a cell reference for each data label.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Line");
+    ///
+    /// // Create some custom data labels.
+    /// const dataLabels = [new ChartDataLabel().setValue("=Sheet1!$B$1").toCustom(), new ChartDataLabel().setValue("=Sheet1!$B$2").toCustom(), new ChartDataLabel().setValue("=Sheet1!$B$3").toCustom(), new ChartDataLabel().setValue("=Sheet1!$B$4").toCustom(), new ChartDataLabel().setValue("=Sheet1!$B$5").toCustom(), new ChartDataLabel().setValue("=Sheet1!$B$6").toCustom()];
+    ///
+    /// // Add a data series.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setCustomDataLabels(dataLabels));
+    ///
+    /// // Turn legend off for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_set_custom_data_labels2.png">
     #[wasm_bindgen(js_name = "setValue")]
     pub fn set_value(
         &self,
@@ -156,14 +504,54 @@ impl ChartDataLabel {
         inner.set_value(&crate::wrapper::chart_range_of_js(&value)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.set_hidden).
+    /// Set a custom data label as hidden.
+    ///
+    /// This method hides a custom data label used with the
+    /// {@link ChartSeries#setCustomDataLabels} method. It is ignored if used
+    /// with a series {@link ChartDataLabel}.
+    ///
+    /// # Examples
+    ///
+    /// An example of adding custom data labels to a chart series.
+    ///
+    /// This example shows how to add default/non-custom data labels along with
+    /// custom data labels. This is done in two ways: with an explicit
+    /// `default()` data label and with an implicit default for points that
+    /// aren't covered at the end of the list.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Line");
+    ///
+    /// // Create some custom data labels.
+    /// const dataLabels = [new ChartDataLabel(), new ChartDataLabel(), new ChartDataLabel().setValue("Alice").toCustom(), new ChartDataLabel().setValue("Bob").toCustom()];
+    ///
+    /// // Add a data series.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setCustomDataLabels(dataLabels));
+    ///
+    /// // Turn legend off for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_set_custom_data_labels3.png">
     #[wasm_bindgen(js_name = "setHidden")]
     pub fn set_hidden(&self) -> WasmResult<ChartDataLabel> {
         let mut inner = self.lock()?;
         inner.set_hidden();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.to_custom).
+    /// Turn a data label reference into a custom data label.
+    ///
+    /// Converts a `&ChartDataLabel` reference into a {@link ChartDataLabel} so that
+    /// it can be used as a custom data label with the
+    /// {@link ChartSeries#setCustomDataLabels} method.
+    ///
+    /// This is a syntactic shortcut for a simple `clone()`.
     #[wasm_bindgen(js_name = "toCustom")]
     pub fn to_custom(&self) -> WasmResult<ChartDataLabel> {
         let mut inner = self.lock()?;

@@ -5,7 +5,25 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::PivotTableFunction;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.PivotTableValueField.html).
+/// The `PivotTableValueField` class represents a value field in a pivot table.
+///
+/// It is passed as a parameter to the {@link PivotTable#addValueField} method.
+///
+/// # Examples
+///
+/// Example of creating a pivot table with three value fields. The values are
+/// shown in separate columns.
+///
+/// ```ts
+/// // Create a pivot table that shows the sum, the average and the maximum of
+/// // the "Volume" by "Region".
+/// const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region").addValueField(new PivotTableValueField("Volume")).addValueField(new PivotTableValueField("Volume").setFunction("Average")).addValueField(new PivotTableValueField("Volume").setFunction("Max"));
+/// ```
+///
+/// Output file:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/pivot_table_add_value_field3.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct PivotTableValueField {
@@ -40,12 +58,45 @@ impl PivotTableValueField {
     pub fn deep_clone(&self) -> WasmResult<PivotTableValueField> {
         Ok(PivotTableValueField::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.PivotTableValueField.html#method.new).
+    /// Create a new `PivotTableValueField` class instance.
+    ///
+    /// # Parameters
+    ///
+    /// - `field`: The name of the source data field to summarize. This must
+    ///   match a header in the first row of the source data.
     #[wasm_bindgen(constructor)]
     pub fn new(field: &str) -> WasmResult<PivotTableValueField> {
         Ok(PivotTableValueField::from_inner(xlsx::PivotTableValueField::new(field)))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.PivotTableValueField.html#method.set_function).
+    /// Set the function used to summarize the value field.
+    ///
+    /// The available functions are the options in the Excel "Summarize value
+    /// field by" list, such as Sum, Count, Average, Max and Min. See
+    /// {@link PivotTableFunction} for the full list. The default function is
+    /// `"Sum"`.
+    ///
+    /// # Parameters
+    ///
+    /// - `function`: A {@link PivotTableFunction} enum value.
+    ///
+    /// # Examples
+    ///
+    /// Example of creating a pivot table and setting the function used to
+    /// summarize a value field.
+    ///
+    /// ```ts
+    /// // Create a pivot table that shows the average of the "Volume" by "Region".
+    /// const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region").addValueField(new PivotTableValueField("Volume").setFunction("Average"));
+    ///
+    /// // Add a worksheet for the pivot table and add the pivot table to it.
+    /// const worksheet = workbook.addWorksheet();
+    /// worksheet.addPivotTable(2, 0, pivotTable);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/pivot_table_value_field_set_function.png">
     #[wasm_bindgen(js_name = "setFunction")]
     pub fn set_function(
         &self,
@@ -57,14 +108,69 @@ impl PivotTableValueField {
             .set_function(xlsx::PivotTableFunction::from(function.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.PivotTableValueField.html#method.set_custom_name).
+    /// Set a custom name for the value field.
+    ///
+    /// The default name is the function and field name, such as "Sum of
+    /// Volume".
+    ///
+    /// Note: Excel doesn't allow the custom name to be the same as a header in
+    /// the source data, or as another value field name, ignoring case.
+    ///
+    /// # Parameters
+    ///
+    /// - `name`: The custom name of the value field.
+    ///
+    /// # Examples
+    ///
+    /// Example of creating a pivot table and setting a custom name for a value
+    /// field.
+    ///
+    /// ```ts
+    /// // Create a pivot table that sums the "Volume" by "Region", with a custom
+    /// // name for the value field.
+    /// const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region").addValueField(new PivotTableValueField("Volume").setCustomName("Total Volume"));
+    ///
+    /// // Add a worksheet for the pivot table and add the pivot table to it.
+    /// const worksheet = workbook.addWorksheet();
+    /// worksheet.addPivotTable(2, 0, pivotTable);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/pivot_table_value_field_set_custom_name.png">
     #[wasm_bindgen(js_name = "setCustomName")]
     pub fn set_custom_name(&self, name: &str) -> WasmResult<PivotTableValueField> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_custom_name(name);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.PivotTableValueField.html#method.set_num_format).
+    /// Set the number format for the value field.
+    ///
+    /// # Parameters
+    ///
+    /// - `num_format`: The number format string, such as `"$#,##0"`. See
+    ///   {@link Format#setNumFormat}.
+    ///
+    /// # Examples
+    ///
+    /// Example of creating a pivot table and setting the number format of a
+    /// value field.
+    ///
+    /// ```ts
+    /// // Create a pivot table that sums the "Volume" by "Region", with a currency
+    /// // number format for the value field.
+    /// const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region").addValueField(new PivotTableValueField("Volume").setNumFormat("$#,##0"));
+    ///
+    /// // Add a worksheet for the pivot table and add the pivot table to it.
+    /// const worksheet = workbook.addWorksheet();
+    /// worksheet.addPivotTable(2, 0, pivotTable);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/pivot_table_value_field_set_num_format.png">
     #[wasm_bindgen(js_name = "setNumFormat")]
     pub fn set_num_format(&self, num_format: &str) -> WasmResult<PivotTableValueField> {
         let mut inner = self.lock()?;

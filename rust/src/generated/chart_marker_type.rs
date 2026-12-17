@@ -3,26 +3,44 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartMarkerType.html).
+/// The `ChartMarkerType` enum defines the {@link Chart} marker types.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartMarkerType {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartMarkerType.html#variant.Square).
+    /// Square marker type.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_marker_type_square.png">
     Square,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartMarkerType.html#variant.Diamond).
+    /// Diamond marker type.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_marker_type_diamond.png">
     Diamond,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartMarkerType.html#variant.Triangle).
+    /// Triangle marker type.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_marker_type_triangle.png">
     Triangle,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartMarkerType.html#variant.X).
+    /// X shape marker type.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_marker_type_x.png">
     X,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartMarkerType.html#variant.Star).
+    /// Star (X overlaid on vertical dash) marker type.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_marker_type_star.png">
     Star,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartMarkerType.html#variant.ShortDash).
+    /// Short dash marker type. This is also called `dot` in some Excel versions.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_marker_type_short_dash.png">
     ShortDash,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartMarkerType.html#variant.LongDash).
+    /// Long dash marker type. This is also called `dash` in some Excel versions.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_marker_type_long_dash.png">
     LongDash,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartMarkerType.html#variant.Circle).
+    /// Circle marker type.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_marker_type_circle.png">
     Circle,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartMarkerType.html#variant.PlusSign).
+    /// Plus sign marker type.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_marker_type_plus_sign.png">
     PlusSign,
 }
 impl From<ChartMarkerType> for xlsx::ChartMarkerType {

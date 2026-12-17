@@ -4,7 +4,41 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartPoint.html).
+/// The `ChartPoint` class represents a chart point.
+///
+/// The {@link ChartPoint} class represents a "point" in a data series which is the
+/// element you get in Excel if you right click on an individual data point or
+/// segment and select "Format Data Point".
+///
+/// <img src="https://rustxlsxwriter.github.io/images/chart_point_dialog.png">
+///
+/// The meaning of "point" varies between chart types. For a Line chart a point
+/// is a line segment; in a Column chart a point is a an individual bar; and in
+/// a Pie chart a point is a pie segment.
+///
+/// Chart points are most commonly used for Pie and Doughnut charts to format
+/// individual segments of the chart. In all other chart types the formatting
+/// happens at the chart series level.
+///
+/// It is used in conjunction with the {@link Chart} class.
+///
+/// # Examples
+///
+/// An example of formatting the individual segments of a Pie chart.
+///
+/// ```ts
+/// const chart = Chart.newPie();
+///
+/// // Add a data series with formatting.
+/// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3").setPoints(points));
+///
+/// // Add the chart to the worksheet.
+/// worksheet.insertChart(0, 2, chart);
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/chart_set_points.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartPoint {
@@ -39,12 +73,33 @@ impl ChartPoint {
     pub fn deep_clone(&self) -> WasmResult<ChartPoint> {
         Ok(ChartPoint::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartPoint.html#method.new).
+    /// Create a new `ChartPoint` object to represent a Chart point.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ChartPoint> {
         Ok(ChartPoint::from_inner(xlsx::ChartPoint::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartPoint.html#method.set_format).
+    /// Set the formatting properties for a chart point.
+    ///
+    /// Set the formatting properties for a chart point via a {@link ChartFormat}
+    /// object or a sub object that implements `IntoChartFormat`.
+    ///
+    /// The formatting that can be applied via a {@link ChartFormat} object are:
+    ///
+    /// - {@link ChartFormat#setSolidFill}: Set the {@link ChartSolidFill} properties.
+    /// - {@link ChartFormat#setPatternFill}: Set the {@link ChartPatternFill} properties.
+    /// - {@link ChartFormat#setGradientFill}: Set the {@link ChartGradientFill} properties.
+    /// - {@link ChartFormat#setNoFill}: Turn off the fill for the chart object.
+    /// - {@link ChartFormat#setLine}: Set the {@link ChartLine} properties.
+    /// - {@link ChartFormat#setBorder}: Set the {@link ChartBorder} properties.
+    ///   A synonym for {@link ChartLine} depending on context.
+    /// - {@link ChartFormat#setNoLine}: Turn off the line for the chart object.
+    /// - {@link ChartFormat#setNoBorder}: Turn off the border for the chart object.
+    ///
+    /// # Parameters
+    ///
+    /// `format`: A {@link ChartFormat} class reference or a sub object that will
+    /// convert into a `ChartFormat` instance. See the docs for
+    /// `IntoChartFormat` for details.
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,

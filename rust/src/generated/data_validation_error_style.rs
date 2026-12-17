@@ -3,14 +3,15 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.DataValidationErrorStyle.html).
+/// The `DataValidationErrorStyle` enum defines the type of error dialog that is
+/// shown when there is and error in a data validation.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum DataValidationErrorStyle {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.DataValidationErrorStyle.html#variant.Stop).
+    /// Show a "Stop" dialog. This is the default.
     Stop,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.DataValidationErrorStyle.html#variant.Warning).
+    /// Show a "Warning" dialog.
     Warning,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.DataValidationErrorStyle.html#variant.Information).
+    /// Show an "Information" dialog.
     Information,
 }
 impl From<DataValidationErrorStyle> for xlsx::DataValidationErrorStyle {

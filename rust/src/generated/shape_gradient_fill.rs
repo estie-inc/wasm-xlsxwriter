@@ -5,7 +5,48 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{ShapeGradientFillType, ShapeGradientStop};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeGradientFill.html).
+/// The `ShapeGradientFill` class represents a gradient fill for a shape
+/// element.
+///
+/// The {@link ShapeGradientFill} class represents the formatting properties for
+/// the gradient fill of a Shape element. In Excel a gradient fill is comprised
+/// of two or more colors that are blended gradually along a gradient.
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/gradient_fill_options.png">
+///
+/// `ShapeGradientFill` is a sub property of the {@link ShapeFormat} class and is
+/// used with the {@link ShapeFormat#setGradientFill} method.
+///
+/// It is used in conjunction with the {@link Shape} class.
+///
+/// # Examples
+///
+/// This example demonstrates adding a Textbox shape and setting some of the
+/// gradient fill properties.
+///
+/// ```ts
+/// import { Shape, ShapeGradientFill, ShapeGradientStop, Workbook } from "wasm-xlsxwriter";
+///
+/// // Create a new Excel file object.
+/// const workbook = new Workbook();
+///
+/// // Add a worksheet to the workbook.
+/// const worksheet = workbook.addWorksheet();
+///
+/// // Create a textbox shape with formatting.
+/// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeGradientFill().setGradientStops([new ShapeGradientStop("#F1DCDB", 0), new ShapeGradientStop("#963735", 100)]));
+///
+/// // Insert a textbox in a cell.
+/// worksheet.insertShape(1, 1, textbox);
+///
+/// // Save the file to disk.
+/// workbook.saveToBufferSync();
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/shape_gradient_fill.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ShapeGradientFill {
@@ -40,12 +81,40 @@ impl ShapeGradientFill {
     pub fn deep_clone(&self) -> WasmResult<ShapeGradientFill> {
         Ok(ShapeGradientFill::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeGradientFill.html#method.new).
+    /// Create a new `ShapeGradientFill` object to represent a Shape gradient fill.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ShapeGradientFill> {
         Ok(ShapeGradientFill::from_inner(xlsx::ShapeGradientFill::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeGradientFill.html#method.set_type).
+    /// Set the type of the gradient fill.
+    ///
+    /// Change the default type of the gradient fill to one of the styles
+    /// supported by Excel.
+    ///
+    /// The four gradient types supported by Excel are:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_gradient_fill_types.png">
+    ///
+    /// # Parameters
+    ///
+    /// `gradient_type`: a {@link ShapeGradientFillType} enum value.
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding a Textbox shape and setting some of the
+    /// gradient fill properties.
+    ///
+    /// ```ts
+    /// // Create a textbox shape with formatting.
+    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeGradientFill().setType("Rectangular").setGradientStops([new ShapeGradientStop("#963735", 0), new ShapeGradientStop("#F1DCDB", 100)]));
+    ///
+    /// // Insert a textbox in a cell.
+    /// worksheet.insertShape(1, 1, textbox);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/shape_gradient_fill_set_type.png">
     #[wasm_bindgen(js_name = "setType")]
     pub fn set_type(
         &self,
@@ -57,7 +126,43 @@ impl ShapeGradientFill {
             .set_type(xlsx::ShapeGradientFillType::from(gradient_type.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeGradientFill.html#method.set_gradient_stops).
+    /// Set the gradient stops (data points) for a shape gradient fill.
+    ///
+    /// A gradient stop, encapsulated by the {@link ShapeGradientStop} class,
+    /// represents the properties of a data point that is used to generate a
+    /// gradient fill.
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/gradient_fill_options.png">
+    ///
+    /// Excel supports between 2 and 10 gradient stops which define the a color
+    /// and its position in the gradient as a percentage. These colors and
+    /// positions are used to interpolate a gradient fill.
+    ///
+    /// # Parameters
+    ///
+    /// `gradient_stops`: A slice ref of {@link ShapeGradientStop} values. As in
+    /// Excel there must be between 2 and 10 valid gradient stops.
+    ///
+    /// # Examples
+    ///
+    /// This example demonstrates adding a Textbox shape and setting some of the
+    /// gradient fill properties.
+    ///
+    /// ```ts
+    /// // Set the properties of the gradient stops.
+    /// const gradientStops = [new ShapeGradientStop("#DDEBCF", 0), new ShapeGradientStop("#9CB86E", 50), new ShapeGradientStop("#156B13", 100)];
+    ///
+    /// // Create a textbox shape with formatting.
+    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeGradientFill().setGradientStops(gradientStops));
+    ///
+    /// // Insert a textbox in a cell.
+    /// worksheet.insertShape(1, 1, textbox);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/shape_gradient_fill_set_gradient_stops.png">
     #[wasm_bindgen(js_name = "setGradientStops")]
     pub fn set_gradient_stops(
         &self,
@@ -75,7 +180,12 @@ impl ShapeGradientFill {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeGradientFill.html#method.set_angle).
+    /// Set the angle of the linear gradient fill type.
+    ///
+    /// # Parameters
+    ///
+    /// - `angle`: The angle of the linear gradient fill in the range `0 <=
+    ///   angle < 360`. The default angle is 90 degrees.
     #[wasm_bindgen(js_name = "setAngle")]
     pub fn set_angle(&self, angle: u16) -> WasmResult<ShapeGradientFill> {
         let mut inner = self.lock()?;
