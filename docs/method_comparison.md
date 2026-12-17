@@ -7,7 +7,7 @@
   - ✅ Migrated Enums: 21
   - ❌ Not Migrated Enums: 35
   - ✅ Total Migrated Methods: 271
-  - ❌ Total Not Migrated Methods: 385
+  - ❌ Total Not Migrated Methods: 386
   - ✅ Total Migrated Functions: 39
   - ❌ Total Not Migrated Functions: 40
 ## Details of Structs
@@ -201,7 +201,7 @@
   ### ⚠️ Worksheet
     Summary
       - Migrated methods: 82
-      - Not migrated methods: 66
+      - Not migrated methods: 67
       - Migrated functions: 0
       - Not migrated functions: 2
     ❌ Methods Not Yet Migrated
@@ -270,6 +270,7 @@
       - show_all_notes
       - unprotect_range
       - unprotect_range_with_options
+      - use_x14_extensions
       - write_dynamic_formula
     ❌ Functions Not Yet Migrated
       - new
