@@ -10,6 +10,7 @@ mod image;
 mod note;
 mod object_movement;
 mod rich_string;
+mod streaming;
 mod table;
 mod url;
 mod utils;

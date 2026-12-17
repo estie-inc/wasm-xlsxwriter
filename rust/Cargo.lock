@@ -297,9 +297,8 @@ checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
 
 [[package]]
 name = "rust_xlsxwriter"
-version = "0.105.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2eedbb371a442ed16337a70bcbe143a1a4a2ecea6b0339dd0a62aa763a10604a"
+version = "0.106.0"
+source = "git+https://github.com/jmcnamara/rust_xlsxwriter?rev=49a31da1bb50e0332cef3c568fa66a88bcf0a03f#49a31da1bb50e0332cef3c568fa66a88bcf0a03f"
 dependencies = [
  "chrono",
  "js-sys",
@@ -431,7 +430,7 @@ dependencies = [
 
 [[package]]
 name = "wasm-xlsxwriter"
-version = "0.13.3"
+version = "0.14.0-alpha.1"
 dependencies = [
  "chrono",
  "console_error_panic_hook",

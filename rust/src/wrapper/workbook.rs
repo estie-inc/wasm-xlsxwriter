@@ -16,8 +16,9 @@ use super::WasmResult;
 // TODO: example omitted
 #[wasm_bindgen]
 pub struct Workbook {
-    inner: Arc<Mutex<xlsx::Workbook>>,
-    next_sheet_index: usize,
+    pub(super) inner: Arc<Mutex<xlsx::Workbook>>,
+    pub(super) next_sheet_index: usize,
+    pub(super) sink_id: Option<u32>,
 }
 
 #[wasm_bindgen]
@@ -37,6 +38,7 @@ impl Workbook {
         Workbook {
             inner: Arc::new(Mutex::new(xlsx::Workbook::new())),
             next_sheet_index: 0,
+            sink_id: None,
         }
     }
 
