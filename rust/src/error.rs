@@ -29,6 +29,12 @@ impl From<xlsx::XlsxError> for XlsxError {
     }
 }
 
+impl From<tsify::Error> for XlsxError {
+    fn from(e: tsify::Error) -> Self {
+        XlsxError::Type(e.to_string())
+    }
+}
+
 impl From<XlsxError> for JsValue {
     fn from(e: XlsxError) -> JsValue {
         JsValue::from_str(e.to_string().as_str())

@@ -32,6 +32,16 @@ jobs:
               exit 1
             fi
           done
+      - name: Check that generated files are committed
+        run: |
+          if [ -n "$(git status --porcelain -- rust/src/generated api docs/coverage.md)" ]; then
+            git status --short -- rust/src/generated api docs/coverage.md
+            echo "::error::Generated files are out of date. Run 'npm run build' and commit the result."
+            exit 1
+          fi
+      - name: Test the generator
+        working-directory: rust/tools/generator
+        run: cargo test --release
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wasm-build

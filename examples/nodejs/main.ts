@@ -1,8 +1,6 @@
 import {
-  Color,
   DocProperties,
   Format,
-  FormatAlign,
   Workbook,
 } from "wasm-xlsxwriter";
 import * as fs from "fs";
@@ -29,9 +27,9 @@ function writeExcel(header: string[], rows: (string | number)[][]): Buffer {
   // Create some formats to use in the worksheet.
   const headerStyle = new Format();
   headerStyle
-    .setAlign(FormatAlign.Top)
+    .setAlign("Top")
     .setTextWrap()
-    .setBackgroundColor(Color.red());
+    .setBackgroundColor("Red");
 
   // Write sheet header
   worksheet.writeRowWithFormat(0, 0, header, headerStyle);
