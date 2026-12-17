@@ -104,11 +104,22 @@ pub const EXCLUDED: &[(&str, &str)] = &[
     ),
 ];
 
-/// Upstream functions exposed as the JavaScript constructor, besides `new`.
-const CONSTRUCTORS: &[(&str, &str)] = &[("Image", "new_from_buffer")];
+/// Methods hidden from the upstream docs that are exposed anyway.
+const EXPOSED_HIDDEN: &[&str] = &[
+    "Note::set_font_family",
+    "Note::set_format",
+    "Worksheet::write_date_with_format",
+    "Worksheet::write_url_with_options",
+];
+
+pub fn is_exposed_hidden(type_name: &str, method: &str) -> bool {
+    EXPOSED_HIDDEN
+        .iter()
+        .any(|key| key.split_once("::") == Some((type_name, method)))
+}
 
 pub fn is_constructor(type_name: &str, method: &str) -> bool {
-    CONSTRUCTORS.contains(&(type_name, method))
+    rust2js::CONSTRUCTORS.contains(&(type_name, method))
 }
 
 pub fn hand_written(type_name: &str, method: &str) -> Option<&'static str> {

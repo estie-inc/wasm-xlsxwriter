@@ -5,6 +5,7 @@ edition = "2021"
 publish = false
 
 [dependencies]
+rust2js = { path = "../rust2js" }
 anyhow = "1.0"
 heck = "0.5"
 prettyplease = "0.2"

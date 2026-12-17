@@ -63,6 +63,10 @@ jobs:
           name: wasm-build
       - run: npm ci
       - run: npm test
+      - name: Run the tests converted from rust_xlsxwriter
+        run: |
+          npm run test:upstream
+          cat test/upstream/README.md >> "$GITHUB_STEP_SUMMARY"
 
   test-nextjs:
     needs: build

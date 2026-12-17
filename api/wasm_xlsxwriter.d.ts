@@ -59,9 +59,11 @@ export type ChartErrorBarsType =
 | { Custom: [ChartRangeLike, ChartRangeLike] };
 
 /**
- * A range given as a string such as `"Sheet1!$A$1:$A$5"` or a {@link ChartRange}.
+ * A range given as a string such as `"Sheet1!$A$1:$A$5"`, a {@link ChartRange},
+ * or a `[sheet, row, col]` or `[sheet, first_row, first_col, last_row, last_col]`
+ * array.
  */
-export type ChartRangeLike = string | ChartRange;
+export type ChartRangeLike = string | ChartRange | [string, number, number] | [string, number, number, number, number];
 
 /**
  * The function in the total row of a {@link TableColumn}, such as `"Sum"` or
@@ -2590,6 +2592,10 @@ export class Note {
      */
     setBackgroundColor(color: Color | number | (string & {})): Note;
     /**
+     * @hidden
+     */
+    setFontFamily(font_family: number): Note;
+    /**
      * See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Note.html#method.set_font_name).
      */
     setFontName(font_name: string): Note;
@@ -2597,6 +2603,10 @@ export class Note {
      * See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Note.html#method.set_font_size).
      */
     setFontSize(font_size: number): Note;
+    /**
+     * @hidden
+     */
+    setFormat(format: string | Format): Note;
     /**
      * See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Note.html#method.set_height).
      */
@@ -3956,6 +3966,10 @@ export class Worksheet {
      */
     writeColumn(row: number, col: number, data: ExcelDataArray): Worksheet;
     /**
+     * @hidden
+     */
+    writeDateWithFormat(row: number, col: number, date: Date | ExcelDateTime, format: Format): Worksheet;
+    /**
      * See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_datetime_with_format).
      */
     writeDatetimeWithFormat(row: number, col: number, datetime: Date | ExcelDateTime, format: Format): Worksheet;
@@ -4027,6 +4041,10 @@ export class Worksheet {
      * See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_url_with_format).
      */
     writeUrlWithFormat(row: number, col: number, link: string | Url, format: Format): Worksheet;
+    /**
+     * @hidden
+     */
+    writeUrlWithOptions(row: number, col: number, link: string | Url, text: string, tip: string, format: Format | undefined): Worksheet;
     /**
      * See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_url_with_text).
      */

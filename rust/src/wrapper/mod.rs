@@ -63,6 +63,19 @@ pub(crate) fn borrow<T: Handle>(value: &JsValue) -> WasmResult<Option<T>> {
     T::try_from_js_value(handle).map(Some).map_err(js_error)
 }
 
+pub(crate) fn optional_of_js<T: Handle>(value: &JsValue) -> WasmResult<Option<T::Inner>>
+where
+    T::Inner: Clone,
+{
+    if value.is_undefined() {
+        return Ok(None);
+    }
+    let wrapper = borrow::<T>(value)?
+        .ok_or_else(|| XlsxError::Type(format!("expected {} or undefined", type_name::<T>())))?;
+    let inner = wrapper.lock_inner()?.clone();
+    Ok(Some(inner))
+}
+
 pub(crate) fn char_of_js(text: &str) -> WasmResult<char> {
     let mut chars = text.chars();
     match (chars.next(), chars.next()) {
@@ -117,16 +130,43 @@ pub(crate) fn datetime_of_js(value: &JsValue) -> WasmResult<DateTimeArg> {
     }
 }
 
-/// Read a chart range given as a string or a `ChartRange`. A string that is
+/// Read a chart range given in any form upstream accepts as `IntoChartRange`:
+/// a string, a `ChartRange`, or a `[sheet, row, col]` or
+/// `[sheet, first_row, first_col, last_row, last_col]` array. A string that is
 /// not a range is kept as a plain name, as upstream does for `&str`.
 pub(crate) fn chart_range_of_js(value: &JsValue) -> WasmResult<xlsx::ChartRange> {
     if let Some(text) = value.as_string() {
         return Ok(xlsx::ChartRange::new_from_string(&text));
     }
+    if js_sys::Array::is_array(value) {
+        let items = js_sys::Array::from(value);
+        let invalid = || {
+            XlsxError::Type(
+                "expected [sheet, row, col] or [sheet, first_row, first_col, last_row, last_col]"
+                    .to_string(),
+            )
+        };
+        let sheet = items.get(0).as_string().ok_or_else(invalid)?;
+        let number = |i: u32| items.get(i).as_f64().ok_or_else(invalid);
+        return match items.length() {
+            3 => {
+                let (row, col) = (number(1)? as xlsx::RowNum, number(2)? as xlsx::ColNum);
+                Ok(xlsx::ChartRange::new_from_range(&sheet, row, col, row, col))
+            }
+            5 => Ok(xlsx::ChartRange::new_from_range(
+                &sheet,
+                number(1)? as xlsx::RowNum,
+                number(2)? as xlsx::ColNum,
+                number(3)? as xlsx::RowNum,
+                number(4)? as xlsx::ColNum,
+            )),
+            _ => Err(invalid()),
+        };
+    }
     match borrow::<ChartRange>(value)? {
         Some(range) => Ok(range.lock()?.clone()),
         None => Err(XlsxError::Type(
-            "expected a string or a ChartRange".to_string(),
+            "expected a string, a ChartRange or a range array".to_string(),
         )),
     }
 }
