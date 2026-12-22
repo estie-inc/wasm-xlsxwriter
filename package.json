@@ -38,6 +38,7 @@
         "build:web": "wasm-bindgen --target web --out-dir web rust/target/wasm32-unknown-unknown/release/wasm_xlsxwriter.wasm && wasm-opt -O web/wasm_xlsxwriter_bg.wasm -o web/wasm_xlsxwriter_bg.wasm",
         "build:nodejs": "wasm-bindgen --target experimental-nodejs-module --out-dir nodejs rust/target/wasm32-unknown-unknown/release/wasm_xlsxwriter.wasm && wasm-opt -O nodejs/wasm_xlsxwriter_bg.wasm -o nodejs/wasm_xlsxwriter_bg.wasm",
         "test": "vitest",
+        "test:upstream": "node scripts/convert-upstream-tests.mjs && vitest run test/upstream",
         "api:update": "cp nodejs/wasm_xlsxwriter.d.ts api/wasm_xlsxwriter.d.ts"
     },
     "devDependencies": {

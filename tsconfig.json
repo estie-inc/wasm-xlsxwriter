@@ -14,5 +14,8 @@
             "ESNext",
             "DOM"
         ]
-    }
+    },
+    "exclude": [
+        "test/upstream/*.test.ts"
+    ]
 }
