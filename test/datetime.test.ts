@@ -14,8 +14,8 @@ describe("ExcelDateTime Normal Cases", () => {
     [2024, 12, 31, 45657],
     [9999, 12, 31, 2958465],
     [1899, 12, 31, 0],
-  ])("fromYMD(%i, %i, %i) should create instance and toString() === %s", (y, m, d, expectedStr) => {
-    const dt = ExcelDateTime.fromYMD(y, m, d);
+  ])("fromYmd(%i, %i, %i) should create instance and toString() === %s", (y, m, d, expectedStr) => {
+    const dt = ExcelDateTime.fromYmd(y, m, d);
     expect(dt).toBeInstanceOf(ExcelDateTime);
     expect(dt.toExcel()).toBe(expectedStr);
   });
@@ -38,8 +38,8 @@ describe("ExcelDateTime Error Cases", () => {
   test.each([
     [2024, 2, 30],
     [1899, 12, 30],
-  ])("fromYMD(%i, %i, %i) should throw", (y, m, d) => {
-    expect(() => ExcelDateTime.fromYMD(y, m, d)).toThrow(/DateTimeRangeError/);
+  ])("fromYmd(%i, %i, %i) should throw", (y, m, d) => {
+    expect(() => ExcelDateTime.fromYmd(y, m, d)).toThrow(/DateTimeRangeError/);
   });
 
   test.each([
