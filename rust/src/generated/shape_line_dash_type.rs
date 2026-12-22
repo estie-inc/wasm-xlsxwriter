@@ -3,24 +3,15 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeLineDashType.html).
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ShapeLineDashType {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeLineDashType.html#variant.Solid).
     Solid,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeLineDashType.html#variant.RoundDot).
     RoundDot,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeLineDashType.html#variant.SquareDot).
     SquareDot,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeLineDashType.html#variant.Dash).
     Dash,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeLineDashType.html#variant.DashDot).
     DashDot,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeLineDashType.html#variant.LongDash).
     LongDash,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeLineDashType.html#variant.LongDashDot).
     LongDashDot,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeLineDashType.html#variant.LongDashDotDot).
     LongDashDotDot,
 }
 impl From<ShapeLineDashType> for xlsx::ShapeLineDashType {

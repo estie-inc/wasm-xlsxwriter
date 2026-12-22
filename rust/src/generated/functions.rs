@@ -4,13 +4,11 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::WasmResult;
 #[wasm_bindgen(typescript_custom_section)]
-const TS_ALIASES: &'static str = "/**\n * See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/type.ChartBorder.html).\n */\nexport type ChartBorder = ChartLine;\n";
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/fn.cell_autofit_width.html).
+const TS_ALIASES: &'static str = "export type ChartBorder = ChartLine;\n";
 #[wasm_bindgen(js_name = "cellAutofitWidth")]
 pub fn cell_autofit_width(string: &str) -> WasmResult<u32> {
     Ok(xlsx::cell_autofit_width(string))
 }
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/fn.cell_range.html).
 #[wasm_bindgen(js_name = "cellRange")]
 pub fn cell_range(
     first_row: xlsx::RowNum,
@@ -20,7 +18,6 @@ pub fn cell_range(
 ) -> WasmResult<String> {
     Ok(xlsx::cell_range(first_row, first_col, last_row, last_col))
 }
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/fn.cell_range_absolute.html).
 #[wasm_bindgen(js_name = "cellRangeAbsolute")]
 pub fn cell_range_absolute(
     first_row: xlsx::RowNum,
@@ -30,39 +27,32 @@ pub fn cell_range_absolute(
 ) -> WasmResult<String> {
     Ok(xlsx::cell_range_absolute(first_row, first_col, last_row, last_col))
 }
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/fn.check_name.html).
 #[wasm_bindgen(js_name = "checkName")]
 pub fn check_name(name: &str) -> WasmResult<()> {
     xlsx::check_name(name)?;
     Ok(())
 }
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/fn.check_sheet_name.html).
 #[wasm_bindgen(js_name = "checkSheetName")]
 pub fn check_sheet_name(name: &str) -> WasmResult<()> {
     xlsx::check_sheet_name(name)?;
     Ok(())
 }
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/fn.column_name_to_number.html).
 #[wasm_bindgen(js_name = "columnNameToNumber")]
 pub fn column_name_to_number(column: &str) -> WasmResult<xlsx::ColNum> {
     Ok(xlsx::column_name_to_number(column))
 }
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/fn.column_number_to_name.html).
 #[wasm_bindgen(js_name = "columnNumberToName")]
 pub fn column_number_to_name(col_num: xlsx::ColNum) -> WasmResult<String> {
     Ok(xlsx::column_number_to_name(col_num))
 }
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/fn.quote_sheet_name.html).
 #[wasm_bindgen(js_name = "quoteSheetName")]
 pub fn quote_sheet_name(sheetname: &str) -> WasmResult<String> {
     Ok(xlsx::quote_sheet_name(sheetname))
 }
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/fn.row_col_to_cell.html).
 #[wasm_bindgen(js_name = "rowColToCell")]
 pub fn row_col_to_cell(row: xlsx::RowNum, col: xlsx::ColNum) -> WasmResult<String> {
     Ok(xlsx::row_col_to_cell(row, col))
 }
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/fn.row_col_to_cell_absolute.html).
 #[wasm_bindgen(js_name = "rowColToCellAbsolute")]
 pub fn row_col_to_cell_absolute(
     row: xlsx::RowNum,
@@ -70,7 +60,6 @@ pub fn row_col_to_cell_absolute(
 ) -> WasmResult<String> {
     Ok(xlsx::row_col_to_cell_absolute(row, col))
 }
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/fn.worksheet_range.html).
 #[wasm_bindgen(js_name = "worksheetRange")]
 pub fn worksheet_range(
     sheet_name: &str,
@@ -81,7 +70,6 @@ pub fn worksheet_range(
 ) -> WasmResult<String> {
     Ok(xlsx::worksheet_range(sheet_name, first_row, first_col, last_row, last_col))
 }
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/fn.worksheet_range_absolute.html).
 #[wasm_bindgen(js_name = "worksheetRangeAbsolute")]
 pub fn worksheet_range_absolute(
     sheet_name: &str,

@@ -5,7 +5,6 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{Format, Formula};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.TableColumn.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct TableColumn {
@@ -40,19 +39,16 @@ impl TableColumn {
     pub fn deep_clone(&self) -> WasmResult<TableColumn> {
         Ok(TableColumn::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.TableColumn.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<TableColumn> {
         Ok(TableColumn::from_inner(xlsx::TableColumn::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.TableColumn.html#method.set_header).
     #[wasm_bindgen(js_name = "setHeader")]
     pub fn set_header(&self, caption: &str) -> WasmResult<TableColumn> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_header(caption);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.TableColumn.html#method.set_total_function).
     #[wasm_bindgen(js_name = "setTotalFunction")]
     pub fn set_total_function(
         &self,
@@ -65,14 +61,12 @@ impl TableColumn {
             .set_total_function(crate::wrapper::table_function_of_js(&function)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.TableColumn.html#method.set_total_label).
     #[wasm_bindgen(js_name = "setTotalLabel")]
     pub fn set_total_label(&self, label: &str) -> WasmResult<TableColumn> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_total_label(label);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.TableColumn.html#method.set_formula).
     #[wasm_bindgen(js_name = "setFormula")]
     pub fn set_formula(
         &self,
@@ -89,7 +83,6 @@ impl TableColumn {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.TableColumn.html#method.set_format).
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,
@@ -106,7 +99,6 @@ impl TableColumn {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.TableColumn.html#method.set_header_format).
     #[wasm_bindgen(js_name = "setHeaderFormat")]
     pub fn set_header_format(
         &self,

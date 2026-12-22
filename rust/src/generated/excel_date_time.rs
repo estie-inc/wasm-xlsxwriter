@@ -4,7 +4,6 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ExcelDateTime.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ExcelDateTime {
@@ -39,22 +38,18 @@ impl ExcelDateTime {
     pub fn deep_clone(&self) -> WasmResult<ExcelDateTime> {
         Ok(ExcelDateTime::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ExcelDateTime.html#method.parse_from_str).
     #[wasm_bindgen(js_name = "parseFromStr")]
     pub fn parse_from_str(datetime: &str) -> WasmResult<ExcelDateTime> {
         Ok(ExcelDateTime::from_inner(xlsx::ExcelDateTime::parse_from_str(datetime)?))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ExcelDateTime.html#method.from_ymd).
     #[wasm_bindgen(js_name = "fromYmd")]
     pub fn from_ymd(year: u16, month: u8, day: u8) -> WasmResult<ExcelDateTime> {
         Ok(ExcelDateTime::from_inner(xlsx::ExcelDateTime::from_ymd(year, month, day)?))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ExcelDateTime.html#method.from_hms).
     #[wasm_bindgen(js_name = "fromHms")]
     pub fn from_hms(hour: u16, min: u8, sec: f64) -> WasmResult<ExcelDateTime> {
         Ok(ExcelDateTime::from_inner(xlsx::ExcelDateTime::from_hms(hour, min, sec)?))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ExcelDateTime.html#method.from_hms_milli).
     #[wasm_bindgen(js_name = "fromHmsMilli")]
     pub fn from_hms_milli(
         hour: u16,
@@ -68,14 +63,12 @@ impl ExcelDateTime {
             ),
         )
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ExcelDateTime.html#method.and_hms).
     #[wasm_bindgen(js_name = "andHms")]
     pub fn and_hms(&self, hour: u16, min: u8, sec: f64) -> WasmResult<ExcelDateTime> {
         let mut inner = self.lock()?;
         *inner = inner.clone().and_hms(hour, min, sec)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ExcelDateTime.html#method.and_hms_milli).
     #[wasm_bindgen(js_name = "andHmsMilli")]
     pub fn and_hms_milli(
         &self,
@@ -88,12 +81,10 @@ impl ExcelDateTime {
         *inner = inner.clone().and_hms_milli(hour, min, sec, milli)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ExcelDateTime.html#method.from_serial_datetime).
     #[wasm_bindgen(js_name = "fromSerialDatetime")]
     pub fn from_serial_datetime(number: f64) -> WasmResult<ExcelDateTime> {
         Ok(ExcelDateTime::from_inner(xlsx::ExcelDateTime::from_serial_datetime(number)?))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ExcelDateTime.html#method.from_timestamp).
     #[wasm_bindgen(js_name = "fromTimestamp")]
     pub fn from_timestamp(timestamp: f64) -> WasmResult<ExcelDateTime> {
         Ok(
@@ -102,7 +93,6 @@ impl ExcelDateTime {
             ),
         )
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ExcelDateTime.html#method.to_excel).
     #[wasm_bindgen(js_name = "toExcel")]
     pub fn to_excel(&self) -> WasmResult<f64> {
         let inner = self.lock()?;

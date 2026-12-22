@@ -5,7 +5,6 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{ShapeGradientFill, ShapeLine, ShapePatternFill, ShapeSolidFill};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeFormat.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ShapeFormat {
@@ -40,47 +39,40 @@ impl ShapeFormat {
     pub fn deep_clone(&self) -> WasmResult<ShapeFormat> {
         Ok(ShapeFormat::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeFormat.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ShapeFormat> {
         Ok(ShapeFormat::from_inner(xlsx::ShapeFormat::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeFormat.html#method.set_line).
     #[wasm_bindgen(js_name = "setLine")]
     pub fn set_line(&self, line: &ShapeLine) -> WasmResult<ShapeFormat> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_line(&*line.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeFormat.html#method.set_no_line).
     #[wasm_bindgen(js_name = "setNoLine")]
     pub fn set_no_line(&self) -> WasmResult<ShapeFormat> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_no_line();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeFormat.html#method.set_solid_fill).
     #[wasm_bindgen(js_name = "setSolidFill")]
     pub fn set_solid_fill(&self, fill: &ShapeSolidFill) -> WasmResult<ShapeFormat> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_solid_fill(&*fill.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeFormat.html#method.set_no_fill).
     #[wasm_bindgen(js_name = "setNoFill")]
     pub fn set_no_fill(&self) -> WasmResult<ShapeFormat> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_no_fill();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeFormat.html#method.set_pattern_fill).
     #[wasm_bindgen(js_name = "setPatternFill")]
     pub fn set_pattern_fill(&self, fill: &ShapePatternFill) -> WasmResult<ShapeFormat> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_pattern_fill(&*fill.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeFormat.html#method.set_gradient_fill).
     #[wasm_bindgen(js_name = "setGradientFill")]
     pub fn set_gradient_fill(
         &self,

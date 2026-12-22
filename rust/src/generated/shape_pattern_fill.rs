@@ -5,7 +5,6 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::ShapePatternFillType;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapePatternFill.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ShapePatternFill {
@@ -40,12 +39,10 @@ impl ShapePatternFill {
     pub fn deep_clone(&self) -> WasmResult<ShapePatternFill> {
         Ok(ShapePatternFill::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapePatternFill.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ShapePatternFill> {
         Ok(ShapePatternFill::from_inner(xlsx::ShapePatternFill::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapePatternFill.html#method.set_pattern).
     #[wasm_bindgen(js_name = "setPattern")]
     pub fn set_pattern(
         &self,
@@ -57,7 +54,6 @@ impl ShapePatternFill {
             .set_pattern(xlsx::ShapePatternFillType::from(pattern.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapePatternFill.html#method.set_background_color).
     #[wasm_bindgen(js_name = "setBackgroundColor")]
     pub fn set_background_color(
         &self,
@@ -70,7 +66,6 @@ impl ShapePatternFill {
             .set_background_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapePatternFill.html#method.set_foreground_color).
     #[wasm_bindgen(js_name = "setForegroundColor")]
     pub fn set_foreground_color(
         &self,

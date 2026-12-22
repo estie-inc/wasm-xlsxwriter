@@ -5,7 +5,6 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{DataValidationErrorStyle, Formula};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DataValidation.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct DataValidation {
@@ -40,12 +39,10 @@ impl DataValidation {
     pub fn deep_clone(&self) -> WasmResult<DataValidation> {
         Ok(DataValidation::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DataValidation.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<DataValidation> {
         Ok(DataValidation::from_inner(xlsx::DataValidation::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DataValidation.html#method.allow_whole_number).
     #[wasm_bindgen(js_name = "allowWholeNumber")]
     pub fn allow_whole_number(
         &self,
@@ -63,7 +60,6 @@ impl DataValidation {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DataValidation.html#method.allow_whole_number_formula).
     #[wasm_bindgen(js_name = "allowWholeNumberFormula")]
     pub fn allow_whole_number_formula(
         &self,
@@ -83,7 +79,6 @@ impl DataValidation {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DataValidation.html#method.allow_decimal_number).
     #[wasm_bindgen(js_name = "allowDecimalNumber")]
     pub fn allow_decimal_number(
         &self,
@@ -101,7 +96,6 @@ impl DataValidation {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DataValidation.html#method.allow_decimal_number_formula).
     #[wasm_bindgen(js_name = "allowDecimalNumberFormula")]
     pub fn allow_decimal_number_formula(
         &self,
@@ -121,14 +115,12 @@ impl DataValidation {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DataValidation.html#method.allow_list_strings).
     #[wasm_bindgen(js_name = "allowListStrings")]
     pub fn allow_list_strings(&self, list: Vec<String>) -> WasmResult<DataValidation> {
         let mut inner = self.lock()?;
         *inner = inner.clone().allow_list_strings(&list)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DataValidation.html#method.allow_list_formula).
     #[wasm_bindgen(js_name = "allowListFormula")]
     pub fn allow_list_formula(
         &self,
@@ -145,7 +137,6 @@ impl DataValidation {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DataValidation.html#method.allow_date).
     #[wasm_bindgen(js_name = "allowDate")]
     pub fn allow_date(
         &self,
@@ -165,7 +156,6 @@ impl DataValidation {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DataValidation.html#method.allow_date_formula).
     #[wasm_bindgen(js_name = "allowDateFormula")]
     pub fn allow_date_formula(
         &self,
@@ -185,7 +175,6 @@ impl DataValidation {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DataValidation.html#method.allow_time).
     #[wasm_bindgen(js_name = "allowTime")]
     pub fn allow_time(
         &self,
@@ -205,7 +194,6 @@ impl DataValidation {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DataValidation.html#method.allow_time_formula).
     #[wasm_bindgen(js_name = "allowTimeFormula")]
     pub fn allow_time_formula(
         &self,
@@ -225,7 +213,6 @@ impl DataValidation {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DataValidation.html#method.allow_text_length).
     #[wasm_bindgen(js_name = "allowTextLength")]
     pub fn allow_text_length(
         &self,
@@ -243,7 +230,6 @@ impl DataValidation {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DataValidation.html#method.allow_text_length_formula).
     #[wasm_bindgen(js_name = "allowTextLengthFormula")]
     pub fn allow_text_length_formula(
         &self,
@@ -263,7 +249,6 @@ impl DataValidation {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DataValidation.html#method.allow_custom).
     #[wasm_bindgen(js_name = "allowCustom")]
     pub fn allow_custom(
         &self,
@@ -280,70 +265,60 @@ impl DataValidation {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DataValidation.html#method.allow_any_value).
     #[wasm_bindgen(js_name = "allowAnyValue")]
     pub fn allow_any_value(&self) -> WasmResult<DataValidation> {
         let mut inner = self.lock()?;
         *inner = inner.clone().allow_any_value();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DataValidation.html#method.ignore_blank).
     #[wasm_bindgen(js_name = "ignoreBlank")]
     pub fn ignore_blank(&self, enable: bool) -> WasmResult<DataValidation> {
         let mut inner = self.lock()?;
         *inner = inner.clone().ignore_blank(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DataValidation.html#method.show_dropdown).
     #[wasm_bindgen(js_name = "showDropdown")]
     pub fn show_dropdown(&self, enable: bool) -> WasmResult<DataValidation> {
         let mut inner = self.lock()?;
         *inner = inner.clone().show_dropdown(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DataValidation.html#method.show_input_message).
     #[wasm_bindgen(js_name = "showInputMessage")]
     pub fn show_input_message(&self, enable: bool) -> WasmResult<DataValidation> {
         let mut inner = self.lock()?;
         *inner = inner.clone().show_input_message(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DataValidation.html#method.set_input_title).
     #[wasm_bindgen(js_name = "setInputTitle")]
     pub fn set_input_title(&self, text: &str) -> WasmResult<DataValidation> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_input_title(text)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DataValidation.html#method.set_input_message).
     #[wasm_bindgen(js_name = "setInputMessage")]
     pub fn set_input_message(&self, text: &str) -> WasmResult<DataValidation> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_input_message(text)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DataValidation.html#method.show_error_message).
     #[wasm_bindgen(js_name = "showErrorMessage")]
     pub fn show_error_message(&self, enable: bool) -> WasmResult<DataValidation> {
         let mut inner = self.lock()?;
         *inner = inner.clone().show_error_message(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DataValidation.html#method.set_error_title).
     #[wasm_bindgen(js_name = "setErrorTitle")]
     pub fn set_error_title(&self, text: &str) -> WasmResult<DataValidation> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_error_title(text)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DataValidation.html#method.set_error_message).
     #[wasm_bindgen(js_name = "setErrorMessage")]
     pub fn set_error_message(&self, text: &str) -> WasmResult<DataValidation> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_error_message(text)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DataValidation.html#method.set_error_style).
     #[wasm_bindgen(js_name = "setErrorStyle")]
     pub fn set_error_style(
         &self,
@@ -357,7 +332,6 @@ impl DataValidation {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DataValidation.html#method.set_multi_range).
     #[wasm_bindgen(js_name = "setMultiRange")]
     pub fn set_multi_range(&self, range: &str) -> WasmResult<DataValidation> {
         let mut inner = self.lock()?;

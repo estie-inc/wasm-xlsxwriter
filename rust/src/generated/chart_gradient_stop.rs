@@ -4,7 +4,6 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartGradientStop.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartGradientStop {
@@ -39,7 +38,6 @@ impl ChartGradientStop {
     pub fn deep_clone(&self) -> WasmResult<ChartGradientStop> {
         Ok(ChartGradientStop::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartGradientStop.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new(
         #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]

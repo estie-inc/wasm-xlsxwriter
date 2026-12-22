@@ -8,7 +8,6 @@ use super::{
     ConditionalFormatDataBarAxisPosition, ConditionalFormatDataBarDirection,
     ConditionalFormatType,
 };
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatDataBar.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ConditionalFormatDataBar {
@@ -47,12 +46,10 @@ impl ConditionalFormatDataBar {
     pub fn deep_clone(&self) -> WasmResult<ConditionalFormatDataBar> {
         Ok(ConditionalFormatDataBar::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatDataBar.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ConditionalFormatDataBar> {
         Ok(ConditionalFormatDataBar::from_inner(xlsx::ConditionalFormatDataBar::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatDataBar.html#method.set_minimum).
     #[wasm_bindgen(js_name = "setMinimum")]
     pub fn set_minimum(
         &self,
@@ -69,7 +66,6 @@ impl ConditionalFormatDataBar {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatDataBar.html#method.set_maximum).
     #[wasm_bindgen(js_name = "setMaximum")]
     pub fn set_maximum(
         &self,
@@ -86,7 +82,6 @@ impl ConditionalFormatDataBar {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatDataBar.html#method.set_fill_color).
     #[wasm_bindgen(js_name = "setFillColor")]
     pub fn set_fill_color(
         &self,
@@ -97,7 +92,6 @@ impl ConditionalFormatDataBar {
         *inner = inner.clone().set_fill_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatDataBar.html#method.set_border_color).
     #[wasm_bindgen(js_name = "setBorderColor")]
     pub fn set_border_color(
         &self,
@@ -108,7 +102,6 @@ impl ConditionalFormatDataBar {
         *inner = inner.clone().set_border_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatDataBar.html#method.set_negative_fill_color).
     #[wasm_bindgen(js_name = "setNegativeFillColor")]
     pub fn set_negative_fill_color(
         &self,
@@ -121,7 +114,6 @@ impl ConditionalFormatDataBar {
             .set_negative_fill_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatDataBar.html#method.set_negative_border_color).
     #[wasm_bindgen(js_name = "setNegativeBorderColor")]
     pub fn set_negative_border_color(
         &self,
@@ -134,21 +126,18 @@ impl ConditionalFormatDataBar {
             .set_negative_border_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatDataBar.html#method.set_solid_fill).
     #[wasm_bindgen(js_name = "setSolidFill")]
     pub fn set_solid_fill(&self, enable: bool) -> WasmResult<ConditionalFormatDataBar> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_solid_fill(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatDataBar.html#method.set_border_off).
     #[wasm_bindgen(js_name = "setBorderOff")]
     pub fn set_border_off(&self, enable: bool) -> WasmResult<ConditionalFormatDataBar> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_border_off(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatDataBar.html#method.set_direction).
     #[wasm_bindgen(js_name = "setDirection")]
     pub fn set_direction(
         &self,
@@ -162,14 +151,12 @@ impl ConditionalFormatDataBar {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatDataBar.html#method.set_bar_only).
     #[wasm_bindgen(js_name = "setBarOnly")]
     pub fn set_bar_only(&self, enable: bool) -> WasmResult<ConditionalFormatDataBar> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_bar_only(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatDataBar.html#method.set_axis_position).
     #[wasm_bindgen(js_name = "setAxisPosition")]
     pub fn set_axis_position(
         &self,
@@ -183,7 +170,6 @@ impl ConditionalFormatDataBar {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatDataBar.html#method.set_axis_color).
     #[wasm_bindgen(js_name = "setAxisColor")]
     pub fn set_axis_color(
         &self,
@@ -194,14 +180,12 @@ impl ConditionalFormatDataBar {
         *inner = inner.clone().set_axis_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatDataBar.html#method.set_multi_range).
     #[wasm_bindgen(js_name = "setMultiRange")]
     pub fn set_multi_range(&self, range: &str) -> WasmResult<ConditionalFormatDataBar> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_multi_range(range);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatDataBar.html#method.set_stop_if_true).
     #[wasm_bindgen(js_name = "setStopIfTrue")]
     pub fn set_stop_if_true(
         &self,

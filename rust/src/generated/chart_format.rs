@@ -5,7 +5,6 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{ChartGradientFill, ChartLine, ChartPatternFill, ChartSolidFill};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFormat.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartFormat {
@@ -40,61 +39,52 @@ impl ChartFormat {
     pub fn deep_clone(&self) -> WasmResult<ChartFormat> {
         Ok(ChartFormat::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFormat.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ChartFormat> {
         Ok(ChartFormat::from_inner(xlsx::ChartFormat::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFormat.html#method.set_line).
     #[wasm_bindgen(js_name = "setLine")]
     pub fn set_line(&self, line: &ChartLine) -> WasmResult<ChartFormat> {
         let mut inner = self.lock()?;
         inner.set_line(&*line.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFormat.html#method.set_border).
     #[wasm_bindgen(js_name = "setBorder")]
     pub fn set_border(&self, line: &ChartLine) -> WasmResult<ChartFormat> {
         let mut inner = self.lock()?;
         inner.set_border(&*line.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFormat.html#method.set_no_line).
     #[wasm_bindgen(js_name = "setNoLine")]
     pub fn set_no_line(&self) -> WasmResult<ChartFormat> {
         let mut inner = self.lock()?;
         inner.set_no_line();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFormat.html#method.set_no_border).
     #[wasm_bindgen(js_name = "setNoBorder")]
     pub fn set_no_border(&self) -> WasmResult<ChartFormat> {
         let mut inner = self.lock()?;
         inner.set_no_border();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFormat.html#method.set_no_fill).
     #[wasm_bindgen(js_name = "setNoFill")]
     pub fn set_no_fill(&self) -> WasmResult<ChartFormat> {
         let mut inner = self.lock()?;
         inner.set_no_fill();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFormat.html#method.set_solid_fill).
     #[wasm_bindgen(js_name = "setSolidFill")]
     pub fn set_solid_fill(&self, fill: &ChartSolidFill) -> WasmResult<ChartFormat> {
         let mut inner = self.lock()?;
         inner.set_solid_fill(&*fill.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFormat.html#method.set_pattern_fill).
     #[wasm_bindgen(js_name = "setPatternFill")]
     pub fn set_pattern_fill(&self, fill: &ChartPatternFill) -> WasmResult<ChartFormat> {
         let mut inner = self.lock()?;
         inner.set_pattern_fill(&*fill.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFormat.html#method.set_gradient_fill).
     #[wasm_bindgen(js_name = "setGradientFill")]
     pub fn set_gradient_fill(
         &self,

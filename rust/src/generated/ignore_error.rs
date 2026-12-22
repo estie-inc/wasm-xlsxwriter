@@ -3,26 +3,16 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.IgnoreError.html).
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum IgnoreError {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.IgnoreError.html#variant.NumberStoredAsText).
     NumberStoredAsText,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.IgnoreError.html#variant.FormulaError).
     FormulaError,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.IgnoreError.html#variant.FormulaDiffers).
     FormulaDiffers,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.IgnoreError.html#variant.FormulaRefersToEmptyCells).
     FormulaRefersToEmptyCells,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.IgnoreError.html#variant.FormulaOmitsCells).
     FormulaOmitsCells,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.IgnoreError.html#variant.DataValidationError).
     DataValidationError,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.IgnoreError.html#variant.TwoDigitTextYear).
     TwoDigitTextYear,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.IgnoreError.html#variant.UnlockedCellsWithFormula).
     UnlockedCellsWithFormula,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.IgnoreError.html#variant.InconsistentColumnFormula).
     InconsistentColumnFormula,
 }
 impl From<IgnoreError> for xlsx::IgnoreError {

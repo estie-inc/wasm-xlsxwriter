@@ -5,7 +5,6 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::FilterCriteria;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.FilterCondition.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct FilterCondition {
@@ -40,12 +39,10 @@ impl FilterCondition {
     pub fn deep_clone(&self) -> WasmResult<FilterCondition> {
         Ok(FilterCondition::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.FilterCondition.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<FilterCondition> {
         Ok(FilterCondition::from_inner(xlsx::FilterCondition::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.FilterCondition.html#method.add_list_filter).
     #[wasm_bindgen(js_name = "addListFilter")]
     pub fn add_list_filter(
         &self,
@@ -58,14 +55,12 @@ impl FilterCondition {
             .add_list_filter(crate::wrapper::filter_value_of_js(&value)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.FilterCondition.html#method.add_list_blanks_filter).
     #[wasm_bindgen(js_name = "addListBlanksFilter")]
     pub fn add_list_blanks_filter(&self) -> WasmResult<FilterCondition> {
         let mut inner = self.lock()?;
         *inner = inner.clone().add_list_blanks_filter();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.FilterCondition.html#method.add_custom_filter).
     #[wasm_bindgen(js_name = "addCustomFilter")]
     pub fn add_custom_filter(
         &self,
@@ -82,7 +77,6 @@ impl FilterCondition {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.FilterCondition.html#method.add_custom_boolean_or).
     #[wasm_bindgen(js_name = "addCustomBooleanOr")]
     pub fn add_custom_boolean_or(&self) -> WasmResult<FilterCondition> {
         let mut inner = self.lock()?;

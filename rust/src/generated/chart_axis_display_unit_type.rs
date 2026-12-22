@@ -3,28 +3,17 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisDisplayUnitType.html).
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartAxisDisplayUnitType {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisDisplayUnitType.html#variant.None).
     None,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisDisplayUnitType.html#variant.Hundreds).
     Hundreds,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisDisplayUnitType.html#variant.Thousands).
     Thousands,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisDisplayUnitType.html#variant.TenThousands).
     TenThousands,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisDisplayUnitType.html#variant.HundredThousands).
     HundredThousands,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisDisplayUnitType.html#variant.Millions).
     Millions,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisDisplayUnitType.html#variant.TenMillions).
     TenMillions,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisDisplayUnitType.html#variant.HundredMillions).
     HundredMillions,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisDisplayUnitType.html#variant.Billions).
     Billions,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartAxisDisplayUnitType.html#variant.Trillions).
     Trillions,
 }
 impl From<ChartAxisDisplayUnitType> for xlsx::ChartAxisDisplayUnitType {

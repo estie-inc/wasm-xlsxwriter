@@ -4,7 +4,6 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Url.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct Url {
@@ -39,19 +38,16 @@ impl Url {
     pub fn deep_clone(&self) -> WasmResult<Url> {
         Ok(Url::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Url.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new(link: &str) -> WasmResult<Url> {
         Ok(Url::from_inner(xlsx::Url::new(link)))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Url.html#method.set_text).
     #[wasm_bindgen(js_name = "setText")]
     pub fn set_text(&self, text: &str) -> WasmResult<Url> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_text(text);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Url.html#method.set_tip).
     #[wasm_bindgen(js_name = "setTip")]
     pub fn set_tip(&self, tip: &str) -> WasmResult<Url> {
         let mut inner = self.lock()?;

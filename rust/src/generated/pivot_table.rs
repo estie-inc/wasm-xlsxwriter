@@ -5,7 +5,6 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{PivotTableLayout, PivotTableStyle, PivotTableValueField};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.PivotTable.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct PivotTable {
@@ -40,12 +39,10 @@ impl PivotTable {
     pub fn deep_clone(&self) -> WasmResult<PivotTable> {
         Ok(PivotTable::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.PivotTable.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<PivotTable> {
         Ok(PivotTable::from_inner(xlsx::PivotTable::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.PivotTable.html#method.set_data_source).
     #[wasm_bindgen(js_name = "setDataSource")]
     pub fn set_data_source(
         &self,
@@ -60,14 +57,12 @@ impl PivotTable {
             .set_data_source(crate::wrapper::pivot_table_source_of_js(&source)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.PivotTable.html#method.add_row_field).
     #[wasm_bindgen(js_name = "addRowField")]
     pub fn add_row_field(&self, name: &str) -> WasmResult<PivotTable> {
         let mut inner = self.lock()?;
         *inner = inner.clone().add_row_field(name);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.PivotTable.html#method.add_value_field).
     #[wasm_bindgen(js_name = "addValueField")]
     pub fn add_value_field(
         &self,
@@ -77,21 +72,18 @@ impl PivotTable {
         *inner = inner.clone().add_value_field(&*value_field.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.PivotTable.html#method.add_column_field).
     #[wasm_bindgen(js_name = "addColumnField")]
     pub fn add_column_field(&self, name: &str) -> WasmResult<PivotTable> {
         let mut inner = self.lock()?;
         *inner = inner.clone().add_column_field(name);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.PivotTable.html#method.add_filter_field).
     #[wasm_bindgen(js_name = "addFilterField")]
     pub fn add_filter_field(&self, name: &str) -> WasmResult<PivotTable> {
         let mut inner = self.lock()?;
         *inner = inner.clone().add_filter_field(name);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.PivotTable.html#method.set_style).
     #[wasm_bindgen(js_name = "setStyle")]
     pub fn set_style(
         &self,
@@ -101,7 +93,6 @@ impl PivotTable {
         *inner = inner.clone().set_style(xlsx::PivotTableStyle::from(style.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.PivotTable.html#method.set_layout).
     #[wasm_bindgen(js_name = "setLayout")]
     pub fn set_layout(
         &self,
@@ -113,21 +104,18 @@ impl PivotTable {
             .set_layout(xlsx::PivotTableLayout::from(layout.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.PivotTable.html#method.set_row_grand_totals).
     #[wasm_bindgen(js_name = "setRowGrandTotals")]
     pub fn set_row_grand_totals(&self, enable: bool) -> WasmResult<PivotTable> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_row_grand_totals(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.PivotTable.html#method.set_column_grand_totals).
     #[wasm_bindgen(js_name = "setColumnGrandTotals")]
     pub fn set_column_grand_totals(&self, enable: bool) -> WasmResult<PivotTable> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_column_grand_totals(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.PivotTable.html#method.set_field_names).
     #[wasm_bindgen(js_name = "setFieldNames")]
     pub fn set_field_names(&self, field_names: Vec<String>) -> WasmResult<PivotTable> {
         let mut inner = self.lock()?;

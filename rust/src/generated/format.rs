@@ -8,7 +8,6 @@ use super::{
     FontScheme, FormatAlign, FormatBorder, FormatDiagonalBorder, FormatPattern,
     FormatScript, FormatUnderline,
 };
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct Format {
@@ -43,46 +42,39 @@ impl Format {
     pub fn deep_clone(&self) -> WasmResult<Format> {
         Ok(Format::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<Format> {
         Ok(Format::from_inner(xlsx::Format::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.merge).
     #[wasm_bindgen(js_name = "merge")]
     pub fn merge(&self, other: &Format) -> WasmResult<Format> {
         let inner = self.lock()?;
         Ok(Format::from_inner(inner.merge(&*other.lock()?)))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_num_format).
     #[wasm_bindgen(js_name = "setNumFormat")]
     pub fn set_num_format(&self, num_format: &str) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_num_format(num_format);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_num_format_index).
     #[wasm_bindgen(js_name = "setNumFormatIndex")]
     pub fn set_num_format_index(&self, num_format_index: u8) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_num_format_index(num_format_index);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_bold).
     #[wasm_bindgen(js_name = "setBold")]
     pub fn set_bold(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_bold();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_italic).
     #[wasm_bindgen(js_name = "setItalic")]
     pub fn set_italic(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_italic();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_font_color).
     #[wasm_bindgen(js_name = "setFontColor")]
     pub fn set_font_color(
         &self,
@@ -93,21 +85,18 @@ impl Format {
         *inner = inner.clone().set_font_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_font_name).
     #[wasm_bindgen(js_name = "setFontName")]
     pub fn set_font_name(&self, font_name: &str) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_font_name(font_name);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_font_size).
     #[wasm_bindgen(js_name = "setFontSize")]
     pub fn set_font_size(&self, font_size: f64) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_font_size(font_size);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_font_scheme).
     #[wasm_bindgen(js_name = "setFontScheme")]
     pub fn set_font_scheme(&self, scheme: tsify::Ts<FontScheme>) -> WasmResult<Format> {
         let mut inner = self.lock()?;
@@ -116,21 +105,18 @@ impl Format {
             .set_font_scheme(xlsx::FontScheme::from(scheme.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_font_family).
     #[wasm_bindgen(js_name = "setFontFamily")]
     pub fn set_font_family(&self, font_family: u8) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_font_family(font_family);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_font_charset).
     #[wasm_bindgen(js_name = "setFontCharset")]
     pub fn set_font_charset(&self, font_charset: u8) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_font_charset(font_charset);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_underline).
     #[wasm_bindgen(js_name = "setUnderline")]
     pub fn set_underline(
         &self,
@@ -142,14 +128,12 @@ impl Format {
             .set_underline(xlsx::FormatUnderline::from(underline.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_font_strikethrough).
     #[wasm_bindgen(js_name = "setFontStrikethrough")]
     pub fn set_font_strikethrough(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_font_strikethrough();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_font_script).
     #[wasm_bindgen(js_name = "setFontScript")]
     pub fn set_font_script(
         &self,
@@ -161,49 +145,42 @@ impl Format {
             .set_font_script(xlsx::FormatScript::from(font_script.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_align).
     #[wasm_bindgen(js_name = "setAlign")]
     pub fn set_align(&self, align: tsify::Ts<FormatAlign>) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_align(xlsx::FormatAlign::from(align.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_text_wrap).
     #[wasm_bindgen(js_name = "setTextWrap")]
     pub fn set_text_wrap(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_text_wrap();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_indent).
     #[wasm_bindgen(js_name = "setIndent")]
     pub fn set_indent(&self, indent: u8) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_indent(indent);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_rotation).
     #[wasm_bindgen(js_name = "setRotation")]
     pub fn set_rotation(&self, rotation: i16) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_rotation(rotation);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_reading_direction).
     #[wasm_bindgen(js_name = "setReadingDirection")]
     pub fn set_reading_direction(&self, reading_direction: u8) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_reading_direction(reading_direction);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_shrink).
     #[wasm_bindgen(js_name = "setShrink")]
     pub fn set_shrink(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_shrink();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_pattern).
     #[wasm_bindgen(js_name = "setPattern")]
     pub fn set_pattern(&self, pattern: tsify::Ts<FormatPattern>) -> WasmResult<Format> {
         let mut inner = self.lock()?;
@@ -212,7 +189,6 @@ impl Format {
             .set_pattern(xlsx::FormatPattern::from(pattern.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_background_color).
     #[wasm_bindgen(js_name = "setBackgroundColor")]
     pub fn set_background_color(
         &self,
@@ -225,7 +201,6 @@ impl Format {
             .set_background_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_foreground_color).
     #[wasm_bindgen(js_name = "setForegroundColor")]
     pub fn set_foreground_color(
         &self,
@@ -238,14 +213,12 @@ impl Format {
             .set_foreground_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_border).
     #[wasm_bindgen(js_name = "setBorder")]
     pub fn set_border(&self, border: tsify::Ts<FormatBorder>) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_border(xlsx::FormatBorder::from(border.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_border_color).
     #[wasm_bindgen(js_name = "setBorderColor")]
     pub fn set_border_color(
         &self,
@@ -256,7 +229,6 @@ impl Format {
         *inner = inner.clone().set_border_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_border_top).
     #[wasm_bindgen(js_name = "setBorderTop")]
     pub fn set_border_top(&self, border: tsify::Ts<FormatBorder>) -> WasmResult<Format> {
         let mut inner = self.lock()?;
@@ -265,7 +237,6 @@ impl Format {
             .set_border_top(xlsx::FormatBorder::from(border.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_border_top_color).
     #[wasm_bindgen(js_name = "setBorderTopColor")]
     pub fn set_border_top_color(
         &self,
@@ -278,7 +249,6 @@ impl Format {
             .set_border_top_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_border_bottom).
     #[wasm_bindgen(js_name = "setBorderBottom")]
     pub fn set_border_bottom(
         &self,
@@ -290,7 +260,6 @@ impl Format {
             .set_border_bottom(xlsx::FormatBorder::from(border.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_border_bottom_color).
     #[wasm_bindgen(js_name = "setBorderBottomColor")]
     pub fn set_border_bottom_color(
         &self,
@@ -303,7 +272,6 @@ impl Format {
             .set_border_bottom_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_border_left).
     #[wasm_bindgen(js_name = "setBorderLeft")]
     pub fn set_border_left(
         &self,
@@ -315,7 +283,6 @@ impl Format {
             .set_border_left(xlsx::FormatBorder::from(border.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_border_left_color).
     #[wasm_bindgen(js_name = "setBorderLeftColor")]
     pub fn set_border_left_color(
         &self,
@@ -328,7 +295,6 @@ impl Format {
             .set_border_left_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_border_right).
     #[wasm_bindgen(js_name = "setBorderRight")]
     pub fn set_border_right(
         &self,
@@ -340,7 +306,6 @@ impl Format {
             .set_border_right(xlsx::FormatBorder::from(border.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_border_right_color).
     #[wasm_bindgen(js_name = "setBorderRightColor")]
     pub fn set_border_right_color(
         &self,
@@ -353,7 +318,6 @@ impl Format {
             .set_border_right_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_border_diagonal).
     #[wasm_bindgen(js_name = "setBorderDiagonal")]
     pub fn set_border_diagonal(
         &self,
@@ -365,7 +329,6 @@ impl Format {
             .set_border_diagonal(xlsx::FormatBorder::from(border.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_border_diagonal_color).
     #[wasm_bindgen(js_name = "setBorderDiagonalColor")]
     pub fn set_border_diagonal_color(
         &self,
@@ -378,7 +341,6 @@ impl Format {
             .set_border_diagonal_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_border_diagonal_type).
     #[wasm_bindgen(js_name = "setBorderDiagonalType")]
     pub fn set_border_diagonal_type(
         &self,
@@ -392,105 +354,90 @@ impl Format {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_hyperlink).
     #[wasm_bindgen(js_name = "setHyperlink")]
     pub fn set_hyperlink(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_hyperlink();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_unlocked).
     #[wasm_bindgen(js_name = "setUnlocked")]
     pub fn set_unlocked(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_unlocked();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_hidden).
     #[wasm_bindgen(js_name = "setHidden")]
     pub fn set_hidden(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_hidden();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_quote_prefix).
     #[wasm_bindgen(js_name = "setQuotePrefix")]
     pub fn set_quote_prefix(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_quote_prefix();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_checkbox).
     #[wasm_bindgen(js_name = "setCheckbox")]
     pub fn set_checkbox(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_checkbox();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.unset_bold).
     #[wasm_bindgen(js_name = "unsetBold")]
     pub fn unset_bold(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().unset_bold();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.unset_italic).
     #[wasm_bindgen(js_name = "unsetItalic")]
     pub fn unset_italic(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().unset_italic();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.unset_font_strikethrough).
     #[wasm_bindgen(js_name = "unsetFontStrikethrough")]
     pub fn unset_font_strikethrough(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().unset_font_strikethrough();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.unset_text_wrap).
     #[wasm_bindgen(js_name = "unsetTextWrap")]
     pub fn unset_text_wrap(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().unset_text_wrap();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.unset_shrink).
     #[wasm_bindgen(js_name = "unsetShrink")]
     pub fn unset_shrink(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().unset_shrink();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.set_locked).
     #[wasm_bindgen(js_name = "setLocked")]
     pub fn set_locked(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_locked();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.unset_hidden).
     #[wasm_bindgen(js_name = "unsetHidden")]
     pub fn unset_hidden(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().unset_hidden();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.unset_hyperlink_style).
     #[wasm_bindgen(js_name = "unsetHyperlinkStyle")]
     pub fn unset_hyperlink_style(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().unset_hyperlink_style();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.unset_quote_prefix).
     #[wasm_bindgen(js_name = "unsetQuotePrefix")]
     pub fn unset_quote_prefix(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().unset_quote_prefix();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#method.unset_checkbox).
     #[wasm_bindgen(js_name = "unsetCheckbox")]
     pub fn unset_checkbox(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;

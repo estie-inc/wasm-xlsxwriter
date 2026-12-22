@@ -5,7 +5,6 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{ChartFont, ChartLayout, ChartLegendPosition};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartLegend.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartLegend {
@@ -14,7 +13,6 @@ pub struct ChartLegend {
 }
 #[wasm_bindgen]
 impl ChartLegend {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartLegend.html#method.set_hidden).
     #[wasm_bindgen(js_name = "setHidden")]
     pub fn set_hidden(&self) -> WasmResult<ChartLegend> {
         let mut parent = lock(&self.parent)?;
@@ -22,7 +20,6 @@ impl ChartLegend {
         inner.set_hidden();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartLegend.html#method.set_position).
     #[wasm_bindgen(js_name = "setPosition")]
     pub fn set_position(
         &self,
@@ -33,7 +30,6 @@ impl ChartLegend {
         inner.set_position(xlsx::ChartLegendPosition::from(position.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartLegend.html#method.set_overlay).
     #[wasm_bindgen(js_name = "setOverlay")]
     pub fn set_overlay(&self, enable: bool) -> WasmResult<ChartLegend> {
         let mut parent = lock(&self.parent)?;
@@ -41,7 +37,6 @@ impl ChartLegend {
         inner.set_overlay(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartLegend.html#method.set_layout).
     #[wasm_bindgen(js_name = "setLayout")]
     pub fn set_layout(&self, layout: &ChartLayout) -> WasmResult<ChartLegend> {
         let mut parent = lock(&self.parent)?;
@@ -49,7 +44,6 @@ impl ChartLegend {
         inner.set_layout(&*layout.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartLegend.html#method.set_format).
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,
@@ -63,7 +57,6 @@ impl ChartLegend {
         inner.set_format(&mut crate::wrapper::chart_format_of_js(&format)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartLegend.html#method.set_font).
     #[wasm_bindgen(js_name = "setFont")]
     pub fn set_font(&self, font: &ChartFont) -> WasmResult<ChartLegend> {
         let mut parent = lock(&self.parent)?;
@@ -71,7 +64,6 @@ impl ChartLegend {
         inner.set_font(&*font.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartLegend.html#method.delete_entries).
     #[wasm_bindgen(js_name = "deleteEntries")]
     pub fn delete_entries(
         &self,

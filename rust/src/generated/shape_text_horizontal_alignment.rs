@@ -3,16 +3,11 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeTextHorizontalAlignment.html).
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ShapeTextHorizontalAlignment {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeTextHorizontalAlignment.html#variant.Default).
     Default,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeTextHorizontalAlignment.html#variant.Left).
     Left,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeTextHorizontalAlignment.html#variant.Center).
     Center,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeTextHorizontalAlignment.html#variant.Right).
     Right,
 }
 impl From<ShapeTextHorizontalAlignment> for xlsx::ShapeTextHorizontalAlignment {

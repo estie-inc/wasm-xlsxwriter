@@ -5,7 +5,6 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{CalculationMode, DocProperties, Format};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Workbook.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct Workbook {
@@ -35,26 +34,22 @@ impl Workbook {
     pub fn __handle(&self) -> Workbook {
         self.clone()
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Workbook.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<Workbook> {
         Ok(Workbook::from_inner(xlsx::Workbook::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Workbook.html#method.define_name).
     #[wasm_bindgen(js_name = "defineName")]
     pub fn define_name(&self, name: &str, formula: &str) -> WasmResult<Workbook> {
         let mut inner = self.lock()?;
         inner.define_name(name, formula)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Workbook.html#method.set_properties).
     #[wasm_bindgen(js_name = "setProperties")]
     pub fn set_properties(&self, properties: &DocProperties) -> WasmResult<Workbook> {
         let mut inner = self.lock()?;
         inner.set_properties(&*properties.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Workbook.html#method.set_default_format).
     #[wasm_bindgen(js_name = "setDefaultFormat")]
     pub fn set_default_format(
         &self,
@@ -66,42 +61,36 @@ impl Workbook {
         inner.set_default_format(&*format.lock()?, row_height, col_width)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Workbook.html#method.use_excel_2023_theme).
     #[wasm_bindgen(js_name = "useExcel2023Theme")]
     pub fn use_excel_2023_theme(&self) -> WasmResult<Workbook> {
         let mut inner = self.lock()?;
         inner.use_excel_2023_theme()?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Workbook.html#method.use_zip_large_file).
     #[wasm_bindgen(js_name = "useZipLargeFile")]
     pub fn use_zip_large_file(&self, enable: bool) -> WasmResult<Workbook> {
         let mut inner = self.lock()?;
         inner.use_zip_large_file(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Workbook.html#method.set_zip_compression_level).
     #[wasm_bindgen(js_name = "setZipCompressionLevel")]
     pub fn set_zip_compression_level(&self, level: u8) -> WasmResult<Workbook> {
         let mut inner = self.lock()?;
         inner.set_zip_compression_level(level);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Workbook.html#method.set_vba_name).
     #[wasm_bindgen(js_name = "setVbaName")]
     pub fn set_vba_name(&self, name: &str) -> WasmResult<Workbook> {
         let mut inner = self.lock()?;
         inner.set_vba_name(name)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Workbook.html#method.read_only_recommended).
     #[wasm_bindgen(js_name = "readOnlyRecommended")]
     pub fn read_only_recommended(&self) -> WasmResult<Workbook> {
         let mut inner = self.lock()?;
         inner.read_only_recommended();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Workbook.html#method.set_calculation_mode).
     #[wasm_bindgen(js_name = "setCalculationMode")]
     pub fn set_calculation_mode(
         &self,
@@ -111,7 +100,6 @@ impl Workbook {
         inner.set_calculation_mode(xlsx::CalculationMode::from(mode.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Workbook.html#method.set_tab_ratio).
     #[wasm_bindgen(js_name = "setTabRatio")]
     pub fn set_tab_ratio(&self, ratio: u8) -> WasmResult<Workbook> {
         let mut inner = self.lock()?;

@@ -5,7 +5,6 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{ChartFont, ChartLayout};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTitle.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartTitle {
@@ -14,7 +13,6 @@ pub struct ChartTitle {
 }
 #[wasm_bindgen]
 impl ChartTitle {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTitle.html#method.set_name).
     #[wasm_bindgen(js_name = "setName")]
     pub fn set_name(
         &self,
@@ -26,7 +24,6 @@ impl ChartTitle {
         inner.set_name(&crate::wrapper::chart_range_of_js(&name)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTitle.html#method.set_hidden).
     #[wasm_bindgen(js_name = "setHidden")]
     pub fn set_hidden(&self) -> WasmResult<ChartTitle> {
         let mut parent = lock(&self.parent)?;
@@ -34,7 +31,6 @@ impl ChartTitle {
         inner.set_hidden();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTitle.html#method.set_format).
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,
@@ -48,7 +44,6 @@ impl ChartTitle {
         inner.set_format(&mut crate::wrapper::chart_format_of_js(&format)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTitle.html#method.set_font).
     #[wasm_bindgen(js_name = "setFont")]
     pub fn set_font(&self, font: &ChartFont) -> WasmResult<ChartTitle> {
         let mut parent = lock(&self.parent)?;
@@ -56,7 +51,6 @@ impl ChartTitle {
         inner.set_font(&*font.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTitle.html#method.set_layout).
     #[wasm_bindgen(js_name = "setLayout")]
     pub fn set_layout(&self, layout: &ChartLayout) -> WasmResult<ChartTitle> {
         let mut parent = lock(&self.parent)?;
@@ -64,7 +58,6 @@ impl ChartTitle {
         inner.set_layout(&*layout.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTitle.html#method.set_overlay).
     #[wasm_bindgen(js_name = "setOverlay")]
     pub fn set_overlay(&self, enable: bool) -> WasmResult<ChartTitle> {
         let mut parent = lock(&self.parent)?;

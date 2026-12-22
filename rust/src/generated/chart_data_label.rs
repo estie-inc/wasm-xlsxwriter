@@ -5,7 +5,6 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{ChartDataLabelPosition, ChartFont};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartDataLabel {
@@ -40,54 +39,46 @@ impl ChartDataLabel {
     pub fn deep_clone(&self) -> WasmResult<ChartDataLabel> {
         Ok(ChartDataLabel::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ChartDataLabel> {
         Ok(ChartDataLabel::from_inner(xlsx::ChartDataLabel::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.show_value).
     #[wasm_bindgen(js_name = "showValue")]
     pub fn show_value(&self) -> WasmResult<ChartDataLabel> {
         let mut inner = self.lock()?;
         inner.show_value();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.show_category_name).
     #[wasm_bindgen(js_name = "showCategoryName")]
     pub fn show_category_name(&self) -> WasmResult<ChartDataLabel> {
         let mut inner = self.lock()?;
         inner.show_category_name();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.show_series_name).
     #[wasm_bindgen(js_name = "showSeriesName")]
     pub fn show_series_name(&self) -> WasmResult<ChartDataLabel> {
         let mut inner = self.lock()?;
         inner.show_series_name();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.show_leader_lines).
     #[wasm_bindgen(js_name = "showLeaderLines")]
     pub fn show_leader_lines(&self) -> WasmResult<ChartDataLabel> {
         let mut inner = self.lock()?;
         inner.show_leader_lines();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.show_legend_key).
     #[wasm_bindgen(js_name = "showLegendKey")]
     pub fn show_legend_key(&self) -> WasmResult<ChartDataLabel> {
         let mut inner = self.lock()?;
         inner.show_legend_key();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.show_percentage).
     #[wasm_bindgen(js_name = "showPercentage")]
     pub fn show_percentage(&self) -> WasmResult<ChartDataLabel> {
         let mut inner = self.lock()?;
         inner.show_percentage();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.set_position).
     #[wasm_bindgen(js_name = "setPosition")]
     pub fn set_position(
         &self,
@@ -97,7 +88,6 @@ impl ChartDataLabel {
         inner.set_position(xlsx::ChartDataLabelPosition::from(position.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.set_format).
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,
@@ -110,42 +100,36 @@ impl ChartDataLabel {
         inner.set_format(&mut crate::wrapper::chart_format_of_js(&format)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.set_font).
     #[wasm_bindgen(js_name = "setFont")]
     pub fn set_font(&self, font: &ChartFont) -> WasmResult<ChartDataLabel> {
         let mut inner = self.lock()?;
         inner.set_font(&*font.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.set_num_format).
     #[wasm_bindgen(js_name = "setNumFormat")]
     pub fn set_num_format(&self, num_format: &str) -> WasmResult<ChartDataLabel> {
         let mut inner = self.lock()?;
         inner.set_num_format(num_format);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.set_separator).
     #[wasm_bindgen(js_name = "setSeparator")]
     pub fn set_separator(&self, separator: &str) -> WasmResult<ChartDataLabel> {
         let mut inner = self.lock()?;
         inner.set_separator(crate::wrapper::char_of_js(separator)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.show_y_value).
     #[wasm_bindgen(js_name = "showYValue")]
     pub fn show_y_value(&self) -> WasmResult<ChartDataLabel> {
         let mut inner = self.lock()?;
         inner.show_y_value();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.show_x_value).
     #[wasm_bindgen(js_name = "showXValue")]
     pub fn show_x_value(&self) -> WasmResult<ChartDataLabel> {
         let mut inner = self.lock()?;
         inner.show_x_value();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.set_value).
     #[wasm_bindgen(js_name = "setValue")]
     pub fn set_value(
         &self,
@@ -156,14 +140,12 @@ impl ChartDataLabel {
         inner.set_value(&crate::wrapper::chart_range_of_js(&value)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.set_hidden).
     #[wasm_bindgen(js_name = "setHidden")]
     pub fn set_hidden(&self) -> WasmResult<ChartDataLabel> {
         let mut inner = self.lock()?;
         inner.set_hidden();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataLabel.html#method.to_custom).
     #[wasm_bindgen(js_name = "toCustom")]
     pub fn to_custom(&self) -> WasmResult<ChartDataLabel> {
         let mut inner = self.lock()?;

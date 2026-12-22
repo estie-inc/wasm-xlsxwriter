@@ -5,7 +5,6 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{ChartEmptyCells, SparklineType};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Sparkline.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct Sparkline {
@@ -40,12 +39,10 @@ impl Sparkline {
     pub fn deep_clone(&self) -> WasmResult<Sparkline> {
         Ok(Sparkline::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Sparkline.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<Sparkline> {
         Ok(Sparkline::from_inner(xlsx::Sparkline::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Sparkline.html#method.set_range).
     #[wasm_bindgen(js_name = "setRange")]
     pub fn set_range(
         &self,
@@ -56,7 +53,6 @@ impl Sparkline {
         *inner = inner.clone().set_range(&crate::wrapper::chart_range_of_js(&range)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Sparkline.html#method.set_type).
     #[wasm_bindgen(js_name = "setType")]
     pub fn set_type(
         &self,
@@ -68,63 +64,54 @@ impl Sparkline {
             .set_type(xlsx::SparklineType::from(sparkline_type.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Sparkline.html#method.show_high_point).
     #[wasm_bindgen(js_name = "showHighPoint")]
     pub fn show_high_point(&self, enable: bool) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
         *inner = inner.clone().show_high_point(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Sparkline.html#method.show_low_point).
     #[wasm_bindgen(js_name = "showLowPoint")]
     pub fn show_low_point(&self, enable: bool) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
         *inner = inner.clone().show_low_point(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Sparkline.html#method.show_first_point).
     #[wasm_bindgen(js_name = "showFirstPoint")]
     pub fn show_first_point(&self, enable: bool) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
         *inner = inner.clone().show_first_point(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Sparkline.html#method.show_last_point).
     #[wasm_bindgen(js_name = "showLastPoint")]
     pub fn show_last_point(&self, enable: bool) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
         *inner = inner.clone().show_last_point(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Sparkline.html#method.show_negative_points).
     #[wasm_bindgen(js_name = "showNegativePoints")]
     pub fn show_negative_points(&self, enable: bool) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
         *inner = inner.clone().show_negative_points(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Sparkline.html#method.show_markers).
     #[wasm_bindgen(js_name = "showMarkers")]
     pub fn show_markers(&self, enable: bool) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
         *inner = inner.clone().show_markers(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Sparkline.html#method.show_axis).
     #[wasm_bindgen(js_name = "showAxis")]
     pub fn show_axis(&self, enable: bool) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
         *inner = inner.clone().show_axis(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Sparkline.html#method.show_hidden_data).
     #[wasm_bindgen(js_name = "showHiddenData")]
     pub fn show_hidden_data(&self, enable: bool) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
         *inner = inner.clone().show_hidden_data(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Sparkline.html#method.show_empty_cells_as).
     #[wasm_bindgen(js_name = "showEmptyCellsAs")]
     pub fn show_empty_cells_as(
         &self,
@@ -136,14 +123,12 @@ impl Sparkline {
             .show_empty_cells_as(xlsx::ChartEmptyCells::from(option.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Sparkline.html#method.set_right_to_left).
     #[wasm_bindgen(js_name = "setRightToLeft")]
     pub fn set_right_to_left(&self, enable: bool) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_right_to_left(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Sparkline.html#method.set_sparkline_color).
     #[wasm_bindgen(js_name = "setSparklineColor")]
     pub fn set_sparkline_color(
         &self,
@@ -154,7 +139,6 @@ impl Sparkline {
         *inner = inner.clone().set_sparkline_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Sparkline.html#method.set_high_point_color).
     #[wasm_bindgen(js_name = "setHighPointColor")]
     pub fn set_high_point_color(
         &self,
@@ -167,7 +151,6 @@ impl Sparkline {
             .set_high_point_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Sparkline.html#method.set_low_point_color).
     #[wasm_bindgen(js_name = "setLowPointColor")]
     pub fn set_low_point_color(
         &self,
@@ -178,7 +161,6 @@ impl Sparkline {
         *inner = inner.clone().set_low_point_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Sparkline.html#method.set_first_point_color).
     #[wasm_bindgen(js_name = "setFirstPointColor")]
     pub fn set_first_point_color(
         &self,
@@ -191,7 +173,6 @@ impl Sparkline {
             .set_first_point_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Sparkline.html#method.set_last_point_color).
     #[wasm_bindgen(js_name = "setLastPointColor")]
     pub fn set_last_point_color(
         &self,
@@ -204,7 +185,6 @@ impl Sparkline {
             .set_last_point_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Sparkline.html#method.set_negative_points_color).
     #[wasm_bindgen(js_name = "setNegativePointsColor")]
     pub fn set_negative_points_color(
         &self,
@@ -217,7 +197,6 @@ impl Sparkline {
             .set_negative_points_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Sparkline.html#method.set_markers_color).
     #[wasm_bindgen(js_name = "setMarkersColor")]
     pub fn set_markers_color(
         &self,
@@ -228,42 +207,36 @@ impl Sparkline {
         *inner = inner.clone().set_markers_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Sparkline.html#method.set_line_weight).
     #[wasm_bindgen(js_name = "setLineWeight")]
     pub fn set_line_weight(&self, weight: f64) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_line_weight(weight);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Sparkline.html#method.set_custom_max).
     #[wasm_bindgen(js_name = "setCustomMax")]
     pub fn set_custom_max(&self, max: f64) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_custom_max(max);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Sparkline.html#method.set_custom_min).
     #[wasm_bindgen(js_name = "setCustomMin")]
     pub fn set_custom_min(&self, min: f64) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_custom_min(min);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Sparkline.html#method.set_group_max).
     #[wasm_bindgen(js_name = "setGroupMax")]
     pub fn set_group_max(&self, enable: bool) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_group_max(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Sparkline.html#method.set_group_min).
     #[wasm_bindgen(js_name = "setGroupMin")]
     pub fn set_group_min(&self, enable: bool) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_group_min(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Sparkline.html#method.set_date_range).
     #[wasm_bindgen(js_name = "setDateRange")]
     pub fn set_date_range(
         &self,
@@ -276,14 +249,12 @@ impl Sparkline {
             .set_date_range(&crate::wrapper::chart_range_of_js(&range)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Sparkline.html#method.set_column_order).
     #[wasm_bindgen(js_name = "setColumnOrder")]
     pub fn set_column_order(&self, enable: bool) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_column_order(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Sparkline.html#method.set_style).
     #[wasm_bindgen(js_name = "setStyle")]
     pub fn set_style(&self, style: u8) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;

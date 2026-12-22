@@ -3,16 +3,11 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ObjectMovement.html).
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ObjectMovement {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ObjectMovement.html#variant.MoveAndSizeWithCells).
     MoveAndSizeWithCells,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ObjectMovement.html#variant.MoveButDontSizeWithCells).
     MoveButDontSizeWithCells,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ObjectMovement.html#variant.DontMoveOrSizeWithCells).
     DontMoveOrSizeWithCells,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ObjectMovement.html#variant.MoveAndSizeWithCellsAfter).
     MoveAndSizeWithCellsAfter,
 }
 impl From<ObjectMovement> for xlsx::ObjectMovement {

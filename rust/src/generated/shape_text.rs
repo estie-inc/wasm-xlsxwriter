@@ -7,7 +7,6 @@ use crate::wrapper::{lock, WasmResult};
 use super::{
     ShapeTextDirection, ShapeTextHorizontalAlignment, ShapeTextVerticalAlignment,
 };
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeText.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ShapeText {
@@ -42,12 +41,10 @@ impl ShapeText {
     pub fn deep_clone(&self) -> WasmResult<ShapeText> {
         Ok(ShapeText::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeText.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ShapeText> {
         Ok(ShapeText::from_inner(xlsx::ShapeText::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeText.html#method.set_horizontal_alignment).
     #[wasm_bindgen(js_name = "setHorizontalAlignment")]
     pub fn set_horizontal_alignment(
         &self,
@@ -61,7 +58,6 @@ impl ShapeText {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeText.html#method.set_vertical_alignment).
     #[wasm_bindgen(js_name = "setVerticalAlignment")]
     pub fn set_vertical_alignment(
         &self,
@@ -75,7 +71,6 @@ impl ShapeText {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ShapeText.html#method.set_direction).
     #[wasm_bindgen(js_name = "setDirection")]
     pub fn set_direction(
         &self,

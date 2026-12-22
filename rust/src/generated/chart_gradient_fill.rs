@@ -5,7 +5,6 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{ChartGradientFillType, ChartGradientStop};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartGradientFill.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartGradientFill {
@@ -40,12 +39,10 @@ impl ChartGradientFill {
     pub fn deep_clone(&self) -> WasmResult<ChartGradientFill> {
         Ok(ChartGradientFill::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartGradientFill.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ChartGradientFill> {
         Ok(ChartGradientFill::from_inner(xlsx::ChartGradientFill::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartGradientFill.html#method.set_type).
     #[wasm_bindgen(js_name = "setType")]
     pub fn set_type(
         &self,
@@ -55,7 +52,6 @@ impl ChartGradientFill {
         inner.set_type(xlsx::ChartGradientFillType::from(gradient_type.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartGradientFill.html#method.set_gradient_stops).
     #[wasm_bindgen(js_name = "setGradientStops")]
     pub fn set_gradient_stops(
         &self,
@@ -72,7 +68,6 @@ impl ChartGradientFill {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartGradientFill.html#method.set_angle).
     #[wasm_bindgen(js_name = "setAngle")]
     pub fn set_angle(&self, angle: u16) -> WasmResult<ChartGradientFill> {
         let mut inner = self.lock()?;

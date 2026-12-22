@@ -8,7 +8,6 @@ use super::{
     ChartArea, ChartAxis, ChartDataTable, ChartEmptyCells, ChartLegend, ChartPlotArea,
     ChartSeries, ChartTitle, ChartType, ObjectMovement,
 };
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct Chart {
@@ -43,7 +42,6 @@ impl Chart {
     pub fn deep_clone(&self) -> WasmResult<Chart> {
         Ok(Chart::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new(chart_type: tsify::Ts<ChartType>) -> WasmResult<Chart> {
         Ok(
@@ -52,59 +50,48 @@ impl Chart {
             ),
         )
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.new_area).
     #[wasm_bindgen(js_name = "newArea")]
     pub fn new_area() -> WasmResult<Chart> {
         Ok(Chart::from_inner(xlsx::Chart::new_area()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.new_bar).
     #[wasm_bindgen(js_name = "newBar")]
     pub fn new_bar() -> WasmResult<Chart> {
         Ok(Chart::from_inner(xlsx::Chart::new_bar()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.new_column).
     #[wasm_bindgen(js_name = "newColumn")]
     pub fn new_column() -> WasmResult<Chart> {
         Ok(Chart::from_inner(xlsx::Chart::new_column()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.new_doughnut).
     #[wasm_bindgen(js_name = "newDoughnut")]
     pub fn new_doughnut() -> WasmResult<Chart> {
         Ok(Chart::from_inner(xlsx::Chart::new_doughnut()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.new_line).
     #[wasm_bindgen(js_name = "newLine")]
     pub fn new_line() -> WasmResult<Chart> {
         Ok(Chart::from_inner(xlsx::Chart::new_line()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.new_pie).
     #[wasm_bindgen(js_name = "newPie")]
     pub fn new_pie() -> WasmResult<Chart> {
         Ok(Chart::from_inner(xlsx::Chart::new_pie()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.new_radar).
     #[wasm_bindgen(js_name = "newRadar")]
     pub fn new_radar() -> WasmResult<Chart> {
         Ok(Chart::from_inner(xlsx::Chart::new_radar()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.new_scatter).
     #[wasm_bindgen(js_name = "newScatter")]
     pub fn new_scatter() -> WasmResult<Chart> {
         Ok(Chart::from_inner(xlsx::Chart::new_scatter()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.new_stock).
     #[wasm_bindgen(js_name = "newStock")]
     pub fn new_stock() -> WasmResult<Chart> {
         Ok(Chart::from_inner(xlsx::Chart::new_stock()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.push_series).
     #[wasm_bindgen(js_name = "pushSeries")]
     pub fn push_series(&self, series: &ChartSeries) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.push_series(&*series.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.title).
     #[wasm_bindgen(js_name = "title")]
     pub fn title(&self) -> WasmResult<ChartTitle> {
         Ok(ChartTitle {
@@ -112,7 +99,6 @@ impl Chart {
             get: xlsx::Chart::title,
         })
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.x_axis).
     #[wasm_bindgen(js_name = "xAxis")]
     pub fn x_axis(&self) -> WasmResult<ChartAxis> {
         Ok(ChartAxis {
@@ -120,7 +106,6 @@ impl Chart {
             get: xlsx::Chart::x_axis,
         })
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.y_axis).
     #[wasm_bindgen(js_name = "yAxis")]
     pub fn y_axis(&self) -> WasmResult<ChartAxis> {
         Ok(ChartAxis {
@@ -128,7 +113,6 @@ impl Chart {
             get: xlsx::Chart::y_axis,
         })
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.x2_axis).
     #[wasm_bindgen(js_name = "x2Axis")]
     pub fn x2_axis(&self) -> WasmResult<ChartAxis> {
         Ok(ChartAxis {
@@ -136,7 +120,6 @@ impl Chart {
             get: xlsx::Chart::x2_axis,
         })
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.y2_axis).
     #[wasm_bindgen(js_name = "y2Axis")]
     pub fn y2_axis(&self) -> WasmResult<ChartAxis> {
         Ok(ChartAxis {
@@ -144,7 +127,6 @@ impl Chart {
             get: xlsx::Chart::y2_axis,
         })
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.legend).
     #[wasm_bindgen(js_name = "legend")]
     pub fn legend(&self) -> WasmResult<ChartLegend> {
         Ok(ChartLegend {
@@ -152,7 +134,6 @@ impl Chart {
             get: xlsx::Chart::legend,
         })
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.chart_area).
     #[wasm_bindgen(js_name = "chartArea")]
     pub fn chart_area(&self) -> WasmResult<ChartArea> {
         Ok(ChartArea {
@@ -160,7 +141,6 @@ impl Chart {
             get: xlsx::Chart::chart_area,
         })
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.plot_area).
     #[wasm_bindgen(js_name = "plotArea")]
     pub fn plot_area(&self) -> WasmResult<ChartPlotArea> {
         Ok(ChartPlotArea {
@@ -168,42 +148,36 @@ impl Chart {
             get: xlsx::Chart::plot_area,
         })
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.combine).
     #[wasm_bindgen(js_name = "combine")]
     pub fn combine(&self, chart: &Chart) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.combine(&*chart.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_style).
     #[wasm_bindgen(js_name = "setStyle")]
     pub fn set_style(&self, style: u8) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_style(style);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_rotation).
     #[wasm_bindgen(js_name = "setRotation")]
     pub fn set_rotation(&self, rotation: u16) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_rotation(rotation);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_hole_size).
     #[wasm_bindgen(js_name = "setHoleSize")]
     pub fn set_hole_size(&self, hole_size: u8) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_hole_size(hole_size);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_up_down_bars).
     #[wasm_bindgen(js_name = "setUpDownBars")]
     pub fn set_up_down_bars(&self, enable: bool) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_up_down_bars(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_up_bar_format).
     #[wasm_bindgen(js_name = "setUpBarFormat")]
     pub fn set_up_bar_format(
         &self,
@@ -216,7 +190,6 @@ impl Chart {
         inner.set_up_bar_format(&mut crate::wrapper::chart_format_of_js(&format)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_down_bar_format).
     #[wasm_bindgen(js_name = "setDownBarFormat")]
     pub fn set_down_bar_format(
         &self,
@@ -229,14 +202,12 @@ impl Chart {
         inner.set_down_bar_format(&mut crate::wrapper::chart_format_of_js(&format)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_high_low_lines).
     #[wasm_bindgen(js_name = "setHighLowLines")]
     pub fn set_high_low_lines(&self, enable: bool) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_high_low_lines(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_high_low_lines_format).
     #[wasm_bindgen(js_name = "setHighLowLinesFormat")]
     pub fn set_high_low_lines_format(
         &self,
@@ -252,14 +223,12 @@ impl Chart {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_drop_lines).
     #[wasm_bindgen(js_name = "setDropLines")]
     pub fn set_drop_lines(&self, enable: bool) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_drop_lines(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_drop_lines_format).
     #[wasm_bindgen(js_name = "setDropLinesFormat")]
     pub fn set_drop_lines_format(
         &self,
@@ -272,63 +241,54 @@ impl Chart {
         inner.set_drop_lines_format(&mut crate::wrapper::chart_format_of_js(&format)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_data_table).
     #[wasm_bindgen(js_name = "setDataTable")]
     pub fn set_data_table(&self, table: &ChartDataTable) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_data_table(&*table.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_width).
     #[wasm_bindgen(js_name = "setWidth")]
     pub fn set_width(&self, width: u32) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_width(width);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_height).
     #[wasm_bindgen(js_name = "setHeight")]
     pub fn set_height(&self, height: u32) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_height(height);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_scale_height).
     #[wasm_bindgen(js_name = "setScaleHeight")]
     pub fn set_scale_height(&self, scale: f64) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_scale_height(scale);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_scale_width).
     #[wasm_bindgen(js_name = "setScaleWidth")]
     pub fn set_scale_width(&self, scale: f64) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_scale_width(scale);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_name).
     #[wasm_bindgen(js_name = "setName")]
     pub fn set_name(&self, name: &str) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_name(name);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_alt_text).
     #[wasm_bindgen(js_name = "setAltText")]
     pub fn set_alt_text(&self, alt_text: &str) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_alt_text(alt_text);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_decorative).
     #[wasm_bindgen(js_name = "setDecorative")]
     pub fn set_decorative(&self, enable: bool) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_decorative(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.set_object_movement).
     #[wasm_bindgen(js_name = "setObjectMovement")]
     pub fn set_object_movement(
         &self,
@@ -338,14 +298,12 @@ impl Chart {
         inner.set_object_movement(xlsx::ObjectMovement::from(option.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.validate).
     #[wasm_bindgen(js_name = "validate")]
     pub fn validate(&self) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.validate()?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.show_empty_cells_as).
     #[wasm_bindgen(js_name = "showEmptyCellsAs")]
     pub fn show_empty_cells_as(
         &self,
@@ -355,14 +313,12 @@ impl Chart {
         inner.show_empty_cells_as(xlsx::ChartEmptyCells::from(option.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.show_na_as_empty_cell).
     #[wasm_bindgen(js_name = "showNaAsEmptyCell")]
     pub fn show_na_as_empty_cell(&self) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.show_na_as_empty_cell();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Chart.html#method.show_hidden_data).
     #[wasm_bindgen(js_name = "showHiddenData")]
     pub fn show_hidden_data(&self) -> WasmResult<Chart> {
         let mut inner = self.lock()?;

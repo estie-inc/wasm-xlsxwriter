@@ -5,7 +5,6 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::ChartLineDashType;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartLine.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartLine {
@@ -40,12 +39,10 @@ impl ChartLine {
     pub fn deep_clone(&self) -> WasmResult<ChartLine> {
         Ok(ChartLine::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartLine.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ChartLine> {
         Ok(ChartLine::from_inner(xlsx::ChartLine::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartLine.html#method.set_color).
     #[wasm_bindgen(js_name = "setColor")]
     pub fn set_color(
         &self,
@@ -56,14 +53,12 @@ impl ChartLine {
         inner.set_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartLine.html#method.set_width).
     #[wasm_bindgen(js_name = "setWidth")]
     pub fn set_width(&self, width: f64) -> WasmResult<ChartLine> {
         let mut inner = self.lock()?;
         inner.set_width(width);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartLine.html#method.set_dash_type).
     #[wasm_bindgen(js_name = "setDashType")]
     pub fn set_dash_type(
         &self,
@@ -73,14 +68,12 @@ impl ChartLine {
         inner.set_dash_type(xlsx::ChartLineDashType::from(dash_type.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartLine.html#method.set_transparency).
     #[wasm_bindgen(js_name = "setTransparency")]
     pub fn set_transparency(&self, transparency: u8) -> WasmResult<ChartLine> {
         let mut inner = self.lock()?;
         inner.set_transparency(transparency);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartLine.html#method.set_hidden).
     #[wasm_bindgen(js_name = "setHidden")]
     pub fn set_hidden(&self, enable: bool) -> WasmResult<ChartLine> {
         let mut inner = self.lock()?;

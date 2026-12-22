@@ -5,7 +5,6 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{Format, ObjectMovement};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Note.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct Note {
@@ -40,54 +39,46 @@ impl Note {
     pub fn deep_clone(&self) -> WasmResult<Note> {
         Ok(Note::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Note.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new(text: &str) -> WasmResult<Note> {
         Ok(Note::from_inner(xlsx::Note::new(text)))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Note.html#method.set_author).
     #[wasm_bindgen(js_name = "setAuthor")]
     pub fn set_author(&self, name: &str) -> WasmResult<Note> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_author(name);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Note.html#method.add_author_prefix).
     #[wasm_bindgen(js_name = "addAuthorPrefix")]
     pub fn add_author_prefix(&self, enable: bool) -> WasmResult<Note> {
         let mut inner = self.lock()?;
         *inner = inner.clone().add_author_prefix(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Note.html#method.reset_text).
     #[wasm_bindgen(js_name = "resetText")]
     pub fn reset_text(&self, text: &str) -> WasmResult<Note> {
         let mut inner = self.lock()?;
         inner.reset_text(text);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Note.html#method.set_width).
     #[wasm_bindgen(js_name = "setWidth")]
     pub fn set_width(&self, width: u32) -> WasmResult<Note> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_width(width);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Note.html#method.set_height).
     #[wasm_bindgen(js_name = "setHeight")]
     pub fn set_height(&self, height: u32) -> WasmResult<Note> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_height(height);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Note.html#method.set_visible).
     #[wasm_bindgen(js_name = "setVisible")]
     pub fn set_visible(&self, enable: bool) -> WasmResult<Note> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_visible(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Note.html#method.set_background_color).
     #[wasm_bindgen(js_name = "setBackgroundColor")]
     pub fn set_background_color(
         &self,
@@ -100,14 +91,12 @@ impl Note {
             .set_background_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Note.html#method.set_font_name).
     #[wasm_bindgen(js_name = "setFontName")]
     pub fn set_font_name(&self, font_name: &str) -> WasmResult<Note> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_font_name(font_name);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Note.html#method.set_font_size).
     #[wasm_bindgen(js_name = "setFontSize")]
     pub fn set_font_size(&self, font_size: f64) -> WasmResult<Note> {
         let mut inner = self.lock()?;
@@ -138,14 +127,12 @@ impl Note {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Note.html#method.set_alt_text).
     #[wasm_bindgen(js_name = "setAltText")]
     pub fn set_alt_text(&self, alt_text: &str) -> WasmResult<Note> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_alt_text(alt_text);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Note.html#method.set_object_movement).
     #[wasm_bindgen(js_name = "setObjectMovement")]
     pub fn set_object_movement(
         &self,

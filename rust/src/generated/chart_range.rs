@@ -4,7 +4,6 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartRange.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartRange {
@@ -39,7 +38,6 @@ impl ChartRange {
     pub fn deep_clone(&self) -> WasmResult<ChartRange> {
         Ok(ChartRange::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartRange.html#method.new_from_range).
     #[wasm_bindgen(js_name = "newFromRange")]
     pub fn new_from_range(
         sheet_name: &str,
@@ -60,7 +58,6 @@ impl ChartRange {
             ),
         )
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartRange.html#method.new_from_string).
     #[wasm_bindgen(js_name = "newFromString")]
     pub fn new_from_string(range_string: &str) -> WasmResult<ChartRange> {
         Ok(ChartRange::from_inner(xlsx::ChartRange::new_from_string(range_string)))

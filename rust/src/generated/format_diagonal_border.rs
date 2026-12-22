@@ -3,16 +3,11 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatDiagonalBorder.html).
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum FormatDiagonalBorder {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatDiagonalBorder.html#variant.None).
     None,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatDiagonalBorder.html#variant.BorderUp).
     BorderUp,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatDiagonalBorder.html#variant.BorderDown).
     BorderDown,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FormatDiagonalBorder.html#variant.BorderUpDown).
     BorderUpDown,
 }
 impl From<FormatDiagonalBorder> for xlsx::FormatDiagonalBorder {

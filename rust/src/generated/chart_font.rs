@@ -4,7 +4,6 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFont.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartFont {
@@ -39,26 +38,22 @@ impl ChartFont {
     pub fn deep_clone(&self) -> WasmResult<ChartFont> {
         Ok(ChartFont::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFont.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ChartFont> {
         Ok(ChartFont::from_inner(xlsx::ChartFont::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFont.html#method.set_bold).
     #[wasm_bindgen(js_name = "setBold")]
     pub fn set_bold(&self) -> WasmResult<ChartFont> {
         let mut inner = self.lock()?;
         inner.set_bold();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFont.html#method.set_italic).
     #[wasm_bindgen(js_name = "setItalic")]
     pub fn set_italic(&self) -> WasmResult<ChartFont> {
         let mut inner = self.lock()?;
         inner.set_italic();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFont.html#method.set_color).
     #[wasm_bindgen(js_name = "setColor")]
     pub fn set_color(
         &self,
@@ -69,63 +64,54 @@ impl ChartFont {
         inner.set_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFont.html#method.set_name).
     #[wasm_bindgen(js_name = "setName")]
     pub fn set_name(&self, font_name: &str) -> WasmResult<ChartFont> {
         let mut inner = self.lock()?;
         inner.set_name(font_name);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFont.html#method.set_size).
     #[wasm_bindgen(js_name = "setSize")]
     pub fn set_size(&self, font_size: f64) -> WasmResult<ChartFont> {
         let mut inner = self.lock()?;
         inner.set_size(font_size);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFont.html#method.set_rotation).
     #[wasm_bindgen(js_name = "setRotation")]
     pub fn set_rotation(&self, rotation: i16) -> WasmResult<ChartFont> {
         let mut inner = self.lock()?;
         inner.set_rotation(rotation);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFont.html#method.set_underline).
     #[wasm_bindgen(js_name = "setUnderline")]
     pub fn set_underline(&self) -> WasmResult<ChartFont> {
         let mut inner = self.lock()?;
         inner.set_underline();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFont.html#method.set_strikethrough).
     #[wasm_bindgen(js_name = "setStrikethrough")]
     pub fn set_strikethrough(&self) -> WasmResult<ChartFont> {
         let mut inner = self.lock()?;
         inner.set_strikethrough();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFont.html#method.unset_bold).
     #[wasm_bindgen(js_name = "unsetBold")]
     pub fn unset_bold(&self) -> WasmResult<ChartFont> {
         let mut inner = self.lock()?;
         inner.unset_bold();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFont.html#method.set_right_to_left).
     #[wasm_bindgen(js_name = "setRightToLeft")]
     pub fn set_right_to_left(&self, enable: bool) -> WasmResult<ChartFont> {
         let mut inner = self.lock()?;
         inner.set_right_to_left(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFont.html#method.set_pitch_family).
     #[wasm_bindgen(js_name = "setPitchFamily")]
     pub fn set_pitch_family(&self, family: u8) -> WasmResult<ChartFont> {
         let mut inner = self.lock()?;
         inner.set_pitch_family(family);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartFont.html#method.set_character_set).
     #[wasm_bindgen(js_name = "setCharacterSet")]
     pub fn set_character_set(&self, character_set: u8) -> WasmResult<ChartFont> {
         let mut inner = self.lock()?;

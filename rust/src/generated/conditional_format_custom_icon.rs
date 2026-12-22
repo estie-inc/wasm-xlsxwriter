@@ -5,7 +5,6 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{ConditionalFormatIconType, ConditionalFormatType};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatCustomIcon.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ConditionalFormatCustomIcon {
@@ -46,7 +45,6 @@ impl ConditionalFormatCustomIcon {
     pub fn deep_clone(&self) -> WasmResult<ConditionalFormatCustomIcon> {
         Ok(ConditionalFormatCustomIcon::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatCustomIcon.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ConditionalFormatCustomIcon> {
         Ok(
@@ -55,7 +53,6 @@ impl ConditionalFormatCustomIcon {
             ),
         )
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatCustomIcon.html#method.set_rule).
     #[wasm_bindgen(js_name = "setRule")]
     pub fn set_rule(
         &self,
@@ -72,7 +69,6 @@ impl ConditionalFormatCustomIcon {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatCustomIcon.html#method.set_icon_type).
     #[wasm_bindgen(js_name = "setIconType")]
     pub fn set_icon_type(
         &self,
@@ -88,14 +84,12 @@ impl ConditionalFormatCustomIcon {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatCustomIcon.html#method.set_no_icon).
     #[wasm_bindgen(js_name = "setNoIcon")]
     pub fn set_no_icon(&self, enable: bool) -> WasmResult<ConditionalFormatCustomIcon> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_no_icon(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatCustomIcon.html#method.set_greater_than).
     #[wasm_bindgen(js_name = "setGreaterThan")]
     pub fn set_greater_than(
         &self,

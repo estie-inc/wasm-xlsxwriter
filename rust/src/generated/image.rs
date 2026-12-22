@@ -5,7 +5,6 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{ObjectMovement, Url};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Image.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct Image {
@@ -40,40 +39,34 @@ impl Image {
     pub fn deep_clone(&self) -> WasmResult<Image> {
         Ok(Image::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Image.html#method.new_from_buffer).
     #[wasm_bindgen(constructor)]
     pub fn new_from_buffer(buffer: &[u8]) -> WasmResult<Image> {
         Ok(Image::from_inner(xlsx::Image::new_from_buffer(buffer)?))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Image.html#method.set_width).
     #[wasm_bindgen(js_name = "setWidth")]
     pub fn set_width(&self, width: u32) -> WasmResult<Image> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_width(width);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Image.html#method.set_height).
     #[wasm_bindgen(js_name = "setHeight")]
     pub fn set_height(&self, height: u32) -> WasmResult<Image> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_height(height);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Image.html#method.set_scale_height).
     #[wasm_bindgen(js_name = "setScaleHeight")]
     pub fn set_scale_height(&self, scale: f64) -> WasmResult<Image> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_scale_height(scale);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Image.html#method.set_scale_width).
     #[wasm_bindgen(js_name = "setScaleWidth")]
     pub fn set_scale_width(&self, scale: f64) -> WasmResult<Image> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_scale_width(scale);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Image.html#method.set_scale_to_size).
     #[wasm_bindgen(js_name = "setScaleToSize")]
     pub fn set_scale_to_size(
         &self,
@@ -85,21 +78,18 @@ impl Image {
         *inner = inner.clone().set_scale_to_size(width, height, keep_aspect_ratio);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Image.html#method.set_alt_text).
     #[wasm_bindgen(js_name = "setAltText")]
     pub fn set_alt_text(&self, alt_text: &str) -> WasmResult<Image> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_alt_text(alt_text);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Image.html#method.set_decorative).
     #[wasm_bindgen(js_name = "setDecorative")]
     pub fn set_decorative(&self, enable: bool) -> WasmResult<Image> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_decorative(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Image.html#method.set_object_movement).
     #[wasm_bindgen(js_name = "setObjectMovement")]
     pub fn set_object_movement(
         &self,
@@ -111,7 +101,6 @@ impl Image {
             .set_object_movement(xlsx::ObjectMovement::from(option.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Image.html#method.set_url).
     #[wasm_bindgen(js_name = "setUrl")]
     pub fn set_url(
         &self,
@@ -126,25 +115,21 @@ impl Image {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Image.html#method.width).
     #[wasm_bindgen(js_name = "width")]
     pub fn width(&self) -> WasmResult<f64> {
         let inner = self.lock()?;
         Ok(inner.width())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Image.html#method.height).
     #[wasm_bindgen(js_name = "height")]
     pub fn height(&self) -> WasmResult<f64> {
         let inner = self.lock()?;
         Ok(inner.height())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Image.html#method.width_dpi).
     #[wasm_bindgen(js_name = "widthDpi")]
     pub fn width_dpi(&self) -> WasmResult<f64> {
         let inner = self.lock()?;
         Ok(inner.width_dpi())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Image.html#method.height_dpi).
     #[wasm_bindgen(js_name = "heightDpi")]
     pub fn height_dpi(&self) -> WasmResult<f64> {
         let inner = self.lock()?;

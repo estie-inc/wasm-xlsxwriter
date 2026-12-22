@@ -5,7 +5,6 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::Format;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatBlank.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ConditionalFormatBlank {
@@ -44,19 +43,16 @@ impl ConditionalFormatBlank {
     pub fn deep_clone(&self) -> WasmResult<ConditionalFormatBlank> {
         Ok(ConditionalFormatBlank::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatBlank.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ConditionalFormatBlank> {
         Ok(ConditionalFormatBlank::from_inner(xlsx::ConditionalFormatBlank::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatBlank.html#method.invert).
     #[wasm_bindgen(js_name = "invert")]
     pub fn invert(&self) -> WasmResult<ConditionalFormatBlank> {
         let mut inner = self.lock()?;
         *inner = inner.clone().invert();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatBlank.html#method.set_format).
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,
@@ -73,14 +69,12 @@ impl ConditionalFormatBlank {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatBlank.html#method.set_multi_range).
     #[wasm_bindgen(js_name = "setMultiRange")]
     pub fn set_multi_range(&self, range: &str) -> WasmResult<ConditionalFormatBlank> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_multi_range(range);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatBlank.html#method.set_stop_if_true).
     #[wasm_bindgen(js_name = "setStopIfTrue")]
     pub fn set_stop_if_true(&self, enable: bool) -> WasmResult<ConditionalFormatBlank> {
         let mut inner = self.lock()?;

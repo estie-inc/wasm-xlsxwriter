@@ -3,16 +3,11 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatTextRule.html).
 #[derive(Debug, Clone, Serialize, Deserialize, Tsify)]
 pub enum ConditionalFormatTextRule {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatTextRule.html#variant.Contains).
     Contains(String),
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatTextRule.html#variant.DoesNotContain).
     DoesNotContain(String),
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatTextRule.html#variant.BeginsWith).
     BeginsWith(String),
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatTextRule.html#variant.EndsWith).
     EndsWith(String),
 }
 impl From<ConditionalFormatTextRule> for xlsx::ConditionalFormatTextRule {

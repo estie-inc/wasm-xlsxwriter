@@ -5,7 +5,6 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::PivotTableFunction;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.PivotTableValueField.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct PivotTableValueField {
@@ -40,12 +39,10 @@ impl PivotTableValueField {
     pub fn deep_clone(&self) -> WasmResult<PivotTableValueField> {
         Ok(PivotTableValueField::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.PivotTableValueField.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new(field: &str) -> WasmResult<PivotTableValueField> {
         Ok(PivotTableValueField::from_inner(xlsx::PivotTableValueField::new(field)))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.PivotTableValueField.html#method.set_function).
     #[wasm_bindgen(js_name = "setFunction")]
     pub fn set_function(
         &self,
@@ -57,14 +54,12 @@ impl PivotTableValueField {
             .set_function(xlsx::PivotTableFunction::from(function.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.PivotTableValueField.html#method.set_custom_name).
     #[wasm_bindgen(js_name = "setCustomName")]
     pub fn set_custom_name(&self, name: &str) -> WasmResult<PivotTableValueField> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_custom_name(name);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.PivotTableValueField.html#method.set_num_format).
     #[wasm_bindgen(js_name = "setNumFormat")]
     pub fn set_num_format(&self, num_format: &str) -> WasmResult<PivotTableValueField> {
         let mut inner = self.lock()?;

@@ -3,14 +3,10 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.DataValidationErrorStyle.html).
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum DataValidationErrorStyle {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.DataValidationErrorStyle.html#variant.Stop).
     Stop,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.DataValidationErrorStyle.html#variant.Warning).
     Warning,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.DataValidationErrorStyle.html#variant.Information).
     Information,
 }
 impl From<DataValidationErrorStyle> for xlsx::DataValidationErrorStyle {

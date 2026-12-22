@@ -4,7 +4,6 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DocProperties.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct DocProperties {
@@ -39,82 +38,70 @@ impl DocProperties {
     pub fn deep_clone(&self) -> WasmResult<DocProperties> {
         Ok(DocProperties::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DocProperties.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<DocProperties> {
         Ok(DocProperties::from_inner(xlsx::DocProperties::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DocProperties.html#method.set_title).
     #[wasm_bindgen(js_name = "setTitle")]
     pub fn set_title(&self, title: &str) -> WasmResult<DocProperties> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_title(title);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DocProperties.html#method.set_subject).
     #[wasm_bindgen(js_name = "setSubject")]
     pub fn set_subject(&self, subject: &str) -> WasmResult<DocProperties> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_subject(subject);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DocProperties.html#method.set_manager).
     #[wasm_bindgen(js_name = "setManager")]
     pub fn set_manager(&self, manager: &str) -> WasmResult<DocProperties> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_manager(manager);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DocProperties.html#method.set_company).
     #[wasm_bindgen(js_name = "setCompany")]
     pub fn set_company(&self, company: &str) -> WasmResult<DocProperties> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_company(company);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DocProperties.html#method.set_category).
     #[wasm_bindgen(js_name = "setCategory")]
     pub fn set_category(&self, category: &str) -> WasmResult<DocProperties> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_category(category);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DocProperties.html#method.set_author).
     #[wasm_bindgen(js_name = "setAuthor")]
     pub fn set_author(&self, author: &str) -> WasmResult<DocProperties> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_author(author);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DocProperties.html#method.set_keywords).
     #[wasm_bindgen(js_name = "setKeywords")]
     pub fn set_keywords(&self, keywords: &str) -> WasmResult<DocProperties> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_keywords(keywords);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DocProperties.html#method.set_comment).
     #[wasm_bindgen(js_name = "setComment")]
     pub fn set_comment(&self, comment: &str) -> WasmResult<DocProperties> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_comment(comment);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DocProperties.html#method.set_status).
     #[wasm_bindgen(js_name = "setStatus")]
     pub fn set_status(&self, status: &str) -> WasmResult<DocProperties> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_status(status);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DocProperties.html#method.set_hyperlink_base).
     #[wasm_bindgen(js_name = "setHyperlinkBase")]
     pub fn set_hyperlink_base(&self, hyperlink_base: &str) -> WasmResult<DocProperties> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_hyperlink_base(hyperlink_base);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DocProperties.html#method.set_creation_datetime).
     #[wasm_bindgen(js_name = "setCreationDatetime")]
     pub fn set_creation_datetime(
         &self,
@@ -127,7 +114,6 @@ impl DocProperties {
             .set_creation_datetime(crate::wrapper::datetime_of_js(&create_time)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.DocProperties.html#method.set_custom_property).
     #[wasm_bindgen(js_name = "setCustomProperty")]
     pub fn set_custom_property(
         &self,

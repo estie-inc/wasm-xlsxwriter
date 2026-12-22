@@ -9,7 +9,6 @@ use super::{
     ChartAxisLabelAlignment, ChartAxisLabelPosition, ChartAxisTickType, ChartFont,
     ChartLayout, ChartLine,
 };
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartAxis {
@@ -18,7 +17,6 @@ pub struct ChartAxis {
 }
 #[wasm_bindgen]
 impl ChartAxis {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_name).
     #[wasm_bindgen(js_name = "setName")]
     pub fn set_name(
         &self,
@@ -30,7 +28,6 @@ impl ChartAxis {
         inner.set_name(&crate::wrapper::chart_range_of_js(&name)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_name_font).
     #[wasm_bindgen(js_name = "setNameFont")]
     pub fn set_name_font(&self, font: &ChartFont) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -38,7 +35,6 @@ impl ChartAxis {
         inner.set_name_font(&*font.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_name_format).
     #[wasm_bindgen(js_name = "setNameFormat")]
     pub fn set_name_format(
         &self,
@@ -52,7 +48,6 @@ impl ChartAxis {
         inner.set_name_format(&mut crate::wrapper::chart_format_of_js(&format)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_format).
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,
@@ -66,7 +61,6 @@ impl ChartAxis {
         inner.set_format(&mut crate::wrapper::chart_format_of_js(&format)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_font).
     #[wasm_bindgen(js_name = "setFont")]
     pub fn set_font(&self, font: &ChartFont) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -74,7 +68,6 @@ impl ChartAxis {
         inner.set_font(&*font.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_num_format).
     #[wasm_bindgen(js_name = "setNumFormat")]
     pub fn set_num_format(&self, num_format: &str) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -82,7 +75,6 @@ impl ChartAxis {
         inner.set_num_format(num_format);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_date_axis).
     #[wasm_bindgen(js_name = "setDateAxis")]
     pub fn set_date_axis(&self, enable: bool) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -90,7 +82,6 @@ impl ChartAxis {
         inner.set_date_axis(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_text_axis).
     #[wasm_bindgen(js_name = "setTextAxis")]
     pub fn set_text_axis(&self, enable: bool) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -98,7 +89,6 @@ impl ChartAxis {
         inner.set_text_axis(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_automatic_axis).
     #[wasm_bindgen(js_name = "setAutomaticAxis")]
     pub fn set_automatic_axis(&self, enable: bool) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -106,7 +96,6 @@ impl ChartAxis {
         inner.set_automatic_axis(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_crossing).
     #[wasm_bindgen(js_name = "setCrossing")]
     pub fn set_crossing(
         &self,
@@ -117,7 +106,6 @@ impl ChartAxis {
         inner.set_crossing(xlsx::ChartAxisCrossing::from(crossing.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_reverse).
     #[wasm_bindgen(js_name = "setReverse")]
     pub fn set_reverse(&self) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -125,7 +113,6 @@ impl ChartAxis {
         inner.set_reverse();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_max).
     #[wasm_bindgen(js_name = "setMax")]
     pub fn set_max(&self, max: f64) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -133,7 +120,6 @@ impl ChartAxis {
         inner.set_max(max);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_min).
     #[wasm_bindgen(js_name = "setMin")]
     pub fn set_min(&self, min: f64) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -141,7 +127,6 @@ impl ChartAxis {
         inner.set_min(min);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_max_date).
     #[wasm_bindgen(js_name = "setMaxDate")]
     pub fn set_max_date(
         &self,
@@ -153,7 +138,6 @@ impl ChartAxis {
         inner.set_max_date(crate::wrapper::datetime_of_js(&datetime)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_min_date).
     #[wasm_bindgen(js_name = "setMinDate")]
     pub fn set_min_date(
         &self,
@@ -165,7 +149,6 @@ impl ChartAxis {
         inner.set_min_date(crate::wrapper::datetime_of_js(&datetime)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_major_unit).
     #[wasm_bindgen(js_name = "setMajorUnit")]
     pub fn set_major_unit(&self, value: f64) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -173,7 +156,6 @@ impl ChartAxis {
         inner.set_major_unit(value);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_minor_unit).
     #[wasm_bindgen(js_name = "setMinorUnit")]
     pub fn set_minor_unit(&self, value: f64) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -181,7 +163,6 @@ impl ChartAxis {
         inner.set_minor_unit(value);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_display_unit_type).
     #[wasm_bindgen(js_name = "setDisplayUnitType")]
     pub fn set_display_unit_type(
         &self,
@@ -195,7 +176,6 @@ impl ChartAxis {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_display_units_visible).
     #[wasm_bindgen(js_name = "setDisplayUnitsVisible")]
     pub fn set_display_units_visible(&self, enable: bool) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -203,7 +183,6 @@ impl ChartAxis {
         inner.set_display_units_visible(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_major_unit_date_type).
     #[wasm_bindgen(js_name = "setMajorUnitDateType")]
     pub fn set_major_unit_date_type(
         &self,
@@ -217,7 +196,6 @@ impl ChartAxis {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_minor_unit_date_type).
     #[wasm_bindgen(js_name = "setMinorUnitDateType")]
     pub fn set_minor_unit_date_type(
         &self,
@@ -231,7 +209,6 @@ impl ChartAxis {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_label_alignment).
     #[wasm_bindgen(js_name = "setLabelAlignment")]
     pub fn set_label_alignment(
         &self,
@@ -245,7 +222,6 @@ impl ChartAxis {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_major_gridlines).
     #[wasm_bindgen(js_name = "setMajorGridlines")]
     pub fn set_major_gridlines(&self, enable: bool) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -253,7 +229,6 @@ impl ChartAxis {
         inner.set_major_gridlines(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_minor_gridlines).
     #[wasm_bindgen(js_name = "setMinorGridlines")]
     pub fn set_minor_gridlines(&self, enable: bool) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -261,7 +236,6 @@ impl ChartAxis {
         inner.set_minor_gridlines(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_major_gridlines_line).
     #[wasm_bindgen(js_name = "setMajorGridlinesLine")]
     pub fn set_major_gridlines_line(&self, line: &ChartLine) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -269,7 +243,6 @@ impl ChartAxis {
         inner.set_major_gridlines_line(&*line.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_minor_gridlines_line).
     #[wasm_bindgen(js_name = "setMinorGridlinesLine")]
     pub fn set_minor_gridlines_line(&self, line: &ChartLine) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -277,7 +250,6 @@ impl ChartAxis {
         inner.set_minor_gridlines_line(&*line.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_label_position).
     #[wasm_bindgen(js_name = "setLabelPosition")]
     pub fn set_label_position(
         &self,
@@ -289,7 +261,6 @@ impl ChartAxis {
             .set_label_position(xlsx::ChartAxisLabelPosition::from(position.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_position_between_ticks).
     #[wasm_bindgen(js_name = "setPositionBetweenTicks")]
     pub fn set_position_between_ticks(&self, enable: bool) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -297,7 +268,6 @@ impl ChartAxis {
         inner.set_position_between_ticks(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_label_interval).
     #[wasm_bindgen(js_name = "setLabelInterval")]
     pub fn set_label_interval(&self, interval: u16) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -305,7 +275,6 @@ impl ChartAxis {
         inner.set_label_interval(interval);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_tick_interval).
     #[wasm_bindgen(js_name = "setTickInterval")]
     pub fn set_tick_interval(&self, interval: u16) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -313,7 +282,6 @@ impl ChartAxis {
         inner.set_tick_interval(interval);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_major_tick_type).
     #[wasm_bindgen(js_name = "setMajorTickType")]
     pub fn set_major_tick_type(
         &self,
@@ -324,7 +292,6 @@ impl ChartAxis {
         inner.set_major_tick_type(xlsx::ChartAxisTickType::from(tick_type.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_minor_tick_type).
     #[wasm_bindgen(js_name = "setMinorTickType")]
     pub fn set_minor_tick_type(
         &self,
@@ -335,7 +302,6 @@ impl ChartAxis {
         inner.set_minor_tick_type(xlsx::ChartAxisTickType::from(tick_type.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_log_base).
     #[wasm_bindgen(js_name = "setLogBase")]
     pub fn set_log_base(&self, base: u16) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -343,7 +309,6 @@ impl ChartAxis {
         inner.set_log_base(base);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_hidden).
     #[wasm_bindgen(js_name = "setHidden")]
     pub fn set_hidden(&self, enable: bool) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
@@ -351,7 +316,6 @@ impl ChartAxis {
         inner.set_hidden(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartAxis.html#method.set_label_layout).
     #[wasm_bindgen(js_name = "setLabelLayout")]
     pub fn set_label_layout(&self, layout: &ChartLayout) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;

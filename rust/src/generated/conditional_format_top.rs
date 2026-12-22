@@ -5,7 +5,6 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{ConditionalFormatTopRule, Format};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatTop.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ConditionalFormatTop {
@@ -40,12 +39,10 @@ impl ConditionalFormatTop {
     pub fn deep_clone(&self) -> WasmResult<ConditionalFormatTop> {
         Ok(ConditionalFormatTop::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatTop.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ConditionalFormatTop> {
         Ok(ConditionalFormatTop::from_inner(xlsx::ConditionalFormatTop::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatTop.html#method.set_rule).
     #[wasm_bindgen(js_name = "setRule")]
     pub fn set_rule(
         &self,
@@ -57,7 +54,6 @@ impl ConditionalFormatTop {
             .set_rule(xlsx::ConditionalFormatTopRule::from(rule.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatTop.html#method.set_format).
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,
@@ -74,14 +70,12 @@ impl ConditionalFormatTop {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatTop.html#method.set_multi_range).
     #[wasm_bindgen(js_name = "setMultiRange")]
     pub fn set_multi_range(&self, range: &str) -> WasmResult<ConditionalFormatTop> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_multi_range(range);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatTop.html#method.set_stop_if_true).
     #[wasm_bindgen(js_name = "setStopIfTrue")]
     pub fn set_stop_if_true(&self, enable: bool) -> WasmResult<ConditionalFormatTop> {
         let mut inner = self.lock()?;

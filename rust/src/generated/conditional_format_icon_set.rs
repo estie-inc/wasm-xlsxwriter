@@ -5,7 +5,6 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{ConditionalFormatCustomIcon, ConditionalFormatIconType};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatIconSet.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ConditionalFormatIconSet {
@@ -44,12 +43,10 @@ impl ConditionalFormatIconSet {
     pub fn deep_clone(&self) -> WasmResult<ConditionalFormatIconSet> {
         Ok(ConditionalFormatIconSet::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatIconSet.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ConditionalFormatIconSet> {
         Ok(ConditionalFormatIconSet::from_inner(xlsx::ConditionalFormatIconSet::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatIconSet.html#method.set_icon_type).
     #[wasm_bindgen(js_name = "setIconType")]
     pub fn set_icon_type(
         &self,
@@ -61,21 +58,18 @@ impl ConditionalFormatIconSet {
             .set_icon_type(xlsx::ConditionalFormatIconType::from(icon_type.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatIconSet.html#method.reverse_icons).
     #[wasm_bindgen(js_name = "reverseIcons")]
     pub fn reverse_icons(&self, enable: bool) -> WasmResult<ConditionalFormatIconSet> {
         let mut inner = self.lock()?;
         *inner = inner.clone().reverse_icons(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatIconSet.html#method.show_icons_only).
     #[wasm_bindgen(js_name = "showIconsOnly")]
     pub fn show_icons_only(&self, enable: bool) -> WasmResult<ConditionalFormatIconSet> {
         let mut inner = self.lock()?;
         *inner = inner.clone().show_icons_only(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatIconSet.html#method.set_icons).
     #[wasm_bindgen(js_name = "setIcons")]
     pub fn set_icons(
         &self,
@@ -93,14 +87,12 @@ impl ConditionalFormatIconSet {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatIconSet.html#method.set_multi_range).
     #[wasm_bindgen(js_name = "setMultiRange")]
     pub fn set_multi_range(&self, range: &str) -> WasmResult<ConditionalFormatIconSet> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_multi_range(range);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ConditionalFormatIconSet.html#method.set_stop_if_true).
     #[wasm_bindgen(js_name = "setStopIfTrue")]
     pub fn set_stop_if_true(
         &self,

@@ -3,28 +3,17 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatAverageRule.html).
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ConditionalFormatAverageRule {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatAverageRule.html#variant.AboveAverage).
     AboveAverage,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatAverageRule.html#variant.BelowAverage).
     BelowAverage,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatAverageRule.html#variant.EqualOrAboveAverage).
     EqualOrAboveAverage,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatAverageRule.html#variant.EqualOrBelowAverage).
     EqualOrBelowAverage,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatAverageRule.html#variant.OneStandardDeviationAbove).
     OneStandardDeviationAbove,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatAverageRule.html#variant.OneStandardDeviationBelow).
     OneStandardDeviationBelow,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatAverageRule.html#variant.TwoStandardDeviationsAbove).
     TwoStandardDeviationsAbove,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatAverageRule.html#variant.TwoStandardDeviationsBelow).
     TwoStandardDeviationsBelow,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatAverageRule.html#variant.ThreeStandardDeviationsAbove).
     ThreeStandardDeviationsAbove,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ConditionalFormatAverageRule.html#variant.ThreeStandardDeviationsBelow).
     ThreeStandardDeviationsBelow,
 }
 impl From<ConditionalFormatAverageRule> for xlsx::ConditionalFormatAverageRule {

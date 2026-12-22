@@ -4,7 +4,6 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Formula.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct Formula {
@@ -39,12 +38,10 @@ impl Formula {
     pub fn deep_clone(&self) -> WasmResult<Formula> {
         Ok(Formula::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Formula.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new(formula: &str) -> WasmResult<Formula> {
         Ok(Formula::from_inner(xlsx::Formula::new(formula)))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Formula.html#method.set_result).
     #[wasm_bindgen(js_name = "setResult")]
     pub fn set_result(&self, result: &str) -> WasmResult<Formula> {
         let mut inner = self.lock()?;

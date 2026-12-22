@@ -5,7 +5,6 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::ChartFont;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataTable.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartDataTable {
@@ -40,40 +39,34 @@ impl ChartDataTable {
     pub fn deep_clone(&self) -> WasmResult<ChartDataTable> {
         Ok(ChartDataTable::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataTable.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ChartDataTable> {
         Ok(ChartDataTable::from_inner(xlsx::ChartDataTable::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataTable.html#method.show_horizontal_borders).
     #[wasm_bindgen(js_name = "showHorizontalBorders")]
     pub fn show_horizontal_borders(&self, enable: bool) -> WasmResult<ChartDataTable> {
         let mut inner = self.lock()?;
         *inner = inner.clone().show_horizontal_borders(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataTable.html#method.show_vertical_borders).
     #[wasm_bindgen(js_name = "showVerticalBorders")]
     pub fn show_vertical_borders(&self, enable: bool) -> WasmResult<ChartDataTable> {
         let mut inner = self.lock()?;
         *inner = inner.clone().show_vertical_borders(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataTable.html#method.show_outline_borders).
     #[wasm_bindgen(js_name = "showOutlineBorders")]
     pub fn show_outline_borders(&self, enable: bool) -> WasmResult<ChartDataTable> {
         let mut inner = self.lock()?;
         *inner = inner.clone().show_outline_borders(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataTable.html#method.show_legend_keys).
     #[wasm_bindgen(js_name = "showLegendKeys")]
     pub fn show_legend_keys(&self, enable: bool) -> WasmResult<ChartDataTable> {
         let mut inner = self.lock()?;
         *inner = inner.clone().show_legend_keys(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataTable.html#method.set_format).
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,
@@ -88,7 +81,6 @@ impl ChartDataTable {
             .set_format(&mut crate::wrapper::chart_format_of_js(&format)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartDataTable.html#method.set_font).
     #[wasm_bindgen(js_name = "setFont")]
     pub fn set_font(&self, font: &ChartFont) -> WasmResult<ChartDataTable> {
         let mut inner = self.lock()?;

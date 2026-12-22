@@ -8,7 +8,6 @@ use super::{
     Button, Chart, DataValidation, FilterCondition, Format, Formula, HeaderImagePosition,
     IgnoreError, Image, Note, PivotTable, ProtectionOptions, Shape, Sparkline, Table, Url,
 };
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct Worksheet {
@@ -17,7 +16,6 @@ pub struct Worksheet {
 }
 #[wasm_bindgen]
 impl Worksheet {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_name).
     #[wasm_bindgen(js_name = "setName")]
     pub fn set_name(&self, name: &str) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -25,14 +23,12 @@ impl Worksheet {
         inner.set_name(name)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.name).
     #[wasm_bindgen(js_name = "name")]
     pub fn name(&self) -> WasmResult<String> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
         Ok(inner.name().to_string())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write).
     #[wasm_bindgen(js_name = "write")]
     pub fn write(
         &self,
@@ -45,7 +41,6 @@ impl Worksheet {
         inner.write(row, col, TryInto::<crate::wrapper::ExcelData>::try_into(data)?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_with_format).
     #[wasm_bindgen(js_name = "writeWithFormat")]
     pub fn write_with_format(
         &self,
@@ -65,7 +60,6 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_row).
     #[wasm_bindgen(js_name = "writeRow")]
     pub fn write_row(
         &self,
@@ -83,7 +77,6 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_row_with_format).
     #[wasm_bindgen(js_name = "writeRowWithFormat")]
     pub fn write_row_with_format(
         &self,
@@ -103,7 +96,6 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_column).
     #[wasm_bindgen(js_name = "writeColumn")]
     pub fn write_column(
         &self,
@@ -121,7 +113,6 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_column_with_format).
     #[wasm_bindgen(js_name = "writeColumnWithFormat")]
     pub fn write_column_with_format(
         &self,
@@ -141,7 +132,6 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_row_matrix).
     #[wasm_bindgen(js_name = "writeRowMatrix")]
     pub fn write_row_matrix(
         &self,
@@ -159,7 +149,6 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_column_matrix).
     #[wasm_bindgen(js_name = "writeColumnMatrix")]
     pub fn write_column_matrix(
         &self,
@@ -177,7 +166,6 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_number).
     #[wasm_bindgen(js_name = "writeNumber")]
     pub fn write_number(
         &self,
@@ -190,7 +178,6 @@ impl Worksheet {
         inner.write_number(row, col, number)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_number_with_format).
     #[wasm_bindgen(js_name = "writeNumberWithFormat")]
     pub fn write_number_with_format(
         &self,
@@ -204,7 +191,6 @@ impl Worksheet {
         inner.write_number_with_format(row, col, number, &*format.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_string).
     #[wasm_bindgen(js_name = "writeString")]
     pub fn write_string(
         &self,
@@ -217,7 +203,6 @@ impl Worksheet {
         inner.write_string(row, col, string)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_string_with_format).
     #[wasm_bindgen(js_name = "writeStringWithFormat")]
     pub fn write_string_with_format(
         &self,
@@ -231,7 +216,6 @@ impl Worksheet {
         inner.write_string_with_format(row, col, string, &*format.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_rich_string).
     #[wasm_bindgen(js_name = "writeRichString")]
     pub fn write_rich_string(
         &self,
@@ -253,7 +237,6 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_rich_string_with_format).
     #[wasm_bindgen(js_name = "writeRichStringWithFormat")]
     pub fn write_rich_string_with_format(
         &self,
@@ -277,7 +260,6 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_formula).
     #[wasm_bindgen(js_name = "writeFormula")]
     pub fn write_formula(
         &self,
@@ -298,7 +280,6 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_formula_with_format).
     #[wasm_bindgen(js_name = "writeFormulaWithFormat")]
     pub fn write_formula_with_format(
         &self,
@@ -321,7 +302,6 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_array_formula).
     #[wasm_bindgen(js_name = "writeArrayFormula")]
     pub fn write_array_formula(
         &self,
@@ -346,7 +326,6 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_array_formula_with_format).
     #[wasm_bindgen(js_name = "writeArrayFormulaWithFormat")]
     pub fn write_array_formula_with_format(
         &self,
@@ -373,7 +352,6 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_dynamic_array_formula).
     #[wasm_bindgen(js_name = "writeDynamicArrayFormula")]
     pub fn write_dynamic_array_formula(
         &self,
@@ -398,7 +376,6 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_dynamic_array_formula_with_format).
     #[wasm_bindgen(js_name = "writeDynamicArrayFormulaWithFormat")]
     pub fn write_dynamic_array_formula_with_format(
         &self,
@@ -425,7 +402,6 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_dynamic_formula).
     #[wasm_bindgen(js_name = "writeDynamicFormula")]
     pub fn write_dynamic_formula(
         &self,
@@ -446,7 +422,6 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_dynamic_formula_with_format).
     #[wasm_bindgen(js_name = "writeDynamicFormulaWithFormat")]
     pub fn write_dynamic_formula_with_format(
         &self,
@@ -469,7 +444,6 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_blank).
     #[wasm_bindgen(js_name = "writeBlank")]
     pub fn write_blank(
         &self,
@@ -482,7 +456,6 @@ impl Worksheet {
         inner.write_blank(row, col, &*format.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_url).
     #[wasm_bindgen(js_name = "writeUrl")]
     pub fn write_url(
         &self,
@@ -501,7 +474,6 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_url_with_text).
     #[wasm_bindgen(js_name = "writeUrlWithText")]
     pub fn write_url_with_text(
         &self,
@@ -524,7 +496,6 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_url_with_format).
     #[wasm_bindgen(js_name = "writeUrlWithFormat")]
     pub fn write_url_with_format(
         &self,
@@ -575,7 +546,6 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_datetime_with_format).
     #[wasm_bindgen(js_name = "writeDatetimeWithFormat")]
     pub fn write_datetime_with_format(
         &self,
@@ -596,7 +566,6 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_datetime).
     #[wasm_bindgen(js_name = "writeDatetime")]
     pub fn write_datetime(
         &self,
@@ -631,7 +600,6 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_boolean).
     #[wasm_bindgen(js_name = "writeBoolean")]
     pub fn write_boolean(
         &self,
@@ -644,7 +612,6 @@ impl Worksheet {
         inner.write_boolean(row, col, boolean)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.write_boolean_with_format).
     #[wasm_bindgen(js_name = "writeBooleanWithFormat")]
     pub fn write_boolean_with_format(
         &self,
@@ -658,7 +625,6 @@ impl Worksheet {
         inner.write_boolean_with_format(row, col, boolean, &*format.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.merge_range).
     #[wasm_bindgen(js_name = "mergeRange")]
     pub fn merge_range(
         &self,
@@ -682,7 +648,6 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.insert_image).
     #[wasm_bindgen(js_name = "insertImage")]
     pub fn insert_image(
         &self,
@@ -695,7 +660,6 @@ impl Worksheet {
         inner.insert_image(row, col, &*image.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.insert_image_with_offset).
     #[wasm_bindgen(js_name = "insertImageWithOffset")]
     pub fn insert_image_with_offset(
         &self,
@@ -710,7 +674,6 @@ impl Worksheet {
         inner.insert_image_with_offset(row, col, &*image.lock()?, x_offset, y_offset)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.embed_image).
     #[wasm_bindgen(js_name = "embedImage")]
     pub fn embed_image(
         &self,
@@ -723,7 +686,6 @@ impl Worksheet {
         inner.embed_image(row, col, &*image.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.embed_image_with_format).
     #[wasm_bindgen(js_name = "embedImageWithFormat")]
     pub fn embed_image_with_format(
         &self,
@@ -737,7 +699,6 @@ impl Worksheet {
         inner.embed_image_with_format(row, col, &*image.lock()?, &*format.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.insert_image_fit_to_cell).
     #[wasm_bindgen(js_name = "insertImageFitToCell")]
     pub fn insert_image_fit_to_cell(
         &self,
@@ -751,7 +712,6 @@ impl Worksheet {
         inner.insert_image_fit_to_cell(row, col, &*image.lock()?, keep_aspect_ratio)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.insert_image_fit_to_cell_centered).
     #[wasm_bindgen(js_name = "insertImageFitToCellCentered")]
     pub fn insert_image_fit_to_cell_centered(
         &self,
@@ -764,7 +724,6 @@ impl Worksheet {
         inner.insert_image_fit_to_cell_centered(row, col, &*image.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.insert_background_image).
     #[wasm_bindgen(js_name = "insertBackgroundImage")]
     pub fn insert_background_image(&self, image: &Image) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -772,7 +731,6 @@ impl Worksheet {
         inner.insert_background_image(&*image.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.insert_chart).
     #[wasm_bindgen(js_name = "insertChart")]
     pub fn insert_chart(
         &self,
@@ -785,7 +743,6 @@ impl Worksheet {
         inner.insert_chart(row, col, &*chart.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.insert_chart_with_offset).
     #[wasm_bindgen(js_name = "insertChartWithOffset")]
     pub fn insert_chart_with_offset(
         &self,
@@ -800,7 +757,6 @@ impl Worksheet {
         inner.insert_chart_with_offset(row, col, &*chart.lock()?, x_offset, y_offset)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.insert_note).
     #[wasm_bindgen(js_name = "insertNote")]
     pub fn insert_note(
         &self,
@@ -813,7 +769,6 @@ impl Worksheet {
         inner.insert_note(row, col, &*note.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.insert_shape).
     #[wasm_bindgen(js_name = "insertShape")]
     pub fn insert_shape(
         &self,
@@ -826,7 +781,6 @@ impl Worksheet {
         inner.insert_shape(row, col, &*shape.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.insert_shape_with_offset).
     #[wasm_bindgen(js_name = "insertShapeWithOffset")]
     pub fn insert_shape_with_offset(
         &self,
@@ -841,7 +795,6 @@ impl Worksheet {
         inner.insert_shape_with_offset(row, col, &*shape.lock()?, x_offset, y_offset)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.show_all_notes).
     #[wasm_bindgen(js_name = "showAllNotes")]
     pub fn show_all_notes(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -849,7 +802,6 @@ impl Worksheet {
         inner.show_all_notes(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_default_note_author).
     #[wasm_bindgen(js_name = "setDefaultNoteAuthor")]
     pub fn set_default_note_author(&self, name: &str) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -857,7 +809,6 @@ impl Worksheet {
         inner.set_default_note_author(name);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.insert_button).
     #[wasm_bindgen(js_name = "insertButton")]
     pub fn insert_button(
         &self,
@@ -870,7 +821,6 @@ impl Worksheet {
         inner.insert_button(row, col, &*button.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.insert_button_with_offset).
     #[wasm_bindgen(js_name = "insertButtonWithOffset")]
     pub fn insert_button_with_offset(
         &self,
@@ -885,7 +835,6 @@ impl Worksheet {
         inner.insert_button_with_offset(row, col, &*button.lock()?, x_offset, y_offset)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.insert_checkbox).
     #[wasm_bindgen(js_name = "insertCheckbox")]
     pub fn insert_checkbox(
         &self,
@@ -898,7 +847,6 @@ impl Worksheet {
         inner.insert_checkbox(row, col, boolean)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.insert_checkbox_with_format).
     #[wasm_bindgen(js_name = "insertCheckboxWithFormat")]
     pub fn insert_checkbox_with_format(
         &self,
@@ -912,7 +860,6 @@ impl Worksheet {
         inner.insert_checkbox_with_format(row, col, boolean, &*format.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_row_height).
     #[wasm_bindgen(js_name = "setRowHeight")]
     pub fn set_row_height(
         &self,
@@ -924,7 +871,6 @@ impl Worksheet {
         inner.set_row_height(row, height)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_row_height_pixels).
     #[wasm_bindgen(js_name = "setRowHeightPixels")]
     pub fn set_row_height_pixels(
         &self,
@@ -936,7 +882,6 @@ impl Worksheet {
         inner.set_row_height_pixels(row, height)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_row_format).
     #[wasm_bindgen(js_name = "setRowFormat")]
     pub fn set_row_format(
         &self,
@@ -948,7 +893,6 @@ impl Worksheet {
         inner.set_row_format(row, &*format.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.group_rows).
     #[wasm_bindgen(js_name = "groupRows")]
     pub fn group_rows(
         &self,
@@ -960,7 +904,6 @@ impl Worksheet {
         inner.group_rows(first_row, last_row)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.group_rows_collapsed).
     #[wasm_bindgen(js_name = "groupRowsCollapsed")]
     pub fn group_rows_collapsed(
         &self,
@@ -972,7 +915,6 @@ impl Worksheet {
         inner.group_rows_collapsed(first_row, last_row)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.group_columns).
     #[wasm_bindgen(js_name = "groupColumns")]
     pub fn group_columns(
         &self,
@@ -984,7 +926,6 @@ impl Worksheet {
         inner.group_columns(first_col, last_col)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.group_columns_collapsed).
     #[wasm_bindgen(js_name = "groupColumnsCollapsed")]
     pub fn group_columns_collapsed(
         &self,
@@ -996,7 +937,6 @@ impl Worksheet {
         inner.group_columns_collapsed(first_col, last_col)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.group_symbols_above).
     #[wasm_bindgen(js_name = "groupSymbolsAbove")]
     pub fn group_symbols_above(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1004,7 +944,6 @@ impl Worksheet {
         inner.group_symbols_above(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.group_symbols_to_left).
     #[wasm_bindgen(js_name = "groupSymbolsToLeft")]
     pub fn group_symbols_to_left(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1012,7 +951,6 @@ impl Worksheet {
         inner.group_symbols_to_left(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_row_hidden).
     #[wasm_bindgen(js_name = "setRowHidden")]
     pub fn set_row_hidden(&self, row: xlsx::RowNum) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1020,7 +958,6 @@ impl Worksheet {
         inner.set_row_hidden(row)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_row_unhidden).
     #[wasm_bindgen(js_name = "setRowUnhidden")]
     pub fn set_row_unhidden(&self, row: xlsx::RowNum) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1028,7 +965,6 @@ impl Worksheet {
         inner.set_row_unhidden(row)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_default_row_height).
     #[wasm_bindgen(js_name = "setDefaultRowHeight")]
     pub fn set_default_row_height(&self, height: f64) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1036,7 +972,6 @@ impl Worksheet {
         inner.set_default_row_height(height);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_default_row_height_pixels).
     #[wasm_bindgen(js_name = "setDefaultRowHeightPixels")]
     pub fn set_default_row_height_pixels(&self, height: u32) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1044,7 +979,6 @@ impl Worksheet {
         inner.set_default_row_height_pixels(height);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.hide_unused_rows).
     #[wasm_bindgen(js_name = "hideUnusedRows")]
     pub fn hide_unused_rows(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1052,7 +986,6 @@ impl Worksheet {
         inner.hide_unused_rows(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_column_width).
     #[wasm_bindgen(js_name = "setColumnWidth")]
     pub fn set_column_width(
         &self,
@@ -1064,7 +997,6 @@ impl Worksheet {
         inner.set_column_width(col, width)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_column_width_pixels).
     #[wasm_bindgen(js_name = "setColumnWidthPixels")]
     pub fn set_column_width_pixels(
         &self,
@@ -1076,7 +1008,6 @@ impl Worksheet {
         inner.set_column_width_pixels(col, width)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_column_autofit_width).
     #[wasm_bindgen(js_name = "setColumnAutofitWidth")]
     pub fn set_column_autofit_width(
         &self,
@@ -1088,7 +1019,6 @@ impl Worksheet {
         inner.set_column_autofit_width(col, width)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_column_format).
     #[wasm_bindgen(js_name = "setColumnFormat")]
     pub fn set_column_format(
         &self,
@@ -1100,7 +1030,6 @@ impl Worksheet {
         inner.set_column_format(col, &*format.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_column_hidden).
     #[wasm_bindgen(js_name = "setColumnHidden")]
     pub fn set_column_hidden(&self, col: xlsx::ColNum) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1108,7 +1037,6 @@ impl Worksheet {
         inner.set_column_hidden(col)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_column_range_width).
     #[wasm_bindgen(js_name = "setColumnRangeWidth")]
     pub fn set_column_range_width(
         &self,
@@ -1121,7 +1049,6 @@ impl Worksheet {
         inner.set_column_range_width(first_col, last_col, width)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_column_range_width_pixels).
     #[wasm_bindgen(js_name = "setColumnRangeWidthPixels")]
     pub fn set_column_range_width_pixels(
         &self,
@@ -1134,7 +1061,6 @@ impl Worksheet {
         inner.set_column_range_width_pixels(first_col, last_col, width)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_column_range_format).
     #[wasm_bindgen(js_name = "setColumnRangeFormat")]
     pub fn set_column_range_format(
         &self,
@@ -1147,7 +1073,6 @@ impl Worksheet {
         inner.set_column_range_format(first_col, last_col, &*format.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_column_range_hidden).
     #[wasm_bindgen(js_name = "setColumnRangeHidden")]
     pub fn set_column_range_hidden(
         &self,
@@ -1159,7 +1084,6 @@ impl Worksheet {
         inner.set_column_range_hidden(first_col, last_col)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_default_format).
     #[wasm_bindgen(js_name = "setDefaultFormat")]
     pub fn set_default_format(
         &self,
@@ -1172,7 +1096,6 @@ impl Worksheet {
         inner.set_default_format(&*format.lock()?, row_height, col_width)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.autofilter).
     #[wasm_bindgen(js_name = "autofilter")]
     pub fn autofilter(
         &self,
@@ -1186,7 +1109,6 @@ impl Worksheet {
         inner.autofilter(first_row, first_col, last_row, last_col)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.filter_column).
     #[wasm_bindgen(js_name = "filterColumn")]
     pub fn filter_column(
         &self,
@@ -1198,7 +1120,6 @@ impl Worksheet {
         inner.filter_column(col, &*filter_condition.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.filter_automatic_off).
     #[wasm_bindgen(js_name = "filterAutomaticOff")]
     pub fn filter_automatic_off(&self) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1206,7 +1127,6 @@ impl Worksheet {
         inner.filter_automatic_off();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.add_table).
     #[wasm_bindgen(js_name = "addTable")]
     pub fn add_table(
         &self,
@@ -1221,7 +1141,6 @@ impl Worksheet {
         inner.add_table(first_row, first_col, last_row, last_col, &*table.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.add_pivot_table).
     #[wasm_bindgen(js_name = "addPivotTable")]
     pub fn add_pivot_table(
         &self,
@@ -1234,7 +1153,6 @@ impl Worksheet {
         inner.add_pivot_table(row, col, &*pivot_table.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.add_conditional_format).
     #[wasm_bindgen(js_name = "addConditionalFormat")]
     pub fn add_conditional_format(
         &self,
@@ -1257,7 +1175,6 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.add_data_validation).
     #[wasm_bindgen(js_name = "addDataValidation")]
     pub fn add_data_validation(
         &self,
@@ -1279,7 +1196,6 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.add_sparkline).
     #[wasm_bindgen(js_name = "addSparkline")]
     pub fn add_sparkline(
         &self,
@@ -1292,7 +1208,6 @@ impl Worksheet {
         inner.add_sparkline(row, col, &*sparkline.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.add_sparkline_group).
     #[wasm_bindgen(js_name = "addSparklineGroup")]
     pub fn add_sparkline_group(
         &self,
@@ -1314,7 +1229,6 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.protect).
     #[wasm_bindgen(js_name = "protect")]
     pub fn protect(&self) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1322,7 +1236,6 @@ impl Worksheet {
         inner.protect();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.protect_with_password).
     #[wasm_bindgen(js_name = "protectWithPassword")]
     pub fn protect_with_password(&self, password: &str) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1330,7 +1243,6 @@ impl Worksheet {
         inner.protect_with_password(password);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.protect_with_options).
     #[wasm_bindgen(js_name = "protectWithOptions")]
     pub fn protect_with_options(
         &self,
@@ -1341,7 +1253,6 @@ impl Worksheet {
         inner.protect_with_options(&*options.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.unprotect_range).
     #[wasm_bindgen(js_name = "unprotectRange")]
     pub fn unprotect_range(
         &self,
@@ -1355,7 +1266,6 @@ impl Worksheet {
         inner.unprotect_range(first_row, first_col, last_row, last_col)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.unprotect_range_with_options).
     #[wasm_bindgen(js_name = "unprotectRangeWithOptions")]
     pub fn unprotect_range_with_options(
         &self,
@@ -1379,7 +1289,6 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_selection).
     #[wasm_bindgen(js_name = "setSelection")]
     pub fn set_selection(
         &self,
@@ -1393,7 +1302,6 @@ impl Worksheet {
         inner.set_selection(first_row, first_col, last_row, last_col)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_top_left_cell).
     #[wasm_bindgen(js_name = "setTopLeftCell")]
     pub fn set_top_left_cell(
         &self,
@@ -1405,7 +1313,6 @@ impl Worksheet {
         inner.set_top_left_cell(row, col)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_formula_result).
     #[wasm_bindgen(js_name = "setFormulaResult")]
     pub fn set_formula_result(
         &self,
@@ -1418,7 +1325,6 @@ impl Worksheet {
         inner.set_formula_result(row, col, result);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_formula_result_default).
     #[wasm_bindgen(js_name = "setFormulaResultDefault")]
     pub fn set_formula_result_default(&self, result: &str) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1426,7 +1332,6 @@ impl Worksheet {
         inner.set_formula_result_default(result);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_cell_format).
     #[wasm_bindgen(js_name = "setCellFormat")]
     pub fn set_cell_format(
         &self,
@@ -1439,7 +1344,6 @@ impl Worksheet {
         inner.set_cell_format(row, col, &*format.lock()?)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_range_format).
     #[wasm_bindgen(js_name = "setRangeFormat")]
     pub fn set_range_format(
         &self,
@@ -1461,7 +1365,6 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_range_format_with_border).
     #[wasm_bindgen(js_name = "setRangeFormatWithBorder")]
     pub fn set_range_format_with_border(
         &self,
@@ -1485,7 +1388,6 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.clear_cell).
     #[wasm_bindgen(js_name = "clearCell")]
     pub fn clear_cell(
         &self,
@@ -1497,7 +1399,6 @@ impl Worksheet {
         inner.clear_cell(row, col);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.clear_cell_format).
     #[wasm_bindgen(js_name = "clearCellFormat")]
     pub fn clear_cell_format(
         &self,
@@ -1509,7 +1410,6 @@ impl Worksheet {
         inner.clear_cell_format(row, col);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_right_to_left).
     #[wasm_bindgen(js_name = "setRightToLeft")]
     pub fn set_right_to_left(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1517,7 +1417,6 @@ impl Worksheet {
         inner.set_right_to_left(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_active).
     #[wasm_bindgen(js_name = "setActive")]
     pub fn set_active(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1525,7 +1424,6 @@ impl Worksheet {
         inner.set_active(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_selected).
     #[wasm_bindgen(js_name = "setSelected")]
     pub fn set_selected(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1533,7 +1431,6 @@ impl Worksheet {
         inner.set_selected(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_hidden).
     #[wasm_bindgen(js_name = "setHidden")]
     pub fn set_hidden(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1541,7 +1438,6 @@ impl Worksheet {
         inner.set_hidden(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_very_hidden).
     #[wasm_bindgen(js_name = "setVeryHidden")]
     pub fn set_very_hidden(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1549,7 +1445,6 @@ impl Worksheet {
         inner.set_very_hidden(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_first_tab).
     #[wasm_bindgen(js_name = "setFirstTab")]
     pub fn set_first_tab(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1557,7 +1452,6 @@ impl Worksheet {
         inner.set_first_tab(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_tab_color).
     #[wasm_bindgen(js_name = "setTabColor")]
     pub fn set_tab_color(
         &self,
@@ -1569,7 +1463,6 @@ impl Worksheet {
         inner.set_tab_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_paper_size).
     #[wasm_bindgen(js_name = "setPaperSize")]
     pub fn set_paper_size(&self, paper_size: u8) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1577,7 +1470,6 @@ impl Worksheet {
         inner.set_paper_size(paper_size);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_page_order).
     #[wasm_bindgen(js_name = "setPageOrder")]
     pub fn set_page_order(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1585,7 +1477,6 @@ impl Worksheet {
         inner.set_page_order(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_landscape).
     #[wasm_bindgen(js_name = "setLandscape")]
     pub fn set_landscape(&self) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1593,7 +1484,6 @@ impl Worksheet {
         inner.set_landscape();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_portrait).
     #[wasm_bindgen(js_name = "setPortrait")]
     pub fn set_portrait(&self) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1601,7 +1491,6 @@ impl Worksheet {
         inner.set_portrait();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_view_normal).
     #[wasm_bindgen(js_name = "setViewNormal")]
     pub fn set_view_normal(&self) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1609,7 +1498,6 @@ impl Worksheet {
         inner.set_view_normal();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_view_page_layout).
     #[wasm_bindgen(js_name = "setViewPageLayout")]
     pub fn set_view_page_layout(&self) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1617,7 +1505,6 @@ impl Worksheet {
         inner.set_view_page_layout();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_view_page_break_preview).
     #[wasm_bindgen(js_name = "setViewPageBreakPreview")]
     pub fn set_view_page_break_preview(&self) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1625,7 +1512,6 @@ impl Worksheet {
         inner.set_view_page_break_preview();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_page_breaks).
     #[wasm_bindgen(js_name = "setPageBreaks")]
     pub fn set_page_breaks(
         &self,
@@ -1637,7 +1523,6 @@ impl Worksheet {
         inner.set_page_breaks(&breaks.iter().map(|v| *v as u32).collect::<Vec<_>>())?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_vertical_page_breaks).
     #[wasm_bindgen(js_name = "setVerticalPageBreaks")]
     pub fn set_vertical_page_breaks(
         &self,
@@ -1652,7 +1537,6 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_zoom).
     #[wasm_bindgen(js_name = "setZoom")]
     pub fn set_zoom(&self, zoom: u16) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1660,7 +1544,6 @@ impl Worksheet {
         inner.set_zoom(zoom);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_zoom_to_fit).
     #[wasm_bindgen(js_name = "setZoomToFit")]
     pub fn set_zoom_to_fit(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1668,7 +1551,6 @@ impl Worksheet {
         inner.set_zoom_to_fit(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_freeze_panes).
     #[wasm_bindgen(js_name = "setFreezePanes")]
     pub fn set_freeze_panes(
         &self,
@@ -1680,7 +1562,6 @@ impl Worksheet {
         inner.set_freeze_panes(row, col)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_freeze_panes_top_cell).
     #[wasm_bindgen(js_name = "setFreezePanesTopCell")]
     pub fn set_freeze_panes_top_cell(
         &self,
@@ -1692,7 +1573,6 @@ impl Worksheet {
         inner.set_freeze_panes_top_cell(row, col)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_header).
     #[wasm_bindgen(js_name = "setHeader")]
     pub fn set_header(&self, header: &str) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1700,7 +1580,6 @@ impl Worksheet {
         inner.set_header(header);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_footer).
     #[wasm_bindgen(js_name = "setFooter")]
     pub fn set_footer(&self, footer: &str) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1708,7 +1587,6 @@ impl Worksheet {
         inner.set_footer(footer);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_header_image).
     #[wasm_bindgen(js_name = "setHeaderImage")]
     pub fn set_header_image(
         &self,
@@ -1724,7 +1602,6 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_footer_image).
     #[wasm_bindgen(js_name = "setFooterImage")]
     pub fn set_footer_image(
         &self,
@@ -1740,7 +1617,6 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_header_footer_scale_with_doc).
     #[wasm_bindgen(js_name = "setHeaderFooterScaleWithDoc")]
     pub fn set_header_footer_scale_with_doc(
         &self,
@@ -1751,7 +1627,6 @@ impl Worksheet {
         inner.set_header_footer_scale_with_doc(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_header_footer_align_with_page).
     #[wasm_bindgen(js_name = "setHeaderFooterAlignWithPage")]
     pub fn set_header_footer_align_with_page(
         &self,
@@ -1762,7 +1637,6 @@ impl Worksheet {
         inner.set_header_footer_align_with_page(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_margins).
     #[wasm_bindgen(js_name = "setMargins")]
     pub fn set_margins(
         &self,
@@ -1778,7 +1652,6 @@ impl Worksheet {
         inner.set_margins(left, right, top, bottom, header, footer);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_print_first_page_number).
     #[wasm_bindgen(js_name = "setPrintFirstPageNumber")]
     pub fn set_print_first_page_number(
         &self,
@@ -1789,7 +1662,6 @@ impl Worksheet {
         inner.set_print_first_page_number(page_number);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_print_scale).
     #[wasm_bindgen(js_name = "setPrintScale")]
     pub fn set_print_scale(&self, scale: u16) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1797,7 +1669,6 @@ impl Worksheet {
         inner.set_print_scale(scale);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_print_fit_to_pages).
     #[wasm_bindgen(js_name = "setPrintFitToPages")]
     pub fn set_print_fit_to_pages(
         &self,
@@ -1809,7 +1680,6 @@ impl Worksheet {
         inner.set_print_fit_to_pages(width, height);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_print_center_horizontally).
     #[wasm_bindgen(js_name = "setPrintCenterHorizontally")]
     pub fn set_print_center_horizontally(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1817,7 +1687,6 @@ impl Worksheet {
         inner.set_print_center_horizontally(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_print_center_vertically).
     #[wasm_bindgen(js_name = "setPrintCenterVertically")]
     pub fn set_print_center_vertically(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1825,7 +1694,6 @@ impl Worksheet {
         inner.set_print_center_vertically(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_screen_gridlines).
     #[wasm_bindgen(js_name = "setScreenGridlines")]
     pub fn set_screen_gridlines(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1833,7 +1701,6 @@ impl Worksheet {
         inner.set_screen_gridlines(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_print_gridlines).
     #[wasm_bindgen(js_name = "setPrintGridlines")]
     pub fn set_print_gridlines(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1841,7 +1708,6 @@ impl Worksheet {
         inner.set_print_gridlines(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_print_black_and_white).
     #[wasm_bindgen(js_name = "setPrintBlackAndWhite")]
     pub fn set_print_black_and_white(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1849,7 +1715,6 @@ impl Worksheet {
         inner.set_print_black_and_white(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_print_draft).
     #[wasm_bindgen(js_name = "setPrintDraft")]
     pub fn set_print_draft(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1857,7 +1722,6 @@ impl Worksheet {
         inner.set_print_draft(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_print_headings).
     #[wasm_bindgen(js_name = "setPrintHeadings")]
     pub fn set_print_headings(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1865,7 +1729,6 @@ impl Worksheet {
         inner.set_print_headings(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_print_area).
     #[wasm_bindgen(js_name = "setPrintArea")]
     pub fn set_print_area(
         &self,
@@ -1879,7 +1742,6 @@ impl Worksheet {
         inner.set_print_area(first_row, first_col, last_row, last_col)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_repeat_rows).
     #[wasm_bindgen(js_name = "setRepeatRows")]
     pub fn set_repeat_rows(
         &self,
@@ -1891,7 +1753,6 @@ impl Worksheet {
         inner.set_repeat_rows(first_row, last_row)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_repeat_columns).
     #[wasm_bindgen(js_name = "setRepeatColumns")]
     pub fn set_repeat_columns(
         &self,
@@ -1903,7 +1764,6 @@ impl Worksheet {
         inner.set_repeat_columns(first_col, last_col)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.autofit).
     #[wasm_bindgen(js_name = "autofit")]
     pub fn autofit(&self) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1911,7 +1771,6 @@ impl Worksheet {
         inner.autofit();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_autofit_max_row).
     #[wasm_bindgen(js_name = "setAutofitMaxRow")]
     pub fn set_autofit_max_row(&self, max_row: xlsx::RowNum) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1919,7 +1778,6 @@ impl Worksheet {
         inner.set_autofit_max_row(max_row);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_autofit_max_width).
     #[wasm_bindgen(js_name = "setAutofitMaxWidth")]
     pub fn set_autofit_max_width(&self, max_width: u32) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1927,7 +1785,6 @@ impl Worksheet {
         inner.set_autofit_max_width(max_width);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_vba_name).
     #[wasm_bindgen(js_name = "setVbaName")]
     pub fn set_vba_name(&self, name: &str) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1935,7 +1792,6 @@ impl Worksheet {
         inner.set_vba_name(name)?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_nan_value).
     #[wasm_bindgen(js_name = "setNanValue")]
     pub fn set_nan_value(&self, value: &str) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1943,7 +1799,6 @@ impl Worksheet {
         inner.set_nan_value(value);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_infinity_value).
     #[wasm_bindgen(js_name = "setInfinityValue")]
     pub fn set_infinity_value(&self, value: &str) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1951,7 +1806,6 @@ impl Worksheet {
         inner.set_infinity_value(value);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_neg_infinity_value).
     #[wasm_bindgen(js_name = "setNegInfinityValue")]
     pub fn set_neg_infinity_value(&self, value: &str) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1959,7 +1813,6 @@ impl Worksheet {
         inner.set_neg_infinity_value(value);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.set_hidden_zeroes).
     #[wasm_bindgen(js_name = "setHiddenZeroes")]
     pub fn set_hidden_zeroes(&self, enable: bool) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -1967,7 +1820,6 @@ impl Worksheet {
         inner.set_hidden_zeroes(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.ignore_error).
     #[wasm_bindgen(js_name = "ignoreError")]
     pub fn ignore_error(
         &self,
@@ -1980,7 +1832,6 @@ impl Worksheet {
         inner.ignore_error(row, col, xlsx::IgnoreError::from(error_type.to_rust()?))?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.ignore_error_range).
     #[wasm_bindgen(js_name = "ignoreErrorRange")]
     pub fn ignore_error_range(
         &self,

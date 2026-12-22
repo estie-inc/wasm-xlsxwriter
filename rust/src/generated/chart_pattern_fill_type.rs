@@ -3,104 +3,55 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html).
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartPatternFillType {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.Dotted5Percent).
     Dotted5Percent,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.Dotted10Percent).
     Dotted10Percent,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.Dotted20Percent).
     Dotted20Percent,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.Dotted25Percent).
     Dotted25Percent,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.Dotted30Percent).
     Dotted30Percent,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.Dotted40Percent).
     Dotted40Percent,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.Dotted50Percent).
     Dotted50Percent,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.Dotted60Percent).
     Dotted60Percent,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.Dotted70Percent).
     Dotted70Percent,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.Dotted75Percent).
     Dotted75Percent,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.Dotted80Percent).
     Dotted80Percent,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.Dotted90Percent).
     Dotted90Percent,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.DiagonalStripesLightDownwards).
     DiagonalStripesLightDownwards,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.DiagonalStripesLightUpwards).
     DiagonalStripesLightUpwards,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.DiagonalStripesDarkDownwards).
     DiagonalStripesDarkDownwards,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.DiagonalStripesDarkUpwards).
     DiagonalStripesDarkUpwards,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.DiagonalStripesWideDownwards).
     DiagonalStripesWideDownwards,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.DiagonalStripesWideUpwards).
     DiagonalStripesWideUpwards,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.VerticalStripesLight).
     VerticalStripesLight,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.HorizontalStripesLight).
     HorizontalStripesLight,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.VerticalStripesNarrow).
     VerticalStripesNarrow,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.HorizontalStripesNarrow).
     HorizontalStripesNarrow,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.VerticalStripesDark).
     VerticalStripesDark,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.HorizontalStripesDark).
     HorizontalStripesDark,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.StripesBackslashes).
     StripesBackslashes,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.StripesForwardSlashes).
     StripesForwardSlashes,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.HorizontalStripesAlternating).
     HorizontalStripesAlternating,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.VerticalStripesAlternating).
     VerticalStripesAlternating,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.SmallConfetti).
     SmallConfetti,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.LargeConfetti).
     LargeConfetti,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.Zigzag).
     Zigzag,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.Wave).
     Wave,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.DiagonalBrick).
     DiagonalBrick,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.HorizontalBrick).
     HorizontalBrick,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.Weave).
     Weave,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.Plaid).
     Plaid,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.Divot).
     Divot,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.DottedGrid).
     DottedGrid,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.DottedDiamond).
     DottedDiamond,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.Shingle).
     Shingle,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.Trellis).
     Trellis,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.Sphere).
     Sphere,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.SmallGrid).
     SmallGrid,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.LargeGrid).
     LargeGrid,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.SmallCheckerboard).
     SmallCheckerboard,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.LargeCheckerboard).
     LargeCheckerboard,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.OutlinedDiamondGrid).
     OutlinedDiamondGrid,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ChartPatternFillType.html#variant.SolidDiamondGrid).
     SolidDiamondGrid,
 }
 impl From<ChartPatternFillType> for xlsx::ChartPatternFillType {

@@ -4,7 +4,6 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartLayout.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartLayout {
@@ -39,19 +38,16 @@ impl ChartLayout {
     pub fn deep_clone(&self) -> WasmResult<ChartLayout> {
         Ok(ChartLayout::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartLayout.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ChartLayout> {
         Ok(ChartLayout::from_inner(xlsx::ChartLayout::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartLayout.html#method.set_offset).
     #[wasm_bindgen(js_name = "setOffset")]
     pub fn set_offset(&self, x_offset: f64, y_offset: f64) -> WasmResult<ChartLayout> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_offset(x_offset, y_offset);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartLayout.html#method.set_dimensions).
     #[wasm_bindgen(js_name = "setDimensions")]
     pub fn set_dimensions(&self, width: f64, height: f64) -> WasmResult<ChartLayout> {
         let mut inner = self.lock()?;

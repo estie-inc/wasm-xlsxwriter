@@ -5,7 +5,6 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{Formula, ObjectMovement, ShapeFont, ShapeText, Url};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Shape.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct Shape {
@@ -40,19 +39,16 @@ impl Shape {
     pub fn deep_clone(&self) -> WasmResult<Shape> {
         Ok(Shape::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Shape.html#method.textbox).
     #[wasm_bindgen(js_name = "textbox")]
     pub fn textbox() -> WasmResult<Shape> {
         Ok(Shape::from_inner(xlsx::Shape::textbox()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Shape.html#method.set_text).
     #[wasm_bindgen(js_name = "setText")]
     pub fn set_text(&self, text: &str) -> WasmResult<Shape> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_text(text);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Shape.html#method.set_text_link).
     #[wasm_bindgen(js_name = "setTextLink")]
     pub fn set_text_link(
         &self,
@@ -69,21 +65,18 @@ impl Shape {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Shape.html#method.set_width).
     #[wasm_bindgen(js_name = "setWidth")]
     pub fn set_width(&self, width: u32) -> WasmResult<Shape> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_width(width);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Shape.html#method.set_height).
     #[wasm_bindgen(js_name = "setHeight")]
     pub fn set_height(&self, height: u32) -> WasmResult<Shape> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_height(height);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Shape.html#method.set_format).
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,
@@ -96,21 +89,18 @@ impl Shape {
         *inner = inner.clone().set_format(&crate::wrapper::shape_format_of_js(&format)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Shape.html#method.set_font).
     #[wasm_bindgen(js_name = "setFont")]
     pub fn set_font(&self, font: &ShapeFont) -> WasmResult<Shape> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_font(&*font.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Shape.html#method.set_text_options).
     #[wasm_bindgen(js_name = "setTextOptions")]
     pub fn set_text_options(&self, text_options: &ShapeText) -> WasmResult<Shape> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_text_options(&*text_options.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Shape.html#method.set_url).
     #[wasm_bindgen(js_name = "setUrl")]
     pub fn set_url(
         &self,
@@ -125,14 +115,12 @@ impl Shape {
             )?;
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Shape.html#method.set_alt_text).
     #[wasm_bindgen(js_name = "setAltText")]
     pub fn set_alt_text(&self, alt_text: &str) -> WasmResult<Shape> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_alt_text(alt_text);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Shape.html#method.set_object_movement).
     #[wasm_bindgen(js_name = "setObjectMovement")]
     pub fn set_object_movement(
         &self,

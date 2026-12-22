@@ -1,6 +1,5 @@
 mod codegen;
 mod config;
-mod docs;
 mod enums;
 mod functions;
 mod model;
@@ -28,8 +27,7 @@ fn main() -> Result<()> {
         .crate_version
         .clone()
         .context("rustdoc JSON has no crate version")?;
-    let docs = docs::Docs::new(&version);
-    let output = codegen::generate(&model, &docs)?;
+    let output = codegen::generate(&model)?;
     let files = output.files;
     let report = report::render(&version, &model, &output.outcomes);
 

@@ -3,20 +3,13 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeTextVerticalAlignment.html).
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ShapeTextVerticalAlignment {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeTextVerticalAlignment.html#variant.Top).
     Top,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeTextVerticalAlignment.html#variant.Middle).
     Middle,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeTextVerticalAlignment.html#variant.Bottom).
     Bottom,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeTextVerticalAlignment.html#variant.TopCentered).
     TopCentered,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeTextVerticalAlignment.html#variant.MiddleCentered).
     MiddleCentered,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.ShapeTextVerticalAlignment.html#variant.BottomCentered).
     BottomCentered,
 }
 impl From<ShapeTextVerticalAlignment> for xlsx::ShapeTextVerticalAlignment {

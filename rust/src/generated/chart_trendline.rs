@@ -5,7 +5,6 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{ChartFont, ChartTrendlineType};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTrendline.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartTrendline {
@@ -40,12 +39,10 @@ impl ChartTrendline {
     pub fn deep_clone(&self) -> WasmResult<ChartTrendline> {
         Ok(ChartTrendline::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTrendline.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ChartTrendline> {
         Ok(ChartTrendline::from_inner(xlsx::ChartTrendline::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTrendline.html#method.set_type).
     #[wasm_bindgen(js_name = "setType")]
     pub fn set_type(
         &self,
@@ -55,7 +52,6 @@ impl ChartTrendline {
         inner.set_type(xlsx::ChartTrendlineType::from(trend.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTrendline.html#method.set_format).
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,
@@ -68,7 +64,6 @@ impl ChartTrendline {
         inner.set_format(&mut crate::wrapper::chart_format_of_js(&format)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTrendline.html#method.set_label_format).
     #[wasm_bindgen(js_name = "setLabelFormat")]
     pub fn set_label_format(
         &self,
@@ -81,56 +76,48 @@ impl ChartTrendline {
         inner.set_label_format(&mut crate::wrapper::chart_format_of_js(&format)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTrendline.html#method.set_label_font).
     #[wasm_bindgen(js_name = "setLabelFont")]
     pub fn set_label_font(&self, font: &ChartFont) -> WasmResult<ChartTrendline> {
         let mut inner = self.lock()?;
         inner.set_label_font(&*font.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTrendline.html#method.set_name).
     #[wasm_bindgen(js_name = "setName")]
     pub fn set_name(&self, name: &str) -> WasmResult<ChartTrendline> {
         let mut inner = self.lock()?;
         inner.set_name(name);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTrendline.html#method.set_forward_period).
     #[wasm_bindgen(js_name = "setForwardPeriod")]
     pub fn set_forward_period(&self, period: f64) -> WasmResult<ChartTrendline> {
         let mut inner = self.lock()?;
         inner.set_forward_period(period);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTrendline.html#method.set_backward_period).
     #[wasm_bindgen(js_name = "setBackwardPeriod")]
     pub fn set_backward_period(&self, period: f64) -> WasmResult<ChartTrendline> {
         let mut inner = self.lock()?;
         inner.set_backward_period(period);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTrendline.html#method.display_equation).
     #[wasm_bindgen(js_name = "displayEquation")]
     pub fn display_equation(&self, enable: bool) -> WasmResult<ChartTrendline> {
         let mut inner = self.lock()?;
         inner.display_equation(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTrendline.html#method.display_r_squared).
     #[wasm_bindgen(js_name = "displayRSquared")]
     pub fn display_r_squared(&self, enable: bool) -> WasmResult<ChartTrendline> {
         let mut inner = self.lock()?;
         inner.display_r_squared(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTrendline.html#method.set_intercept).
     #[wasm_bindgen(js_name = "setIntercept")]
     pub fn set_intercept(&self, intercept: f64) -> WasmResult<ChartTrendline> {
         let mut inner = self.lock()?;
         inner.set_intercept(intercept);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartTrendline.html#method.delete_from_legend).
     #[wasm_bindgen(js_name = "deleteFromLegend")]
     pub fn delete_from_legend(&self, enable: bool) -> WasmResult<ChartTrendline> {
         let mut inner = self.lock()?;

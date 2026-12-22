@@ -5,7 +5,6 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::ChartPatternFillType;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartPatternFill.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartPatternFill {
@@ -40,12 +39,10 @@ impl ChartPatternFill {
     pub fn deep_clone(&self) -> WasmResult<ChartPatternFill> {
         Ok(ChartPatternFill::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartPatternFill.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ChartPatternFill> {
         Ok(ChartPatternFill::from_inner(xlsx::ChartPatternFill::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartPatternFill.html#method.set_pattern).
     #[wasm_bindgen(js_name = "setPattern")]
     pub fn set_pattern(
         &self,
@@ -55,7 +52,6 @@ impl ChartPatternFill {
         inner.set_pattern(xlsx::ChartPatternFillType::from(pattern.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartPatternFill.html#method.set_background_color).
     #[wasm_bindgen(js_name = "setBackgroundColor")]
     pub fn set_background_color(
         &self,
@@ -66,7 +62,6 @@ impl ChartPatternFill {
         inner.set_background_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartPatternFill.html#method.set_foreground_color).
     #[wasm_bindgen(js_name = "setForegroundColor")]
     pub fn set_foreground_color(
         &self,

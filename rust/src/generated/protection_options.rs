@@ -4,7 +4,6 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ProtectionOptions.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ProtectionOptions {
@@ -34,7 +33,6 @@ impl ProtectionOptions {
     pub fn __handle(&self) -> ProtectionOptions {
         self.clone()
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ProtectionOptions.html#structfield.select_locked_cells).
     #[wasm_bindgen(getter = "selectLockedCells")]
     pub fn field_select_locked_cells(&self) -> WasmResult<bool> {
         Ok(self.lock()?.select_locked_cells)
@@ -44,7 +42,6 @@ impl ProtectionOptions {
         self.lock()?.select_locked_cells = value;
         Ok(())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ProtectionOptions.html#structfield.select_unlocked_cells).
     #[wasm_bindgen(getter = "selectUnlockedCells")]
     pub fn field_select_unlocked_cells(&self) -> WasmResult<bool> {
         Ok(self.lock()?.select_unlocked_cells)
@@ -54,7 +51,6 @@ impl ProtectionOptions {
         self.lock()?.select_unlocked_cells = value;
         Ok(())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ProtectionOptions.html#structfield.format_cells).
     #[wasm_bindgen(getter = "formatCells")]
     pub fn field_format_cells(&self) -> WasmResult<bool> {
         Ok(self.lock()?.format_cells)
@@ -64,7 +60,6 @@ impl ProtectionOptions {
         self.lock()?.format_cells = value;
         Ok(())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ProtectionOptions.html#structfield.format_columns).
     #[wasm_bindgen(getter = "formatColumns")]
     pub fn field_format_columns(&self) -> WasmResult<bool> {
         Ok(self.lock()?.format_columns)
@@ -74,7 +69,6 @@ impl ProtectionOptions {
         self.lock()?.format_columns = value;
         Ok(())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ProtectionOptions.html#structfield.format_rows).
     #[wasm_bindgen(getter = "formatRows")]
     pub fn field_format_rows(&self) -> WasmResult<bool> {
         Ok(self.lock()?.format_rows)
@@ -84,7 +78,6 @@ impl ProtectionOptions {
         self.lock()?.format_rows = value;
         Ok(())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ProtectionOptions.html#structfield.insert_columns).
     #[wasm_bindgen(getter = "insertColumns")]
     pub fn field_insert_columns(&self) -> WasmResult<bool> {
         Ok(self.lock()?.insert_columns)
@@ -94,7 +87,6 @@ impl ProtectionOptions {
         self.lock()?.insert_columns = value;
         Ok(())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ProtectionOptions.html#structfield.insert_rows).
     #[wasm_bindgen(getter = "insertRows")]
     pub fn field_insert_rows(&self) -> WasmResult<bool> {
         Ok(self.lock()?.insert_rows)
@@ -104,7 +96,6 @@ impl ProtectionOptions {
         self.lock()?.insert_rows = value;
         Ok(())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ProtectionOptions.html#structfield.insert_links).
     #[wasm_bindgen(getter = "insertLinks")]
     pub fn field_insert_links(&self) -> WasmResult<bool> {
         Ok(self.lock()?.insert_links)
@@ -114,7 +105,6 @@ impl ProtectionOptions {
         self.lock()?.insert_links = value;
         Ok(())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ProtectionOptions.html#structfield.delete_columns).
     #[wasm_bindgen(getter = "deleteColumns")]
     pub fn field_delete_columns(&self) -> WasmResult<bool> {
         Ok(self.lock()?.delete_columns)
@@ -124,7 +114,6 @@ impl ProtectionOptions {
         self.lock()?.delete_columns = value;
         Ok(())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ProtectionOptions.html#structfield.delete_rows).
     #[wasm_bindgen(getter = "deleteRows")]
     pub fn field_delete_rows(&self) -> WasmResult<bool> {
         Ok(self.lock()?.delete_rows)
@@ -134,7 +123,6 @@ impl ProtectionOptions {
         self.lock()?.delete_rows = value;
         Ok(())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ProtectionOptions.html#structfield.sort).
     #[wasm_bindgen(getter = "sort")]
     pub fn field_sort(&self) -> WasmResult<bool> {
         Ok(self.lock()?.sort)
@@ -144,7 +132,6 @@ impl ProtectionOptions {
         self.lock()?.sort = value;
         Ok(())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ProtectionOptions.html#structfield.use_autofilter).
     #[wasm_bindgen(getter = "useAutofilter")]
     pub fn field_use_autofilter(&self) -> WasmResult<bool> {
         Ok(self.lock()?.use_autofilter)
@@ -154,7 +141,6 @@ impl ProtectionOptions {
         self.lock()?.use_autofilter = value;
         Ok(())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ProtectionOptions.html#structfield.use_pivot_tables).
     #[wasm_bindgen(getter = "usePivotTables")]
     pub fn field_use_pivot_tables(&self) -> WasmResult<bool> {
         Ok(self.lock()?.use_pivot_tables)
@@ -164,7 +150,6 @@ impl ProtectionOptions {
         self.lock()?.use_pivot_tables = value;
         Ok(())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ProtectionOptions.html#structfield.edit_scenarios).
     #[wasm_bindgen(getter = "editScenarios")]
     pub fn field_edit_scenarios(&self) -> WasmResult<bool> {
         Ok(self.lock()?.edit_scenarios)
@@ -174,7 +159,6 @@ impl ProtectionOptions {
         self.lock()?.edit_scenarios = value;
         Ok(())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ProtectionOptions.html#structfield.edit_objects).
     #[wasm_bindgen(getter = "editObjects")]
     pub fn field_edit_objects(&self) -> WasmResult<bool> {
         Ok(self.lock()?.edit_objects)
@@ -184,7 +168,6 @@ impl ProtectionOptions {
         self.lock()?.edit_objects = value;
         Ok(())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ProtectionOptions.html#structfield.contents).
     #[wasm_bindgen(getter = "contents")]
     pub fn field_contents(&self) -> WasmResult<bool> {
         Ok(self.lock()?.contents)
@@ -199,7 +182,6 @@ impl ProtectionOptions {
     pub fn deep_clone(&self) -> WasmResult<ProtectionOptions> {
         Ok(ProtectionOptions::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ProtectionOptions.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ProtectionOptions> {
         Ok(ProtectionOptions::from_inner(xlsx::ProtectionOptions::new()))

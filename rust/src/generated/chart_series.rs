@@ -5,7 +5,6 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{ChartDataLabel, ChartErrorBars, ChartMarker, ChartPoint, ChartTrendline};
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartSeries.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartSeries {
@@ -40,12 +39,10 @@ impl ChartSeries {
     pub fn deep_clone(&self) -> WasmResult<ChartSeries> {
         Ok(ChartSeries::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartSeries.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ChartSeries> {
         Ok(ChartSeries::from_inner(xlsx::ChartSeries::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartSeries.html#method.set_values).
     #[wasm_bindgen(js_name = "setValues")]
     pub fn set_values(
         &self,
@@ -56,7 +53,6 @@ impl ChartSeries {
         inner.set_values(&crate::wrapper::chart_range_of_js(&range)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartSeries.html#method.set_categories).
     #[wasm_bindgen(js_name = "setCategories")]
     pub fn set_categories(
         &self,
@@ -67,14 +63,12 @@ impl ChartSeries {
         inner.set_categories(&crate::wrapper::chart_range_of_js(&range)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartSeries.html#method.set_secondary_axis).
     #[wasm_bindgen(js_name = "setSecondaryAxis")]
     pub fn set_secondary_axis(&self, enable: bool) -> WasmResult<ChartSeries> {
         let mut inner = self.lock()?;
         inner.set_secondary_axis(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartSeries.html#method.set_name).
     #[wasm_bindgen(js_name = "setName")]
     pub fn set_name(
         &self,
@@ -85,7 +79,6 @@ impl ChartSeries {
         inner.set_name(&crate::wrapper::chart_range_of_js(&name)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartSeries.html#method.set_format).
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,
@@ -98,14 +91,12 @@ impl ChartSeries {
         inner.set_format(&mut crate::wrapper::chart_format_of_js(&format)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartSeries.html#method.set_marker).
     #[wasm_bindgen(js_name = "setMarker")]
     pub fn set_marker(&self, marker: &ChartMarker) -> WasmResult<ChartSeries> {
         let mut inner = self.lock()?;
         inner.set_marker(&*marker.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartSeries.html#method.set_data_label).
     #[wasm_bindgen(js_name = "setDataLabel")]
     pub fn set_data_label(
         &self,
@@ -115,7 +106,6 @@ impl ChartSeries {
         inner.set_data_label(&*data_label.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartSeries.html#method.set_custom_data_labels).
     #[wasm_bindgen(js_name = "setCustomDataLabels")]
     pub fn set_custom_data_labels(
         &self,
@@ -132,7 +122,6 @@ impl ChartSeries {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartSeries.html#method.set_points).
     #[wasm_bindgen(js_name = "setPoints")]
     pub fn set_points(
         &self,
@@ -149,7 +138,6 @@ impl ChartSeries {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartSeries.html#method.set_point_colors).
     #[wasm_bindgen(js_name = "setPointColors")]
     pub fn set_point_colors(
         &self,
@@ -166,14 +154,12 @@ impl ChartSeries {
             );
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartSeries.html#method.set_trendline).
     #[wasm_bindgen(js_name = "setTrendline")]
     pub fn set_trendline(&self, trendline: &ChartTrendline) -> WasmResult<ChartSeries> {
         let mut inner = self.lock()?;
         inner.set_trendline(&*trendline.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartSeries.html#method.set_y_error_bars).
     #[wasm_bindgen(js_name = "setYErrorBars")]
     pub fn set_y_error_bars(
         &self,
@@ -183,7 +169,6 @@ impl ChartSeries {
         inner.set_y_error_bars(&*error_bars.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartSeries.html#method.set_x_error_bars).
     #[wasm_bindgen(js_name = "setXErrorBars")]
     pub fn set_x_error_bars(
         &self,
@@ -193,35 +178,30 @@ impl ChartSeries {
         inner.set_x_error_bars(&*error_bars.lock()?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartSeries.html#method.set_overlap).
     #[wasm_bindgen(js_name = "setOverlap")]
     pub fn set_overlap(&self, overlap: i8) -> WasmResult<ChartSeries> {
         let mut inner = self.lock()?;
         inner.set_overlap(overlap);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartSeries.html#method.set_gap).
     #[wasm_bindgen(js_name = "setGap")]
     pub fn set_gap(&self, gap: u16) -> WasmResult<ChartSeries> {
         let mut inner = self.lock()?;
         inner.set_gap(gap);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartSeries.html#method.set_smooth).
     #[wasm_bindgen(js_name = "setSmooth")]
     pub fn set_smooth(&self, enable: bool) -> WasmResult<ChartSeries> {
         let mut inner = self.lock()?;
         inner.set_smooth(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartSeries.html#method.set_invert_if_negative).
     #[wasm_bindgen(js_name = "setInvertIfNegative")]
     pub fn set_invert_if_negative(&self) -> WasmResult<ChartSeries> {
         let mut inner = self.lock()?;
         inner.set_invert_if_negative();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartSeries.html#method.set_invert_if_negative_color).
     #[wasm_bindgen(js_name = "setInvertIfNegativeColor")]
     pub fn set_invert_if_negative_color(
         &self,
@@ -232,7 +212,6 @@ impl ChartSeries {
         inner.set_invert_if_negative_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartSeries.html#method.delete_from_legend).
     #[wasm_bindgen(js_name = "deleteFromLegend")]
     pub fn delete_from_legend(&self, enable: bool) -> WasmResult<ChartSeries> {
         let mut inner = self.lock()?;

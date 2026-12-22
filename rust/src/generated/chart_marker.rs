@@ -5,7 +5,6 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::ChartMarkerType;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartMarker.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartMarker {
@@ -40,26 +39,22 @@ impl ChartMarker {
     pub fn deep_clone(&self) -> WasmResult<ChartMarker> {
         Ok(ChartMarker::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartMarker.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ChartMarker> {
         Ok(ChartMarker::from_inner(xlsx::ChartMarker::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartMarker.html#method.set_automatic).
     #[wasm_bindgen(js_name = "setAutomatic")]
     pub fn set_automatic(&self) -> WasmResult<ChartMarker> {
         let mut inner = self.lock()?;
         inner.set_automatic();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartMarker.html#method.set_none).
     #[wasm_bindgen(js_name = "setNone")]
     pub fn set_none(&self) -> WasmResult<ChartMarker> {
         let mut inner = self.lock()?;
         inner.set_none();
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartMarker.html#method.set_type).
     #[wasm_bindgen(js_name = "setType")]
     pub fn set_type(
         &self,
@@ -69,14 +64,12 @@ impl ChartMarker {
         inner.set_type(xlsx::ChartMarkerType::from(marker_type.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartMarker.html#method.set_size).
     #[wasm_bindgen(js_name = "setSize")]
     pub fn set_size(&self, size: u8) -> WasmResult<ChartMarker> {
         let mut inner = self.lock()?;
         inner.set_size(size);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartMarker.html#method.set_format).
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,

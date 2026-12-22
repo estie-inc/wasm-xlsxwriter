@@ -5,7 +5,6 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::ChartErrorBarsDirection;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartErrorBars.html).
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartErrorBars {
@@ -40,12 +39,10 @@ impl ChartErrorBars {
     pub fn deep_clone(&self) -> WasmResult<ChartErrorBars> {
         Ok(ChartErrorBars::from_inner(self.lock()?.clone()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartErrorBars.html#method.new).
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ChartErrorBars> {
         Ok(ChartErrorBars::from_inner(xlsx::ChartErrorBars::new()))
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartErrorBars.html#method.set_type).
     #[wasm_bindgen(js_name = "setType")]
     pub fn set_type(
         &self,
@@ -56,7 +53,6 @@ impl ChartErrorBars {
         inner.set_type(crate::wrapper::chart_error_bars_type_of_js(&error_type)?);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartErrorBars.html#method.set_direction).
     #[wasm_bindgen(js_name = "setDirection")]
     pub fn set_direction(
         &self,
@@ -66,14 +62,12 @@ impl ChartErrorBars {
         inner.set_direction(xlsx::ChartErrorBarsDirection::from(direction.to_rust()?));
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartErrorBars.html#method.set_end_cap).
     #[wasm_bindgen(js_name = "setEndCap")]
     pub fn set_end_cap(&self, enable: bool) -> WasmResult<ChartErrorBars> {
         let mut inner = self.lock()?;
         inner.set_end_cap(enable);
         Ok(self.clone())
     }
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartErrorBars.html#method.set_format).
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,

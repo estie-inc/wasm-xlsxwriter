@@ -3,32 +3,19 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
-/// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FilterCriteria.html).
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum FilterCriteria {
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FilterCriteria.html#variant.EqualTo).
     EqualTo,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FilterCriteria.html#variant.NotEqualTo).
     NotEqualTo,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FilterCriteria.html#variant.GreaterThan).
     GreaterThan,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FilterCriteria.html#variant.GreaterThanOrEqualTo).
     GreaterThanOrEqualTo,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FilterCriteria.html#variant.LessThan).
     LessThan,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FilterCriteria.html#variant.LessThanOrEqualTo).
     LessThanOrEqualTo,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FilterCriteria.html#variant.BeginsWith).
     BeginsWith,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FilterCriteria.html#variant.DoesNotBeginWith).
     DoesNotBeginWith,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FilterCriteria.html#variant.EndsWith).
     EndsWith,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FilterCriteria.html#variant.DoesNotEndWith).
     DoesNotEndWith,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FilterCriteria.html#variant.Contains).
     Contains,
-    /// See the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/enum.FilterCriteria.html#variant.DoesNotContain).
     DoesNotContain,
 }
 impl From<FilterCriteria> for xlsx::FilterCriteria {
