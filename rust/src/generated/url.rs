@@ -55,8 +55,7 @@ use crate::wrapper::{lock, WasmResult};
 ///    convention, so most paths should start with `file:///`. For links to
 ///    other Excel files, the URL string can include a sheet and cell reference
 ///    after the `"#"` anchor, as shown in the last two examples above. When
-///    using Windows paths, like in the examples above, it is best to use a Rust
-///    raw string to avoid issues with the backslashes:
+///    using Windows paths, like in the examples above, the backslashes must be escaped:
 ///    `r"file:///C:\Temp\Book1.xlsx"`.
 ///
 /// 3. Internal links to a cell or range of cells in the workbook using the
@@ -118,7 +117,7 @@ use crate::wrapper::{lock, WasmResult};
 /// worksheet2.writeString(3, 2, "Here I am");
 /// worksheet2.writeUrlWithText(4, 2, "internal:Sheet1!A6", "Go back");
 ///
-/// // Save the file to disk.
+/// // Save the file to a buffer.
 /// workbook.saveToBufferSync();
 /// ```
 ///

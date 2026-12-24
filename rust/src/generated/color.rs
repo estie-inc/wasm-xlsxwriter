@@ -8,20 +8,19 @@ use tsify::Tsify;
 ///
 /// There are 3 types of colors within the enum:
 ///
-/// 1. Predefined named colors like `Color::Green`.
-/// 2. User defined RGB colors such as `Color::RGB(0x4F026A)` using a format
+/// 1. Predefined named colors like `"Green"`.
+/// 2. User defined RGB colors such as `{ RGB: 0x4F026A }` using a format
 ///    similar to html colors like `#RRGGBB`, except as an integer.
-/// 3. Theme colors from the standard palette of 60 colors like `Color::Theme(9,
-///    4)`. The theme colors are shown in the image below.
+/// 3. Theme colors from the standard palette of 60 colors like `{ Theme: [9, 4] }`. The theme colors are shown in the image below.
 ///
 ///    <img
 ///    src="https://rustxlsxwriter.github.io/images/theme_color_palette.png">
 ///
-///    The syntax for theme colors in `Color` is `Theme(color, shade)` where
+///    The syntax for theme colors in `Color` is `{ Theme: [color, shade] }` where
 ///    `color` is one of the 0-9 values on the top row and `shade` is the
 ///    variant in the associated column from 0-5. For example "White, background
-///    1" in the top left is `Theme(0, 0)` and "Orange, Accent 6, Darker 50%" in
-///    the bottom right is `Theme(9, 5)`.
+///    1" in the top left is `{ Theme: [0, 0] }` and "Orange, Accent 6, Darker 50%" in
+///    the bottom right is `{ Theme: [9, 5] }`.
 ///
 /// Note, there are no plans to support anything other than the default Excel
 /// "Office" theme.
@@ -52,8 +51,7 @@ use tsify::Tsify;
 /// <img src="https://rustxlsxwriter.github.io/images/enum_xlsxcolor.png">
 ///
 /// An example of the different types of color syntax that is supported by the
-/// APIs that accept {@link Color} values and that support the `impl Into<Color>`
-/// trait.
+/// APIs that accept {@link Color} values.
 ///
 /// ```ts
 /// import { Format, Workbook } from "wasm-xlsxwriter";
@@ -76,7 +74,7 @@ use tsify::Tsify;
 /// worksheet.writeString(1, 0, "Red");
 /// worksheet.writeBlank(1, 1, colorFormat);
 ///
-/// // Write a RGB color using the Color::RGB() enum method.
+/// // Write a RGB color with the RGB variant.
 /// colorFormat = new Format().setBackgroundColor({ RGB: 0xFF7F50 });
 /// worksheet.writeString(2, 0, "#FF7F50");
 /// worksheet.writeBlank(2, 1, colorFormat);
@@ -91,7 +89,7 @@ use tsify::Tsify;
 /// worksheet.writeString(4, 0, "#DCDCDC");
 /// worksheet.writeBlank(4, 1, colorFormat);
 ///
-/// // Write a RGB color with the optional u32 variant.
+/// // Write a RGB color with the optional number variant.
 /// colorFormat = new Format().setBackgroundColor(0xDAA520);
 /// worksheet.writeString(5, 0, "#DAA520");
 /// worksheet.writeBlank(5, 1, colorFormat);
@@ -101,7 +99,7 @@ use tsify::Tsify;
 /// worksheet.writeString(6, 0, "Theme(4, 3)");
 /// worksheet.writeBlank(6, 1, colorFormat);
 ///
-/// // Save the file to disk.
+/// // Save the file to a buffer.
 /// workbook.saveToBufferSync();
 /// ```
 ///

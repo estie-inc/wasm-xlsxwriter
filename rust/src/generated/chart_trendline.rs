@@ -138,8 +138,7 @@ impl ChartTrendline {
     /// Set the formatting properties for a chart trendline.
     ///
     /// Set the formatting properties for a chart trendline via a
-    /// {@link ChartFormat} object or a sub object that implements
-    /// `IntoChartFormat`.
+    /// {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
     ///
     /// The formatting that can be applied via a {@link ChartFormat} object are:
     /// - {@link ChartFormat#setSolidFill}: Set the {@link ChartSolidFill} properties.
@@ -155,9 +154,7 @@ impl ChartTrendline {
     ///
     /// # Parameters
     ///
-    /// `format`: A {@link ChartFormat} class reference or a sub object that will
-    /// convert into a `ChartFormat` instance. See the docs for
-    /// `IntoChartFormat` for details.
+    /// `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
     ///
     /// # Examples
     ///
@@ -196,8 +193,7 @@ impl ChartTrendline {
     /// Set the formatting properties for a chart trendline label.
     ///
     /// Set the formatting properties for a chart trendline label via a
-    /// {@link ChartFormat} object or a sub object that implements
-    /// `IntoChartFormat`. The label is displayed when you use the
+    /// {@link ChartFormat} object or one of its parts such as {@link ChartLine}. The label is displayed when you use the
     /// {@link ChartTrendline#displayEquation} or
     /// {@link ChartTrendline#displayRSquared} methods.
     ///
@@ -215,9 +211,7 @@ impl ChartTrendline {
     ///
     /// # Parameters
     ///
-    /// `format`: A {@link ChartFormat} class reference or a sub object that will
-    /// convert into a `ChartFormat` instance. See the docs for
-    /// `IntoChartFormat` for details.
+    /// `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
     ///
     /// # Examples
     ///
@@ -273,7 +267,7 @@ impl ChartTrendline {
     ///
     /// # Parameters
     ///
-    /// `font`: A {@link ChartFont} class reference to represent the font
+    /// `font`: A {@link ChartFont} object to represent the font
     /// properties.
     #[wasm_bindgen(js_name = "setLabelFont")]
     pub fn set_label_font(&self, font: &ChartFont) -> WasmResult<ChartTrendline> {

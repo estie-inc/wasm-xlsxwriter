@@ -48,8 +48,7 @@ impl ChartAxis {
     ///
     /// Set the name (title) for the chart axis.
     ///
-    /// The name can be a simple string, a formula such as `Sheet1!$A$1` or a
-    /// tuple with a sheet name, row and column such as `('Sheet1', 0, 0)`.
+    /// The name can be a simple string, a formula such as `Sheet1!$A$1` or an array with a sheet name, row and column such as `['Sheet1', 0, 0]`.
     ///
     /// # Parameters
     ///
@@ -57,9 +56,9 @@ impl ChartAxis {
     ///   types:
     ///    - A simple string title.
     ///    - A string with an Excel like range formula such as `"Sheet1!$A$1"`.
-    ///    - A tuple that can be used to create the range programmatically using
+    ///    - An array that can be used to create the range programmatically using
     ///      a sheet name and zero indexed row and column values like:
-    ///      `("Sheet1", 0, 0)` (this gives the same range as the previous
+    ///      `["Sheet1", 0, 0]` (this gives the same range as the previous
     ///      string value).
     ///
     /// # Examples
@@ -113,7 +112,7 @@ impl ChartAxis {
     ///
     /// # Parameters
     ///
-    /// `font`: A {@link ChartFont} class reference to represent the font
+    /// `font`: A {@link ChartFont} object to represent the font
     /// properties.
     ///
     /// # Examples
@@ -150,8 +149,7 @@ impl ChartAxis {
     /// Set the formatting properties for a chart axis title.
     ///
     /// Set the formatting properties for a chart axis name/title via a
-    /// {@link ChartFormat} object or a sub object that implements
-    /// `IntoChartFormat`.
+    /// {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
     ///
     /// The formatting that can be applied via a {@link ChartFormat} object are:
     ///
@@ -167,9 +165,7 @@ impl ChartAxis {
     ///
     /// # Parameters
     ///
-    /// `format`: A {@link ChartFormat} class reference or a sub object that will
-    /// convert into a `ChartFormat` instance. See the docs for
-    /// `IntoChartFormat` for details.
+    /// `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
     ///
     /// # Examples
     ///
@@ -208,7 +204,7 @@ impl ChartAxis {
     /// Set the formatting properties for a chart axis.
     ///
     /// Set the formatting properties for a chart axis via a {@link ChartFormat}
-    /// object or a sub object that implements `IntoChartFormat`.
+    /// object or one of its parts such as {@link ChartLine}.
     ///
     /// The formatting that can be applied via a {@link ChartFormat} object are:
     ///
@@ -224,9 +220,7 @@ impl ChartAxis {
     ///
     /// # Parameters
     ///
-    /// `format`: A {@link ChartFormat} class reference or a sub object that will
-    /// convert into a `ChartFormat` instance. See the docs for
-    /// `IntoChartFormat` for details.
+    /// `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,
@@ -259,7 +253,7 @@ impl ChartAxis {
     ///
     /// # Parameters
     ///
-    /// `font`: A {@link ChartFont} class reference to represent the font
+    /// `font`: A {@link ChartFont} object to represent the font
     /// properties.
     ///
     /// # Examples
@@ -578,11 +572,11 @@ impl ChartAxis {
     ///
     /// Set the maximum date/time bound to be displayed for a date axis. This is
     /// just a syntactic helper around {@link ChartAxis#setMax} to allow dates
-    /// that support the `IntoExcelDateTime` trait to be passed to the API.
+    /// of type `Date | ExcelDateTime` to be passed to the API.
     ///
     /// # Parameters
     ///
-    /// `datetime` - A date/time instance that implements `IntoExcelDateTime`.
+    /// `datetime` - A date/time instance of type `Date | ExcelDateTime`.
     ///
     /// # Examples
     ///
@@ -627,11 +621,11 @@ impl ChartAxis {
     ///
     /// Set the minimum date/time bound to be displayed for a date axis. This is
     /// just a syntactic helper around {@link ChartAxis#setMin} to allow dates
-    /// that support the `IntoExcelDateTime` trait to be passed to the API.
+    /// of type `Date | ExcelDateTime` to be passed to the API.
     ///
     /// # Parameters
     ///
-    /// `datetime` - A date/time instance that implements `IntoExcelDateTime`.
+    /// `datetime` - A date/time instance of type `Date | ExcelDateTime`.
     #[wasm_bindgen(js_name = "setMinDate")]
     pub fn set_min_date(
         &self,
@@ -914,7 +908,7 @@ impl ChartAxis {
     ///
     /// # Parameters
     ///
-    /// - `line`: A {@link ChartLine} class reference.
+    /// - `line`: A {@link ChartLine} object.
     ///
     /// # Examples
     ///
@@ -953,7 +947,7 @@ impl ChartAxis {
     ///
     /// # Parameters
     ///
-    /// - `line`: A {@link ChartLine} class reference.
+    /// - `line`: A {@link ChartLine} object.
     ///
     /// # Examples
     ///
@@ -1324,7 +1318,7 @@ impl ChartAxis {
     ///
     /// # Parameters
     ///
-    /// - `layout`: A {@link ChartLayout} class reference.
+    /// - `layout`: A {@link ChartLayout} object.
     #[wasm_bindgen(js_name = "setLabelLayout")]
     pub fn set_label_layout(&self, layout: &ChartLayout) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;

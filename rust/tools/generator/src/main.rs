@@ -3,6 +3,7 @@ mod config;
 mod docs;
 mod enums;
 mod functions;
+mod handwritten;
 mod model;
 mod report;
 mod rustdoc;
@@ -28,7 +29,11 @@ fn main() -> Result<()> {
         .crate_version
         .clone()
         .context("rustdoc JSON has no crate version")?;
-    let undocumented = docs::Docs::new(rust2js::Api::default(), &version)?;
+    let undocumented = docs::Docs::new(
+        rust2js::Api::default(),
+        &version,
+        handwritten::Handwritten::default(),
+    )?;
     let exported = codegen::generate(&model, &undocumented)?;
     let mut sources = rust2js::read_sources(&rust_dir.join("src/wrapper"))?;
     sources.extend(
@@ -39,8 +44,12 @@ fn main() -> Result<()> {
             .map(|(_, source)| source),
     );
     let coverage = report::render(&version, &model, &exported.outcomes, &undocumented);
-    let docs = docs::Docs::new(rust2js::read_api(&sources, &coverage)?, &version)?;
+    let api = rust2js::read_api(&sources, &coverage)?;
+    let handwritten =
+        handwritten::Handwritten::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("docs"))?;
+    let docs = docs::Docs::new(api, &version, handwritten)?;
     let output = codegen::generate(&model, &docs)?;
+    docs.handwritten.check_used()?;
     let files = output.files;
     let report = report::render(&version, &model, &output.outcomes, &docs);
 

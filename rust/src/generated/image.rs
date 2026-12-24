@@ -24,7 +24,7 @@ use super::{ObjectMovement, Url};
 /// // Insert the image.
 /// worksheet.insertImage(1, 2, image);
 ///
-/// // Save the file to disk.
+/// // Save the file to a buffer.
 /// workbook.saveToBufferSync();
 /// ```
 ///
@@ -68,26 +68,23 @@ impl Image {
     /// Create an `Image` object from a `number` buffer. The image can then be inserted
     /// into a worksheet.
     ///
-    /// This method is similar to [`Image::new`], see above, except the image
-    /// data can be in a buffer instead of a file path.
-    ///
     /// # Parameters
     ///
-    /// - `buffer`: The image data as a `number` array or vector.
+    /// - `buffer`: The image data as a `Uint8Array`.
     ///
     /// # Errors
     ///
-    /// - `"UnknownImageType"` - Unknown image type. The supported
+    /// - `UnknownImageType` - Unknown image type. The supported
     ///   image formats are PNG, JPG, GIF, and BMP.
-    /// - `"ImageDimensionError"` - The image has 0 width or height, or
+    /// - `ImageDimensionError` - The image has 0 width or height, or
     ///   the dimensions couldn't be read.
     ///
     /// # Examples
     ///
-    /// This example shows how to create an image object from a u8 buffer.
+    /// This example shows how to create an image object from a `Uint8Array`.
     ///
     /// ```ts
-    /// // Create a new image object from a u8 buffer.
+    /// // Create a new image object from a `Uint8Array`.
     /// const image = new Image(buf);
     ///
     /// // Insert the image.
@@ -244,7 +241,7 @@ impl Image {
     ///   vertical directions if `false`.
     ///
     /// Note: the `width` and `height` can mainly be considered as pixel sizes.
-    /// However, f64 values are allowed for cases where a fractional size is
+    /// However, floating point values are allowed for cases where a fractional size is
     /// required
     ///
     /// # Examples
@@ -429,11 +426,11 @@ impl Image {
     ///
     /// # Errors
     ///
-    /// - `"MaxUrlLengthExceeded"` - URL string or anchor exceeds
+    /// - `MaxUrlLengthExceeded` - URL string or anchor exceeds
     ///   Excel's limit of 2080 characters.
-    /// - `"UnknownUrlType"` - The URL has an unknown URI type. See
+    /// - `UnknownUrlType` - The URL has an unknown URI type. See
     ///   {@link Worksheet#writeUrl}.
-    /// - `"ParameterError"` - URL mouseover tool tip exceeds Excel's
+    /// - `ParameterError` - URL mouseover tool tip exceeds Excel's
     ///   limit of 255 characters.
     #[wasm_bindgen(js_name = "setUrl")]
     pub fn set_url(

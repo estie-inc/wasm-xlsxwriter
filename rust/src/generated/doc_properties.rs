@@ -423,8 +423,7 @@ impl DocProperties {
     ///
     /// # Parameters
     ///
-    /// - `datetime`: The creation date property. A type that implements
-    ///   `IntoCustomDateTime`.
+    /// - `datetime`: The creation date property. A `Date` or an {@link ExcelDateTime}.
     #[wasm_bindgen(js_name = "setCreationDatetime")]
     pub fn set_creation_datetime(
         &self,
@@ -439,19 +438,14 @@ impl DocProperties {
     }
     /// Set a custom document property.
     ///
-    /// Set a user defined property that will appear in the Custom section of
-    /// the document properties.
-    ///
-    /// Excel support custom data types that are equivalent to the Rust types:
-    /// `string`, `number`, `number` `boolean` and dates that support
-    /// `IntoCustomDateTime`.
+    /// Set a user defined property that will appear in the Custom section of the
+    /// document properties.
     ///
     /// # Parameters
     ///
     /// - `name`: The user defined name of the custom property.
-    /// - `value`: The value can be a `string`, `number`, `number` `boolean`,
-    ///   {@link ExcelDateTime} or a date type for which the `IntoCustomDateTime`
-    ///   trait is implemented.
+    /// - `value`: A string, a number, a boolean, or a date given as a `Date` or an
+    ///   {@link ExcelDateTime}.
     ///
     /// # Examples
     ///

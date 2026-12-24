@@ -45,7 +45,7 @@ use super::{ChartEmptyCells, SparklineType};
 ///
 /// worksheet.addSparkline(2, 5, sparkline3);
 ///
-/// // Save the file to disk.
+/// // Save the file to a buffer.
 /// workbook.saveToBufferSync();
 /// ```
 ///
@@ -119,7 +119,7 @@ impl Sparkline {
     ///
     /// - `range`: A 1D or 2D range that contains the data that will be plotted
     ///   in the sparkline. This can specified in different ways, see
-    ///   `IntoChartRange` for details.
+    ///   {@link ChartRangeLike} for details.
     #[wasm_bindgen(js_name = "setRange")]
     pub fn set_range(
         &self,
@@ -305,8 +305,7 @@ impl Sparkline {
     ///
     /// # Parameters
     ///
-    /// - `color`: The color property defined by a {@link Color} enum value or a
-    ///   type that can convert `Into` a {@link Color} such as a html string.
+    /// - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
     ///
     /// # Examples
     ///
@@ -337,8 +336,7 @@ impl Sparkline {
     ///
     /// # Parameters
     ///
-    /// - `color`: The color property defined by a {@link Color} enum value or a
-    ///   type that can convert `Into` a {@link Color} such as a html string.
+    /// - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
     #[wasm_bindgen(js_name = "setHighPointColor")]
     pub fn set_high_point_color(
         &self,
@@ -355,8 +353,7 @@ impl Sparkline {
     ///
     /// # Parameters
     ///
-    /// - `color`: The color property defined by a {@link Color} enum value or a
-    ///   type that can convert `Into` a {@link Color} such as a html string.
+    /// - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
     #[wasm_bindgen(js_name = "setLowPointColor")]
     pub fn set_low_point_color(
         &self,
@@ -371,8 +368,7 @@ impl Sparkline {
     ///
     /// # Parameters
     ///
-    /// - `color`: The color property defined by a {@link Color} enum value or a
-    ///   type that can convert `Into` a {@link Color} such as a html string.
+    /// - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
     #[wasm_bindgen(js_name = "setFirstPointColor")]
     pub fn set_first_point_color(
         &self,
@@ -389,8 +385,7 @@ impl Sparkline {
     ///
     /// # Parameters
     ///
-    /// - `color`: The color property defined by a {@link Color} enum value or a
-    ///   type that can convert `Into` a {@link Color} such as a html string.
+    /// - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
     #[wasm_bindgen(js_name = "setLastPointColor")]
     pub fn set_last_point_color(
         &self,
@@ -407,8 +402,7 @@ impl Sparkline {
     ///
     /// # Parameters
     ///
-    /// - `color`: The color property defined by a {@link Color} enum value or a
-    ///   type that can convert `Into` a {@link Color} such as a html string.
+    /// - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
     #[wasm_bindgen(js_name = "setNegativePointsColor")]
     pub fn set_negative_points_color(
         &self,
@@ -425,8 +419,7 @@ impl Sparkline {
     ///
     /// # Parameters
     ///
-    /// - `color`: The color property defined by a {@link Color} enum value or a
-    ///   type that can convert `Into` a {@link Color} such as a html string.
+    /// - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
     #[wasm_bindgen(js_name = "setMarkersColor")]
     pub fn set_markers_color(
         &self,
@@ -441,8 +434,7 @@ impl Sparkline {
     ///
     /// # Parameters
     ///
-    /// - `weight`: The weight/width of the sparkline line. The width can be an
-    ///   number type that convert `Into` `number`. The default is 0.75.
+    /// - `weight`: The weight/width of the sparkline line. The width is a number. The default is 0.75.
     #[wasm_bindgen(js_name = "setLineWeight")]
     pub fn set_line_weight(&self, weight: f64) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
@@ -515,7 +507,7 @@ impl Sparkline {
     ///
     /// - `range`: A 1D range that contains the dates used to plot the
     ///   sparkline. This can be specified in different ways; see
-    ///   `IntoChartRange` for details.
+    ///   {@link ChartRangeLike} for details.
     #[wasm_bindgen(js_name = "setDateRange")]
     pub fn set_date_range(
         &self,

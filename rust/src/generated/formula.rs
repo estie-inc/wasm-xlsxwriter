@@ -162,7 +162,7 @@ use crate::wrapper::{lock, WasmResult};
 /// array of values that can vary in size depending on the the filter results
 ///
 /// ```text
-/// worksheet.write_dynamic_formula(1, 5, "=FILTER(A1:D17,C1:C17=K2)")?;
+/// worksheet.writeDynamicFormula(1, 5, "=FILTER(A1:D17,C1:C17=K2)");
 /// ```
 ///
 /// This formula gives the results shown in the image below. The dynamic range
@@ -203,13 +203,13 @@ use crate::wrapper::{lock, WasmResult};
 /// start and end cell. The following range is "F2:F2":
 ///
 /// ```text
-///     worksheet.write_dynamic_array_formula(1, 5, 1, 5, "=FILTER(A1:D17,C1:C17=K2)")?;
+/// worksheet.writeDynamicArrayFormula(1, 5, 1, 5, "=FILTER(A1:D17,C1:C17=K2)");
 /// ```
 /// As a syntactic shortcut you can use the `worksheet.write_dynamic_formula()`
 /// function which only requires the start cell:
 ///
 /// ```text
-///    worksheet.write_dynamic_formula(1, 5, "=FILTER(A1:D17,C1:C17=K2)")?;
+/// worksheet.writeDynamicFormula(1, 5, "=FILTER(A1:D17,C1:C17=K2)");
 /// ```
 ///
 /// For a wider and more general introduction to dynamic arrays see the
@@ -294,7 +294,7 @@ use crate::wrapper::{lock, WasmResult};
 /// using the following formula:
 ///
 /// ```text
-///     worksheet.write_dynamic_formula(1, 9, "=COUNTA(ANCHORARRAY(F2))")?;
+/// worksheet.writeDynamicFormula(1, 9, "=COUNTA(ANCHORARRAY(F2))");
 /// ```
 ///
 /// ## The Trim Range Operators
@@ -315,8 +315,8 @@ use crate::wrapper::{lock, WasmResult};
 /// operators in formulas as you would in Excel:
 ///
 /// ```text
-///     worksheet.write_formula(0, 2, "=A1:.A10")?;
-///     worksheet.write_formula(0, 3, "=SUM($A$1.:.$A$10)")?;
+/// worksheet.writeFormula(0, 2, "=A1:.A10");
+/// worksheet.writeFormula(0, 3, "=SUM($A$1.:.$A$10)");
 /// ```
 ///
 /// The range references must be in upper case. Formulas that contain a trim
@@ -325,7 +325,7 @@ use crate::wrapper::{lock, WasmResult};
 /// ## The Excel 365 `LAMBDA()` function
 ///
 /// Recent versions of Excel 365 have introduced a powerful new function/feature
-/// called `LAMBDA()`. This is similar to closure expressions in Rust or [lambda
+/// called `LAMBDA()`. This is similar to arrow functions in JavaScript or [lambda
 /// expressions] in C++ (and other languages).
 ///
 /// [lambda expressions]:
@@ -381,7 +381,7 @@ use crate::wrapper::{lock, WasmResult};
 /// // formula.
 /// worksheet.writeDynamicFormula(1, 0, "=ToCelsius(212)");
 ///
-/// // Save the file to disk.
+/// // Save the file to a buffer.
 /// workbook.saveToBufferSync();
 /// ```
 ///

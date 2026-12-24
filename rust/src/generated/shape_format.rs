@@ -92,7 +92,7 @@ impl ShapeFormat {
     ///
     /// # Parameters
     ///
-    /// - `line`: A {@link ShapeLine} class reference.
+    /// - `line`: A {@link ShapeLine} object.
     ///
     /// # Examples
     ///
@@ -150,7 +150,7 @@ impl ShapeFormat {
     ///
     /// # Parameters
     ///
-    /// - `fill`: A {@link ShapeSolidFill} class reference.
+    /// - `fill`: A {@link ShapeSolidFill} object.
     ///
     /// # Examples
     ///
@@ -208,7 +208,7 @@ impl ShapeFormat {
     ///
     /// # Parameters
     ///
-    /// - `fill`: A {@link ShapePatternFill} class reference.
+    /// - `fill`: A {@link ShapePatternFill} object.
     ///
     /// # Examples
     ///
@@ -239,7 +239,7 @@ impl ShapeFormat {
     ///
     /// # Parameters
     ///
-    /// - `fill`: A {@link ShapeGradientFill} class reference.
+    /// - `fill`: A {@link ShapeGradientFill} object.
     ///
     /// # Examples
     ///

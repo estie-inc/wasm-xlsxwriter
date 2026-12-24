@@ -4,6 +4,13 @@ use syn::Item;
 
 use crate::translate::{Api, Layout, Translator};
 
+/// Translate a single Rust expression, such as `Chart::new(ChartType::Area)`,
+/// into JavaScript.
+pub fn expression(api: &Api, code: &str) -> Result<String, String> {
+    let expr = syn::parse_str(code).map_err(|e| format!("parse: {e}"))?;
+    Translator::new(api).expr(&expr)
+}
+
 /// Translate a Rust example of the rust_xlsxwriter documentation into
 /// JavaScript. Statements on lines that rustdoc hides stay hidden, and the
 /// comments and blank lines between the shown statements are kept.

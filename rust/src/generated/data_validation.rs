@@ -145,9 +145,7 @@ impl DataValidation {
     ///
     /// Set a data validation rule to restrict cell input to integers based on
     /// {@link DataValidationRule} rules such as "between" or "less than". Excel
-    /// refers to this data validation type as "Whole number" but it equates to
-    /// any Rust type that can convert `Into` a `number` (`i64/u64` values
-    /// aren't supported by Excel).
+    /// refers to this data validation type as "Whole number".
     ///
     /// # Parameters
     ///
@@ -250,8 +248,7 @@ impl DataValidation {
     ///
     /// Set a data validation rule to restrict cell input to floating point
     /// numbers based on {@link DataValidationRule} rules such as "between" or "less
-    /// than". Excel refers to this data validation type as "Decimal" but it
-    /// equates to the Rust type `number`.
+    /// than". Excel refers to this data validation type as "Decimal".
     ///
     /// # Parameters
     ///
@@ -366,7 +363,7 @@ impl DataValidation {
     ///
     /// # Errors
     ///
-    /// - `"DataValidationError"` - The length of the combined
+    /// - `DataValidationError` - The length of the combined
     ///   comma-separated list of strings, including commas, exceeds Excel's
     ///   limit of 255 characters, see the explanation above.
     ///
@@ -473,14 +470,11 @@ impl DataValidation {
     /// on {@link DataValidationRule} rules such as "between" or "less than". Excel
     /// refers to this data validation type as "Date".
     ///
-    /// This method uses date types that implement `IntoExcelDateTime`. The
-    /// main date type supported is {@link ExcelDateTime}. If the `chrono` or `jiff`
-    /// features are enabled you can also use `Chrono` or `Jiff` date types
-    /// for which `IntoExcelDateTime` is implemented.
+    /// The dates are given as `Date` or {@link ExcelDateTime} values.
     ///
     /// # Parameters
     ///
-    /// - `rule`: A {@link DataValidationRule} with `IntoExcelDateTime` values.
+    /// - `rule`: A {@link DataValidationRule} with `Date | ExcelDateTime` values.
     ///
     /// # Examples
     ///
@@ -560,14 +554,11 @@ impl DataValidation {
     /// on {@link DataValidationRule} rules such as "between" or "less than". Excel
     /// refers to this data validation type as "Time".
     ///
-    /// This method uses time types that implement `IntoExcelDateTime`. The
-    /// main date type supported is {@link ExcelDateTime}. If the `chrono` or `jiff`
-    /// features are enabled you can also use `Chrono` or `Jiff` time types
-    /// for which `IntoExcelDateTime` is implemented.
+    /// The times are given as `Date` or {@link ExcelDateTime} values.
     ///
     /// # Parameters
     ///
-    /// - `rule`: A {@link DataValidationRule} with `IntoExcelDateTime` values.
+    /// - `rule`: A {@link DataValidationRule} with `Date | ExcelDateTime` values.
     ///
     /// # Examples
     ///
@@ -646,9 +637,7 @@ impl DataValidation {
     ///
     /// Set a data validation rule to restrict cell input to string lengths
     /// based on {@link DataValidationRule} rules such as "between" or "less than".
-    /// Excel refers to this data validation type as "Text length" but it
-    /// equates to any Rust type that can convert `Into` a `number` (`number`
-    /// values or strings of that length aren't supported by Excel).
+    /// Excel refers to this data validation type as "Text length".
     ///
     /// # Parameters
     ///
@@ -863,7 +852,7 @@ impl DataValidation {
     ///
     /// # Errors
     ///
-    /// - `"DataValidationError"` - The length of the title exceeds
+    /// - `DataValidationError` - The length of the title exceeds
     ///   Excel's limit of 32 characters.
     #[wasm_bindgen(js_name = "setInputTitle")]
     pub fn set_input_title(&self, text: &str) -> WasmResult<DataValidation> {
@@ -885,7 +874,7 @@ impl DataValidation {
     ///
     /// # Errors
     ///
-    /// - `"DataValidationError"` - The length of the message exceeds
+    /// - `DataValidationError` - The length of the message exceeds
     ///   Excel's limit of 255 characters.
     ///
     /// # Examples
@@ -940,7 +929,7 @@ impl DataValidation {
     ///
     /// # Errors
     ///
-    /// - `"DataValidationError"` - The length of the title exceeds
+    /// - `DataValidationError` - The length of the title exceeds
     ///   Excel's limit of 32 characters.
     ///
     /// # Examples
@@ -977,7 +966,7 @@ impl DataValidation {
     ///
     /// # Errors
     ///
-    /// - `"DataValidationError"` - The length of the message exceeds
+    /// - `DataValidationError` - The length of the message exceeds
     ///   Excel's limit of 255 characters.
     ///
     /// # Examples

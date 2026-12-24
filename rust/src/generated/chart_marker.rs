@@ -159,7 +159,7 @@ impl ChartMarker {
     /// Set the formatting properties for a chart marker.
     ///
     /// Set the formatting properties for a chart marker via a {@link ChartFormat}
-    /// object or a sub object that implements `IntoChartFormat`.
+    /// object or one of its parts such as {@link ChartLine}.
     ///
     /// The formatting that can be applied via a {@link ChartFormat} object are:
     ///
@@ -176,9 +176,7 @@ impl ChartMarker {
     ///
     /// # Parameters
     ///
-    /// `format`: A {@link ChartFormat} class reference or a sub object that will
-    /// convert into a `ChartFormat` instance. See the docs for
-    /// `IntoChartFormat` for details.
+    /// `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,

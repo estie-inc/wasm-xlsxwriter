@@ -75,8 +75,7 @@ impl ChartSolidFill {
     ///
     /// # Parameters
     ///
-    /// - `color`: The color property defined by a {@link Color} enum value or
-    ///   a type that can convert `Into` a {@link Color}.
+    /// - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
     ///
     /// # Examples
     ///

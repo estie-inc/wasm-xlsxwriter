@@ -105,8 +105,7 @@ impl ConditionalFormatFormula {
     ///
     /// # Parameters
     ///
-    /// - `value`: A {@link Formula} value or type that converts "into" a `Formula`
-    ///   such as a `string` or `&Formula`.
+    /// - `value`: A {@link Formula} or a string.
     ///
     /// # Examples
     ///

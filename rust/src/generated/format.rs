@@ -747,8 +747,7 @@ impl Format {
     /// Set the Format font size property.
     ///
     /// Set the font size of the cell format. The size is generally an integer
-    /// value but Excel allows x.5 values (hence the property is a f64 or
-    /// types that can convert `Into` a f64).
+    /// value but Excel allows x.5 values.
     ///
     /// Excel adjusts the height of a row to accommodate the largest font size
     /// in the row.
@@ -1169,14 +1168,13 @@ impl Format {
     /// Set the Format pattern background color property.
     ///
     /// The `set_background_color` method can be used to set the background
-    /// color of a pattern. Patterns are defined via the [`Format::set_pattern`]
+    /// color of a pattern. Patterns are defined via the {@link Format#setPattern}
     /// method. If a pattern hasn't been defined then a solid fill pattern is
     /// used as the default.
     ///
     /// # Parameters
     ///
-    /// - `color`: The background color property defined by a {@link Color} enum
-    ///   value or a type that can convert `Into` a {@link Color}.
+    /// - `color`: The background color property defined by a {@link Color} value, an RGB number or an HTML color string.
     ///
     /// # Examples
     ///
@@ -1209,12 +1207,11 @@ impl Format {
     ///
     /// The `set_foreground_color` method can be used to set the
     /// foreground/pattern color of a pattern. Patterns are defined via the
-    /// [`Format::set_pattern`] method.
+    /// {@link Format#setPattern} method.
     ///
     /// # Parameters
     ///
-    /// - `color`: The foreground color property defined by a {@link Color} enum
-    ///   value or a type that can convert `Into` a {@link Color}.
+    /// - `color`: The foreground color property defined by a {@link Color} value, an RGB number or an HTML color string.
     ///
     /// # Examples
     ///
@@ -1292,8 +1289,7 @@ impl Format {
     ///
     /// # Parameters
     ///
-    /// - `color`: The border color as defined by a {@link Color} enum value or
-    ///   a type that can convert `Into` a {@link Color}.
+    /// - `color`: The border color as defined by a {@link Color} value, an RGB number or an HTML color string.
     ///
     /// # Examples
     ///
@@ -1347,8 +1343,7 @@ impl Format {
     ///
     /// # Parameters
     ///
-    /// - `color`: The border color as defined by a {@link Color} enum value or a
-    ///   type that can convert `Into` a {@link Color}.
+    /// - `color`: The border color as defined by a {@link Color} value, an RGB number or an HTML color string.
     #[wasm_bindgen(js_name = "setBorderTopColor")]
     pub fn set_border_top_color(
         &self,
@@ -1386,8 +1381,7 @@ impl Format {
     ///
     /// # Parameters
     ///
-    /// - `color`: The border color as defined by a {@link Color} enum value or a
-    ///   type that can convert `Into` a {@link Color}.
+    /// - `color`: The border color as defined by a {@link Color} value, an RGB number or an HTML color string.
     #[wasm_bindgen(js_name = "setBorderBottomColor")]
     pub fn set_border_bottom_color(
         &self,
@@ -1425,8 +1419,7 @@ impl Format {
     ///
     /// # Parameters
     ///
-    /// - `color`: The border color as defined by a {@link Color} enum value or a
-    ///   type that can convert `Into` a {@link Color}.
+    /// - `color`: The border color as defined by a {@link Color} value, an RGB number or an HTML color string.
     #[wasm_bindgen(js_name = "setBorderLeftColor")]
     pub fn set_border_left_color(
         &self,
@@ -1464,8 +1457,7 @@ impl Format {
     ///
     /// # Parameters
     ///
-    /// - `color`: The border color as defined by a {@link Color} enum value or a
-    ///   type that can convert `Into` a {@link Color}.
+    /// - `color`: The border color as defined by a {@link Color} value, an RGB number or an HTML color string.
     #[wasm_bindgen(js_name = "setBorderRightColor")]
     pub fn set_border_right_color(
         &self,
@@ -1529,8 +1521,7 @@ impl Format {
     ///
     /// # Parameters
     ///
-    /// - `color`: The border color as defined by a {@link Color} enum value or a
-    ///   type that can convert `Into` a {@link Color}.
+    /// - `color`: The border color as defined by a {@link Color} value, an RGB number or an HTML color string.
     #[wasm_bindgen(js_name = "setBorderDiagonalColor")]
     pub fn set_border_diagonal_color(
         &self,

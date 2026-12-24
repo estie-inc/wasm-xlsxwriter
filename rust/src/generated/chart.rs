@@ -130,7 +130,7 @@ impl Chart {
     }
     /// Create a new Area `Chart`.
     ///
-    /// This is a syntactic shortcut for `Chart::new(ChartType::Area)` to
+    /// This is a syntactic shortcut for `new Chart("Area")` to
     /// create a default Area chart.
     ///
     /// See {@link Chart | `new Chart()`} for further details.
@@ -140,7 +140,7 @@ impl Chart {
     }
     /// Create a new Bar `Chart`.
     ///
-    /// This is a syntactic shortcut for `Chart::new(ChartType::Bar)` to
+    /// This is a syntactic shortcut for `new Chart("Bar")` to
     /// create a default Bar chart.
     ///
     /// See {@link Chart | `new Chart()`} for further details.
@@ -150,7 +150,7 @@ impl Chart {
     }
     /// Create a new Column `Chart`.
     ///
-    /// This is a syntactic shortcut for `Chart::new(ChartType::Column)` to
+    /// This is a syntactic shortcut for `new Chart("Column")` to
     /// create a default Column chart.
     ///
     /// See {@link Chart | `new Chart()`} for further details.
@@ -170,7 +170,7 @@ impl Chart {
     }
     /// Create a new Line `Chart`.
     ///
-    /// This is a syntactic shortcut for `Chart::new(ChartType::Line)` to
+    /// This is a syntactic shortcut for `new Chart("Line")` to
     /// create a default Line chart.
     ///
     /// See {@link Chart | `new Chart()`} for further details.
@@ -180,7 +180,7 @@ impl Chart {
     }
     /// Create a new Pie `Chart`.
     ///
-    /// This is a syntactic shortcut for `Chart::new(ChartType::Pie)` to
+    /// This is a syntactic shortcut for `new Chart("Pie")` to
     /// create a default Pie chart.
     ///
     /// See {@link Chart | `new Chart()`} for further details.
@@ -190,7 +190,7 @@ impl Chart {
     }
     /// Create a new Radar `Chart`.
     ///
-    /// This is a syntactic shortcut for `Chart::new(ChartType::Radar)` to
+    /// This is a syntactic shortcut for `new Chart("Radar")` to
     /// create a default Radar chart.
     ///
     /// See {@link Chart | `new Chart()`} for further details.
@@ -200,7 +200,7 @@ impl Chart {
     }
     /// Create a new Scatter `Chart`.
     ///
-    /// This is a syntactic shortcut for `Chart::new(ChartType::Scatter)` to
+    /// This is a syntactic shortcut for `new Chart("Scatter")` to
     /// create a default Scatter chart.
     ///
     /// See {@link Chart | `new Chart()`} for further details.
@@ -210,7 +210,7 @@ impl Chart {
     }
     /// Create a new Stock `Chart`.
     ///
-    /// This is a syntactic shortcut for `Chart::new(ChartType::Stock)` to
+    /// This is a syntactic shortcut for `new Chart("Stock")` to
     /// create a default Stock chart.
     ///
     /// See {@link Chart | `new Chart()`} for further details.
@@ -690,16 +690,13 @@ impl Chart {
     /// Set the formatting properties for Line chart up bars.
     ///
     /// Set the formatting properties for Line chart positive "Up" bars via a
-    /// {@link ChartFormat} object or a sub object that implements
-    /// `IntoChartFormat`.
+    /// {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
     ///
     /// See {@link ChartFormat} for the format properties that can be set.
     ///
     /// # Parameters
     ///
-    /// `format`: A {@link ChartFormat} class reference or a sub object that will
-    /// convert into a `ChartFormat` instance. See the docs for
-    /// `IntoChartFormat` for details.
+    /// `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
     ///
     /// # Examples
     ///
@@ -737,11 +734,10 @@ impl Chart {
     ///
     /// Set the formatting for negative "Down" bars on an "Up-Down" chart
     /// element. See the documentation for {@link Chart#setUpBarFormat}.
+    ///
     /// # Parameters
     ///
-    /// - `format`: A {@link ChartFormat} class reference or a sub object that will
-    ///   convert into a `ChartFormat` instance. See the docs for
-    ///   `IntoChartFormat` for details.
+    /// - `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
     #[wasm_bindgen(js_name = "setDownBarFormat")]
     pub fn set_down_bar_format(
         &self,
@@ -793,15 +789,12 @@ impl Chart {
     /// Set the formatting properties for Line chart High-Low lines.
     ///
     /// Set the formatting properties for line chart high-low lines via a
-    /// {@link ChartFormat} object or a sub object that implements
-    /// `IntoChartFormat`. In general you will only need to use a
+    /// {@link ChartFormat} object or one of its parts such as {@link ChartLine}. In general you will only need to use a
     /// {@link ChartLine} to define the line format properties.
     ///
     /// # Parameters
     ///
-    /// - `format`: A {@link ChartFormat} class reference or a sub object that will
-    ///   convert into a `ChartFormat` instance. See the docs for
-    ///   `IntoChartFormat` for details.
+    /// - `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
     ///
     /// # Examples
     ///
@@ -847,6 +840,7 @@ impl Chart {
     /// # Parameters
     ///
     /// - `enable`: Turn the property on/off. It is off by default.
+    ///
     /// # Examples
     ///
     /// An example of setting drop lines for a chart.
@@ -876,15 +870,12 @@ impl Chart {
     /// Set the formatting properties for a chart drop lines.
     ///
     /// Set the formatting properties for a chart drop lines via a
-    /// {@link ChartFormat} object or a sub object that implements
-    /// `IntoChartFormat`. In general you will only need to use a
+    /// {@link ChartFormat} object or one of its parts such as {@link ChartLine}. In general you will only need to use a
     /// {@link ChartLine} to define the line format properties.
     ///
     /// # Parameters
     ///
-    /// - `format`: A {@link ChartFormat} class reference or a sub object that will
-    ///   convert into a `ChartFormat` instance. See the docs for
-    ///   `IntoChartFormat` for details.
+    /// - `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
     ///
     /// # Examples
     ///
@@ -1133,15 +1124,15 @@ impl Chart {
     ///
     /// # Errors
     ///
-    /// - `"ChartError"` - A general error that is raised when a
+    /// - `ChartError` - A general error that is raised when a
     ///   chart parameter is incorrect or a chart is configured incorrectly.
-    /// - `"SheetnameCannotBeBlank"` - Worksheet name in chart range
+    /// - `SheetnameCannotBeBlank` - Worksheet name in chart range
     ///   cannot be blank.
-    /// - `"SheetnameLengthExceeded"` - Worksheet name in chart range
+    /// - `SheetnameLengthExceeded` - Worksheet name in chart range
     ///   exceeds Excel's limit of 31 characters.
-    /// - `"SheetnameContainsInvalidCharacter"` - Worksheet name in
+    /// - `SheetnameContainsInvalidCharacter` - Worksheet name in
     ///   chart range cannot contain invalid characters: `[ ] : * ? / \`
-    /// - `"SheetnameStartsOrEndsWithApostrophe"` - Worksheet name in
+    /// - `SheetnameStartsOrEndsWithApostrophe` - Worksheet name in
     ///   chart range cannot start or end with an apostrophe.
     #[wasm_bindgen(js_name = "validate")]
     pub fn validate(&self) -> WasmResult<Chart> {

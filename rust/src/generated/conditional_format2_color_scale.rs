@@ -196,8 +196,7 @@ impl ConditionalFormat2ColorScale {
     ///
     /// # Parameters
     ///
-    /// - `color`: The color property defined by a {@link Color} enum value or a
-    ///   type that can convert `Into` a {@link Color}.
+    /// - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
     ///
     /// # Examples
     ///
@@ -237,8 +236,7 @@ impl ConditionalFormat2ColorScale {
     ///
     /// # Parameters
     ///
-    /// - `color`: The color property defined by a {@link Color} enum value or a
-    ///   type that can convert `Into` a {@link Color}.
+    /// - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
     #[wasm_bindgen(js_name = "setMaximumColor")]
     pub fn set_maximum_color(
         &self,

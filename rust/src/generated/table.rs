@@ -51,7 +51,7 @@ use super::{TableColumn, TableStyle};
 /// // Add the table to the worksheet.
 /// worksheet.addTable(2, 1, 7, 6, table);
 ///
-/// // Save the file to disk.
+/// // Save the file to a buffer.
 /// workbook.saveToBufferSync();
 /// ```
 ///
@@ -101,8 +101,7 @@ impl Table {
     /// Create a new Table object instance.
     ///
     /// Create a table that can be added to a data range of a worksheet. The
-    /// headers, totals, formulas, and other properties can be set via the
-    /// `Table::*` methods shown below. The data should be added to the table
+    /// headers, totals, formulas, and other properties can be set via the methods shown below. The data should be added to the table
     /// region using the standard
     /// {@link Worksheet#write} methods.
     ///
@@ -136,7 +135,7 @@ impl Table {
     /// // Add the table to the worksheet.
     /// worksheet.addTable(2, 1, 6, 5, table);
     ///
-    /// // Save the file to disk.
+    /// // Save the file to a buffer.
     /// workbook.saveToBufferSync();
     /// ```
     ///
@@ -296,6 +295,7 @@ impl Table {
     /// # Parameters
     ///
     /// - `enable`: Turn the property on/off. It is on by default.
+    ///
     /// # Examples
     ///
     /// Example of turning off the banded rows property in a worksheet table.
@@ -512,7 +512,7 @@ impl Table {
     /// By default, Excel and `wasm-xlsxwriter` use a `Table1` .. `TableN`
     /// naming convention for tables in a workbook. If required, you can set an
     /// alternative user-defined name using this function. The name must follow
-    /// the Excel naming rules described in `"NameError"`. It is best
+    /// the Excel naming rules described in `NameError`. It is best
     /// to keep the name to simple words with alphabetic characters and
     /// non-leading digits. If in doubt test the name in Excel. The name is
     /// validated when the table is added with

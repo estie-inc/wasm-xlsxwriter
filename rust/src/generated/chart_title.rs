@@ -21,8 +21,7 @@ impl ChartTitle {
     /// Set the name (title) for the chart. The name is displayed above the
     /// chart.
     ///
-    /// The name can be a simple string, a formula such as `Sheet1!$A$1` or a
-    /// tuple with a sheet name, row and column such as `('Sheet1', 0, 0)`.
+    /// The name can be a simple string, a formula such as `Sheet1!$A$1` or an array with a sheet name, row and column such as `['Sheet1', 0, 0]`.
     ///
     /// # Parameters
     ///
@@ -30,9 +29,9 @@ impl ChartTitle {
     ///   types:
     ///    - A simple string title.
     ///    - A string with an Excel like range formula such as `"Sheet1!$A$1"`.
-    ///    - A tuple that can be used to create the range programmatically using
+    ///    - An array that can be used to create the range programmatically using
     ///      a sheet name and zero indexed row and column values like:
-    ///      `("Sheet1", 0, 0)` (this gives the same range as the previous
+    ///      `["Sheet1", 0, 0]` (this gives the same range as the previous
     ///      string value).
     ///
     /// # Examples
@@ -105,7 +104,7 @@ impl ChartTitle {
     /// Set the formatting properties for a chart title.
     ///
     /// Set the formatting properties for a chart title via a {@link ChartFormat}
-    /// object or a sub object that implements `IntoChartFormat`.
+    /// object or one of its parts such as {@link ChartLine}.
     ///
     /// The formatting that can be applied via a {@link ChartFormat} object are:
     ///
@@ -121,9 +120,7 @@ impl ChartTitle {
     ///
     /// # Parameters
     ///
-    /// `format`: A {@link ChartFormat} class reference or a sub object that will
-    /// convert into a `ChartFormat` instance. See the docs for
-    /// `IntoChartFormat` for details.
+    /// `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,
@@ -152,7 +149,7 @@ impl ChartTitle {
     ///
     /// # Parameters
     ///
-    /// `font`: A {@link ChartFont} class reference to represent the font
+    /// `font`: A {@link ChartFont} object to represent the font
     /// properties.
     ///
     /// # Examples
@@ -196,7 +193,7 @@ impl ChartTitle {
     ///
     /// # Parameters
     ///
-    /// - `layout`: A {@link ChartLayout} class reference.
+    /// - `layout`: A {@link ChartLayout} object.
     #[wasm_bindgen(js_name = "setLayout")]
     pub fn set_layout(&self, layout: &ChartLayout) -> WasmResult<ChartTitle> {
         let mut parent = lock(&self.parent)?;

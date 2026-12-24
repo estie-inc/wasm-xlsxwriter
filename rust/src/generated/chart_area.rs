@@ -38,7 +38,7 @@ impl ChartArea {
     /// Set the formatting properties for the chart area.
     ///
     /// Set the formatting properties for a chart area via a {@link ChartFormat}
-    /// object or a sub object that implements `IntoChartFormat`. In Excel the
+    /// object or one of its parts such as {@link ChartLine}. In Excel the
     /// chart area is the background area behind the chart.
     ///
     /// The formatting that can be applied via a {@link ChartFormat} object are:
@@ -55,9 +55,7 @@ impl ChartArea {
     ///
     /// # Parameters
     ///
-    /// `format`: A {@link ChartFormat} class reference or a sub object that will
-    /// convert into a `ChartFormat` instance. See the docs for
-    /// `IntoChartFormat` for details.
+    /// `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
     ///
     /// # Examples
     ///

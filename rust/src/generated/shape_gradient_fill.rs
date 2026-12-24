@@ -40,7 +40,7 @@ use super::{ShapeGradientFillType, ShapeGradientStop};
 /// // Insert a textbox in a cell.
 /// worksheet.insertShape(1, 1, textbox);
 ///
-/// // Save the file to disk.
+/// // Save the file to a buffer.
 /// workbook.saveToBufferSync();
 /// ```
 ///

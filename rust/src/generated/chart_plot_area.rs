@@ -56,9 +56,7 @@ impl ChartPlotArea {
     ///
     /// # Parameters
     ///
-    /// - `format`: A {@link ChartFormat} class reference or a sub object that will
-    ///   convert into a `ChartFormat` instance. See the docs for
-    ///   `IntoChartFormat` for details.
+    /// - `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
     ///
     /// # Examples
     ///
@@ -101,7 +99,7 @@ impl ChartPlotArea {
     ///
     /// # Parameters
     ///
-    /// - `layout`: A {@link ChartLayout} class reference.
+    /// - `layout`: A {@link ChartLayout} object.
     ///
     /// # Examples
     ///

@@ -50,7 +50,7 @@ use super::{Format, Formula};
 /// // Add the table to the worksheet.
 /// worksheet.addTable(2, 1, 7, 6, table);
 ///
-/// // Save the file to disk.
+/// // Save the file to a buffer.
 /// workbook.saveToBufferSync();
 /// ```
 ///

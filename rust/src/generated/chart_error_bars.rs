@@ -129,16 +129,14 @@ impl ChartErrorBars {
     /// Set the formatting properties for a chart series error bars.
     ///
     /// Set the formatting properties for a chart series via a {@link ChartFormat}
-    /// object or a sub object that implements `IntoChartFormat`.
+    /// object or one of its parts such as {@link ChartLine}.
     ///
     /// For error bars the only formatting supported by Excel is
     /// {@link ChartFormat#setLine}.
     ///
     /// # Parameters
     ///
-    /// `format`: A {@link ChartFormat} class reference or a sub object that will
-    /// convert into a `ChartFormat` instance. See the docs for
-    /// `IntoChartFormat` for details.
+    /// `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,
