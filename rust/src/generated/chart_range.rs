@@ -4,14 +4,11 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
-/// The `ChartRange` class represents a chart range.
+/// The `ChartRange` class represents a chart range such as
+/// `"Sheet1!$A$1:$A$4"`.
 ///
-/// A object to represent a chart range like `"Sheet1!$A$1:$A$4"`. The object is
-/// public to allow for the `IntoChartRange` trait and for a limited set of
-/// edge cases, but it isn't generally required to be manipulated by the end
-/// user.
-///
-/// It is used in conjunction with the {@link Chart} class.
+/// The methods that take a range also accept a string or an array, see
+/// {@link ChartRangeLike}, so it is rarely needed.
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartRange {
@@ -46,7 +43,7 @@ impl ChartRange {
     pub fn deep_clone(&self) -> WasmResult<ChartRange> {
         Ok(ChartRange::from_inner(self.lock()?.clone()))
     }
-    /// Create a new `ChartRange` from a worksheet 5 tuple.
+    /// Create a new `ChartRange` from a worksheet name and its first and last cells.
     ///
     /// # Parameters
     ///

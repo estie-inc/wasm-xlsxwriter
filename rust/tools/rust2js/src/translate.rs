@@ -338,7 +338,7 @@ impl<'a> Translator<'a> {
         }
     }
 
-    fn expr(&mut self, expr: &Expr) -> R<String> {
+    pub(crate) fn expr(&mut self, expr: &Expr) -> R<String> {
         match expr {
             Expr::Lit(lit) => literal(&lit.lit),
             Expr::Path(path) => self.path(&path.path),

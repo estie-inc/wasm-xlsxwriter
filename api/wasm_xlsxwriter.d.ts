@@ -386,20 +386,19 @@ export type ChartType = "Area" | "AreaStacked" | "AreaPercentStacked" | "Bar" | 
  *
  * There are 3 types of colors within the enum:
  *
- * 1. Predefined named colors like `Color::Green`.
- * 2. User defined RGB colors such as `Color::RGB(0x4F026A)` using a format
+ * 1. Predefined named colors like `"Green"`.
+ * 2. User defined RGB colors such as `{ RGB: 0x4F026A }` using a format
  *    similar to html colors like `#RRGGBB`, except as an integer.
- * 3. Theme colors from the standard palette of 60 colors like `Color::Theme(9,
- *    4)`. The theme colors are shown in the image below.
+ * 3. Theme colors from the standard palette of 60 colors like `{ Theme: [9, 4] }`. The theme colors are shown in the image below.
  *
  *    <img
  *    src="https://rustxlsxwriter.github.io/images/theme_color_palette.png">
  *
- *    The syntax for theme colors in `Color` is `Theme(color, shade)` where
+ *    The syntax for theme colors in `Color` is `{ Theme: [color, shade] }` where
  *    `color` is one of the 0-9 values on the top row and `shade` is the
  *    variant in the associated column from 0-5. For example "White, background
- *    1" in the top left is `Theme(0, 0)` and "Orange, Accent 6, Darker 50%" in
- *    the bottom right is `Theme(9, 5)`.
+ *    1" in the top left is `{ Theme: [0, 0] }` and "Orange, Accent 6, Darker 50%" in
+ *    the bottom right is `{ Theme: [9, 5] }`.
  *
  * Note, there are no plans to support anything other than the default Excel
  * "Office" theme.
@@ -430,8 +429,7 @@ export type ChartType = "Area" | "AreaStacked" | "AreaPercentStacked" | "Bar" | 
  * <img src="https://rustxlsxwriter.github.io/images/enum_xlsxcolor.png">
  *
  * An example of the different types of color syntax that is supported by the
- * APIs that accept {@link Color} values and that support the `impl Into<Color>`
- * trait.
+ * APIs that accept {@link Color} values.
  *
  * ```ts
  * import { Format, Workbook } from "wasm-xlsxwriter";
@@ -454,7 +452,7 @@ export type ChartType = "Area" | "AreaStacked" | "AreaPercentStacked" | "Bar" | 
  * worksheet.writeString(1, 0, "Red");
  * worksheet.writeBlank(1, 1, colorFormat);
  *
- * // Write a RGB color using the Color::RGB() enum method.
+ * // Write a RGB color with the RGB variant.
  * colorFormat = new Format().setBackgroundColor({ RGB: 0xFF7F50 });
  * worksheet.writeString(2, 0, "#FF7F50");
  * worksheet.writeBlank(2, 1, colorFormat);
@@ -469,7 +467,7 @@ export type ChartType = "Area" | "AreaStacked" | "AreaPercentStacked" | "Bar" | 
  * worksheet.writeString(4, 0, "#DCDCDC");
  * worksheet.writeBlank(4, 1, colorFormat);
  *
- * // Write a RGB color with the optional u32 variant.
+ * // Write a RGB color with the optional number variant.
  * colorFormat = new Format().setBackgroundColor(0xDAA520);
  * worksheet.writeString(5, 0, "#DAA520");
  * worksheet.writeBlank(5, 1, colorFormat);
@@ -479,7 +477,7 @@ export type ChartType = "Area" | "AreaStacked" | "AreaPercentStacked" | "Bar" | 
  * worksheet.writeString(6, 0, "Theme(4, 3)");
  * worksheet.writeBlank(6, 1, colorFormat);
  *
- * // Save the file to disk.
+ * // Save the file to a buffer.
  * workbook.saveToBufferSync();
  * ```
  *
@@ -637,8 +635,7 @@ export type DataValidationErrorStyle = "Stop" | "Warning" | "Information";
  * {@link FilterCondition#addCustomFilter} method.
  *
  * Currently only Excel's string and number filter operations are supported.
- * The numeric style criteria such as `>=` can also be applied to strings (like
- * in Rust) but the string operations like `BeginsWith` are only applied to
+ * The numeric style criteria such as `>=` can also be applied to strings (like in JavaScript) but the string operations like `BeginsWith` are only applied to
  * strings in Excel.
  */
 export type FilterCriteria = "EqualTo" | "NotEqualTo" | "GreaterThan" | "GreaterThanOrEqualTo" | "LessThan" | "LessThanOrEqualTo" | "BeginsWith" | "DoesNotBeginWith" | "EndsWith" | "DoesNotEndWith" | "Contains" | "DoesNotContain";
@@ -1218,7 +1215,7 @@ export class Chart {
     /**
      * Create a new Area `Chart`.
      *
-     * This is a syntactic shortcut for `Chart::new(ChartType::Area)` to
+     * This is a syntactic shortcut for `new Chart("Area")` to
      * create a default Area chart.
      *
      * See {@link Chart | `new Chart()`} for further details.
@@ -1227,7 +1224,7 @@ export class Chart {
     /**
      * Create a new Bar `Chart`.
      *
-     * This is a syntactic shortcut for `Chart::new(ChartType::Bar)` to
+     * This is a syntactic shortcut for `new Chart("Bar")` to
      * create a default Bar chart.
      *
      * See {@link Chart | `new Chart()`} for further details.
@@ -1236,7 +1233,7 @@ export class Chart {
     /**
      * Create a new Column `Chart`.
      *
-     * This is a syntactic shortcut for `Chart::new(ChartType::Column)` to
+     * This is a syntactic shortcut for `new Chart("Column")` to
      * create a default Column chart.
      *
      * See {@link Chart | `new Chart()`} for further details.
@@ -1254,7 +1251,7 @@ export class Chart {
     /**
      * Create a new Line `Chart`.
      *
-     * This is a syntactic shortcut for `Chart::new(ChartType::Line)` to
+     * This is a syntactic shortcut for `new Chart("Line")` to
      * create a default Line chart.
      *
      * See {@link Chart | `new Chart()`} for further details.
@@ -1263,7 +1260,7 @@ export class Chart {
     /**
      * Create a new Pie `Chart`.
      *
-     * This is a syntactic shortcut for `Chart::new(ChartType::Pie)` to
+     * This is a syntactic shortcut for `new Chart("Pie")` to
      * create a default Pie chart.
      *
      * See {@link Chart | `new Chart()`} for further details.
@@ -1272,7 +1269,7 @@ export class Chart {
     /**
      * Create a new Radar `Chart`.
      *
-     * This is a syntactic shortcut for `Chart::new(ChartType::Radar)` to
+     * This is a syntactic shortcut for `new Chart("Radar")` to
      * create a default Radar chart.
      *
      * See {@link Chart | `new Chart()`} for further details.
@@ -1281,7 +1278,7 @@ export class Chart {
     /**
      * Create a new Scatter `Chart`.
      *
-     * This is a syntactic shortcut for `Chart::new(ChartType::Scatter)` to
+     * This is a syntactic shortcut for `new Chart("Scatter")` to
      * create a default Scatter chart.
      *
      * See {@link Chart | `new Chart()`} for further details.
@@ -1290,7 +1287,7 @@ export class Chart {
     /**
      * Create a new Stock `Chart`.
      *
-     * This is a syntactic shortcut for `Chart::new(ChartType::Stock)` to
+     * This is a syntactic shortcut for `new Chart("Stock")` to
      * create a default Stock chart.
      *
      * See {@link Chart | `new Chart()`} for further details.
@@ -1471,26 +1468,22 @@ export class Chart {
      *
      * Set the formatting for negative "Down" bars on an "Up-Down" chart
      * element. See the documentation for {@link Chart#setUpBarFormat}.
+     *
      * # Parameters
      *
-     * - `format`: A {@link ChartFormat} class reference or a sub object that will
-     *   convert into a `ChartFormat` instance. See the docs for
-     *   `IntoChartFormat` for details.
+     * - `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
      */
     setDownBarFormat(format: ChartFormat | ChartLine | ChartSolidFill | ChartPatternFill | ChartGradientFill): Chart;
     /**
      * Set the formatting properties for a chart drop lines.
      *
      * Set the formatting properties for a chart drop lines via a
-     * {@link ChartFormat} object or a sub object that implements
-     * `IntoChartFormat`. In general you will only need to use a
+     * {@link ChartFormat} object or one of its parts such as {@link ChartLine}. In general you will only need to use a
      * {@link ChartLine} to define the line format properties.
      *
      * # Parameters
      *
-     * - `format`: A {@link ChartFormat} class reference or a sub object that will
-     *   convert into a `ChartFormat` instance. See the docs for
-     *   `IntoChartFormat` for details.
+     * - `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
      *
      * # Examples
      *
@@ -1524,6 +1517,7 @@ export class Chart {
      * # Parameters
      *
      * - `enable`: Turn the property on/off. It is off by default.
+     *
      * # Examples
      *
      * An example of setting drop lines for a chart.
@@ -1562,15 +1556,12 @@ export class Chart {
      * Set the formatting properties for Line chart High-Low lines.
      *
      * Set the formatting properties for line chart high-low lines via a
-     * {@link ChartFormat} object or a sub object that implements
-     * `IntoChartFormat`. In general you will only need to use a
+     * {@link ChartFormat} object or one of its parts such as {@link ChartLine}. In general you will only need to use a
      * {@link ChartLine} to define the line format properties.
      *
      * # Parameters
      *
-     * - `format`: A {@link ChartFormat} class reference or a sub object that will
-     *   convert into a `ChartFormat` instance. See the docs for
-     *   `IntoChartFormat` for details.
+     * - `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
      *
      * # Examples
      *
@@ -1785,16 +1776,13 @@ export class Chart {
      * Set the formatting properties for Line chart up bars.
      *
      * Set the formatting properties for Line chart positive "Up" bars via a
-     * {@link ChartFormat} object or a sub object that implements
-     * `IntoChartFormat`.
+     * {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
      *
      * See {@link ChartFormat} for the format properties that can be set.
      *
      * # Parameters
      *
-     * `format`: A {@link ChartFormat} class reference or a sub object that will
-     * convert into a `ChartFormat` instance. See the docs for
-     * `IntoChartFormat` for details.
+     * `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
      *
      * # Examples
      *
@@ -1950,15 +1938,15 @@ export class Chart {
      *
      * # Errors
      *
-     * - `"ChartError"` - A general error that is raised when a
+     * - `ChartError` - A general error that is raised when a
      *   chart parameter is incorrect or a chart is configured incorrectly.
-     * - `"SheetnameCannotBeBlank"` - Worksheet name in chart range
+     * - `SheetnameCannotBeBlank` - Worksheet name in chart range
      *   cannot be blank.
-     * - `"SheetnameLengthExceeded"` - Worksheet name in chart range
+     * - `SheetnameLengthExceeded` - Worksheet name in chart range
      *   exceeds Excel's limit of 31 characters.
-     * - `"SheetnameContainsInvalidCharacter"` - Worksheet name in
+     * - `SheetnameContainsInvalidCharacter` - Worksheet name in
      *   chart range cannot contain invalid characters: `[ ] : * ? / \`
-     * - `"SheetnameStartsOrEndsWithApostrophe"` - Worksheet name in
+     * - `SheetnameStartsOrEndsWithApostrophe` - Worksheet name in
      *   chart range cannot start or end with an apostrophe.
      */
     validate(): Chart;
@@ -2053,7 +2041,7 @@ export class ChartArea {
      * Set the formatting properties for the chart area.
      *
      * Set the formatting properties for a chart area via a {@link ChartFormat}
-     * object or a sub object that implements `IntoChartFormat`. In Excel the
+     * object or one of its parts such as {@link ChartLine}. In Excel the
      * chart area is the background area behind the chart.
      *
      * The formatting that can be applied via a {@link ChartFormat} object are:
@@ -2070,9 +2058,7 @@ export class ChartArea {
      *
      * # Parameters
      *
-     * `format`: A {@link ChartFormat} class reference or a sub object that will
-     * convert into a `ChartFormat` instance. See the docs for
-     * `IntoChartFormat` for details.
+     * `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
      *
      * # Examples
      *
@@ -2312,7 +2298,7 @@ export class ChartAxis {
      *
      * # Parameters
      *
-     * `font`: A {@link ChartFont} class reference to represent the font
+     * `font`: A {@link ChartFont} object to represent the font
      * properties.
      *
      * # Examples
@@ -2344,7 +2330,7 @@ export class ChartAxis {
      * Set the formatting properties for a chart axis.
      *
      * Set the formatting properties for a chart axis via a {@link ChartFormat}
-     * object or a sub object that implements `IntoChartFormat`.
+     * object or one of its parts such as {@link ChartLine}.
      *
      * The formatting that can be applied via a {@link ChartFormat} object are:
      *
@@ -2360,9 +2346,7 @@ export class ChartAxis {
      *
      * # Parameters
      *
-     * `format`: A {@link ChartFormat} class reference or a sub object that will
-     * convert into a `ChartFormat` instance. See the docs for
-     * `IntoChartFormat` for details.
+     * `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
      */
     setFormat(format: ChartFormat | ChartLine | ChartSolidFill | ChartPatternFill | ChartGradientFill): ChartAxis;
     /**
@@ -2456,7 +2440,7 @@ export class ChartAxis {
      *
      * # Parameters
      *
-     * - `layout`: A {@link ChartLayout} class reference.
+     * - `layout`: A {@link ChartLayout} object.
      */
     setLabelLayout(layout: ChartLayout): ChartAxis;
     /**
@@ -2542,7 +2526,7 @@ export class ChartAxis {
      *
      * # Parameters
      *
-     * - `line`: A {@link ChartLine} class reference.
+     * - `line`: A {@link ChartLine} object.
      *
      * # Examples
      *
@@ -2703,11 +2687,11 @@ export class ChartAxis {
      *
      * Set the maximum date/time bound to be displayed for a date axis. This is
      * just a syntactic helper around {@link ChartAxis#setMax} to allow dates
-     * that support the `IntoExcelDateTime` trait to be passed to the API.
+     * of type `Date | ExcelDateTime` to be passed to the API.
      *
      * # Parameters
      *
-     * `datetime` - A date/time instance that implements `IntoExcelDateTime`.
+     * `datetime` - A date/time instance of type `Date | ExcelDateTime`.
      *
      * # Examples
      *
@@ -2791,11 +2775,11 @@ export class ChartAxis {
      *
      * Set the minimum date/time bound to be displayed for a date axis. This is
      * just a syntactic helper around {@link ChartAxis#setMin} to allow dates
-     * that support the `IntoExcelDateTime` trait to be passed to the API.
+     * of type `Date | ExcelDateTime` to be passed to the API.
      *
      * # Parameters
      *
-     * `datetime` - A date/time instance that implements `IntoExcelDateTime`.
+     * `datetime` - A date/time instance of type `Date | ExcelDateTime`.
      */
     setMinDate(datetime: Date | ExcelDateTime): ChartAxis;
     /**
@@ -2818,7 +2802,7 @@ export class ChartAxis {
      *
      * # Parameters
      *
-     * - `line`: A {@link ChartLine} class reference.
+     * - `line`: A {@link ChartLine} object.
      *
      * # Examples
      *
@@ -2930,7 +2914,7 @@ export class ChartAxis {
      *
      * # Parameters
      *
-     * `font`: A {@link ChartFont} class reference to represent the font
+     * `font`: A {@link ChartFont} object to represent the font
      * properties.
      *
      * # Examples
@@ -2963,8 +2947,7 @@ export class ChartAxis {
      * Set the formatting properties for a chart axis title.
      *
      * Set the formatting properties for a chart axis name/title via a
-     * {@link ChartFormat} object or a sub object that implements
-     * `IntoChartFormat`.
+     * {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
      *
      * The formatting that can be applied via a {@link ChartFormat} object are:
      *
@@ -2980,9 +2963,7 @@ export class ChartAxis {
      *
      * # Parameters
      *
-     * `format`: A {@link ChartFormat} class reference or a sub object that will
-     * convert into a `ChartFormat` instance. See the docs for
-     * `IntoChartFormat` for details.
+     * `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
      *
      * # Examples
      *
@@ -3012,8 +2993,7 @@ export class ChartAxis {
      *
      * Set the name (title) for the chart axis.
      *
-     * The name can be a simple string, a formula such as `Sheet1!$A$1` or a
-     * tuple with a sheet name, row and column such as `('Sheet1', 0, 0)`.
+     * The name can be a simple string, a formula such as `Sheet1!$A$1` or an array with a sheet name, row and column such as `['Sheet1', 0, 0]`.
      *
      * # Parameters
      *
@@ -3021,9 +3001,9 @@ export class ChartAxis {
      *   types:
      *    - A simple string title.
      *    - A string with an Excel like range formula such as `"Sheet1!$A$1"`.
-     *    - A tuple that can be used to create the range programmatically using
+     *    - An array that can be used to create the range programmatically using
      *      a sheet name and zero indexed row and column values like:
-     *      `("Sheet1", 0, 0)` (this gives the same range as the previous
+     *      `["Sheet1", 0, 0]` (this gives the same range as the previous
      *      string value).
      *
      * # Examples
@@ -3294,9 +3274,10 @@ export class ChartDataLabel {
      * - {@link ChartFont#setRotation}
      *
      * See {@link ChartFont} for full details. ///
+     *
      * # Parameters
      *
-     * `font`: A {@link ChartFont} class reference to represent the font
+     * `font`: A {@link ChartFont} object to represent the font
      * properties.
      *
      * # Examples
@@ -3323,7 +3304,7 @@ export class ChartDataLabel {
      * Set the formatting properties for a chart data label.
      *
      * Set the formatting properties for a chart data label via a {@link ChartFormat}
-     * object or a sub object that implements `IntoChartFormat`.
+     * object or one of its parts such as {@link ChartLine}.
      *
      * The formatting that can be applied via a {@link ChartFormat} object are:
      * - {@link ChartFormat#setSolidFill}: Set the {@link ChartSolidFill} properties.
@@ -3339,9 +3320,7 @@ export class ChartDataLabel {
      *
      * # Parameters
      *
-     * `format`: A {@link ChartFormat} class reference or a sub object that will
-     * convert into a `ChartFormat` instance. See the docs for
-     * `IntoChartFormat` for details.
+     * `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
      *
      * # Examples
      *
@@ -3502,13 +3481,13 @@ export class ChartDataLabel {
      *
      * # Parameters
      *
-     * - `value`: A `IntoChartRange` property which can be one of the
+     * - `value`: A {@link ChartRangeLike} property which can be one of the
      *   following generic types:
      *    - A simple string title.
      *    - A string with an Excel like range formula such as `"Sheet1!$A$1"`.
-     *    - A tuple that can be used to create the range programmatically using
+     *    - An array that can be used to create the range programmatically using
      *      a sheet name and zero indexed row and column values like:
-     *      `("Sheet1", 0, 0)` (this gives the same range as the previous
+     *      `["Sheet1", 0, 0]` (this gives the same range as the previous
      *      string value).
      *
      * # Examples
@@ -3680,7 +3659,7 @@ export class ChartDataLabel {
     /**
      * Turn a data label reference into a custom data label.
      *
-     * Converts a `&ChartDataLabel` reference into a {@link ChartDataLabel} so that
+     * Converts a `ChartDataLabel` into a {@link ChartDataLabel} so that
      * it can be used as a custom data label with the
      * {@link ChartSeries#setCustomDataLabels} method.
      *
@@ -3759,7 +3738,7 @@ export class ChartDataTable {
      *
      * # Parameters
      *
-     * `font`: A {@link ChartFont} class reference to represent the font
+     * `font`: A {@link ChartFont} object to represent the font
      * properties.
      */
     setFont(font: ChartFont): ChartDataTable;
@@ -3767,7 +3746,7 @@ export class ChartDataTable {
      * Set the formatting properties for a chart data table.
      *
      * Set the formatting properties for a chart data table via a {@link ChartFormat}
-     * object or a sub object that implements `IntoChartFormat`.
+     * object or one of its parts such as {@link ChartLine}.
      *
      * The formatting that can be applied via a {@link ChartFormat} object are:
      *
@@ -3783,9 +3762,7 @@ export class ChartDataTable {
      *
      * # Parameters
      *
-     * `format`: A {@link ChartFormat} class reference or a sub object that will
-     * convert into a `ChartFormat` instance. See the docs for
-     * `IntoChartFormat` for details.
+     * `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
      */
     setFormat(format: ChartFormat | ChartLine | ChartSolidFill | ChartPatternFill | ChartGradientFill): ChartDataTable;
     /**
@@ -3891,16 +3868,14 @@ export class ChartErrorBars {
      * Set the formatting properties for a chart series error bars.
      *
      * Set the formatting properties for a chart series via a {@link ChartFormat}
-     * object or a sub object that implements `IntoChartFormat`.
+     * object or one of its parts such as {@link ChartLine}.
      *
      * For error bars the only formatting supported by Excel is
      * {@link ChartFormat#setLine}.
      *
      * # Parameters
      *
-     * `format`: A {@link ChartFormat} class reference or a sub object that will
-     * convert into a `ChartFormat` instance. See the docs for
-     * `IntoChartFormat` for details.
+     * `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
      */
     setFormat(format: ChartFormat | ChartLine | ChartSolidFill | ChartPatternFill | ChartGradientFill): ChartErrorBars;
     /**
@@ -4297,7 +4272,7 @@ export class ChartFormat {
      *
      * # Parameters
      *
-     * - `line`: A {@link ChartLine} class reference.
+     * - `line`: A {@link ChartLine} object.
      *
      * # Examples
      *
@@ -4326,7 +4301,7 @@ export class ChartFormat {
      *
      * # Parameters
      *
-     * - `fill`: A {@link ChartGradientFill} class reference.
+     * - `fill`: A {@link ChartGradientFill} object.
      *
      * # Examples
      *
@@ -4355,7 +4330,7 @@ export class ChartFormat {
      *
      * # Parameters
      *
-     * - `line`: A {@link ChartLine} class reference.
+     * - `line`: A {@link ChartLine} object.
      */
     setLine(line: ChartLine): ChartFormat;
     /**
@@ -4441,7 +4416,7 @@ export class ChartFormat {
      *
      * # Parameters
      *
-     * - `fill`: A {@link ChartPatternFill} class reference.
+     * - `fill`: A {@link ChartPatternFill} object.
      *
      * # Examples
      *
@@ -4470,7 +4445,7 @@ export class ChartFormat {
      *
      * # Parameters
      *
-     * - `fill`: A {@link ChartSolidFill} class reference.
+     * - `fill`: A {@link ChartSolidFill} object.
      *
      * # Examples
      *
@@ -4968,7 +4943,7 @@ export class ChartLegend {
      *
      * # Parameters
      *
-     * `font` - A {@link ChartFont} class reference to represent the font
+     * `font` - A {@link ChartFont} object to represent the font
      * properties.
      *
      * # Examples
@@ -4998,7 +4973,7 @@ export class ChartLegend {
      * Set the formatting properties for a chart legend.
      *
      * Set the formatting properties for a chart legend via a {@link ChartFormat}
-     * object or a sub object that implements `IntoChartFormat`.
+     * object or one of its parts such as {@link ChartLine}.
      *
      * The formatting that can be applied via a {@link ChartFormat} object are:
      * - {@link ChartFormat#setSolidFill}: Set the {@link ChartSolidFill} properties.
@@ -5015,9 +4990,7 @@ export class ChartLegend {
      *
      * # Parameters
      *
-     * `format`: A {@link ChartFormat} class reference or a sub object that will
-     * convert into a `ChartFormat` instance. See the docs for
-     * `IntoChartFormat` for details.
+     * `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
      */
     setFormat(format: ChartFormat | ChartLine | ChartSolidFill | ChartPatternFill | ChartGradientFill): ChartLegend;
     /**
@@ -5060,7 +5033,7 @@ export class ChartLegend {
      *
      * # Parameters
      *
-     * - `layout`: A {@link ChartLayout} class reference.
+     * - `layout`: A {@link ChartLayout} object.
      */
     setLayout(layout: ChartLayout): ChartLegend;
     /**
@@ -5182,8 +5155,7 @@ export class ChartLine {
      *
      * # Parameters
      *
-     * - `color`: The color property defined by a {@link Color} enum value or
-     *   a type that can convert `Into` a {@link Color}.
+     * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      *
      * # Examples
      *
@@ -5279,8 +5251,7 @@ export class ChartLine {
      * # Parameters
      *
      * - `width`: The width should be specified in increments of 0.25 of a
-     *   point as in Excel. The width can be an number type that convert
-     *   `Into` `number`.
+     *   point as in Excel. The width is a number.
      *
      * # Examples
      *
@@ -5354,7 +5325,7 @@ export class ChartMarker {
      * Set the formatting properties for a chart marker.
      *
      * Set the formatting properties for a chart marker via a {@link ChartFormat}
-     * object or a sub object that implements `IntoChartFormat`.
+     * object or one of its parts such as {@link ChartLine}.
      *
      * The formatting that can be applied via a {@link ChartFormat} object are:
      *
@@ -5371,9 +5342,7 @@ export class ChartMarker {
      *
      * # Parameters
      *
-     * `format`: A {@link ChartFormat} class reference or a sub object that will
-     * convert into a `ChartFormat` instance. See the docs for
-     * `IntoChartFormat` for details.
+     * `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
      */
     setFormat(format: ChartFormat | ChartLine | ChartSolidFill | ChartPatternFill | ChartGradientFill): ChartMarker;
     /**
@@ -5467,8 +5436,7 @@ export class ChartPatternFill {
      *
      * # Parameters
      *
-     * - `color`: The color property defined by a {@link Color} enum value or
-     *   a type that can convert `Into` a {@link Color}.
+     * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      *
      * # Examples
      *
@@ -5496,8 +5464,7 @@ export class ChartPatternFill {
      *
      * # Parameters
      *
-     * - `color`: The color property defined by a {@link Color} enum value or
-     *   a type that can convert `Into` a {@link Color}.
+     * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      */
     setForegroundColor(color: Color | number | (string & {})): ChartPatternFill;
     /**
@@ -5580,9 +5547,7 @@ export class ChartPlotArea {
      *
      * # Parameters
      *
-     * - `format`: A {@link ChartFormat} class reference or a sub object that will
-     *   convert into a `ChartFormat` instance. See the docs for
-     *   `IntoChartFormat` for details.
+     * - `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
      *
      * # Examples
      *
@@ -5615,7 +5580,7 @@ export class ChartPlotArea {
      *
      * # Parameters
      *
-     * - `layout`: A {@link ChartLayout} class reference.
+     * - `layout`: A {@link ChartLayout} object.
      *
      * # Examples
      *
@@ -5707,7 +5672,7 @@ export class ChartPoint {
      * Set the formatting properties for a chart point.
      *
      * Set the formatting properties for a chart point via a {@link ChartFormat}
-     * object or a sub object that implements `IntoChartFormat`.
+     * object or one of its parts such as {@link ChartLine}.
      *
      * The formatting that can be applied via a {@link ChartFormat} object are:
      *
@@ -5723,22 +5688,17 @@ export class ChartPoint {
      *
      * # Parameters
      *
-     * `format`: A {@link ChartFormat} class reference or a sub object that will
-     * convert into a `ChartFormat` instance. See the docs for
-     * `IntoChartFormat` for details.
+     * `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
      */
     setFormat(format: ChartFormat | ChartLine | ChartSolidFill | ChartPatternFill | ChartGradientFill): ChartPoint;
 }
 
 /**
- * The `ChartRange` class represents a chart range.
+ * The `ChartRange` class represents a chart range such as
+ * `"Sheet1!$A$1:$A$4"`.
  *
- * A object to represent a chart range like `"Sheet1!$A$1:$A$4"`. The object is
- * public to allow for the `IntoChartRange` trait and for a limited set of
- * edge cases, but it isn't generally required to be manipulated by the end
- * user.
- *
- * It is used in conjunction with the {@link Chart} class.
+ * The methods that take a range also accept a string or an array, see
+ * {@link ChartRangeLike}, so it is rarely needed.
  */
 export class ChartRange {
     private constructor();
@@ -5749,7 +5709,7 @@ export class ChartRange {
      */
     clone(): ChartRange;
     /**
-     * Create a new `ChartRange` from a worksheet 5 tuple.
+     * Create a new `ChartRange` from a worksheet name and its first and last cells.
      *
      * # Parameters
      *
@@ -5952,9 +5912,9 @@ export class ChartSeries {
      * - `range`: The range property which can be one of two generic types:
      *    - A string with an Excel like range formula such as
      *      `"Sheet1!$A$1:$A$3"`.
-     *    - A tuple that can be used to create the range programmatically using
+     *    - An array that can be used to create the range programmatically using
      *      a sheet name and zero indexed row and column values like:
-     *      `("Sheet1", 0, 0, 2, 0)` (this gives the same range as the previous
+     *      `["Sheet1", 0, 0, 2, 0]` (this gives the same range as the previous
      *      string value).
      *
      * # Examples
@@ -5968,7 +5928,7 @@ export class ChartSeries {
      * // Add a data series using Excel formula syntax to describe the range.
      * chart.pushSeries(new ChartSeries().setCategories("Sheet1!$A$1:$A$3").setValues("Sheet1!$B$1:$B$3"));
      *
-     * // Add another data series to the chart using the alternative tuple syntax
+     * // Add another data series to the chart using the alternative array syntax
      * // to describe the range. This method is better when you need to create the
      * // ranges programmatically to match the data range in the worksheet.
      * chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 1, 2, 1]).setValues(["Sheet1", 0, 2, 2, 2]));
@@ -6157,7 +6117,7 @@ export class ChartSeries {
      * Set the formatting properties for a chart series.
      *
      * Set the formatting properties for a chart series via a {@link ChartFormat}
-     * object or a sub object that implements `IntoChartFormat`.
+     * object or one of its parts such as {@link ChartLine}.
      *
      * The formatting that can be applied via a {@link ChartFormat} object are:
      *
@@ -6173,9 +6133,7 @@ export class ChartSeries {
      *
      * # Parameters
      *
-     * `format`: A {@link ChartFormat} class reference or a sub object that will
-     * convert into a `ChartFormat` instance. See the docs for
-     * `IntoChartFormat` for details.
+     * `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
      */
     setFormat(format: ChartFormat | ChartLine | ChartSolidFill | ChartPatternFill | ChartGradientFill): ChartSeries;
     /**
@@ -6299,7 +6257,7 @@ export class ChartSeries {
      * For non-Pie/Doughnut charts it is also displayed in the legend. The name
      * property is optional and if it isn’t supplied it will default to `Series
      * 1..n`. The name can be a simple string, a formula such as `Sheet1!$A$1`
-     * or a tuple with a sheet name, row and column such as `('Sheet1', 0, 0)`.
+     * or an array with a sheet name, row and column such as `['Sheet1', 0, 0]`.
      *
      * # Parameters
      *
@@ -6307,9 +6265,9 @@ export class ChartSeries {
      *   types:
      *    - A simple string title.
      *    - A string with an Excel like range formula such as `"Sheet1!$A$1"`.
-     *    - A tuple that can be used to create the range programmatically using
+     *    - An array that can be used to create the range programmatically using
      *      a sheet name and zero indexed row and column values like:
-     *      `("Sheet1", 0, 0)` (this gives the same range as the previous
+     *      `["Sheet1", 0, 0]` (this gives the same range as the previous
      *      string value).
      *
      * # Examples
@@ -6325,7 +6283,7 @@ export class ChartSeries {
      * // Add a data series using Excel formula syntax to describe the range/name.
      * chart.pushSeries(new ChartSeries().setName("Sheet1!$C$1").setCategories("Sheet1!$A$2:$A$4").setValues("Sheet1!$C$2:$C$4"));
      *
-     * // Add another data series to the chart using the alternative tuple syntax
+     * // Add another data series to the chart using the alternative array syntax
      * // to describe the range/name. This method is better when you need to create
      * // the ranges programmatically to match the data range in the worksheet.
      * chart.pushSeries(new ChartSeries().setName(["Sheet1", 0, 3]).setCategories(["Sheet1", 1, 0, 3, 0]).setValues(["Sheet1", 1, 3, 3, 3]));
@@ -6525,7 +6483,7 @@ export class ChartSeries {
      *
      * Excel allows you to add a trendline to a data series that represents the
      * trend or regression of the data using different types of fit. A
-     * {@link ChartTrendline} class reference is used to represents the options of
+     * {@link ChartTrendline} object is used to represents the options of
      * Excel trendlines and can be added to a series via the
      * {@link ChartSeries#setTrendline} method.
      *
@@ -6594,9 +6552,9 @@ export class ChartSeries {
      * - `range`: The range property which can be one of two generic types:
      *    - A string with an Excel like range formula such as
      *      `"Sheet1!$A$1:$A$3"`.
-     *    - A tuple that can be used to create the range programmatically using
+     *    - An array that can be used to create the range programmatically using
      *      a sheet name and zero indexed row and column values like:
-     *      `("Sheet1", 0, 0, 2, 0)` (this gives the same range as the previous
+     *      `["Sheet1", 0, 0, 2, 0]` (this gives the same range as the previous
      *      string value).
      *
      * # Examples
@@ -6609,7 +6567,7 @@ export class ChartSeries {
      * // Add a data series using Excel formula syntax to describe the range.
      * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3"));
      *
-     * // Add another data series to the chart using the alternative tuple syntax
+     * // Add another data series to the chart using the alternative array syntax
      * // to describe the range. This method is better when you need to create the
      * // ranges programmatically to match the data range in the worksheet.
      * chart.pushSeries(new ChartSeries().setValues(["Sheet1", 0, 1, 2, 1]));
@@ -6721,8 +6679,7 @@ export class ChartSolidFill {
      *
      * # Parameters
      *
-     * - `color`: The color property defined by a {@link Color} enum value or
-     *   a type that can convert `Into` a {@link Color}.
+     * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      *
      * # Examples
      *
@@ -6800,7 +6757,7 @@ export class ChartTitle {
      *
      * # Parameters
      *
-     * `font`: A {@link ChartFont} class reference to represent the font
+     * `font`: A {@link ChartFont} object to represent the font
      * properties.
      *
      * # Examples
@@ -6833,7 +6790,7 @@ export class ChartTitle {
      * Set the formatting properties for a chart title.
      *
      * Set the formatting properties for a chart title via a {@link ChartFormat}
-     * object or a sub object that implements `IntoChartFormat`.
+     * object or one of its parts such as {@link ChartLine}.
      *
      * The formatting that can be applied via a {@link ChartFormat} object are:
      *
@@ -6849,9 +6806,7 @@ export class ChartTitle {
      *
      * # Parameters
      *
-     * `format`: A {@link ChartFormat} class reference or a sub object that will
-     * convert into a `ChartFormat` instance. See the docs for
-     * `IntoChartFormat` for details.
+     * `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
      */
     setFormat(format: ChartFormat | ChartLine | ChartSolidFill | ChartPatternFill | ChartGradientFill): ChartTitle;
     /**
@@ -6897,7 +6852,7 @@ export class ChartTitle {
      *
      * # Parameters
      *
-     * - `layout`: A {@link ChartLayout} class reference.
+     * - `layout`: A {@link ChartLayout} object.
      */
     setLayout(layout: ChartLayout): ChartTitle;
     /**
@@ -6906,8 +6861,7 @@ export class ChartTitle {
      * Set the name (title) for the chart. The name is displayed above the
      * chart.
      *
-     * The name can be a simple string, a formula such as `Sheet1!$A$1` or a
-     * tuple with a sheet name, row and column such as `('Sheet1', 0, 0)`.
+     * The name can be a simple string, a formula such as `Sheet1!$A$1` or an array with a sheet name, row and column such as `['Sheet1', 0, 0]`.
      *
      * # Parameters
      *
@@ -6915,9 +6869,9 @@ export class ChartTitle {
      *   types:
      *    - A simple string title.
      *    - A string with an Excel like range formula such as `"Sheet1!$A$1"`.
-     *    - A tuple that can be used to create the range programmatically using
+     *    - An array that can be used to create the range programmatically using
      *      a sheet name and zero indexed row and column values like:
-     *      `("Sheet1", 0, 0)` (this gives the same range as the previous
+     *      `["Sheet1", 0, 0]` (this gives the same range as the previous
      *      string value).
      *
      * # Examples
@@ -7101,8 +7055,7 @@ export class ChartTrendline {
      * Set the formatting properties for a chart trendline.
      *
      * Set the formatting properties for a chart trendline via a
-     * {@link ChartFormat} object or a sub object that implements
-     * `IntoChartFormat`.
+     * {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
      *
      * The formatting that can be applied via a {@link ChartFormat} object are:
      * - {@link ChartFormat#setSolidFill}: Set the {@link ChartSolidFill} properties.
@@ -7118,9 +7071,7 @@ export class ChartTrendline {
      *
      * # Parameters
      *
-     * `format`: A {@link ChartFormat} class reference or a sub object that will
-     * convert into a `ChartFormat` instance. See the docs for
-     * `IntoChartFormat` for details.
+     * `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
      *
      * # Examples
      *
@@ -7186,7 +7137,7 @@ export class ChartTrendline {
      *
      * # Parameters
      *
-     * `font`: A {@link ChartFont} class reference to represent the font
+     * `font`: A {@link ChartFont} object to represent the font
      * properties.
      */
     setLabelFont(font: ChartFont): ChartTrendline;
@@ -7194,8 +7145,7 @@ export class ChartTrendline {
      * Set the formatting properties for a chart trendline label.
      *
      * Set the formatting properties for a chart trendline label via a
-     * {@link ChartFormat} object or a sub object that implements
-     * `IntoChartFormat`. The label is displayed when you use the
+     * {@link ChartFormat} object or one of its parts such as {@link ChartLine}. The label is displayed when you use the
      * {@link ChartTrendline#displayEquation} or
      * {@link ChartTrendline#displayRSquared} methods.
      *
@@ -7213,9 +7163,7 @@ export class ChartTrendline {
      *
      * # Parameters
      *
-     * `format`: A {@link ChartFormat} class reference or a sub object that will
-     * convert into a `ChartFormat` instance. See the docs for
-     * `IntoChartFormat` for details.
+     * `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
      *
      * # Examples
      *
@@ -7394,8 +7342,7 @@ export class ConditionalFormat2ColorScale {
      *
      * # Parameters
      *
-     * - `color`: The color property defined by a {@link Color} enum value or a
-     *   type that can convert `Into` a {@link Color}.
+     * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      */
     setMaximumColor(color: Color | number | (string & {})): ConditionalFormat2ColorScale;
     /**
@@ -7421,8 +7368,7 @@ export class ConditionalFormat2ColorScale {
      *
      * # Parameters
      *
-     * - `color`: The color property defined by a {@link Color} enum value or a
-     *   type that can convert `Into` a {@link Color}.
+     * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      *
      * # Examples
      *
@@ -7605,8 +7551,7 @@ export class ConditionalFormat3ColorScale {
      *
      * # Parameters
      *
-     * - `color`: The color property defined by a {@link Color} enum value or a
-     *   type that can convert `Into` a {@link Color}.
+     * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      */
     setMaximumColor(color: Color | number | (string & {})): ConditionalFormat3ColorScale;
     /**
@@ -7632,8 +7577,7 @@ export class ConditionalFormat3ColorScale {
      *
      * # Parameters
      *
-     * - `color`: The color property defined by a {@link Color} enum value or a
-     *   type that can convert `Into` a {@link Color}.
+     * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      */
     setMidpointColor(color: Color | number | (string & {})): ConditionalFormat3ColorScale;
     /**
@@ -7659,8 +7603,7 @@ export class ConditionalFormat3ColorScale {
      *
      * # Parameters
      *
-     * - `color`: The color property defined by a {@link Color} enum value or a
-     *   type that can convert `Into` a {@link Color}.
+     * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      *
      * # Examples
      *
@@ -8392,8 +8335,7 @@ export class ConditionalFormatDataBar {
      *
      * # Parameters
      *
-     * - `color`: The color property defined by a {@link Color} enum value or a
-     *   type that can convert `Into` a {@link Color}.
+     * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      *
      * # Examples
      *
@@ -8495,8 +8437,7 @@ export class ConditionalFormatDataBar {
      *
      * # Parameters
      *
-     * - `color`: The color property defined by a {@link Color} enum value or a
-     *   type that can convert `Into` a {@link Color}.
+     * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      *
      * # Examples
      *
@@ -8590,8 +8531,7 @@ export class ConditionalFormatDataBar {
      *
      * # Parameters
      *
-     * - `color`: The color property defined by a {@link Color} enum value or a
-     *   type that can convert `Into` a {@link Color}.
+     * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      *
      * # Examples
      *
@@ -8705,8 +8645,7 @@ export class ConditionalFormatDataBar {
      *
      * # Parameters
      *
-     * - `color`: The color property defined by a {@link Color} enum value or a
-     *   type that can convert `Into` a {@link Color}.
+     * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      *
      * # Examples
      *
@@ -8738,8 +8677,7 @@ export class ConditionalFormatDataBar {
      *
      * # Parameters
      *
-     * - `color`: The color property defined by a {@link Color} enum value or a
-     *   type that can convert `Into` a {@link Color}.
+     * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      *
      * # Examples
      *
@@ -9276,8 +9214,7 @@ export class ConditionalFormatFormula {
      *
      * # Parameters
      *
-     * - `value`: A {@link Formula} value or type that converts "into" a `Formula`
-     *   such as a `string` or `&Formula`.
+     * - `value`: A {@link Formula} or a string.
      *
      * # Examples
      *
@@ -10002,14 +9939,11 @@ export class DataValidation {
      * on {@link DataValidationRule} rules such as "between" or "less than". Excel
      * refers to this data validation type as "Date".
      *
-     * This method uses date types that implement `IntoExcelDateTime`. The
-     * main date type supported is {@link ExcelDateTime}. If the `chrono` or `jiff`
-     * features are enabled you can also use `Chrono` or `Jiff` date types
-     * for which `IntoExcelDateTime` is implemented.
+     * The dates are given as `Date` or {@link ExcelDateTime} values.
      *
      * # Parameters
      *
-     * - `rule`: A {@link DataValidationRule} with `IntoExcelDateTime` values.
+     * - `rule`: A {@link DataValidationRule} with `Date | ExcelDateTime` values.
      *
      * # Examples
      *
@@ -10072,8 +10006,7 @@ export class DataValidation {
      *
      * Set a data validation rule to restrict cell input to floating point
      * numbers based on {@link DataValidationRule} rules such as "between" or "less
-     * than". Excel refers to this data validation type as "Decimal" but it
-     * equates to the Rust type `number`.
+     * than". Excel refers to this data validation type as "Decimal".
      *
      * # Parameters
      *
@@ -10165,7 +10098,7 @@ export class DataValidation {
      *
      * # Errors
      *
-     * - `"DataValidationError"` - The length of the combined
+     * - `DataValidationError` - The length of the combined
      *   comma-separated list of strings, including commas, exceeds Excel's
      *   limit of 255 characters, see the explanation above.
      *
@@ -10232,9 +10165,7 @@ export class DataValidation {
      *
      * Set a data validation rule to restrict cell input to string lengths
      * based on {@link DataValidationRule} rules such as "between" or "less than".
-     * Excel refers to this data validation type as "Text length" but it
-     * equates to any Rust type that can convert `Into` a `number` (`number`
-     * values or strings of that length aren't supported by Excel).
+     * Excel refers to this data validation type as "Text length".
      *
      * # Parameters
      *
@@ -10286,14 +10217,11 @@ export class DataValidation {
      * on {@link DataValidationRule} rules such as "between" or "less than". Excel
      * refers to this data validation type as "Time".
      *
-     * This method uses time types that implement `IntoExcelDateTime`. The
-     * main date type supported is {@link ExcelDateTime}. If the `chrono` or `jiff`
-     * features are enabled you can also use `Chrono` or `Jiff` time types
-     * for which `IntoExcelDateTime` is implemented.
+     * The times are given as `Date` or {@link ExcelDateTime} values.
      *
      * # Parameters
      *
-     * - `rule`: A {@link DataValidationRule} with `IntoExcelDateTime` values.
+     * - `rule`: A {@link DataValidationRule} with `Date | ExcelDateTime` values.
      *
      * # Examples
      *
@@ -10354,9 +10282,7 @@ export class DataValidation {
      *
      * Set a data validation rule to restrict cell input to integers based on
      * {@link DataValidationRule} rules such as "between" or "less than". Excel
-     * refers to this data validation type as "Whole number" but it equates to
-     * any Rust type that can convert `Into` a `number` (`i64/u64` values
-     * aren't supported by Excel).
+     * refers to this data validation type as "Whole number".
      *
      * # Parameters
      *
@@ -10430,7 +10356,7 @@ export class DataValidation {
      *
      * # Errors
      *
-     * - `"DataValidationError"` - The length of the message exceeds
+     * - `DataValidationError` - The length of the message exceeds
      *   Excel's limit of 255 characters.
      *
      * # Examples
@@ -10474,7 +10400,7 @@ export class DataValidation {
      *
      * # Errors
      *
-     * - `"DataValidationError"` - The length of the title exceeds
+     * - `DataValidationError` - The length of the title exceeds
      *   Excel's limit of 32 characters.
      *
      * # Examples
@@ -10508,7 +10434,7 @@ export class DataValidation {
      *
      * # Errors
      *
-     * - `"DataValidationError"` - The length of the message exceeds
+     * - `DataValidationError` - The length of the message exceeds
      *   Excel's limit of 255 characters.
      *
      * # Examples
@@ -10545,7 +10471,7 @@ export class DataValidation {
      *
      * # Errors
      *
-     * - `"DataValidationError"` - The length of the title exceeds
+     * - `DataValidationError` - The length of the title exceeds
      *   Excel's limit of 32 characters.
      */
     setInputTitle(text: string): DataValidation;
@@ -10910,26 +10836,20 @@ export class DocProperties {
      *
      * # Parameters
      *
-     * - `datetime`: The creation date property. A type that implements
-     *   `IntoCustomDateTime`.
+     * - `datetime`: The creation date property. A `Date` or an {@link ExcelDateTime}.
      */
     setCreationDatetime(create_time: Date | ExcelDateTime): DocProperties;
     /**
      * Set a custom document property.
      *
-     * Set a user defined property that will appear in the Custom section of
-     * the document properties.
-     *
-     * Excel support custom data types that are equivalent to the Rust types:
-     * `string`, `number`, `number` `boolean` and dates that support
-     * `IntoCustomDateTime`.
+     * Set a user defined property that will appear in the Custom section of the
+     * document properties.
      *
      * # Parameters
      *
      * - `name`: The user defined name of the custom property.
-     * - `value`: The value can be a `string`, `number`, `number` `boolean`,
-     *   {@link ExcelDateTime} or a date type for which the `IntoCustomDateTime`
-     *   trait is implemented.
+     * - `value`: A string, a number, a boolean, or a date given as a `Date` or an
+     *   {@link ExcelDateTime}.
      *
      * # Examples
      *
@@ -11025,11 +10945,7 @@ export class DocProperties {
  * The `ExcelDateTime` class is used to represent an Excel date and/or time.
  *
  * The `wasm-xlsxwriter` library supports converting different date and time
- * types to an Excel serial datetime. The main option is the inbuilt
- * {@link ExcelDateTime} type which has a limited but workable set of conversion
- * methods and which only targets Excel specific dates and times. The second is
- * via the optional external crates `Chrono` and `Jiff` which have more
- * comprehensive functionality for dealing with dates and times.
+ * types to an Excel serial datetime. The inbuilt {@link ExcelDateTime} type has a limited but workable set of conversion methods and only targets Excel specific dates and times. A JavaScript `Date` can also be used wherever a method takes an {@link ExcelDateTime}.
  *
  * Here is an example using `ExcelDateTime` to write some dates and times:
  *
@@ -11072,51 +10988,21 @@ export class DocProperties {
  *
  * Datetimes in Excel are serial dates with days counted from an epoch (usually
  * 1900-01-01) and where the time is a percentage/decimal of the milliseconds
- * in the day. Both the date and time are stored in the same f64 value. For
+ * in the day. Both the date and time are stored in the same number. For
  * example, 2023/01/01 12:00:00 is stored as 44927.5.
  *
  * Datetimes in Excel must also be formatted with a number format like
  * `"yyyy/mm/dd hh:mm"` or otherwise they will appear as numbers (which
  * technically they are).
  *
- * Excel doesn't use timezones or try to convert or encode timezone information
- * in any way so they aren't supported by `wasm-xlsxwriter`.
+ * Excel has no timezones. A JavaScript `Date` is written as its UTC date and
+ * time, so `new Date(2023, 0, 25)`, which is midnight in the local timezone, can
+ * appear as a different date. Use `new Date(Date.UTC(2023, 0, 25))` or
+ * `ExcelDateTime.fromYmd(2023, 1, 25)` to write the date itself.
  *
  * Excel can also save dates in a text ISO 8601 format when the file is saved
  * using the "Strict Open XML Spreadsheet" option in the "Save" dialog. However
  * this is rarely used in practice and isn't supported by `wasm-xlsxwriter`.
- *
- * ## `chrono` and `jiff` vs. `ExcelDateTime`
- *
- * The `wasm-xlsxwriter` native `ExcelDateTime` type provides most of the
- * functionality that you will need to work with Excel dates and times.
- *
- * For anything more advanced you can use the naive/civil date/time variants of
- * `Chrono` and `Jiff`, particularly if you are interacting with code that
- * already uses `Chrono` or `Jiff`.
- *
- * The supported `Chrono` or `Jiff` date/time types are:
- *
- * - {@link ExcelDateTime}: The inbuilt `wasm-xlsxwriter` datetime type.
- * - `Chrono` naive types:
- * - `Jiff` civil types:
- *
- * All date/time APIs in `wasm-xlsxwriter` support all of these types and the
- * `ExcelDateTime` method names are similar to `Chrono` method names to allow
- * easier portability between the two. Only the naive and civil types are
- * supported since Excel doesn't support timezones.
- *
- * In order to use `Chrono` or `Jiff` with `wasm-xlsxwriter` APIs you must
- * enable the optional `chrono` and `jiff` features when adding
- * `wasm-xlsxwriter` to your `Cargo.toml`.
- *
- * # Serializing dates with `serde`
- *
- * See the [Serializing dates and times] section of the `Working with Serde`
- * documentation for more information on serializing dates and times with
- * `wasm-xlsxwriter`.
- *
- * [Serializing dates and times]: https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/serializer/index.html#serializing-dates-and-times
  */
 export class ExcelDateTime {
     private constructor();
@@ -11139,7 +11025,7 @@ export class ExcelDateTime {
      *
      * # Errors
      *
-     * - `"DateTimeRangeError"` - One of the values used to create the
+     * - `DateTimeRangeError` - One of the values used to create the
      *   date or time is outside Excel's allowed ranges.
      *
      * # Examples
@@ -11190,7 +11076,7 @@ export class ExcelDateTime {
      *
      * # Errors
      *
-     * - `"DateTimeRangeError"` - One of the values used to create the
+     * - `DateTimeRangeError` - One of the values used to create the
      *   date or time is outside Excel's allowed ranges.
      *
      * # Examples
@@ -11244,7 +11130,7 @@ export class ExcelDateTime {
      *
      * # Errors
      *
-     * - `"DateTimeRangeError"` - One of the values used to create the
+     * - `DateTimeRangeError` - One of the values used to create the
      *   date or time is outside Excel's allowed ranges.
      *
      * # Examples
@@ -11290,7 +11176,7 @@ export class ExcelDateTime {
      *
      * # Errors
      *
-     * - `"DateTimeRangeError"` - One of the values used to create the
+     * - `DateTimeRangeError` - One of the values used to create the
      *   date or time is outside Excel's allowed ranges.
      *
      * # Examples
@@ -11327,7 +11213,7 @@ export class ExcelDateTime {
     /**
      * Create a `ExcelDateTime` instance from an Excel serial date.
      *
-     * An Excel serial date is a f64 number that represents the time since the
+     * An Excel serial date is a number that represents the time since the
      * Excel epoch. The `fromSerialDatetime()` method allows you to create a
      * `ExcelDateTime` instance from one of these numbers. This is generally
      * only required if you are creating your own date handling routines or if
@@ -11341,7 +11227,7 @@ export class ExcelDateTime {
      *
      * # Errors
      *
-     * - `"DateTimeRangeError"` - One of the values used to create the
+     * - `DateTimeRangeError` - One of the values used to create the
      *   date or time is outside Excel's allowed ranges.
      *
      * # Examples
@@ -11390,7 +11276,7 @@ export class ExcelDateTime {
      *
      * # Errors
      *
-     * - `"DateTimeRangeError"` - One of the values used to create the
+     * - `DateTimeRangeError` - One of the values used to create the
      *   date or time is outside Excel's allowed ranges.
      *
      * # Examples
@@ -11432,7 +11318,7 @@ export class ExcelDateTime {
      *
      * # Errors
      *
-     * - `"DateTimeRangeError"` - One of the values used to create the
+     * - `DateTimeRangeError` - One of the values used to create the
      *   date or time is outside Excel's allowed ranges. Excel dates must be in the
      *   range 1900-01-01 to 9999-12-31.
      *
@@ -11503,9 +11389,7 @@ export class ExcelDateTime {
      * 3. Timezones aren't handled by Excel and are ignored in the input
      *    string.
      * 4. The `parseToStr()` method is deliberately simple and limited. It
-     *    doesn't implement anything like a `strftime()` method. For more
-     *    comprehensive date parsing you should use the `Chrono` or `Jiff`
-     *    libraries.
+     *    doesn't implement anything like a `strftime()` method.
      *
      * # Parameters
      *
@@ -11514,9 +11398,9 @@ export class ExcelDateTime {
      *
      * # Errors
      *
-     * - `"DateTimeRangeError"` - One of the values used to create
+     * - `DateTimeRangeError` - One of the values used to create
      *   the date or time is outside Excel's allowed ranges.
-     * - `"DateTimeParseError"` - The input string couldn't be
+     * - `DateTimeParseError` - The input string couldn't be
      *   parsed into a date/time.
      *
      * # Examples
@@ -11559,7 +11443,7 @@ export class ExcelDateTime {
     /**
      * Convert the `ExcelDateTime` to an Excel serial date.
      *
-     * An Excel serial date is a f64 number that represents the time since the
+     * An Excel serial date is a number that represents the time since the
      * Excel epoch. This method is mainly used internally when converting an
      * `ExcelDateTime` instance to an Excel datetime. The method is exposed
      * publicly to allow some limited manipulation of the date/time in
@@ -11737,8 +11621,7 @@ export class FilterCondition {
      *
      * # Parameters
      *
-     * - `value`: The value can be a `string`,`number` or `number` type for which the
-     *   `IntoFilterData` trait is implemented.
+     * - `value`: A string or a number.
      * - `criteria`: The criteria/operator to use in the filter as defined by
      *   the {@link FilterCriteria} class.
      *
@@ -11816,14 +11699,12 @@ export class FilterCondition {
      *
      * Add a list filter to a column in an autofilter range. This method can be
      * called multiple times to add multiple "equal to" filter conditions with
-     * a boolean "or". So in the example below the the equivalent Rust
-     * expression for the filter condition would be: `value == "East" || value
+     * a boolean "or". So in the example below the equivalent expression for the filter condition would be: `value == "East" || value
      * == "West" || value == "South"`.
      *
      * # Parameters
      *
-     * - `value`: The value can be a `string`,`number` or `number` type for which the
-     *   `IntoFilterData` trait is implemented.
+     * - `value`: A string or a number.
      *
      * # Examples
      *
@@ -12356,14 +12237,13 @@ export class Format {
      * Set the Format pattern background color property.
      *
      * The `set_background_color` method can be used to set the background
-     * color of a pattern. Patterns are defined via the [`Format::set_pattern`]
+     * color of a pattern. Patterns are defined via the {@link Format#setPattern}
      * method. If a pattern hasn't been defined then a solid fill pattern is
      * used as the default.
      *
      * # Parameters
      *
-     * - `color`: The background color property defined by a {@link Color} enum
-     *   value or a type that can convert `Into` a {@link Color}.
+     * - `color`: The background color property defined by a {@link Color} value, an RGB number or an HTML color string.
      *
      * # Examples
      *
@@ -12407,8 +12287,7 @@ export class Format {
      *
      * # Parameters
      *
-     * - `color`: The border color as defined by a {@link Color} enum value or a
-     *   type that can convert `Into` a {@link Color}.
+     * - `color`: The border color as defined by a {@link Color} value, an RGB number or an HTML color string.
      */
     setBorderBottomColor(color: Color | number | (string & {})): Format;
     /**
@@ -12435,8 +12314,7 @@ export class Format {
      *
      * # Parameters
      *
-     * - `color`: The border color as defined by a {@link Color} enum value or
-     *   a type that can convert `Into` a {@link Color}.
+     * - `color`: The border color as defined by a {@link Color} value, an RGB number or an HTML color string.
      *
      * # Examples
      *
@@ -12467,8 +12345,7 @@ export class Format {
      *
      * # Parameters
      *
-     * - `color`: The border color as defined by a {@link Color} enum value or a
-     *   type that can convert `Into` a {@link Color}.
+     * - `color`: The border color as defined by a {@link Color} value, an RGB number or an HTML color string.
      */
     setBorderDiagonalColor(color: Color | number | (string & {})): Format;
     /**
@@ -12526,8 +12403,7 @@ export class Format {
      *
      * # Parameters
      *
-     * - `color`: The border color as defined by a {@link Color} enum value or a
-     *   type that can convert `Into` a {@link Color}.
+     * - `color`: The border color as defined by a {@link Color} value, an RGB number or an HTML color string.
      */
     setBorderLeftColor(color: Color | number | (string & {})): Format;
     /**
@@ -12548,8 +12424,7 @@ export class Format {
      *
      * # Parameters
      *
-     * - `color`: The border color as defined by a {@link Color} enum value or a
-     *   type that can convert `Into` a {@link Color}.
+     * - `color`: The border color as defined by a {@link Color} value, an RGB number or an HTML color string.
      */
     setBorderRightColor(color: Color | number | (string & {})): Format;
     /**
@@ -12570,8 +12445,7 @@ export class Format {
      *
      * # Parameters
      *
-     * - `color`: The border color as defined by a {@link Color} enum value or a
-     *   type that can convert `Into` a {@link Color}.
+     * - `color`: The border color as defined by a {@link Color} value, an RGB number or an HTML color string.
      */
     setBorderTopColor(color: Color | number | (string & {})): Format;
     /**
@@ -12743,8 +12617,7 @@ export class Format {
      * Set the Format font size property.
      *
      * Set the font size of the cell format. The size is generally an integer
-     * value but Excel allows x.5 values (hence the property is a f64 or
-     * types that can convert `Into` a f64).
+     * value but Excel allows x.5 values.
      *
      * Excel adjusts the height of a row to accommodate the largest font size
      * in the row.
@@ -12791,12 +12664,11 @@ export class Format {
      *
      * The `set_foreground_color` method can be used to set the
      * foreground/pattern color of a pattern. Patterns are defined via the
-     * [`Format::set_pattern`] method.
+     * {@link Format#setPattern} method.
      *
      * # Parameters
      *
-     * - `color`: The foreground color property defined by a {@link Color} enum
-     *   value or a type that can convert `Into` a {@link Color}.
+     * - `color`: The foreground color property defined by a {@link Color} value, an RGB number or an HTML color string.
      *
      * # Examples
      *
@@ -13486,7 +13358,7 @@ export class Format {
  * array of values that can vary in size depending on the the filter results
  *
  * ```text
- * worksheet.write_dynamic_formula(1, 5, "=FILTER(A1:D17,C1:C17=K2)")?;
+ * worksheet.writeDynamicFormula(1, 5, "=FILTER(A1:D17,C1:C17=K2)");
  * ```
  *
  * This formula gives the results shown in the image below. The dynamic range
@@ -13527,13 +13399,13 @@ export class Format {
  * start and end cell. The following range is "F2:F2":
  *
  * ```text
- *     worksheet.write_dynamic_array_formula(1, 5, 1, 5, "=FILTER(A1:D17,C1:C17=K2)")?;
+ * worksheet.writeDynamicArrayFormula(1, 5, 1, 5, "=FILTER(A1:D17,C1:C17=K2)");
  * ```
  * As a syntactic shortcut you can use the `worksheet.write_dynamic_formula()`
  * function which only requires the start cell:
  *
  * ```text
- *    worksheet.write_dynamic_formula(1, 5, "=FILTER(A1:D17,C1:C17=K2)")?;
+ * worksheet.writeDynamicFormula(1, 5, "=FILTER(A1:D17,C1:C17=K2)");
  * ```
  *
  * For a wider and more general introduction to dynamic arrays see the
@@ -13618,13 +13490,13 @@ export class Format {
  * using the following formula:
  *
  * ```text
- *     worksheet.write_dynamic_formula(1, 9, "=COUNTA(ANCHORARRAY(F2))")?;
+ * worksheet.writeDynamicFormula(1, 9, "=COUNTA(ANCHORARRAY(F2))");
  * ```
  *
  * ## The Excel 365 `LAMBDA()` function
  *
  * Recent versions of Excel 365 have introduced a powerful new function/feature
- * called `LAMBDA()`. This is similar to closure expressions in Rust or [lambda
+ * called `LAMBDA()`. This is similar to arrow functions in JavaScript or [lambda
  * expressions] in C++ (and other languages).
  *
  * [lambda expressions]:
@@ -13680,7 +13552,7 @@ export class Format {
  * // formula.
  * worksheet.writeDynamicFormula(1, 0, "=ToCelsius(212)");
  *
- * // Save the file to disk.
+ * // Save the file to a buffer.
  * workbook.saveToBufferSync();
  * ```
  *
@@ -13997,7 +13869,7 @@ export class Formula {
  * // Insert the image.
  * worksheet.insertImage(1, 2, image);
  *
- * // Save the file to disk.
+ * // Save the file to a buffer.
  * workbook.saveToBufferSync();
  * ```
  *
@@ -14032,26 +13904,23 @@ export class Image {
      * Create an `Image` object from a `number` buffer. The image can then be inserted
      * into a worksheet.
      *
-     * This method is similar to [`Image::new`], see above, except the image
-     * data can be in a buffer instead of a file path.
-     *
      * # Parameters
      *
-     * - `buffer`: The image data as a `number` array or vector.
+     * - `buffer`: The image data as a `Uint8Array`.
      *
      * # Errors
      *
-     * - `"UnknownImageType"` - Unknown image type. The supported
+     * - `UnknownImageType` - Unknown image type. The supported
      *   image formats are PNG, JPG, GIF, and BMP.
-     * - `"ImageDimensionError"` - The image has 0 width or height, or
+     * - `ImageDimensionError` - The image has 0 width or height, or
      *   the dimensions couldn't be read.
      *
      * # Examples
      *
-     * This example shows how to create an image object from a u8 buffer.
+     * This example shows how to create an image object from a `Uint8Array`.
      *
      * ```ts
-     * // Create a new image object from a u8 buffer.
+     * // Create a new image object from a `Uint8Array`.
      * const image = new Image(buf);
      *
      * // Insert the image.
@@ -14245,7 +14114,7 @@ export class Image {
      *   vertical directions if `false`.
      *
      * Note: the `width` and `height` can mainly be considered as pixel sizes.
-     * However, f64 values are allowed for cases where a fractional size is
+     * However, floating point values are allowed for cases where a fractional size is
      * required
      *
      * # Examples
@@ -14321,11 +14190,11 @@ export class Image {
      *
      * # Errors
      *
-     * - `"MaxUrlLengthExceeded"` - URL string or anchor exceeds
+     * - `MaxUrlLengthExceeded` - URL string or anchor exceeds
      *   Excel's limit of 2080 characters.
-     * - `"UnknownUrlType"` - The URL has an unknown URI type. See
+     * - `UnknownUrlType` - The URL has an unknown URI type. See
      *   {@link Worksheet#writeUrl}.
-     * - `"ParameterError"` - URL mouseover tool tip exceeds Excel's
+     * - `ParameterError` - URL mouseover tool tip exceeds Excel's
      *   limit of 255 characters.
      */
     setUrl(link: string | Url): Image;
@@ -14430,7 +14299,7 @@ export class Image {
  * // Add the note to a cell.
  * worksheet.insertNote(2, 0, note);
  *
- * // Save the file to disk.
+ * // Save the file to a buffer.
  * workbook.saveToBufferSync();
  * ```
  *
@@ -14610,9 +14479,7 @@ export class Note {
      * # Parameters
      *
      * - `color`: The background color property defined by a
-     *   {@link Color} enum value or a type that can convert `Into`
-     *   a {@link Color}. Only the `Color::Name` and `Color::RGB()` variants are
-     *   supported. Theme style colors aren't support by Excel for Notes.
+     *   {@link Color} value, an RGB number or an HTML color string. Only named and RGB colors are supported. Theme style colors aren't support by Excel for Notes.
      *
      * # Examples
      *
@@ -14653,8 +14520,7 @@ export class Note {
      * Set the font size for the note.
      *
      * Set the font size of the cell format. The size is generally an integer
-     * value but Excel allows x.5 values (hence the property is a f64 or
-     * types that can convert `Into` a f64).
+     * value but Excel allows x.5 values.
      *
      * # Parameters
      *
@@ -14811,7 +14677,7 @@ export class Note {
  * worksheet = workbook.addWorksheet().setName("Pivot");
  * worksheet.addPivotTable(2, 0, pivotTable);
  *
- * // Save the file to disk.
+ * // Save the file to a buffer.
  * workbook.saveToBufferSync();
  * ```
  *
@@ -14982,7 +14848,7 @@ export class PivotTable {
      *
      * # Parameters
      *
-     * - `value_field`: A {@link PivotTableValueField} class reference.
+     * - `value_field`: A {@link PivotTableValueField} object.
      *
      * # Examples
      *
@@ -15056,8 +14922,7 @@ export class PivotTable {
      * # Parameters
      *
      * - `source`: The source data range. This can be a string like
-     *   `"Sheet1!A1:D9"` or a tuple like `("Sheet1", 0, 0, 8, 3)`. See
-     *   `IntoPivotTableSource` for details.
+     *   `"Sheet1!A1:D9"` or an array like `["Sheet1", 0, 0, 8, 3]`.
      *
      * # Examples
      *
@@ -15077,12 +14942,12 @@ export class PivotTable {
      *
      * <img src="https://rustxlsxwriter.github.io/images/pivot_table_set_data_source.png">
      *
-     * The data source can also be specified as a tuple. This will generate the
+     * The data source can also be specified as an array. This will generate the
      * same results as the previous example.
      *
      * ```ts
      * // Create a pivot table that sums the "Volume" by "Region". Set the data
-     * // source to point to the data on the first worksheet, using a tuple.
+     * // source to point to the data on the first worksheet, using an array.
      * const pivotTable = new PivotTable().setDataSource(["Sheet1", 0, 0, 8, 3]).addRowField("Region").addValueField(new PivotTableValueField("Volume"));
      *
      * // Add a worksheet for the pivot table and add the pivot table to it.
@@ -15534,7 +15399,7 @@ export class RichString {
      */
     append(format: Format, string: string): RichString;
     /**
-     * Create a new RichString struct.
+     * Create an empty `RichString`.
      */
     constructor();
 }
@@ -15563,7 +15428,7 @@ export class RichString {
  * // Insert a textbox in a cell.
  * worksheet.insertShape(1, 1, textbox);
  *
- * // Save the file to disk.
+ * // Save the file to a buffer.
  * workbook.saveToBufferSync();
  * ```
  *
@@ -15642,7 +15507,7 @@ export class Shape {
      *
      * # Parameters
      *
-     * `font`: A {@link ShapeFont} class reference to represent the font
+     * `font`: A {@link ShapeFont} object to represent the font
      * properties.
      *
      * # Examples
@@ -15667,7 +15532,7 @@ export class Shape {
      * Set the formatting properties for a shape.
      *
      * Set the formatting properties for a shape via a {@link ShapeFormat}
-     * object or a sub-struct that implements `IntoShapeFormat`.
+     * object or one of its parts such as {@link ShapeLine}.
      *
      * The formatting that can be applied via a {@link ShapeFormat} object are:
      *
@@ -15681,9 +15546,7 @@ export class Shape {
      *
      * # Parameters
      *
-     * `format`: A {@link ShapeFormat} class reference or a sub-struct that will
-     * convert into a `ShapeFormat` instance. See the docs for
-     * `IntoShapeFormat` for details.
+     * `format`: A {@link ShapeFormat} object or one of its parts such as {@link ShapeLine}.
      *
      * # Examples
      *
@@ -15848,11 +15711,11 @@ export class Shape {
      *
      * # Errors
      *
-     * - `"MaxUrlLengthExceeded"` - URL string or anchor exceeds
+     * - `MaxUrlLengthExceeded` - URL string or anchor exceeds
      *   Excel's limit of 2080 characters.
-     * - `"UnknownUrlType"` - The URL has an unknown URI type. See
+     * - `UnknownUrlType` - The URL has an unknown URI type. See
      *   {@link Worksheet#writeUrl}.
-     * - `"ParameterError"` - URL mouseover tool tip exceeds Excel's
+     * - `ParameterError` - URL mouseover tool tip exceeds Excel's
      *   limit of 255 characters.
      */
     setUrl(link: string | Url): Shape;
@@ -16189,7 +16052,7 @@ export class ShapeFormat {
      *
      * # Parameters
      *
-     * - `fill`: A {@link ShapeGradientFill} class reference.
+     * - `fill`: A {@link ShapeGradientFill} object.
      *
      * # Examples
      *
@@ -16217,7 +16080,7 @@ export class ShapeFormat {
      *
      * # Parameters
      *
-     * - `line`: A {@link ShapeLine} class reference.
+     * - `line`: A {@link ShapeLine} object.
      *
      * # Examples
      *
@@ -16293,7 +16156,7 @@ export class ShapeFormat {
      *
      * # Parameters
      *
-     * - `fill`: A {@link ShapePatternFill} class reference.
+     * - `fill`: A {@link ShapePatternFill} object.
      *
      * # Examples
      *
@@ -16321,7 +16184,7 @@ export class ShapeFormat {
      *
      * # Parameters
      *
-     * - `fill`: A {@link ShapeSolidFill} class reference.
+     * - `fill`: A {@link ShapeSolidFill} object.
      *
      * # Examples
      *
@@ -16379,7 +16242,7 @@ export class ShapeFormat {
  * // Insert a textbox in a cell.
  * worksheet.insertShape(1, 1, textbox);
  *
- * // Save the file to disk.
+ * // Save the file to a buffer.
  * workbook.saveToBufferSync();
  * ```
  *
@@ -16576,7 +16439,7 @@ export class ShapeGradientStop {
  * // Insert a textbox in a cell.
  * worksheet.insertShape(1, 1, textbox);
  *
- * // Save the file to disk.
+ * // Save the file to a buffer.
  * workbook.saveToBufferSync();
  * ```
  *
@@ -16600,8 +16463,7 @@ export class ShapeLine {
      *
      * # Parameters
      *
-     * - `color`: The color property defined by a {@link Color} enum value or a
-     *   type that can convert `Into` a {@link Color} such as html like string.
+     * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      *
      * # Examples
      *
@@ -16713,8 +16575,7 @@ export class ShapeLine {
      * # Parameters
      *
      * - `width`: The width should be specified in increments of 0.25 of a
-     *   point as in Excel. The width can be an number type that convert
-     *   `Into` `number`. The default width is 0.75.
+     *   point as in Excel. The width is a number. The default width is 0.75.
      *
      * # Examples
      *
@@ -16769,7 +16630,7 @@ export class ShapeLine {
  * // Insert a textbox in a cell.
  * worksheet.insertShape(1, 1, textbox);
  *
- * // Save the file to disk.
+ * // Save the file to a buffer.
  * workbook.saveToBufferSync();
  * ```
  *
@@ -16795,8 +16656,7 @@ export class ShapePatternFill {
      *
      * # Parameters
      *
-     * - `color`: The color property defined by a {@link Color} enum value or
-     *   a type that can convert `Into` a {@link Color}.
+     * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      */
     setBackgroundColor(color: Color | number | (string & {})): ShapePatternFill;
     /**
@@ -16806,8 +16666,7 @@ export class ShapePatternFill {
      *
      * # Parameters
      *
-     * - `color`: The color property defined by a {@link Color} enum value or
-     *   a type that can convert `Into` a {@link Color}.
+     * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      */
     setForegroundColor(color: Color | number | (string & {})): ShapePatternFill;
     /**
@@ -16884,8 +16743,7 @@ export class ShapeSolidFill {
      *
      * # Parameters
      *
-     * - `color`: The color property defined by a {@link Color} enum value or
-     *   a type that can convert `Into` a {@link Color}.
+     * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      *
      * # Examples
      *
@@ -17089,7 +16947,7 @@ export class ShapeText {
  *
  * worksheet.addSparkline(2, 5, sparkline3);
  *
- * // Save the file to disk.
+ * // Save the file to a buffer.
  * workbook.saveToBufferSync();
  * ```
  *
@@ -17163,7 +17021,7 @@ export class Sparkline {
      *
      * - `range`: A 1D range that contains the dates used to plot the
      *   sparkline. This can be specified in different ways; see
-     *   `IntoChartRange` for details.
+     *   {@link ChartRangeLike} for details.
      */
     setDateRange(range: ChartRangeLike): Sparkline;
     /**
@@ -17171,8 +17029,7 @@ export class Sparkline {
      *
      * # Parameters
      *
-     * - `color`: The color property defined by a {@link Color} enum value or a
-     *   type that can convert `Into` a {@link Color} such as a html string.
+     * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      */
     setFirstPointColor(color: Color | number | (string & {})): Sparkline;
     /**
@@ -17202,8 +17059,7 @@ export class Sparkline {
      *
      * # Parameters
      *
-     * - `color`: The color property defined by a {@link Color} enum value or a
-     *   type that can convert `Into` a {@link Color} such as a html string.
+     * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      */
     setHighPointColor(color: Color | number | (string & {})): Sparkline;
     /**
@@ -17211,8 +17067,7 @@ export class Sparkline {
      *
      * # Parameters
      *
-     * - `color`: The color property defined by a {@link Color} enum value or a
-     *   type that can convert `Into` a {@link Color} such as a html string.
+     * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      */
     setLastPointColor(color: Color | number | (string & {})): Sparkline;
     /**
@@ -17220,8 +17075,7 @@ export class Sparkline {
      *
      * # Parameters
      *
-     * - `weight`: The weight/width of the sparkline line. The width can be an
-     *   number type that convert `Into` `number`. The default is 0.75.
+     * - `weight`: The weight/width of the sparkline line. The width is a number. The default is 0.75.
      */
     setLineWeight(weight: number): Sparkline;
     /**
@@ -17229,8 +17083,7 @@ export class Sparkline {
      *
      * # Parameters
      *
-     * - `color`: The color property defined by a {@link Color} enum value or a
-     *   type that can convert `Into` a {@link Color} such as a html string.
+     * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      */
     setLowPointColor(color: Color | number | (string & {})): Sparkline;
     /**
@@ -17238,8 +17091,7 @@ export class Sparkline {
      *
      * # Parameters
      *
-     * - `color`: The color property defined by a {@link Color} enum value or a
-     *   type that can convert `Into` a {@link Color} such as a html string.
+     * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      */
     setMarkersColor(color: Color | number | (string & {})): Sparkline;
     /**
@@ -17247,8 +17099,7 @@ export class Sparkline {
      *
      * # Parameters
      *
-     * - `color`: The color property defined by a {@link Color} enum value or a
-     *   type that can convert `Into` a {@link Color} such as a html string.
+     * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      */
     setNegativePointsColor(color: Color | number | (string & {})): Sparkline;
     /**
@@ -17272,7 +17123,7 @@ export class Sparkline {
      *
      * - `range`: A 1D or 2D range that contains the data that will be plotted
      *   in the sparkline. This can specified in different ways, see
-     *   `IntoChartRange` for details.
+     *   {@link ChartRangeLike} for details.
      */
     setRange(range: ChartRangeLike): Sparkline;
     /**
@@ -17291,8 +17142,7 @@ export class Sparkline {
      *
      * # Parameters
      *
-     * - `color`: The color property defined by a {@link Color} enum value or a
-     *   type that can convert `Into` a {@link Color} such as a html string.
+     * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      *
      * # Examples
      *
@@ -17492,7 +17342,7 @@ export class Sparkline {
  * // Add the table to the worksheet.
  * worksheet.addTable(2, 1, 7, 6, table);
  *
- * // Save the file to disk.
+ * // Save the file to a buffer.
  * workbook.saveToBufferSync();
  * ```
  *
@@ -17517,8 +17367,7 @@ export class Table {
      * Create a new Table object instance.
      *
      * Create a table that can be added to a data range of a worksheet. The
-     * headers, totals, formulas, and other properties can be set via the
-     * `Table::*` methods shown below. The data should be added to the table
+     * headers, totals, formulas, and other properties can be set via the methods shown below. The data should be added to the table
      * region using the standard
      * {@link Worksheet#write} methods.
      *
@@ -17552,7 +17401,7 @@ export class Table {
      * // Add the table to the worksheet.
      * worksheet.addTable(2, 1, 6, 5, table);
      *
-     * // Save the file to disk.
+     * // Save the file to a buffer.
      * workbook.saveToBufferSync();
      * ```
      *
@@ -17680,6 +17529,7 @@ export class Table {
      * # Parameters
      *
      * - `enable`: Turn the property on/off. It is on by default.
+     *
      * # Examples
      *
      * Example of turning off the banded rows property in a worksheet table.
@@ -17881,7 +17731,7 @@ export class Table {
      * By default, Excel and `wasm-xlsxwriter` use a `Table1` .. `TableN`
      * naming convention for tables in a workbook. If required, you can set an
      * alternative user-defined name using this function. The name must follow
-     * the Excel naming rules described in `"NameError"`. It is best
+     * the Excel naming rules described in `NameError`. It is best
      * to keep the name to simple words with alphabetic characters and
      * non-leading digits. If in doubt test the name in Excel. The name is
      * validated when the table is added with
@@ -18046,7 +17896,7 @@ export class Table {
  * // Add the table to the worksheet.
  * worksheet.addTable(2, 1, 7, 6, table);
  *
- * // Save the file to disk.
+ * // Save the file to a buffer.
  * workbook.saveToBufferSync();
  * ```
  *
@@ -18336,8 +18186,7 @@ export class TableColumn {
  *    convention, so most paths should start with `file:///`. For links to
  *    other Excel files, the URL string can include a sheet and cell reference
  *    after the `"#"` anchor, as shown in the last two examples above. When
- *    using Windows paths, like in the examples above, it is best to use a Rust
- *    raw string to avoid issues with the backslashes:
+ *    using Windows paths, like in the examples above, the backslashes must be escaped:
  *    `r"file:///C:\Temp\Book1.xlsx"`.
  *
  * 3. Internal links to a cell or range of cells in the workbook using the
@@ -18399,7 +18248,7 @@ export class TableColumn {
  * worksheet2.writeString(3, 2, "Here I am");
  * worksheet2.writeUrlWithText(4, 2, "internal:Sheet1!A6", "Go back");
  *
- * // Save the file to disk.
+ * // Save the file to a buffer.
  * workbook.saveToBufferSync();
  * ```
  *
@@ -18527,7 +18376,7 @@ export class Url {
  * const image = new Image(readFileSync("examples/rust_logo.png"));
  * worksheet.insertImage(1, 2, image);
  *
- * // Save the file to disk.
+ * // Save the file to a buffer.
  * workbook.saveToBufferSync();
  * ```
  */
@@ -18562,8 +18411,8 @@ export class Workbook {
      *
      * ```text
      *     // Global workbook name.
-     *     workbook.define_name("Exchange_rate", "=0.96")?;
-     *     worksheet.write_formula(0, 0, "=Exchange_rate")?;
+     * workbook.defineName("Exchange_rate", "=0.96");
+     * worksheet.writeFormula(0, 0, "=Exchange_rate");
      * ```
      *
      * A name defined like this is "global" to the workbook and can be used in
@@ -18579,7 +18428,7 @@ export class Workbook {
      * See the full example below.
      *
      * Note, Excel has limitations on names used in defined names. See
-     * `"NameError"` for details. It is best to keep the name to
+     * `NameError` for details. It is best to keep the name to
      * simple words with alphabetic characters and non-leading digits. If in
      * doubt test the name in Excel.
      *
@@ -18603,7 +18452,7 @@ export class Workbook {
      *
      * # Errors
      *
-     * - `"NameError"` - The name doesn't meet one of Excel's
+     * - `NameError` - The name doesn't meet one of Excel's
      *   criteria for defined names.
      *
      * # Examples
@@ -18789,7 +18638,7 @@ export class Workbook {
      *
      * # Errors
      *
-     * - `"DefaultFormatError"` - This error occurs if you try to
+     * - `DefaultFormatError` - This error occurs if you try to
      *   set the default format after a worksheet has been added to the
      *   workbook, or if the pixel column width is not one of the supported
      *   values shown above.
@@ -18934,7 +18783,7 @@ export class Workbook {
      *
      * # Errors
      *
-     * - `"VbaNameError"` - The name doesn't meet one of Excel's
+     * - `VbaNameError` - The name doesn't meet one of Excel's
      *   criteria, shown above.
      */
     setVbaName(name: string): Workbook;
@@ -19001,7 +18850,7 @@ export class Workbook {
      *
      * # Errors
      *
-     * - `"DefaultFormatError"` - This error occurs if you try to
+     * - `DefaultFormatError` - This error occurs if you try to
      *   change the default theme, and by extension the default format, after a
      *   worksheet has been added to the workbook.
      *
@@ -19131,7 +18980,7 @@ export class Workbook {
  * const image = new Image(readFileSync("examples/rust_logo.png"));
  * worksheet.insertImage(1, 2, image);
  *
- * // Save the file to disk.
+ * // Save the file to a buffer.
  * workbook.saveToBufferSync();
  * ```
  */
@@ -19162,16 +19011,15 @@ export class Worksheet {
      * - `first_col`: The first column of the range.
      * - `last_row`: The last row of the range.
      * - `last_col`: The last column of the range.
-     * - `conditional_format`: A conditional format instance that implements
-     *   the {@link ConditionalFormat} trait.
+     * - `conditional_format`: The {@link ConditionalFormat} to add.
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"RowColumnOrderError"` - First row greater than the last
+     * - `RowColumnOrderError` - First row greater than the last
      *   row.
-     * - `"ConditionalFormatError"` - A general error that is raised
+     * - `ConditionalFormatError` - A general error that is raised
      *   when a conditional formatting parameter is incorrect or missing.
      *
      * # Examples
@@ -19219,9 +19067,9 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"RowColumnOrderError"` - First row greater than the last
+     * - `RowColumnOrderError` - First row greater than the last
      *   row.
      *
      * # Examples
@@ -19294,15 +19142,15 @@ export class Worksheet {
      *   table.
      * - `col`: The zero indexed column number of the top left cell of the
      *   pivot table.
-     * - `pivot_table`: A {@link PivotTable} class reference.
+     * - `pivot_table`: A {@link PivotTable} object.
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits. This also applies to the data source range.
-     * - `"RowColumnOrderError"` - The first row or column of the
+     * - `RowColumnOrderError` - The first row or column of the
      *   data source range is greater than the last row or column.
-     * - `"PivotTableError"` - A pivot table error such as:
+     * - `PivotTableError` - A pivot table error such as:
      *   - The data source isn't set, isn't a valid range, or doesn't have a
      *     header row and at least one data row.
      *   - A field is used more than once in the row, column and filter fields,
@@ -19348,7 +19196,7 @@ export class Worksheet {
      * worksheet = workbook.addWorksheet().setName("Pivot");
      * worksheet.addPivotTable(2, 0, pivotTable);
      *
-     * // Save the file to disk.
+     * // Save the file to a buffer.
      * workbook.saveToBufferSync();
      * ```
      *
@@ -19389,19 +19237,19 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"SparklineError"` - An error that is raised when there is
+     * - `SparklineError` - An error that is raised when there is
      *   an parameter error with the sparkline.
-     * - `"ChartError"` - An error that is raised when there is an
+     * - `ChartError` - An error that is raised when there is an
      *   parameter error with the data range for the sparkline.
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"SheetnameCannotBeBlank"` - Worksheet name in chart range
+     * - `SheetnameCannotBeBlank` - Worksheet name in chart range
      *   cannot be blank.
-     * - `"SheetnameLengthExceeded"` - Worksheet name in chart range
+     * - `SheetnameLengthExceeded` - Worksheet name in chart range
      *   exceeds Excel's limit of 31 characters.
-     * - `"SheetnameContainsInvalidCharacter"` - Worksheet name in
+     * - `SheetnameContainsInvalidCharacter` - Worksheet name in
      *   chart range cannot contain invalid characters: `[ ] : * ? / \`
-     * - `"SheetnameStartsOrEndsWithApostrophe"` - Worksheet name in
+     * - `SheetnameStartsOrEndsWithApostrophe` - Worksheet name in
      *   chart range cannot start or end with an apostrophe.
      *
      * # Examples
@@ -19448,19 +19296,19 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"SparklineError"` - An error that is raised when there is
+     * - `SparklineError` - An error that is raised when there is
      *   an parameter error with the sparkline.
-     * - `"ChartError"` - An error that is raised when there is an
+     * - `ChartError` - An error that is raised when there is an
      *   parameter error with the data range for the sparkline.
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"SheetnameCannotBeBlank"` - Worksheet name in chart range
+     * - `SheetnameCannotBeBlank` - Worksheet name in chart range
      *   cannot be blank.
-     * - `"SheetnameLengthExceeded"` - Worksheet name in chart range
+     * - `SheetnameLengthExceeded` - Worksheet name in chart range
      *   exceeds Excel's limit of 31 characters.
-     * - `"SheetnameContainsInvalidCharacter"` - Worksheet name in
+     * - `SheetnameContainsInvalidCharacter` - Worksheet name in
      *   chart range cannot contain invalid characters: `[ ] : * ? / \`
-     * - `"SheetnameStartsOrEndsWithApostrophe"` - Worksheet name in
+     * - `SheetnameStartsOrEndsWithApostrophe` - Worksheet name in
      *   chart range cannot start or end with an apostrophe.
      *
      * # Examples
@@ -19515,17 +19363,17 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"RowColumnOrderError"` - First row greater than the last
+     * - `RowColumnOrderError` - First row greater than the last
      *   row.
-     * - `"TableError"` - A general error that is raised when a
+     * - `TableError` - A general error that is raised when a
      *   table parameter is incorrect or a table is configured incorrectly.
-     * - `"TableRangeOverlaps"` - The table range overlaps a
+     * - `TableRangeOverlaps` - The table range overlaps a
      *   previous table range.
-     * - `"AutofilterRangeOverlaps"` - The table autofilter range
+     * - `AutofilterRangeOverlaps` - The table autofilter range
      *   overlaps the worksheet autofilter range.
-     * - `"NameError"` - The table name doesn't meet one of Excel's
+     * - `NameError` - The table name doesn't meet one of Excel's
      *   criteria for table names.
      *
      * # Examples
@@ -19558,7 +19406,7 @@ export class Worksheet {
      * // Add the table to the worksheet.
      * worksheet.addTable(2, 1, 7, 6, table);
      *
-     * // Save the file to disk.
+     * // Save the file to a buffer.
      * workbook.saveToBufferSync();
      * ```
      *
@@ -19577,7 +19425,7 @@ export class Worksheet {
      * data based on simple criteria so that some data is shown and some is
      * hidden.
      *
-     * See the [`Worksheet::filter_column`] method for an explanation of how to
+     * See the {@link Worksheet#filterColumn} method for an explanation of how to
      * set a filter conditions for columns in the autofilter range.
      *
      * Note, Excel only allows one autofilter range per worksheet so calling
@@ -19592,11 +19440,11 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"RowColumnOrderError"` - First row greater than the last
+     * - `RowColumnOrderError` - First row greater than the last
      *   row.
-     * - `"AutofilterRangeOverlaps"` - The autofilter range overlaps
+     * - `AutofilterRangeOverlaps` - The autofilter range overlaps
      *   a table autofilter range.
      *
      * # Examples
@@ -19633,9 +19481,7 @@ export class Worksheet {
      *
      * - It is based on the default Excel font type and size of Calibri 11. It
      *   will not give accurate results for other fonts or font sizes.
-     * - It only takes formatting of numbers or dates into account if the
-     *   `enhanced_autofit` feature is enabled, which requires the [`ssfmt`]
-     *   crate. See the second example below.
+     * - It doesn't take the formatting of numbers or dates into account. See the second example below.
      * - Autofit is a relatively expensive operation since it performs a
      *   calculation for all the populated cells in a worksheet. This can be
      *   mitigated by using the {@link Worksheet#setAutofitMaxRow} method,
@@ -19657,7 +19503,6 @@ export class Worksheet {
      *
      * [Autofitting Columns]:
      *     https://rustxlsxwriter.github.io/examples/autofit.html
-     * [`ssfmt`]: https://crates.io/crates/ssfmt
      *
      * ```ts
      * // Add some data to the worksheet.
@@ -19677,8 +19522,7 @@ export class Worksheet {
      * src="https://rustxlsxwriter.github.io/images/worksheet_autofit.png">
      *
      * The following example demonstrates autofitting data with different
-     * number formats. This requires the `enhanced_autofit` feature to be
-     * enabled.
+     * number formats. The widths fit the unformatted numbers.
      *
      * ```ts
      * // Create some formats to use with the data below.
@@ -19700,12 +19544,6 @@ export class Worksheet {
      * ```
      *
      * Output file:
-     *
-     * <img
-     * src="https://rustxlsxwriter.github.io/images/worksheet_autofit_with_format1.png">
-     *
-     * Note, if the `enhanced_autofit` feature is not enabled the output will
-     * look like this:
      *
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_autofit_with_format2.png">
@@ -19822,7 +19660,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
      */
     embedImageWithFormat(row: number, col: number, image: Image, format: Format): Worksheet;
@@ -19852,9 +19690,9 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"ParameterError"` - Embedded images can only be added to
+     * - `ParameterError` - Embedded images can only be added to
      *   the current row in "constant memory" mode. They cannot be added to a
      *   previously written row.
      *
@@ -19905,7 +19743,7 @@ export class Worksheet {
      * worksheet.writeWithFormat(5, 0, "Embed image in larger cell:", verticalCenter);
      * worksheet.embedImage(5, 1, image);
      *
-     * // Save the file to disk.
+     * // Save the file to a buffer.
      * workbook.saveToBufferSync();
      * ```
      *
@@ -19979,9 +19817,9 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Column exceeds Excel's worksheet
+     * - `RowColumnLimitError` - Column exceeds Excel's worksheet
      *   limits.
-     * - `"ParameterError"` - Parameter error for the following
+     * - `ParameterError` - Parameter error for the following
      *   issues:
      *   - The {@link Worksheet#autofilter} range hasn't been set.
      *   - The column is outside the {@link Worksheet#autofilter} range.
@@ -20024,12 +19862,12 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row exceeds Excel's worksheet
+     * - `RowColumnLimitError` - Row exceeds Excel's worksheet
      *   limits.
-     * - `"RowColumnOrderError"` - First column greater than the
+     * - `RowColumnOrderError` - First column greater than the
      *   last column. Note, to reverse the group direction see the
      *   {@link Worksheet#groupSymbolsToLeft} method.
-     * - `"MaxGroupLevelExceeded"` - Group depth level exceeds
+     * - `MaxGroupLevelExceeded` - Group depth level exceeds
      *   Excel's limit of 7 levels.
      *
      * # Examples
@@ -20102,12 +19940,12 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row exceeds Excel's worksheet
+     * - `RowColumnLimitError` - Row exceeds Excel's worksheet
      *   limits.
-     * - `"RowColumnOrderError"` - First column greater than the last
+     * - `RowColumnOrderError` - First column greater than the last
      *   column. Note, to reverse the group direction see the
      *   {@link Worksheet#groupSymbolsToLeft} method.
-     * - `"MaxGroupLevelExceeded"` - Group depth level exceeds
+     * - `MaxGroupLevelExceeded` - Group depth level exceeds
      *   Excel's limit of 8 levels.
      *
      * # Examples
@@ -20167,12 +20005,12 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row exceeds Excel's worksheet
+     * - `RowColumnLimitError` - Row exceeds Excel's worksheet
      *   limits.
-     * - `"RowColumnOrderError"` - First row greater than the last
+     * - `RowColumnOrderError` - First row greater than the last
      *   row. Note, to reverse the group direction see the
      *   {@link Worksheet#groupSymbolsAbove} method.
-     * - `"MaxGroupLevelExceeded"` - Group depth level exceeds
+     * - `MaxGroupLevelExceeded` - Group depth level exceeds
      *   Excel's limit of 8 levels.
      *
      * # Examples
@@ -20282,12 +20120,12 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row exceeds Excel's worksheet
+     * - `RowColumnLimitError` - Row exceeds Excel's worksheet
      *   limits.
-     * - `"RowColumnOrderError"` - First row greater than the last
+     * - `RowColumnOrderError` - First row greater than the last
      *   row. Note, to reverse the group direction see the
      *   {@link Worksheet#groupSymbolsAbove} method.
-     * - `"MaxGroupLevelExceeded"` - Group depth level exceeds
+     * - `MaxGroupLevelExceeded` - Group depth level exceeds
      *   Excel's limit of 8 levels.
      *
      * # Examples
@@ -20479,11 +20317,11 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"RowColumnOrderError"` - First row or column is larger
+     * - `RowColumnOrderError` - First row or column is larger
      *   than the last row or column.
-     * - `"ParameterError"` - Parameter error if more than one rule
+     * - `ParameterError` - Parameter error if more than one rule
      *   is added to the same range.
      */
     ignoreErrorRange(first_row: number, first_col: number, last_row: number, last_col: number, error_type: IgnoreError): Worksheet;
@@ -20537,9 +20375,9 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"ParameterError"` - Parameter error if more than one rule
+     * - `ParameterError` - Parameter error if more than one rule
      *   is added to the same cell.
      *
      * # Examples
@@ -20621,7 +20459,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
      */
     insertButtonWithOffset(row: number, col: number, button: Button, x_offset: number, y_offset: number): Worksheet;
@@ -20644,7 +20482,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
      *
      * # Examples
@@ -20675,9 +20513,9 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"ChartError"` - A general error that is raised when a
+     * - `ChartError` - A general error that is raised when a
      *   chart parameter is incorrect or a chart is configured incorrectly.
      *
      * # Examples
@@ -20717,9 +20555,9 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"ChartError"` - A general error that is raised when a
+     * - `ChartError` - A general error that is raised when a
      *   chart parameter is incorrect or a chart is configured incorrectly.
      *
      * # Examples
@@ -20758,7 +20596,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
      *
      * # Examples
@@ -20816,7 +20654,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
      *
      * # Examples
@@ -20837,7 +20675,7 @@ export class Worksheet {
      * worksheet.insertCheckbox(2, 2, false);
      * worksheet.insertCheckbox(3, 2, true);
      *
-     * // Save the file to disk.
+     * // Save the file to a buffer.
      * workbook.saveToBufferSync();
      * ```
      *
@@ -20866,7 +20704,7 @@ export class Worksheet {
      * worksheet.writeBooleanWithFormat(2, 2, false, format);
      * worksheet.writeBooleanWithFormat(3, 2, true, format);
      *
-     * // Save the file to disk.
+     * // Save the file to a buffer.
      * workbook.saveToBufferSync();
      * ```
      * The produces the same output as the previous example.
@@ -20904,7 +20742,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
      */
     insertImageFitToCellCentered(row: number, col: number, image: Image): Worksheet;
@@ -20941,7 +20779,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
      *
      * # Examples
@@ -21015,7 +20853,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
      *
      * # Examples
@@ -21071,7 +20909,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
      *
      * # Examples
@@ -21119,9 +20957,9 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"MaxStringLengthExceeded"` - Text exceeds Excel's limit of
+     * - `MaxStringLengthExceeded` - Text exceeds Excel's limit of
      *   32,713 characters.
      *
      * # Examples
@@ -21166,8 +21004,9 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
+     *
      * # Examples
      *
      * This example demonstrates adding a Textbox shape to a worksheet cell at
@@ -21209,7 +21048,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
      *
      * # Examples
@@ -21253,13 +21092,13 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"RowColumnOrderError"` - First row greater than the last
+     * - `RowColumnOrderError` - First row greater than the last
      *   row.
-     * - `"MergeRangeSingleCell"` - A merge range cannot be a single
+     * - `MergeRangeSingleCell` - A merge range cannot be a single
      *   cell in Excel.
-     * - `"MergeRangeOverlaps"` - The merge range overlaps a
+     * - `MergeRangeOverlaps` - The merge range overlaps a
      *   previous merge range.
      *
      * # Examples
@@ -21329,7 +21168,7 @@ export class Worksheet {
      * which worksheet elements should, or shouldn't, be protected.
      *
      * You can specify which worksheet elements protection should be on or off
-     * via a {@link ProtectionOptions} class reference. The Excel options with
+     * via a {@link ProtectionOptions} object. The Excel options with
      * their default states are shown below:
      *
      * <img
@@ -21338,7 +21177,7 @@ export class Worksheet {
      * # Parameters
      *
      * `options` - Worksheet protection options as defined by a
-     * {@link ProtectionOptions} class reference.
+     * {@link ProtectionOptions} object.
      *
      * # Examples
      *
@@ -21544,7 +21383,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
      *
      * # Examples
@@ -21593,7 +21432,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Column exceeds Excel's worksheet
+     * - `RowColumnLimitError` - Column exceeds Excel's worksheet
      *   limits.
      */
     setColumnAutofitWidth(col: number, width: number): Worksheet;
@@ -21616,7 +21455,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Column exceeds Excel's worksheet
+     * - `RowColumnLimitError` - Column exceeds Excel's worksheet
      *   limits.
      *
      * # Examples
@@ -21658,7 +21497,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Column exceeds Excel's worksheet
+     * - `RowColumnLimitError` - Column exceeds Excel's worksheet
      *   limits.
      *
      * # Examples
@@ -21698,9 +21537,9 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Column exceeds Excel's worksheet
+     * - `RowColumnLimitError` - Column exceeds Excel's worksheet
      *   limits.
-     * - `"RowColumnOrderError"` - First column larger than the last
+     * - `RowColumnOrderError` - First column larger than the last
      *   column.
      *
      * # Examples
@@ -21740,9 +21579,9 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Column exceeds Excel's worksheet
+     * - `RowColumnLimitError` - Column exceeds Excel's worksheet
      *   limits.
-     * - `"RowColumnOrderError"` - First column larger than the last
+     * - `RowColumnOrderError` - First column larger than the last
      *   column.
      */
     setColumnRangeHidden(first_col: number, last_col: number): Worksheet;
@@ -21761,9 +21600,9 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Column exceeds Excel's worksheet
+     * - `RowColumnLimitError` - Column exceeds Excel's worksheet
      *   limits.
-     * - `"RowColumnOrderError"` - First column larger than the last
+     * - `RowColumnOrderError` - First column larger than the last
      *   column.
      */
     setColumnRangeWidthPixels(first_col: number, last_col: number, width: number): Worksheet;
@@ -21782,9 +21621,9 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Column exceeds Excel's worksheet
+     * - `RowColumnLimitError` - Column exceeds Excel's worksheet
      *   limits.
-     * - `"RowColumnOrderError"` - First column larger than the last
+     * - `RowColumnOrderError` - First column larger than the last
      *   column.
      */
     setColumnRangeWidth(first_col: number, last_col: number, width: number): Worksheet;
@@ -21806,7 +21645,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Column exceeds Excel's worksheet
+     * - `RowColumnLimitError` - Column exceeds Excel's worksheet
      *   limits.
      *
      * # Examples
@@ -21861,7 +21700,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Column exceeds Excel's worksheet
+     * - `RowColumnLimitError` - Column exceeds Excel's worksheet
      *   limits.
      *
      * # Examples
@@ -21909,7 +21748,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"DefaultFormatError"` - This error occurs if you try to
+     * - `DefaultFormatError` - This error occurs if you try to
      *   set the default format after formats have been added to a worksheet or
      *   if the the pixel column width is one of the supported values shown
      *   above.
@@ -22057,7 +21896,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"ParameterError"` - Parameter error if there isn't a
+     * - `ParameterError` - Parameter error if there isn't a
      *   corresponding `&[Picture]`/`&[G]` variable in the header string.
      */
     setFooterImage(image: Image, position: HeaderImagePosition): Worksheet;
@@ -22161,7 +22000,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
      *
      * # Examples
@@ -22205,7 +22044,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
      *
      * # Examples
@@ -22262,7 +22101,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"ParameterError"` - Parameter error if there isn't a
+     * - `ParameterError` - Parameter error if there isn't a
      *   corresponding `&[Picture]`/`&[G]` variable in the header string.
      *
      * # Examples
@@ -22347,21 +22186,21 @@ export class Worksheet {
      * For example:
      *
      * ```text
-     * worksheet.set_header("&LHello");
+     * worksheet.setHeader("&LHello");
      *
      *  ---------------------------------------------------------------
      * |                                                               |
      * | Hello                                                         |
      * |                                                               |
      *
-     * worksheet.set_header("&CHello");
+     * worksheet.setHeader("&CHello");
      *
      *  ---------------------------------------------------------------
      * |                                                               |
      * |                          Hello                                |
      * |                                                               |
      *
-     * worksheet.set_header("&RHello");
+     * worksheet.setHeader("&RHello");
      *
      *  ---------------------------------------------------------------
      * |                                                               |
@@ -22372,7 +22211,7 @@ export class Worksheet {
      * You can also have text in each of the alignment areas:
      *
      * ```text
-     * worksheet.set_header("&LCiao&CBello&RCielo");
+     * worksheet.setHeader("&LCiao&CBello&RCielo");
      *
      *  ---------------------------------------------------------------
      * |                                                               |
@@ -22384,7 +22223,7 @@ export class Worksheet {
      * will update/expand as the workbook or worksheet changes.
      *
      * ```text
-     * worksheet.set_header("&CPage &[Page] of &[Pages]");
+     * worksheet.setHeader("&CPage &[Page] of &[Pages]");
      *
      *  ---------------------------------------------------------------
      * |                                                               |
@@ -22395,7 +22234,7 @@ export class Worksheet {
      * Times and dates are in the user's default format:
      *
      * ```text
-     * worksheet.set_header("&CUpdated at &[Time]");
+     * worksheet.setHeader("&CUpdated at &[Time]");
      *
      *  ---------------------------------------------------------------
      * |                                                               |
@@ -22407,7 +22246,7 @@ export class Worksheet {
      * should use a double ampersand `&&`:
      *
      * ```text
-     * worksheet.set_header("&CCuriouser && Curiouser - Attorneys at Law");
+     * worksheet.setHeader("&CCuriouser && Curiouser - Attorneys at Law");
      *
      *  ---------------------------------------------------------------
      * |                                                               |
@@ -22419,8 +22258,8 @@ export class Worksheet {
      * with the control character `&n` where `n` is the font size:
      *
      * ```text
-     * worksheet1.set_header("&C&30Hello Big");
-     * worksheet2.set_header("&C&10Hello Small");
+     * worksheet1.setHeader("&C&30Hello Big");
+     * worksheet2.setHeader("&C&10Hello Small");
      * ```
      *
      * You can specify the font of a section of the text by prefixing it with
@@ -22431,9 +22270,9 @@ export class Worksheet {
      * “Bold Italic”:
      *
      * ```text
-     * worksheet1.set_header(r#"&C&"Courier New,Italic"Hello"#);
-     * worksheet2.set_header(r#"&C&"Courier New,Bold Italic"Hello"#);
-     * worksheet3.set_header(r#"&C&"Times New Roman,Regular"Hello"#);
+     * worksheet1.setHeader("&C&\"Courier New,Italic\"Hello");
+     * worksheet2.setHeader("&C&\"Courier New,Bold Italic\"Hello");
+     * worksheet3.setHeader("&C&\"Times New Roman,Regular\"Hello");
      * ```
      *
      * It is possible to combine all of these features together to create
@@ -22544,7 +22383,7 @@ export class Worksheet {
      * error `#DIV/0`. However, this error isn't usually used outside of a
      * formula result and it isn't stored as a number.
      *
-     * In order to deal with [`f64::INFINITY`] in a reasonable way
+     * In order to deal with `Infinity` in a reasonable way
      * `wasm-xlsxwriter` writes it as the string "INF". The
      * `setInfiniteValue()` method allows you to override this default value.
      *
@@ -22616,13 +22455,13 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"SheetnameCannotBeBlank"` - Worksheet name cannot be
+     * - `SheetnameCannotBeBlank` - Worksheet name cannot be
      *   blank.
-     * - `"SheetnameLengthExceeded"` - Worksheet name exceeds
+     * - `SheetnameLengthExceeded` - Worksheet name exceeds
      *   Excel's limit of 31 characters.
-     * - `"SheetnameContainsInvalidCharacter"` - Worksheet name
+     * - `SheetnameContainsInvalidCharacter` - Worksheet name
      *   cannot contain invalid characters: `[ ] : * ? / \`
-     * - `"SheetnameStartsOrEndsWithApostrophe"` - Worksheet name
+     * - `SheetnameStartsOrEndsWithApostrophe` - Worksheet name
      *   cannot start or end with an apostrophe.
      *
      * # Examples
@@ -22668,7 +22507,7 @@ export class Worksheet {
      * error `#NUM!`. However, this error isn't usually used outside of a
      * formula result and it isn't stored as a number.
      *
-     * In order to deal with [`f64::NAN`] in a reasonable way `wasm-xlsxwriter`
+     * In order to deal with `NaN` in a reasonable way `wasm-xlsxwriter`
      * writes it as the string "NAN". The `setNanValue()` method allows you
      * to override this default value.
      *
@@ -22714,7 +22553,7 @@ export class Worksheet {
      * displays the error `#DIV/0`. However, this error isn't usually used
      * outside of a formula result and it isn't stored as a number.
      *
-     * In order to deal with [`f64::NEG_INFINITY`] in a reasonable way
+     * In order to deal with `-Infinity` in a reasonable way
      * `wasm-xlsxwriter` writes it as the string "-INF". The
      * `setInfiniteValue()` method method allows you to override this default
      * value.
@@ -22743,9 +22582,9 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"ParameterError"` - The number of page breaks exceeds
+     * - `ParameterError` - The number of page breaks exceeds
      *   Excel's limit of 1023 page breaks.
      *
      * # Examples
@@ -22904,9 +22743,9 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"RowColumnOrderError"` - First row or column is larger
+     * - `RowColumnOrderError` - First row or column is larger
      *   than the last row or column.
      *
      * # Examples
@@ -23170,9 +23009,9 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"RowColumnOrderError"` - First row greater than the last
+     * - `RowColumnOrderError` - First row greater than the last
      *   row.
      *
      * # Examples
@@ -23235,9 +23074,9 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"RowColumnOrderError"` - First row greater than the last
+     * - `RowColumnOrderError` - First row greater than the last
      *   row.
      *
      * # Examples
@@ -23280,9 +23119,9 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"RowColumnOrderError"` - First row or column is larger
+     * - `RowColumnOrderError` - First row or column is larger
      *   than the last row or column.
      *
      * # Examples
@@ -23322,9 +23161,9 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"RowColumnOrderError"` - First row greater than the last
+     * - `RowColumnOrderError` - First row greater than the last
      *   row.
      *
      * # Examples
@@ -23426,7 +23265,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row exceeds Excel's worksheet
+     * - `RowColumnLimitError` - Row exceeds Excel's worksheet
      *   limits.
      *
      * # Examples
@@ -23472,7 +23311,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row exceeds Excel's worksheet
+     * - `RowColumnLimitError` - Row exceeds Excel's worksheet
      *   limits.
      *
      * # Examples
@@ -23512,7 +23351,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row exceeds Excel's worksheet
+     * - `RowColumnLimitError` - Row exceeds Excel's worksheet
      *   limits.
      *
      * # Examples
@@ -23549,7 +23388,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row exceeds Excel's worksheet
+     * - `RowColumnLimitError` - Row exceeds Excel's worksheet
      *   limits.
      *
      * # Examples
@@ -23581,7 +23420,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row exceeds Excel's worksheet
+     * - `RowColumnLimitError` - Row exceeds Excel's worksheet
      *   limits.
      */
     setRowUnhidden(row: number): Worksheet;
@@ -23667,7 +23506,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
      *
      * # Examples
@@ -23727,7 +23566,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
      *
      * # Examples
@@ -23780,7 +23619,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"VbaNameError"` - The name doesn't meet one of Excel's
+     * - `VbaNameError` - The name doesn't meet one of Excel's
      *   criteria, shown above.
      */
     setVbaName(name: string): Worksheet;
@@ -23798,9 +23637,9 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"ParameterError"` - The number of page breaks exceeds
+     * - `ParameterError` - The number of page breaks exceeds
      *   Excel's limit of 1023 page breaks.
      */
     setVerticalPageBreaks(breaks: number[]): Worksheet;
@@ -23942,9 +23781,9 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"RowColumnOrderError"` - First row greater than the last
+     * - `RowColumnOrderError` - First row greater than the last
      *   row.
      *
      * # Examples
@@ -23984,9 +23823,9 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"RowColumnOrderError"` - First row greater than the last
+     * - `RowColumnOrderError` - First row greater than the last
      *   row.
      *
      * # Examples
@@ -24046,9 +23885,9 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"RowColumnOrderError"` - First row greater than the last
+     * - `RowColumnOrderError` - First row greater than the last
      *   row.
      *
      * # Examples
@@ -24097,9 +23936,9 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"RowColumnOrderError"` - First row or column is larger
+     * - `RowColumnOrderError` - First row or column is larger
      *   than the last row or column.
      *
      * # Examples
@@ -24140,7 +23979,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
      *
      * # Examples
@@ -24182,7 +24021,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
      *
      * # Examples
@@ -24215,7 +24054,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
      *
      * # Examples
@@ -24240,9 +24079,7 @@ export class Worksheet {
      * Write an array of column arrays horizontally rightwards starting from
      * the initial `row, col` cell.
      *
-     * This methods works for 2D arrays or array-like data structures that
-     * implement `IntoIterator` and that contain a data type that implements
-     * `IntoExcelData`.
+     * This methods works for 2D arrays of {@link ExcelData} values.
      *
      * See also {@link Worksheet#writeRowMatrix} for a similar function that
      * works in an orthogonal direction.
@@ -24251,15 +24088,13 @@ export class Worksheet {
      *
      * - `row`: The zero indexed row number.
      * - `col`: The zero indexed column number.
-     * - `data`: 2D arrays or array-like data structures that implement
-     *   `IntoIterator` and that contain a data type that implements
-     *   `IntoExcelData`.
+     * - `data`: 2D arrays of {@link ExcelData} values.
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+     * - `MaxStringLengthExceeded` - String exceeds Excel's limit
      *   of 32,767 characters.
      *
      * # Examples
@@ -24296,16 +24131,14 @@ export class Worksheet {
      *
      * - `row`: The zero indexed row number.
      * - `col`: The zero indexed column number.
-     * - `data`: Arrays or array-like data structures that implement
-     *   `IntoIterator` and that contain a data type that implements
-     *   `IntoExcelData`.
+     * - `data`: Arrays of {@link ExcelData} values.
      * - `format`: The {@link Format} property for the data.
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+     * - `MaxStringLengthExceeded` - String exceeds Excel's limit
      *   of 32,767 characters.
      */
     writeColumnWithFormat(row: number, col: number, data: ExcelDataArray, format: Format): Worksheet;
@@ -24315,9 +24148,7 @@ export class Worksheet {
      * Write an array of data vertically downwards starting from the initial
      * `row, col` cell.
      *
-     * This methods works for arrays or array-like data structures that
-     * implement `IntoIterator` and that contain a data type that implements
-     * `IntoExcelData`.
+     * This methods works for arrays of {@link ExcelData} values.
      *
      * See also {@link Worksheet#writeRow} for a similar function that works in
      * an orthogonal direction.
@@ -24326,15 +24157,13 @@ export class Worksheet {
      *
      * - `row`: The zero indexed row number.
      * - `col`: The zero indexed column number.
-     * - `data`: Arrays or array-like data structures that implement
-     *   `IntoIterator` and that contain a data type that implements
-     *   `IntoExcelData`.
+     * - `data`: Arrays of {@link ExcelData} values.
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+     * - `MaxStringLengthExceeded` - String exceeds Excel's limit
      *   of 32,767 characters.
      *
      * # Examples
@@ -24365,15 +24194,12 @@ export class Worksheet {
     /**
      * Write a formatted date and/or time to a worksheet cell.
      *
-     * The method method writes dates/times that implements `IntoExcelDateTime`
+     * The method method writes dates/times of type `Date | ExcelDateTime`
      * to a worksheet cell.
      *
      * The date/time types supported are:
+     * - `Date`, which is written as its UTC date and time.
      * - {@link ExcelDateTime}.
-     *
-     * If the `chrono` feature is enabled you can use the following types:
-     *
-     * If the `jiff` feature is enabled you can use the following types:
      *
      * Excel stores dates and times as a floating point number with a number
      * format to defined how it is displayed. The number format is set via a
@@ -24384,12 +24210,12 @@ export class Worksheet {
      *
      * - `row`: The zero indexed row number.
      * - `col`: The zero indexed column number.
-     * - `datetime`: A date/time instance that implements `IntoExcelDateTime`.
+     * - `datetime`: A date/time instance of type `Date | ExcelDateTime`.
      * - `format`: The {@link Format} property for the cell.
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
      *
      * # Examples
@@ -24497,26 +24323,22 @@ export class Worksheet {
      * or row format.
      *
      * However, for most use cases you should use the
-     * [`writeDatetimeWithFormat()`]
+     * {@link Worksheet#writeDatetimeWithFormat}
      * method with an explicit format.
      *
      * The date/time types supported are:
+     * - `Date`, which is written as its UTC date and time.
      * - {@link ExcelDateTime}.
-     *
-     * If the `chrono` feature is enabled you can use the following types:
-     *
-     * If the `jiff` feature is enabled you can use the following types:
      *
      * # Parameters
      *
      * - `row`: The zero indexed row number.
      * - `col`: The zero indexed column number.
-     * - `datetime`: A date/time instance that implements
-     *   `IntoExcelDateTime`.
+     * - `datetime`: A date/time instance of type `Date | ExcelDateTime`.
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
      *
      * # Examples
@@ -24603,9 +24425,9 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"RowColumnOrderError"` - First row or column is larger
+     * - `RowColumnOrderError` - First row or column is larger
      *   than the last row or column.
      *
      * # Examples
@@ -24658,9 +24480,9 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"RowColumnOrderError"` - First row greater than the last
+     * - `RowColumnOrderError` - First row greater than the last
      *   row.
      *
      * # Examples
@@ -24707,7 +24529,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
      */
     writeDynamicFormulaWithFormat(row: number, col: number, formula: string | Formula, format: Format): Worksheet;
@@ -24738,7 +24560,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
      */
     writeDynamicFormula(row: number, col: number, formula: string | Formula): Worksheet;
@@ -24760,7 +24582,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
      *
      * # Examples
@@ -24802,7 +24624,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
      *
      * # Examples
@@ -24836,20 +24658,13 @@ export class Worksheet {
      * the number, for example as a currency or a percentage value, or the
      * visual format, such as bold and italic text.
      *
-     * All numerical values in Excel are stored as [IEEE 754] Doubles which are
-     * the equivalent of rust's `number` type. This method will accept any rust
-     * type that will convert `Into` a f64. These include i8, u8, i16, u16,
-     * i32, u32 and f32 but not i64 or u64, see below.
+     * All numerical values in Excel are stored as [IEEE 754] Doubles, the same as JavaScript numbers.
      *
-     * IEEE 754 Doubles and f64 have around 15 digits of precision. Anything
+     * IEEE 754 Doubles have around 15 digits of precision. Anything
      * beyond that cannot be stored as a number by Excel without a loss of
      * precision and may need to be stored as a string instead.
      *
      * [IEEE 754]: https://en.wikipedia.org/wiki/IEEE_754
-     *
-     * For i64/u64 you can cast the numbers `as f64` which will allow you to
-     * store the number with a loss of precision outside Excel's integer range
-     * of +/- 999,999,999,999,999 (15 digits).
      *
      * Excel doesn't have handling for NaN or INF floating point numbers. These
      * will be stored as the strings "NAN", "INF", and "-INF" strings or the
@@ -24866,7 +24681,7 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
      *
      * # Examples
@@ -24904,20 +24719,13 @@ export class Worksheet {
      * Write an unformatted number to a worksheet cell. To write a formatted
      * number see the {@link Worksheet#writeNumberWithFormat} method below.
      *
-     * All numerical values in Excel are stored as [IEEE 754] Doubles which are
-     * the equivalent of rust's `number` type. This method will accept any rust
-     * type that will convert `Into` a f64. These include i8, u8, i16, u16,
-     * i32, u32 and f32 but not i64 or u64, see below.
+     * All numerical values in Excel are stored as [IEEE 754] Doubles, the same as JavaScript numbers.
      *
-     * IEEE 754 Doubles and f64 have around 15 digits of precision. Anything
+     * IEEE 754 Doubles have around 15 digits of precision. Anything
      * beyond that cannot be stored as a number by Excel without a loss of
      * precision and may need to be stored as a string instead.
      *
      * [IEEE 754]: https://en.wikipedia.org/wiki/IEEE_754
-     *
-     * For i64/u64 you can cast the numbers `as f64` which will allow you to
-     * store the number with a loss of precision outside Excel's integer range
-     * of +/- 999,999,999,999,999 (15 digits).
      *
      * Excel doesn't have handling for NaN or INF floating point numbers. These
      * will be stored as the strings "NAN", "INF", and "-INF" strings or the
@@ -24933,14 +24741,13 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
      *
      * # Examples
      *
      * The following example demonstrates writing unformatted numbers to an
-     * Excel worksheet. Any numeric type that will convert `Into` f64 can be
-     * transferred to Excel.
+     * Excel worksheet.
      *
      * ```ts
      * const workbook = new Workbook();
@@ -24948,7 +24755,7 @@ export class Worksheet {
      * // Add a worksheet to the workbook.
      * const worksheet = workbook.addWorksheet();
      *
-     * // Write some different Rust number types to a worksheet.
+     * // Write some different numbers to a worksheet.
      * worksheet.writeNumber(0, 0, 1);
      * worksheet.writeNumber(1, 0, 2);
      * worksheet.writeNumber(2, 0, 3);
@@ -24980,7 +24787,7 @@ export class Worksheet {
      * additional {@link Format} to the cell so that you can, for example, center
      * the text in the cell.
      *
-     * The syntax for creating and using `(&Format, &str)` tuples to create the
+     * The syntax for creating and using `[Format, string]` pairs to create the
      * rich string is shown above in {@link Worksheet#writeRichString}.
      *
      * For strings with a single format you can use the more common
@@ -24990,22 +24797,22 @@ export class Worksheet {
      *
      * - `row`: The zero indexed row number.
      * - `col`: The zero indexed column number.
-     * - `rich_string`: An array reference of `(&Format, &str)` tuples. See the
+     * - `rich_string`: An array of `[Format, string]` pairs. See the
      *   Errors section below for the restrictions.
      * - `format`: The {@link Format} property for the cell.
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+     * - `MaxStringLengthExceeded` - String exceeds Excel's limit
      *   of 32,767 characters.
-     * - `"ParameterError"` - The following error cases will raise a
+     * - `ParameterError` - The following error cases will raise a
      *   `ParameterError` error:
-     *   * If any of the str elements is empty. Excel doesn't allow this.
-     *   * If there isn't at least one `(&Format, &str)` tuple element in the
+     *   * If any of the strings is empty. Excel doesn't allow this.
+     *   * If there isn't at least one `[Format, string]` pair element in the
      *     `rich_string` parameter array. Strictly speaking there should be at
-     *     least 2 tuples to make a rich string, otherwise it is just a normal
+     *     least 2 pairs to make a rich string, otherwise it is just a normal
      *     formatted string. However, Excel allows it.
      *
      * # Examples
@@ -25059,8 +24866,7 @@ export class Worksheet {
      *      italic:  |italic|
      * ```
      *
-     * This should then be converted to an array of {@link Format} and `string`
-     * tuples:
+     * This should then be converted to an array of `[Format, string]` pairs:
      *
      * ```text
      *     let segments = [
@@ -25086,21 +24892,21 @@ export class Worksheet {
      *
      * - `row`: The zero indexed row number.
      * - `col`: The zero indexed column number.
-     * - `rich_string`: An array reference of `(&Format, &str)` tuples. See the
+     * - `rich_string`: An array of `[Format, string]` pairs. See the
      *   Errors section below for the restrictions.
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+     * - `MaxStringLengthExceeded` - String exceeds Excel's limit
      *   of 32,767 characters.
-     * - `"ParameterError"` - The following error cases will raise a
+     * - `ParameterError` - The following error cases will raise a
      *   `ParameterError` error:
-     *   * If any of the str elements is empty. Excel doesn't allow this.
-     *   * If there isn't at least one `(&Format, &str)` tuple element in the
+     *   * If any of the strings is empty. Excel doesn't allow this.
+     *   * If there isn't at least one `[Format, string]` pair element in the
      *     `rich_string` parameter array. Strictly speaking there should be at
-     *     least 2 tuples to make a rich string, otherwise it is just a normal
+     *     least 2 pairs to make a rich string, otherwise it is just a normal
      *     formatted string. However, Excel allows it.
      *
      * # Examples
@@ -25121,9 +24927,7 @@ export class Worksheet {
      * Write an array of row arrays vertically downwards starting from the
      * initial `row, col` cell.
      *
-     * This methods works for 2D arrays or array-like data structures that
-     * implement `IntoIterator` and that contain a data type that implements
-     * `IntoExcelData`.
+     * This methods works for 2D arrays of {@link ExcelData} values.
      *
      * See also {@link Worksheet#writeColumnMatrix} for a similar function
      * that works in an orthogonal direction.
@@ -25132,15 +24936,13 @@ export class Worksheet {
      *
      * - `row`: The zero indexed row number.
      * - `col`: The zero indexed column number.
-     * - `data`: 2D arrays or array-like data structures that implement
-     *   `IntoIterator` and that contain a data type that implements
-     *   `IntoExcelData`.
+     * - `data`: 2D arrays of {@link ExcelData} values.
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+     * - `MaxStringLengthExceeded` - String exceeds Excel's limit
      *   of 32,767 characters.
      *
      * # Examples
@@ -25177,16 +24979,14 @@ export class Worksheet {
      *
      * - `row`: The zero indexed row number.
      * - `col`: The zero indexed column number.
-     * - `data`: Arrays or array-like data structures that implement
-     *   `IntoIterator` and that contain a data type that implements
-     *   `IntoExcelData`.
+     * - `data`: Arrays of {@link ExcelData} values.
      * - `format`: The {@link Format} property for the data.
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+     * - `MaxStringLengthExceeded` - String exceeds Excel's limit
      *   of 32,767 characters.
      */
     writeRowWithFormat(row: number, col: number, data: ExcelDataArray, format: Format): Worksheet;
@@ -25196,9 +24996,7 @@ export class Worksheet {
      * Write an array of data horizontally rightwards starting from the initial
      * `row, col` cell.
      *
-     * This methods works for arrays or array-like data structures that
-     * implement `IntoIterator` and that contain a data type that implements
-     * `IntoExcelData`.
+     * This methods works for arrays of {@link ExcelData} values.
      *
      * See also {@link Worksheet#writeColumn} for a similar function that works
      * in an orthogonal direction.
@@ -25207,15 +25005,13 @@ export class Worksheet {
      *
      * - `row`: The zero indexed row number.
      * - `col`: The zero indexed column number.
-     * - `data`: Arrays or array-like data structures that implement
-     *   `IntoIterator` and that contain a data type that implements
-     *   `IntoExcelData`.
+     * - `data`: Arrays of {@link ExcelData} values.
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+     * - `MaxStringLengthExceeded` - String exceeds Excel's limit
      *   of 32,767 characters.
      *
      * # Examples
@@ -25239,9 +25035,7 @@ export class Worksheet {
      * src="https://rustxlsxwriter.github.io/images/worksheet_write_row.png">
      *
      * An example of writing arrays of data using the `wasm-xlsxwriter`
-     * library. Array in this context means Rust arrays or arrays like data
-     * types that implement `IntoIterator`. The array must also contain data
-     * types that implement `wasm-xlsxwriter`'s `IntoExcelData`.
+     * library.
      *
      * ```ts
      * import { Format, Workbook } from "wasm-xlsxwriter";
@@ -25277,7 +25071,7 @@ export class Worksheet {
      * worksheet.writeWithFormat(7, 0, "Column matrix", heading);
      * worksheet.writeColumnMatrix(8, 0, matrix);
      *
-     * // Save the file to disk.
+     * // Save the file to a buffer.
      * workbook.saveToBufferSync();
      * ```
      *
@@ -25293,8 +25087,7 @@ export class Worksheet {
      * via a {@link Format} class which can control the font or color or
      * properties such as bold and italic.
      *
-     * Excel only supports UTF-8 text in the xlsx file format. Any Rust UTF-8
-     * encoded string can be written with this method. The maximum string
+     * Excel only supports UTF-8 text in the xlsx file format. Any string can be written with this method. The maximum string
      * size supported by Excel is 32,767 characters.
      *
      * # Parameters
@@ -25306,9 +25099,9 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+     * - `MaxStringLengthExceeded` - String exceeds Excel's limit
      *   of 32,767 characters.
      *
      * # Examples
@@ -25345,8 +25138,7 @@ export class Worksheet {
      * Write an unformatted string to a worksheet cell. To write a formatted
      * string see the {@link Worksheet#writeStringWithFormat} method below.
      *
-     * Excel only supports UTF-8 text in the xlsx file format. Any Rust UTF-8
-     * encoded string can be written with this method. The maximum string size
+     * Excel only supports UTF-8 text in the xlsx file format. Any string can be written with this method. The maximum string size
      * supported by Excel is 32,767 characters.
      *
      * # Parameters
@@ -25357,9 +25149,9 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+     * - `MaxStringLengthExceeded` - String exceeds Excel's limit
      *   of 32,767 characters.
      *
      * # Examples
@@ -25410,13 +25202,13 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"MaxUrlLengthExceeded"` - URL string or anchor exceeds
+     * - `MaxUrlLengthExceeded` - URL string or anchor exceeds
      *   Excel's limit of 2080 characters.
-     * - `"UnknownUrlType"` - The URL has an unknown URI type. See
+     * - `UnknownUrlType` - The URL has an unknown URI type. See
      *   the supported types listed above.
-     * - `"ParameterError"` - {@link Url} mouseover tool tip exceeds
+     * - `ParameterError` - {@link Url} mouseover tool tip exceeds
      *   Excel's limit of 255 characters.
      *
      * # Examples
@@ -25462,15 +25254,15 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"MaxStringLengthExceeded"` - Text string exceeds Excel's
+     * - `MaxStringLengthExceeded` - Text string exceeds Excel's
      *   limit of 32,767 characters.
-     * - `"MaxUrlLengthExceeded"` - URL string or anchor exceeds
+     * - `MaxUrlLengthExceeded` - URL string or anchor exceeds
      *   Excel's limit of 2080 characters.
-     * - `"UnknownUrlType"` - The URL has an unknown URI type. See
+     * - `UnknownUrlType` - The URL has an unknown URI type. See
      *   the supported types listed above.
-     * - `"ParameterError"` - {@link Url} mouseover tool tip exceeds
+     * - `ParameterError` - {@link Url} mouseover tool tip exceeds
      *   Excel's limit of 255 characters.
      *
      * # Examples
@@ -25520,8 +25312,7 @@ export class Worksheet {
      *    convention, so most paths should start with `file:///`. For links to
      *    other Excel files the url string can include a sheet and cell
      *    reference after the `"#"` anchor, as shown in the last 2 examples
-     *    above. When using Windows paths, like in the examples above, it is
-     *    best to use a Rust raw string to avoid issues with the backslashes:
+     *    above. When using Windows paths, like in the examples above, the backslashes must be escaped:
      *    `r"file:///C:\Temp\Book1.xlsx"`.
      *
      * 3. Internal links to a cell or range of cells in the workbook using the
@@ -25562,13 +25353,13 @@ export class Worksheet {
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"MaxUrlLengthExceeded"` - URL string or anchor exceeds
+     * - `MaxUrlLengthExceeded` - URL string or anchor exceeds
      *   Excel's limit of 2080 characters.
-     * - `"UnknownUrlType"` - The URL has an unknown URI type. See
+     * - `UnknownUrlType` - The URL has an unknown URI type. See
      *   the supported types listed above.
-     * - `"ParameterError"` - {@link Url} mouseover tool tip exceeds
+     * - `ParameterError` - {@link Url} mouseover tool tip exceeds
      *   Excel's limit of 255 characters.
      *
      * # Examples
@@ -25612,97 +25403,65 @@ export class Worksheet {
      */
     writeUrl(row: number, col: number, link: string | Url): Worksheet;
     /**
-     * Write formatted generic data to a cell.
+     * Write a value with a format to a cell.
      *
-     * The `writeWithFormat()` method writes formatted data that implements
-     * `IntoExcelData` to a worksheet cell.
+     * The type of the cell depends on the type of the value:
      *
-     * The types currently supported are:
-     *
-     * - String types: `string`, `string`, `string` and `Cow<'_, str>`.
-     * - Numbers that convert `Into` `number`. Also, u64 and i64 are supported
-     *   with loss of precision outside Excel's integer range of +/-
-     *   999,999,999,999,999 (15 digits).
-     * - `boolean`
-     * - {@link ExcelDateTime}.
-     * - {@link Formula}.
-     * - {@link Url}.
-     * - [`Option<T>`]: If `T` is a supported type then [`Some<T>`] is written
-     *   as a formatted value or `None` is written as a formatted blank cell.
-     * - [`Result<T, E>`]: If `T` and `E` are supported types then the `T` or
-     *   `E` value is written depending on the result.
-     *
-     * If the `chrono` feature is enabled you can use the following types for
-     * which `IntoExcelData` is implemented:
-     *
-     * If the `jiff` feature is enabled you can use the following types for
-     * which `IntoExcelData` is implemented:
-     *
-     * Users can also use this method to write their own data types to Excel by
-     * implementing the `IntoExcelData` trait.
+     * - `string`: a string. An empty string writes a blank cell with the format.
+     * - `number`: a number. See {@link Worksheet#writeNumber} for `NaN` and
+     *   `Infinity`.
+     * - `boolean`: a boolean.
+     * - `Date`: the UTC date and time as a number. The format needs a number format
+     *   such as `"yyyy-mm-dd"` to display it as a date.
+     * - {@link ExcelDateTime}: the date and time as a number, in the same way.
+     * - {@link Formula}: a formula.
+     * - {@link Url}: a hyperlink.
+     * - {@link RichString}: a string with several formats.
+     * - `undefined` and `null`: a blank cell with the format.
      *
      * # Parameters
      *
      * - `row`: The zero indexed row number.
      * - `col`: The zero indexed column number.
-     * - `data`: An type that implements the  `IntoExcelData` trait.
+     * - `data`: The {@link ExcelData} value to write.
      * - `format`: The {@link Format} property for the cell.
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+     * - `MaxStringLengthExceeded` - String exceeds Excel's limit
      *   of 32,767 characters.
      */
     writeWithFormat(row: number, col: number, data: ExcelData, format: Format): Worksheet;
     /**
-     * Write generic data to a cell.
+     * Write a value to a cell.
      *
-     * The `write()` method writes data that implements `IntoExcelData` to a
-     * worksheet cell.
+     * The type of the cell depends on the type of the value:
      *
-     * The types currently supported are:
-     *
-     * - String types: `string`, `string`, `string` and `Cow<'_, str>`.
-     * - Numbers that convert `Into` `number`. Also, u64 and i64 are supported
-     *   with loss of precision outside Excel's integer range of +/-
-     *   999,999,999,999,999 (15 digits).
-     * - `boolean`
-     * - {@link ExcelDateTime}.
-     * - {@link Formula}.
-     * - {@link Url}.
-     * - [`Option<T>`]: If `T` is a supported type then the [`Some<T>`] value
-     *   is written. The `None` value is ignored.
-     * - [`Result<T, E>`]: If `T` and `E` are supported types then the `T` or
-     *   `E` value is written depending on the result.
-     *
-     * If the `chrono` feature is enabled you can use the following types for
-     * which `IntoExcelData` is implemented:
-     *
-     * If the `jiff` feature is enabled you can use the following types for
-     * which `IntoExcelData` is implemented:
-     *
-     * If the `rust_decimal` feature is enabled you can write the `Decimal` type via [`rust_decimal`].
-     * This requires that the `Decimal` can be represented as a `number` in Excel.
-     *
-     * [`rust_decimal`]: https://docs.rs/rust_decimal/latest/rust_decimal
-     *
-     * Users can also use this method to write their own data types to Excel by
-     * implementing the `IntoExcelData` trait.
+     * - `string`: a string. An empty string writes nothing.
+     * - `number`: a number. See {@link Worksheet#writeNumber} for `NaN` and
+     *   `Infinity`.
+     * - `boolean`: a boolean.
+     * - `Date`: the UTC date and time as a number. Use
+     *   {@link Worksheet#writeWithFormat} with a number format to display it as a date.
+     * - {@link ExcelDateTime}: the date and time as a number, in the same way.
+     * - {@link Formula}: a formula.
+     * - {@link Url}: a hyperlink.
+     * - {@link RichString}: a string with several formats.
+     * - `undefined` and `null`: nothing is written, and the cell keeps its value.
      *
      * # Parameters
      *
      * - `row`: The zero indexed row number.
      * - `col`: The zero indexed column number.
-     * - `data`: An type that implements the  `IntoExcelData` trait.
-     * - `format`: The {@link Format} property for the cell.
+     * - `data`: The {@link ExcelData} value to write.
      *
      * # Errors
      *
-     * - `"RowColumnLimitError"` - Row or column exceeds Excel's
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
-     * - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+     * - `MaxStringLengthExceeded` - String exceeds Excel's limit
      *   of 32,767 characters.
      */
     write(row: number, col: number, data: ExcelData): Worksheet;
@@ -25767,7 +25526,7 @@ export function cellAutofitWidth(string: string): number;
  * to an `A1:B1` style range reference.
  *
  * Note, this function should not be used to create a chart range. Use the
- * 5-tuple version of `IntoChartRange` instead.
+ * array form of {@link ChartRangeLike} instead.
  *
  * # Parameters
  *
@@ -25804,7 +25563,7 @@ export function cellRange(first_row: number, first_col: number, last_row: number
  * to an absolute `$A$1:$B$1` style range reference.
  *
  * Note, this function should not be used to create a chart range. Use the
- * 5-tuple version of `IntoChartRange` instead.
+ * array form of {@link ChartRangeLike} instead.
  *
  * # Parameters
  *
@@ -25863,7 +25622,7 @@ export function cellRangeAbsolute(first_row: number, first_col: number, last_row
  *
  * # Errors
  *
- * - `"NameError"` - The name doesn't meet one of Excel's criteria
+ * - `NameError` - The name doesn't meet one of Excel's criteria
  *   for Table names or Defined names, as outlined above.
  *
  * # Examples:
@@ -25901,12 +25660,12 @@ export function checkName(name: string): void;
  *
  * # Errors
  *
- * - `"SheetnameCannotBeBlank"` - Worksheet name cannot be blank.
- * - `"SheetnameLengthExceeded"` - Worksheet name exceeds Excel's
+ * - `SheetnameCannotBeBlank` - Worksheet name cannot be blank.
+ * - `SheetnameLengthExceeded` - Worksheet name exceeds Excel's
  *   limit of 31 characters.
- * - `"SheetnameContainsInvalidCharacter"` - Worksheet name cannot
+ * - `SheetnameContainsInvalidCharacter` - Worksheet name cannot
  *   contain invalid characters: `[ ] : * ? / \`
- * - `"SheetnameStartsOrEndsWithApostrophe"` - Worksheet name cannot
+ * - `SheetnameStartsOrEndsWithApostrophe` - Worksheet name cannot
  *   start or end with an apostrophe.
  *
  * # Examples
@@ -26074,7 +25833,7 @@ export function start(): void;
  * ranges for formulas.
  *
  * Note, this function should not be used to create a chart range. Use the
- * 5-tuple version of `IntoChartRange` instead.
+ * array form of {@link ChartRangeLike} instead.
  *
  * # Parameters
  *
@@ -26113,7 +25872,7 @@ export function worksheetRange(sheet_name: string, first_row: number, first_col:
  * ranges for formulas.
  *
  * Note, this function should not be used to create a chart range. Use the
- * 5-tuple version of `IntoChartRange` instead.
+ * array form of {@link ChartRangeLike} instead.
  *
  * # Parameters
  *

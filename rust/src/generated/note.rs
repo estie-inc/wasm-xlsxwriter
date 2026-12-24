@@ -37,7 +37,7 @@ use super::{Format, ObjectMovement};
 /// // Add the note to a cell.
 /// worksheet.insertNote(2, 0, note);
 ///
-/// // Save the file to disk.
+/// // Save the file to a buffer.
 /// workbook.saveToBufferSync();
 /// ```
 ///
@@ -316,9 +316,7 @@ impl Note {
     /// # Parameters
     ///
     /// - `color`: The background color property defined by a
-    ///   {@link Color} enum value or a type that can convert `Into`
-    ///   a {@link Color}. Only the `Color::Name` and `Color::RGB()` variants are
-    ///   supported. Theme style colors aren't support by Excel for Notes.
+    ///   {@link Color} value, an RGB number or an HTML color string. Only named and RGB colors are supported. Theme style colors aren't support by Excel for Notes.
     ///
     /// # Examples
     ///
@@ -367,8 +365,7 @@ impl Note {
     /// Set the font size for the note.
     ///
     /// Set the font size of the cell format. The size is generally an integer
-    /// value but Excel allows x.5 values (hence the property is a f64 or
-    /// types that can convert `Into` a f64).
+    /// value but Excel allows x.5 values.
     ///
     /// # Parameters
     ///

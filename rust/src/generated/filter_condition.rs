@@ -189,14 +189,12 @@ impl FilterCondition {
     ///
     /// Add a list filter to a column in an autofilter range. This method can be
     /// called multiple times to add multiple "equal to" filter conditions with
-    /// a boolean "or". So in the example below the the equivalent Rust
-    /// expression for the filter condition would be: `value == "East" || value
+    /// a boolean "or". So in the example below the equivalent expression for the filter condition would be: `value == "East" || value
     /// == "West" || value == "South"`.
     ///
     /// # Parameters
     ///
-    /// - `value`: The value can be a `string`,`number` or `number` type for which the
-    ///   `IntoFilterData` trait is implemented.
+    /// - `value`: A string or a number.
     ///
     /// # Examples
     ///
@@ -293,8 +291,7 @@ impl FilterCondition {
     ///
     /// # Parameters
     ///
-    /// - `value`: The value can be a `string`,`number` or `number` type for which the
-    ///   `IntoFilterData` trait is implemented.
+    /// - `value`: A string or a number.
     /// - `criteria`: The criteria/operator to use in the filter as defined by
     ///   the {@link FilterCriteria} class.
     ///

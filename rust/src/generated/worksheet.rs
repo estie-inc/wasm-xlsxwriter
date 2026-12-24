@@ -67,7 +67,7 @@ use super::{
 /// const image = new Image(readFileSync("examples/rust_logo.png"));
 /// worksheet.insertImage(1, 2, image);
 ///
-/// // Save the file to disk.
+/// // Save the file to a buffer.
 /// workbook.saveToBufferSync();
 /// ```
 #[wasm_bindgen]
@@ -91,13 +91,13 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"SheetnameCannotBeBlank"` - Worksheet name cannot be
+    /// - `SheetnameCannotBeBlank` - Worksheet name cannot be
     ///   blank.
-    /// - `"SheetnameLengthExceeded"` - Worksheet name exceeds
+    /// - `SheetnameLengthExceeded` - Worksheet name exceeds
     ///   Excel's limit of 31 characters.
-    /// - `"SheetnameContainsInvalidCharacter"` - Worksheet name
+    /// - `SheetnameContainsInvalidCharacter` - Worksheet name
     ///   cannot contain invalid characters: `[ ] : * ? / \`
-    /// - `"SheetnameStartsOrEndsWithApostrophe"` - Worksheet name
+    /// - `SheetnameStartsOrEndsWithApostrophe` - Worksheet name
     ///   cannot start or end with an apostrophe.
     ///
     /// # Examples
@@ -170,52 +170,33 @@ impl Worksheet {
         let inner = workbook.worksheet_from_index(self.index)?;
         Ok(inner.name().to_string())
     }
-    /// Write generic data to a cell.
+    /// Write a value to a cell.
     ///
-    /// The `write()` method writes data that implements `IntoExcelData` to a
-    /// worksheet cell.
+    /// The type of the cell depends on the type of the value:
     ///
-    /// The types currently supported are:
-    ///
-    /// - String types: `string`, `string`, `string` and `Cow<'_, str>`.
-    /// - Numbers that convert `Into` `number`. Also, u64 and i64 are supported
-    ///   with loss of precision outside Excel's integer range of +/-
-    ///   999,999,999,999,999 (15 digits).
-    /// - `boolean`
-    /// - {@link ExcelDateTime}.
-    /// - {@link Formula}.
-    /// - {@link Url}.
-    /// - [`Option<T>`]: If `T` is a supported type then the [`Some<T>`] value
-    ///   is written. The `None` value is ignored.
-    /// - [`Result<T, E>`]: If `T` and `E` are supported types then the `T` or
-    ///   `E` value is written depending on the result.
-    ///
-    /// If the `chrono` feature is enabled you can use the following types for
-    /// which `IntoExcelData` is implemented:
-    ///
-    /// If the `jiff` feature is enabled you can use the following types for
-    /// which `IntoExcelData` is implemented:
-    ///
-    /// If the `rust_decimal` feature is enabled you can write the `Decimal` type via [`rust_decimal`].
-    /// This requires that the `Decimal` can be represented as a `number` in Excel.
-    ///
-    /// [`rust_decimal`]: https://docs.rs/rust_decimal/latest/rust_decimal
-    ///
-    /// Users can also use this method to write their own data types to Excel by
-    /// implementing the `IntoExcelData` trait.
+    /// - `string`: a string. An empty string writes nothing.
+    /// - `number`: a number. See {@link Worksheet#writeNumber} for `NaN` and
+    ///   `Infinity`.
+    /// - `boolean`: a boolean.
+    /// - `Date`: the UTC date and time as a number. Use
+    ///   {@link Worksheet#writeWithFormat} with a number format to display it as a date.
+    /// - {@link ExcelDateTime}: the date and time as a number, in the same way.
+    /// - {@link Formula}: a formula.
+    /// - {@link Url}: a hyperlink.
+    /// - {@link RichString}: a string with several formats.
+    /// - `undefined` and `null`: nothing is written, and the cell keeps its value.
     ///
     /// # Parameters
     ///
     /// - `row`: The zero indexed row number.
     /// - `col`: The zero indexed column number.
-    /// - `data`: An type that implements the  `IntoExcelData` trait.
-    /// - `format`: The {@link Format} property for the cell.
+    /// - `data`: The {@link ExcelData} value to write.
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+    /// - `MaxStringLengthExceeded` - String exceeds Excel's limit
     ///   of 32,767 characters.
     #[wasm_bindgen(js_name = "write")]
     pub fn write(
@@ -229,47 +210,34 @@ impl Worksheet {
         inner.write(row, col, TryInto::<crate::wrapper::ExcelData>::try_into(data)?)?;
         Ok(self.clone())
     }
-    /// Write formatted generic data to a cell.
+    /// Write a value with a format to a cell.
     ///
-    /// The `writeWithFormat()` method writes formatted data that implements
-    /// `IntoExcelData` to a worksheet cell.
+    /// The type of the cell depends on the type of the value:
     ///
-    /// The types currently supported are:
-    ///
-    /// - String types: `string`, `string`, `string` and `Cow<'_, str>`.
-    /// - Numbers that convert `Into` `number`. Also, u64 and i64 are supported
-    ///   with loss of precision outside Excel's integer range of +/-
-    ///   999,999,999,999,999 (15 digits).
-    /// - `boolean`
-    /// - {@link ExcelDateTime}.
-    /// - {@link Formula}.
-    /// - {@link Url}.
-    /// - [`Option<T>`]: If `T` is a supported type then [`Some<T>`] is written
-    ///   as a formatted value or `None` is written as a formatted blank cell.
-    /// - [`Result<T, E>`]: If `T` and `E` are supported types then the `T` or
-    ///   `E` value is written depending on the result.
-    ///
-    /// If the `chrono` feature is enabled you can use the following types for
-    /// which `IntoExcelData` is implemented:
-    ///
-    /// If the `jiff` feature is enabled you can use the following types for
-    /// which `IntoExcelData` is implemented:
-    ///
-    /// Users can also use this method to write their own data types to Excel by
-    /// implementing the `IntoExcelData` trait.
+    /// - `string`: a string. An empty string writes a blank cell with the format.
+    /// - `number`: a number. See {@link Worksheet#writeNumber} for `NaN` and
+    ///   `Infinity`.
+    /// - `boolean`: a boolean.
+    /// - `Date`: the UTC date and time as a number. The format needs a number format
+    ///   such as `"yyyy-mm-dd"` to display it as a date.
+    /// - {@link ExcelDateTime}: the date and time as a number, in the same way.
+    /// - {@link Formula}: a formula.
+    /// - {@link Url}: a hyperlink.
+    /// - {@link RichString}: a string with several formats.
+    /// - `undefined` and `null`: a blank cell with the format.
     ///
     /// # Parameters
     ///
     /// - `row`: The zero indexed row number.
     /// - `col`: The zero indexed column number.
-    /// - `data`: An type that implements the  `IntoExcelData` trait.
+    /// - `data`: The {@link ExcelData} value to write.
     /// - `format`: The {@link Format} property for the cell.
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+    /// - `MaxStringLengthExceeded` - String exceeds Excel's limit
     ///   of 32,767 characters.
     #[wasm_bindgen(js_name = "writeWithFormat")]
     pub fn write_with_format(
@@ -295,9 +263,7 @@ impl Worksheet {
     /// Write an array of data horizontally rightwards starting from the initial
     /// `row, col` cell.
     ///
-    /// This methods works for arrays or array-like data structures that
-    /// implement `IntoIterator` and that contain a data type that implements
-    /// `IntoExcelData`.
+    /// This methods works for arrays of {@link ExcelData} values.
     ///
     /// See also {@link Worksheet#writeColumn} for a similar function that works
     /// in an orthogonal direction.
@@ -306,15 +272,13 @@ impl Worksheet {
     ///
     /// - `row`: The zero indexed row number.
     /// - `col`: The zero indexed column number.
-    /// - `data`: Arrays or array-like data structures that implement
-    ///   `IntoIterator` and that contain a data type that implements
-    ///   `IntoExcelData`.
+    /// - `data`: Arrays of {@link ExcelData} values.
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+    /// - `MaxStringLengthExceeded` - String exceeds Excel's limit
     ///   of 32,767 characters.
     ///
     /// # Examples
@@ -338,9 +302,7 @@ impl Worksheet {
     /// src="https://rustxlsxwriter.github.io/images/worksheet_write_row.png">
     ///
     /// An example of writing arrays of data using the `wasm-xlsxwriter`
-    /// library. Array in this context means Rust arrays or arrays like data
-    /// types that implement `IntoIterator`. The array must also contain data
-    /// types that implement `wasm-xlsxwriter`'s `IntoExcelData`.
+    /// library.
     ///
     /// ```ts
     /// import { Format, Workbook } from "wasm-xlsxwriter";
@@ -376,7 +338,7 @@ impl Worksheet {
     /// worksheet.writeWithFormat(7, 0, "Column matrix", heading);
     /// worksheet.writeColumnMatrix(8, 0, matrix);
     ///
-    /// // Save the file to disk.
+    /// // Save the file to a buffer.
     /// workbook.saveToBufferSync();
     /// ```
     ///
@@ -412,16 +374,14 @@ impl Worksheet {
     ///
     /// - `row`: The zero indexed row number.
     /// - `col`: The zero indexed column number.
-    /// - `data`: Arrays or array-like data structures that implement
-    ///   `IntoIterator` and that contain a data type that implements
-    ///   `IntoExcelData`.
+    /// - `data`: Arrays of {@link ExcelData} values.
     /// - `format`: The {@link Format} property for the data.
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+    /// - `MaxStringLengthExceeded` - String exceeds Excel's limit
     ///   of 32,767 characters.
     #[wasm_bindgen(js_name = "writeRowWithFormat")]
     pub fn write_row_with_format(
@@ -447,9 +407,7 @@ impl Worksheet {
     /// Write an array of data vertically downwards starting from the initial
     /// `row, col` cell.
     ///
-    /// This methods works for arrays or array-like data structures that
-    /// implement `IntoIterator` and that contain a data type that implements
-    /// `IntoExcelData`.
+    /// This methods works for arrays of {@link ExcelData} values.
     ///
     /// See also {@link Worksheet#writeRow} for a similar function that works in
     /// an orthogonal direction.
@@ -458,15 +416,13 @@ impl Worksheet {
     ///
     /// - `row`: The zero indexed row number.
     /// - `col`: The zero indexed column number.
-    /// - `data`: Arrays or array-like data structures that implement
-    ///   `IntoIterator` and that contain a data type that implements
-    ///   `IntoExcelData`.
+    /// - `data`: Arrays of {@link ExcelData} values.
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+    /// - `MaxStringLengthExceeded` - String exceeds Excel's limit
     ///   of 32,767 characters.
     ///
     /// # Examples
@@ -517,16 +473,14 @@ impl Worksheet {
     ///
     /// - `row`: The zero indexed row number.
     /// - `col`: The zero indexed column number.
-    /// - `data`: Arrays or array-like data structures that implement
-    ///   `IntoIterator` and that contain a data type that implements
-    ///   `IntoExcelData`.
+    /// - `data`: Arrays of {@link ExcelData} values.
     /// - `format`: The {@link Format} property for the data.
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+    /// - `MaxStringLengthExceeded` - String exceeds Excel's limit
     ///   of 32,767 characters.
     #[wasm_bindgen(js_name = "writeColumnWithFormat")]
     pub fn write_column_with_format(
@@ -552,9 +506,7 @@ impl Worksheet {
     /// Write an array of row arrays vertically downwards starting from the
     /// initial `row, col` cell.
     ///
-    /// This methods works for 2D arrays or array-like data structures that
-    /// implement `IntoIterator` and that contain a data type that implements
-    /// `IntoExcelData`.
+    /// This methods works for 2D arrays of {@link ExcelData} values.
     ///
     /// See also {@link Worksheet#writeColumnMatrix} for a similar function
     /// that works in an orthogonal direction.
@@ -563,15 +515,13 @@ impl Worksheet {
     ///
     /// - `row`: The zero indexed row number.
     /// - `col`: The zero indexed column number.
-    /// - `data`: 2D arrays or array-like data structures that implement
-    ///   `IntoIterator` and that contain a data type that implements
-    ///   `IntoExcelData`.
+    /// - `data`: 2D arrays of {@link ExcelData} values.
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+    /// - `MaxStringLengthExceeded` - String exceeds Excel's limit
     ///   of 32,767 characters.
     ///
     /// # Examples
@@ -615,9 +565,7 @@ impl Worksheet {
     /// Write an array of column arrays horizontally rightwards starting from
     /// the initial `row, col` cell.
     ///
-    /// This methods works for 2D arrays or array-like data structures that
-    /// implement `IntoIterator` and that contain a data type that implements
-    /// `IntoExcelData`.
+    /// This methods works for 2D arrays of {@link ExcelData} values.
     ///
     /// See also {@link Worksheet#writeRowMatrix} for a similar function that
     /// works in an orthogonal direction.
@@ -626,15 +574,13 @@ impl Worksheet {
     ///
     /// - `row`: The zero indexed row number.
     /// - `col`: The zero indexed column number.
-    /// - `data`: 2D arrays or array-like data structures that implement
-    ///   `IntoIterator` and that contain a data type that implements
-    ///   `IntoExcelData`.
+    /// - `data`: 2D arrays of {@link ExcelData} values.
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+    /// - `MaxStringLengthExceeded` - String exceeds Excel's limit
     ///   of 32,767 characters.
     ///
     /// # Examples
@@ -678,20 +624,13 @@ impl Worksheet {
     /// Write an unformatted number to a worksheet cell. To write a formatted
     /// number see the {@link Worksheet#writeNumberWithFormat} method below.
     ///
-    /// All numerical values in Excel are stored as [IEEE 754] Doubles which are
-    /// the equivalent of rust's `number` type. This method will accept any rust
-    /// type that will convert `Into` a f64. These include i8, u8, i16, u16,
-    /// i32, u32 and f32 but not i64 or u64, see below.
+    /// All numerical values in Excel are stored as [IEEE 754] Doubles, the same as JavaScript numbers.
     ///
-    /// IEEE 754 Doubles and f64 have around 15 digits of precision. Anything
+    /// IEEE 754 Doubles have around 15 digits of precision. Anything
     /// beyond that cannot be stored as a number by Excel without a loss of
     /// precision and may need to be stored as a string instead.
     ///
     /// [IEEE 754]: https://en.wikipedia.org/wiki/IEEE_754
-    ///
-    /// For i64/u64 you can cast the numbers `as f64` which will allow you to
-    /// store the number with a loss of precision outside Excel's integer range
-    /// of +/- 999,999,999,999,999 (15 digits).
     ///
     /// Excel doesn't have handling for NaN or INF floating point numbers. These
     /// will be stored as the strings "NAN", "INF", and "-INF" strings or the
@@ -707,14 +646,13 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
     ///
     /// # Examples
     ///
     /// The following example demonstrates writing unformatted numbers to an
-    /// Excel worksheet. Any numeric type that will convert `Into` f64 can be
-    /// transferred to Excel.
+    /// Excel worksheet.
     ///
     /// ```ts
     /// const workbook = new Workbook();
@@ -722,7 +660,7 @@ impl Worksheet {
     /// // Add a worksheet to the workbook.
     /// const worksheet = workbook.addWorksheet();
     ///
-    /// // Write some different Rust number types to a worksheet.
+    /// // Write some different numbers to a worksheet.
     /// worksheet.writeNumber(0, 0, 1);
     /// worksheet.writeNumber(1, 0, 2);
     /// worksheet.writeNumber(2, 0, 3);
@@ -761,20 +699,13 @@ impl Worksheet {
     /// the number, for example as a currency or a percentage value, or the
     /// visual format, such as bold and italic text.
     ///
-    /// All numerical values in Excel are stored as [IEEE 754] Doubles which are
-    /// the equivalent of rust's `number` type. This method will accept any rust
-    /// type that will convert `Into` a f64. These include i8, u8, i16, u16,
-    /// i32, u32 and f32 but not i64 or u64, see below.
+    /// All numerical values in Excel are stored as [IEEE 754] Doubles, the same as JavaScript numbers.
     ///
-    /// IEEE 754 Doubles and f64 have around 15 digits of precision. Anything
+    /// IEEE 754 Doubles have around 15 digits of precision. Anything
     /// beyond that cannot be stored as a number by Excel without a loss of
     /// precision and may need to be stored as a string instead.
     ///
     /// [IEEE 754]: https://en.wikipedia.org/wiki/IEEE_754
-    ///
-    /// For i64/u64 you can cast the numbers `as f64` which will allow you to
-    /// store the number with a loss of precision outside Excel's integer range
-    /// of +/- 999,999,999,999,999 (15 digits).
     ///
     /// Excel doesn't have handling for NaN or INF floating point numbers. These
     /// will be stored as the strings "NAN", "INF", and "-INF" strings or the
@@ -791,7 +722,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
     ///
     /// # Examples
@@ -839,8 +770,7 @@ impl Worksheet {
     /// Write an unformatted string to a worksheet cell. To write a formatted
     /// string see the {@link Worksheet#writeStringWithFormat} method below.
     ///
-    /// Excel only supports UTF-8 text in the xlsx file format. Any Rust UTF-8
-    /// encoded string can be written with this method. The maximum string size
+    /// Excel only supports UTF-8 text in the xlsx file format. Any string can be written with this method. The maximum string size
     /// supported by Excel is 32,767 characters.
     ///
     /// # Parameters
@@ -851,9 +781,9 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+    /// - `MaxStringLengthExceeded` - String exceeds Excel's limit
     ///   of 32,767 characters.
     ///
     /// # Examples
@@ -902,8 +832,7 @@ impl Worksheet {
     /// via a {@link Format} class which can control the font or color or
     /// properties such as bold and italic.
     ///
-    /// Excel only supports UTF-8 text in the xlsx file format. Any Rust UTF-8
-    /// encoded string can be written with this method. The maximum string
+    /// Excel only supports UTF-8 text in the xlsx file format. Any string can be written with this method. The maximum string
     /// size supported by Excel is 32,767 characters.
     ///
     /// # Parameters
@@ -915,9 +844,9 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+    /// - `MaxStringLengthExceeded` - String exceeds Excel's limit
     ///   of 32,767 characters.
     ///
     /// # Examples
@@ -981,8 +910,7 @@ impl Worksheet {
     ///      italic:  |italic|
     /// ```
     ///
-    /// This should then be converted to an array of {@link Format} and `string`
-    /// tuples:
+    /// This should then be converted to an array of `[Format, string]` pairs:
     ///
     /// ```text
     ///     let segments = [
@@ -1008,21 +936,21 @@ impl Worksheet {
     ///
     /// - `row`: The zero indexed row number.
     /// - `col`: The zero indexed column number.
-    /// - `rich_string`: An array reference of `(&Format, &str)` tuples. See the
+    /// - `rich_string`: An array of `[Format, string]` pairs. See the
     ///   Errors section below for the restrictions.
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+    /// - `MaxStringLengthExceeded` - String exceeds Excel's limit
     ///   of 32,767 characters.
-    /// - `"ParameterError"` - The following error cases will raise a
+    /// - `ParameterError` - The following error cases will raise a
     ///   `ParameterError` error:
-    ///   * If any of the str elements is empty. Excel doesn't allow this.
-    ///   * If there isn't at least one `(&Format, &str)` tuple element in the
+    ///   * If any of the strings is empty. Excel doesn't allow this.
+    ///   * If there isn't at least one `[Format, string]` pair element in the
     ///     `rich_string` parameter array. Strictly speaking there should be at
-    ///     least 2 tuples to make a rich string, otherwise it is just a normal
+    ///     least 2 pairs to make a rich string, otherwise it is just a normal
     ///     formatted string. However, Excel allows it.
     ///
     /// # Examples
@@ -1065,7 +993,7 @@ impl Worksheet {
     /// additional {@link Format} to the cell so that you can, for example, center
     /// the text in the cell.
     ///
-    /// The syntax for creating and using `(&Format, &str)` tuples to create the
+    /// The syntax for creating and using `[Format, string]` pairs to create the
     /// rich string is shown above in {@link Worksheet#writeRichString}.
     ///
     /// For strings with a single format you can use the more common
@@ -1075,22 +1003,22 @@ impl Worksheet {
     ///
     /// - `row`: The zero indexed row number.
     /// - `col`: The zero indexed column number.
-    /// - `rich_string`: An array reference of `(&Format, &str)` tuples. See the
+    /// - `rich_string`: An array of `[Format, string]` pairs. See the
     ///   Errors section below for the restrictions.
     /// - `format`: The {@link Format} property for the cell.
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"MaxStringLengthExceeded"` - String exceeds Excel's limit
+    /// - `MaxStringLengthExceeded` - String exceeds Excel's limit
     ///   of 32,767 characters.
-    /// - `"ParameterError"` - The following error cases will raise a
+    /// - `ParameterError` - The following error cases will raise a
     ///   `ParameterError` error:
-    ///   * If any of the str elements is empty. Excel doesn't allow this.
-    ///   * If there isn't at least one `(&Format, &str)` tuple element in the
+    ///   * If any of the strings is empty. Excel doesn't allow this.
+    ///   * If there isn't at least one `[Format, string]` pair element in the
     ///     `rich_string` parameter array. Strictly speaking there should be at
-    ///     least 2 tuples to make a rich string, otherwise it is just a normal
+    ///     least 2 pairs to make a rich string, otherwise it is just a normal
     ///     formatted string. However, Excel allows it.
     ///
     /// # Examples
@@ -1155,7 +1083,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
     ///
     /// # Examples
@@ -1216,7 +1144,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
     ///
     /// # Examples
@@ -1293,9 +1221,9 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"RowColumnOrderError"` - First row or column is larger
+    /// - `RowColumnOrderError` - First row or column is larger
     ///   than the last row or column.
     ///
     /// # Examples
@@ -1370,9 +1298,9 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"RowColumnOrderError"` - First row greater than the last
+    /// - `RowColumnOrderError` - First row greater than the last
     ///   row.
     ///
     /// # Examples
@@ -1448,9 +1376,9 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"RowColumnOrderError"` - First row greater than the last
+    /// - `RowColumnOrderError` - First row greater than the last
     ///   row.
     ///
     /// # Examples
@@ -1537,9 +1465,9 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"RowColumnOrderError"` - First row or column is larger
+    /// - `RowColumnOrderError` - First row or column is larger
     ///   than the last row or column.
     ///
     /// # Examples
@@ -1608,7 +1536,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
     #[wasm_bindgen(js_name = "writeDynamicFormula")]
     pub fn write_dynamic_formula(
@@ -1657,7 +1585,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
     #[wasm_bindgen(js_name = "writeDynamicFormulaWithFormat")]
     pub fn write_dynamic_formula_with_format(
@@ -1702,7 +1630,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
     ///
     /// # Examples
@@ -1760,8 +1688,7 @@ impl Worksheet {
     ///    convention, so most paths should start with `file:///`. For links to
     ///    other Excel files the url string can include a sheet and cell
     ///    reference after the `"#"` anchor, as shown in the last 2 examples
-    ///    above. When using Windows paths, like in the examples above, it is
-    ///    best to use a Rust raw string to avoid issues with the backslashes:
+    ///    above. When using Windows paths, like in the examples above, the backslashes must be escaped:
     ///    `r"file:///C:\Temp\Book1.xlsx"`.
     ///
     /// 3. Internal links to a cell or range of cells in the workbook using the
@@ -1802,13 +1729,13 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"MaxUrlLengthExceeded"` - URL string or anchor exceeds
+    /// - `MaxUrlLengthExceeded` - URL string or anchor exceeds
     ///   Excel's limit of 2080 characters.
-    /// - `"UnknownUrlType"` - The URL has an unknown URI type. See
+    /// - `UnknownUrlType` - The URL has an unknown URI type. See
     ///   the supported types listed above.
-    /// - `"ParameterError"` - {@link Url} mouseover tool tip exceeds
+    /// - `ParameterError` - {@link Url} mouseover tool tip exceeds
     ///   Excel's limit of 255 characters.
     ///
     /// # Examples
@@ -1886,15 +1813,15 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"MaxStringLengthExceeded"` - Text string exceeds Excel's
+    /// - `MaxStringLengthExceeded` - Text string exceeds Excel's
     ///   limit of 32,767 characters.
-    /// - `"MaxUrlLengthExceeded"` - URL string or anchor exceeds
+    /// - `MaxUrlLengthExceeded` - URL string or anchor exceeds
     ///   Excel's limit of 2080 characters.
-    /// - `"UnknownUrlType"` - The URL has an unknown URI type. See
+    /// - `UnknownUrlType` - The URL has an unknown URI type. See
     ///   the supported types listed above.
-    /// - `"ParameterError"` - {@link Url} mouseover tool tip exceeds
+    /// - `ParameterError` - {@link Url} mouseover tool tip exceeds
     ///   Excel's limit of 255 characters.
     ///
     /// # Examples
@@ -1957,13 +1884,13 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"MaxUrlLengthExceeded"` - URL string or anchor exceeds
+    /// - `MaxUrlLengthExceeded` - URL string or anchor exceeds
     ///   Excel's limit of 2080 characters.
-    /// - `"UnknownUrlType"` - The URL has an unknown URI type. See
+    /// - `UnknownUrlType` - The URL has an unknown URI type. See
     ///   the supported types listed above.
-    /// - `"ParameterError"` - {@link Url} mouseover tool tip exceeds
+    /// - `ParameterError` - {@link Url} mouseover tool tip exceeds
     ///   Excel's limit of 255 characters.
     ///
     /// # Examples
@@ -2035,15 +1962,12 @@ impl Worksheet {
     }
     /// Write a formatted date and/or time to a worksheet cell.
     ///
-    /// The method method writes dates/times that implements `IntoExcelDateTime`
+    /// The method method writes dates/times of type `Date | ExcelDateTime`
     /// to a worksheet cell.
     ///
     /// The date/time types supported are:
+    /// - `Date`, which is written as its UTC date and time.
     /// - {@link ExcelDateTime}.
-    ///
-    /// If the `chrono` feature is enabled you can use the following types:
-    ///
-    /// If the `jiff` feature is enabled you can use the following types:
     ///
     /// Excel stores dates and times as a floating point number with a number
     /// format to defined how it is displayed. The number format is set via a
@@ -2054,12 +1978,12 @@ impl Worksheet {
     ///
     /// - `row`: The zero indexed row number.
     /// - `col`: The zero indexed column number.
-    /// - `datetime`: A date/time instance that implements `IntoExcelDateTime`.
+    /// - `datetime`: A date/time instance of type `Date | ExcelDateTime`.
     /// - `format`: The {@link Format} property for the cell.
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
     ///
     /// # Examples
@@ -2184,26 +2108,22 @@ impl Worksheet {
     /// or row format.
     ///
     /// However, for most use cases you should use the
-    /// [`writeDatetimeWithFormat()`]
+    /// {@link Worksheet#writeDatetimeWithFormat}
     /// method with an explicit format.
     ///
     /// The date/time types supported are:
+    /// - `Date`, which is written as its UTC date and time.
     /// - {@link ExcelDateTime}.
-    ///
-    /// If the `chrono` feature is enabled you can use the following types:
-    ///
-    /// If the `jiff` feature is enabled you can use the following types:
     ///
     /// # Parameters
     ///
     /// - `row`: The zero indexed row number.
     /// - `col`: The zero indexed column number.
-    /// - `datetime`: A date/time instance that implements
-    ///   `IntoExcelDateTime`.
+    /// - `datetime`: A date/time instance of type `Date | ExcelDateTime`.
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
     ///
     /// # Examples
@@ -2287,7 +2207,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
     ///
     /// # Examples
@@ -2332,7 +2252,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
     ///
     /// # Examples
@@ -2386,13 +2306,13 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"RowColumnOrderError"` - First row greater than the last
+    /// - `RowColumnOrderError` - First row greater than the last
     ///   row.
-    /// - `"MergeRangeSingleCell"` - A merge range cannot be a single
+    /// - `MergeRangeSingleCell` - A merge range cannot be a single
     ///   cell in Excel.
-    /// - `"MergeRangeOverlaps"` - The merge range overlaps a
+    /// - `MergeRangeOverlaps` - The merge range overlaps a
     ///   previous merge range.
     ///
     /// # Examples
@@ -2481,7 +2401,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
     ///
     /// # Examples
@@ -2533,7 +2453,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
     ///
     /// # Examples
@@ -2592,9 +2512,9 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"ParameterError"` - Embedded images can only be added to
+    /// - `ParameterError` - Embedded images can only be added to
     ///   the current row in "constant memory" mode. They cannot be added to a
     ///   previously written row.
     ///
@@ -2645,7 +2565,7 @@ impl Worksheet {
     /// worksheet.writeWithFormat(5, 0, "Embed image in larger cell:", verticalCenter);
     /// worksheet.embedImage(5, 1, image);
     ///
-    /// // Save the file to disk.
+    /// // Save the file to a buffer.
     /// workbook.saveToBufferSync();
     /// ```
     ///
@@ -2684,7 +2604,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
     #[wasm_bindgen(js_name = "embedImageWithFormat")]
     pub fn embed_image_with_format(
@@ -2731,7 +2651,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
     ///
     /// # Examples
@@ -2825,7 +2745,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
     #[wasm_bindgen(js_name = "insertImageFitToCellCentered")]
     pub fn insert_image_fit_to_cell_centered(
@@ -2896,9 +2816,9 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"ChartError"` - A general error that is raised when a
+    /// - `ChartError` - A general error that is raised when a
     ///   chart parameter is incorrect or a chart is configured incorrectly.
     ///
     /// # Examples
@@ -2945,9 +2865,9 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"ChartError"` - A general error that is raised when a
+    /// - `ChartError` - A general error that is raised when a
     ///   chart parameter is incorrect or a chart is configured incorrectly.
     ///
     /// # Examples
@@ -3009,9 +2929,9 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"MaxStringLengthExceeded"` - Text exceeds Excel's limit of
+    /// - `MaxStringLengthExceeded` - Text exceeds Excel's limit of
     ///   32,713 characters.
     ///
     /// # Examples
@@ -3063,7 +2983,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
     ///
     /// # Examples
@@ -3116,8 +3036,9 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
+    ///
     /// # Examples
     ///
     /// This example demonstrates adding a Textbox shape to a worksheet cell at
@@ -3252,7 +3173,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
     ///
     /// # Examples
@@ -3292,7 +3213,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
     #[wasm_bindgen(js_name = "insertButtonWithOffset")]
     pub fn insert_button_with_offset(
@@ -3340,7 +3261,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
     ///
     /// # Examples
@@ -3361,7 +3282,7 @@ impl Worksheet {
     /// worksheet.insertCheckbox(2, 2, false);
     /// worksheet.insertCheckbox(3, 2, true);
     ///
-    /// // Save the file to disk.
+    /// // Save the file to a buffer.
     /// workbook.saveToBufferSync();
     /// ```
     ///
@@ -3390,7 +3311,7 @@ impl Worksheet {
     /// worksheet.writeBooleanWithFormat(2, 2, false, format);
     /// worksheet.writeBooleanWithFormat(3, 2, true, format);
     ///
-    /// // Save the file to disk.
+    /// // Save the file to a buffer.
     /// workbook.saveToBufferSync();
     /// ```
     /// The produces the same output as the previous example.
@@ -3422,7 +3343,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
     ///
     /// # Examples
@@ -3475,7 +3396,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row exceeds Excel's worksheet
+    /// - `RowColumnLimitError` - Row exceeds Excel's worksheet
     ///   limits.
     ///
     /// # Examples
@@ -3524,7 +3445,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row exceeds Excel's worksheet
+    /// - `RowColumnLimitError` - Row exceeds Excel's worksheet
     ///   limits.
     ///
     /// # Examples
@@ -3573,7 +3494,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row exceeds Excel's worksheet
+    /// - `RowColumnLimitError` - Row exceeds Excel's worksheet
     ///   limits.
     ///
     /// # Examples
@@ -3659,12 +3580,12 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row exceeds Excel's worksheet
+    /// - `RowColumnLimitError` - Row exceeds Excel's worksheet
     ///   limits.
-    /// - `"RowColumnOrderError"` - First row greater than the last
+    /// - `RowColumnOrderError` - First row greater than the last
     ///   row. Note, to reverse the group direction see the
     ///   {@link Worksheet#groupSymbolsAbove} method.
-    /// - `"MaxGroupLevelExceeded"` - Group depth level exceeds
+    /// - `MaxGroupLevelExceeded` - Group depth level exceeds
     ///   Excel's limit of 8 levels.
     ///
     /// # Examples
@@ -3741,12 +3662,12 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row exceeds Excel's worksheet
+    /// - `RowColumnLimitError` - Row exceeds Excel's worksheet
     ///   limits.
-    /// - `"RowColumnOrderError"` - First row greater than the last
+    /// - `RowColumnOrderError` - First row greater than the last
     ///   row. Note, to reverse the group direction see the
     ///   {@link Worksheet#groupSymbolsAbove} method.
-    /// - `"MaxGroupLevelExceeded"` - Group depth level exceeds
+    /// - `MaxGroupLevelExceeded` - Group depth level exceeds
     ///   Excel's limit of 8 levels.
     ///
     /// # Examples
@@ -3834,12 +3755,12 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row exceeds Excel's worksheet
+    /// - `RowColumnLimitError` - Row exceeds Excel's worksheet
     ///   limits.
-    /// - `"RowColumnOrderError"` - First column greater than the last
+    /// - `RowColumnOrderError` - First column greater than the last
     ///   column. Note, to reverse the group direction see the
     ///   {@link Worksheet#groupSymbolsToLeft} method.
-    /// - `"MaxGroupLevelExceeded"` - Group depth level exceeds
+    /// - `MaxGroupLevelExceeded` - Group depth level exceeds
     ///   Excel's limit of 8 levels.
     ///
     /// # Examples
@@ -3907,12 +3828,12 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row exceeds Excel's worksheet
+    /// - `RowColumnLimitError` - Row exceeds Excel's worksheet
     ///   limits.
-    /// - `"RowColumnOrderError"` - First column greater than the
+    /// - `RowColumnOrderError` - First column greater than the
     ///   last column. Note, to reverse the group direction see the
     ///   {@link Worksheet#groupSymbolsToLeft} method.
-    /// - `"MaxGroupLevelExceeded"` - Group depth level exceeds
+    /// - `MaxGroupLevelExceeded` - Group depth level exceeds
     ///   Excel's limit of 7 levels.
     ///
     /// # Examples
@@ -4064,7 +3985,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row exceeds Excel's worksheet
+    /// - `RowColumnLimitError` - Row exceeds Excel's worksheet
     ///   limits.
     ///
     /// # Examples
@@ -4100,7 +4021,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row exceeds Excel's worksheet
+    /// - `RowColumnLimitError` - Row exceeds Excel's worksheet
     ///   limits.
     #[wasm_bindgen(js_name = "setRowUnhidden")]
     pub fn set_row_unhidden(&self, row: xlsx::RowNum) -> WasmResult<Worksheet> {
@@ -4247,7 +4168,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Column exceeds Excel's worksheet
+    /// - `RowColumnLimitError` - Column exceeds Excel's worksheet
     ///   limits.
     ///
     /// # Examples
@@ -4301,7 +4222,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Column exceeds Excel's worksheet
+    /// - `RowColumnLimitError` - Column exceeds Excel's worksheet
     ///   limits.
     ///
     /// # Examples
@@ -4361,7 +4282,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Column exceeds Excel's worksheet
+    /// - `RowColumnLimitError` - Column exceeds Excel's worksheet
     ///   limits.
     #[wasm_bindgen(js_name = "setColumnAutofitWidth")]
     pub fn set_column_autofit_width(
@@ -4392,7 +4313,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Column exceeds Excel's worksheet
+    /// - `RowColumnLimitError` - Column exceeds Excel's worksheet
     ///   limits.
     ///
     /// # Examples
@@ -4442,7 +4363,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Column exceeds Excel's worksheet
+    /// - `RowColumnLimitError` - Column exceeds Excel's worksheet
     ///   limits.
     ///
     /// # Examples
@@ -4480,9 +4401,9 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Column exceeds Excel's worksheet
+    /// - `RowColumnLimitError` - Column exceeds Excel's worksheet
     ///   limits.
-    /// - `"RowColumnOrderError"` - First column larger than the last
+    /// - `RowColumnOrderError` - First column larger than the last
     ///   column.
     #[wasm_bindgen(js_name = "setColumnRangeWidth")]
     pub fn set_column_range_width(
@@ -4510,9 +4431,9 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Column exceeds Excel's worksheet
+    /// - `RowColumnLimitError` - Column exceeds Excel's worksheet
     ///   limits.
-    /// - `"RowColumnOrderError"` - First column larger than the last
+    /// - `RowColumnOrderError` - First column larger than the last
     ///   column.
     #[wasm_bindgen(js_name = "setColumnRangeWidthPixels")]
     pub fn set_column_range_width_pixels(
@@ -4546,9 +4467,9 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Column exceeds Excel's worksheet
+    /// - `RowColumnLimitError` - Column exceeds Excel's worksheet
     ///   limits.
-    /// - `"RowColumnOrderError"` - First column larger than the last
+    /// - `RowColumnOrderError` - First column larger than the last
     ///   column.
     ///
     /// # Examples
@@ -4597,9 +4518,9 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Column exceeds Excel's worksheet
+    /// - `RowColumnLimitError` - Column exceeds Excel's worksheet
     ///   limits.
-    /// - `"RowColumnOrderError"` - First column larger than the last
+    /// - `RowColumnOrderError` - First column larger than the last
     ///   column.
     #[wasm_bindgen(js_name = "setColumnRangeHidden")]
     pub fn set_column_range_hidden(
@@ -4631,7 +4552,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"DefaultFormatError"` - This error occurs if you try to
+    /// - `DefaultFormatError` - This error occurs if you try to
     ///   set the default format after formats have been added to a worksheet or
     ///   if the the pixel column width is one of the supported values shown
     ///   above.
@@ -4655,7 +4576,7 @@ impl Worksheet {
     /// data based on simple criteria so that some data is shown and some is
     /// hidden.
     ///
-    /// See the [`Worksheet::filter_column`] method for an explanation of how to
+    /// See the {@link Worksheet#filterColumn} method for an explanation of how to
     /// set a filter conditions for columns in the autofilter range.
     ///
     /// Note, Excel only allows one autofilter range per worksheet so calling
@@ -4670,11 +4591,11 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"RowColumnOrderError"` - First row greater than the last
+    /// - `RowColumnOrderError` - First row greater than the last
     ///   row.
-    /// - `"AutofilterRangeOverlaps"` - The autofilter range overlaps
+    /// - `AutofilterRangeOverlaps` - The autofilter range overlaps
     ///   a table autofilter range.
     ///
     /// # Examples
@@ -4750,9 +4671,9 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Column exceeds Excel's worksheet
+    /// - `RowColumnLimitError` - Column exceeds Excel's worksheet
     ///   limits.
-    /// - `"ParameterError"` - Parameter error for the following
+    /// - `ParameterError` - Parameter error for the following
     ///   issues:
     ///   - The {@link Worksheet#autofilter} range hasn't been set.
     ///   - The column is outside the {@link Worksheet#autofilter} range.
@@ -4836,17 +4757,17 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"RowColumnOrderError"` - First row greater than the last
+    /// - `RowColumnOrderError` - First row greater than the last
     ///   row.
-    /// - `"TableError"` - A general error that is raised when a
+    /// - `TableError` - A general error that is raised when a
     ///   table parameter is incorrect or a table is configured incorrectly.
-    /// - `"TableRangeOverlaps"` - The table range overlaps a
+    /// - `TableRangeOverlaps` - The table range overlaps a
     ///   previous table range.
-    /// - `"AutofilterRangeOverlaps"` - The table autofilter range
+    /// - `AutofilterRangeOverlaps` - The table autofilter range
     ///   overlaps the worksheet autofilter range.
-    /// - `"NameError"` - The table name doesn't meet one of Excel's
+    /// - `NameError` - The table name doesn't meet one of Excel's
     ///   criteria for table names.
     ///
     /// # Examples
@@ -4879,7 +4800,7 @@ impl Worksheet {
     /// // Add the table to the worksheet.
     /// worksheet.addTable(2, 1, 7, 6, table);
     ///
-    /// // Save the file to disk.
+    /// // Save the file to a buffer.
     /// workbook.saveToBufferSync();
     /// ```
     ///
@@ -4919,15 +4840,15 @@ impl Worksheet {
     ///   table.
     /// - `col`: The zero indexed column number of the top left cell of the
     ///   pivot table.
-    /// - `pivot_table`: A {@link PivotTable} class reference.
+    /// - `pivot_table`: A {@link PivotTable} object.
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits. This also applies to the data source range.
-    /// - `"RowColumnOrderError"` - The first row or column of the
+    /// - `RowColumnOrderError` - The first row or column of the
     ///   data source range is greater than the last row or column.
-    /// - `"PivotTableError"` - A pivot table error such as:
+    /// - `PivotTableError` - A pivot table error such as:
     ///   - The data source isn't set, isn't a valid range, or doesn't have a
     ///     header row and at least one data row.
     ///   - A field is used more than once in the row, column and filter fields,
@@ -4973,7 +4894,7 @@ impl Worksheet {
     /// worksheet = workbook.addWorksheet().setName("Pivot");
     /// worksheet.addPivotTable(2, 0, pivotTable);
     ///
-    /// // Save the file to disk.
+    /// // Save the file to a buffer.
     /// workbook.saveToBufferSync();
     /// ```
     ///
@@ -5014,16 +4935,15 @@ impl Worksheet {
     /// - `first_col`: The first column of the range.
     /// - `last_row`: The last row of the range.
     /// - `last_col`: The last column of the range.
-    /// - `conditional_format`: A conditional format instance that implements
-    ///   the {@link ConditionalFormat} trait.
+    /// - `conditional_format`: The {@link ConditionalFormat} to add.
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"RowColumnOrderError"` - First row greater than the last
+    /// - `RowColumnOrderError` - First row greater than the last
     ///   row.
-    /// - `"ConditionalFormatError"` - A general error that is raised
+    /// - `ConditionalFormatError` - A general error that is raised
     ///   when a conditional formatting parameter is incorrect or missing.
     ///
     /// # Examples
@@ -5090,9 +5010,9 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"RowColumnOrderError"` - First row greater than the last
+    /// - `RowColumnOrderError` - First row greater than the last
     ///   row.
     ///
     /// # Examples
@@ -5185,19 +5105,19 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"SparklineError"` - An error that is raised when there is
+    /// - `SparklineError` - An error that is raised when there is
     ///   an parameter error with the sparkline.
-    /// - `"ChartError"` - An error that is raised when there is an
+    /// - `ChartError` - An error that is raised when there is an
     ///   parameter error with the data range for the sparkline.
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"SheetnameCannotBeBlank"` - Worksheet name in chart range
+    /// - `SheetnameCannotBeBlank` - Worksheet name in chart range
     ///   cannot be blank.
-    /// - `"SheetnameLengthExceeded"` - Worksheet name in chart range
+    /// - `SheetnameLengthExceeded` - Worksheet name in chart range
     ///   exceeds Excel's limit of 31 characters.
-    /// - `"SheetnameContainsInvalidCharacter"` - Worksheet name in
+    /// - `SheetnameContainsInvalidCharacter` - Worksheet name in
     ///   chart range cannot contain invalid characters: `[ ] : * ? / \`
-    /// - `"SheetnameStartsOrEndsWithApostrophe"` - Worksheet name in
+    /// - `SheetnameStartsOrEndsWithApostrophe` - Worksheet name in
     ///   chart range cannot start or end with an apostrophe.
     ///
     /// # Examples
@@ -5262,19 +5182,19 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"SparklineError"` - An error that is raised when there is
+    /// - `SparklineError` - An error that is raised when there is
     ///   an parameter error with the sparkline.
-    /// - `"ChartError"` - An error that is raised when there is an
+    /// - `ChartError` - An error that is raised when there is an
     ///   parameter error with the data range for the sparkline.
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"SheetnameCannotBeBlank"` - Worksheet name in chart range
+    /// - `SheetnameCannotBeBlank` - Worksheet name in chart range
     ///   cannot be blank.
-    /// - `"SheetnameLengthExceeded"` - Worksheet name in chart range
+    /// - `SheetnameLengthExceeded` - Worksheet name in chart range
     ///   exceeds Excel's limit of 31 characters.
-    /// - `"SheetnameContainsInvalidCharacter"` - Worksheet name in
+    /// - `SheetnameContainsInvalidCharacter` - Worksheet name in
     ///   chart range cannot contain invalid characters: `[ ] : * ? / \`
-    /// - `"SheetnameStartsOrEndsWithApostrophe"` - Worksheet name in
+    /// - `SheetnameStartsOrEndsWithApostrophe` - Worksheet name in
     ///   chart range cannot start or end with an apostrophe.
     ///
     /// # Examples
@@ -5427,7 +5347,7 @@ impl Worksheet {
     /// which worksheet elements should, or shouldn't, be protected.
     ///
     /// You can specify which worksheet elements protection should be on or off
-    /// via a {@link ProtectionOptions} class reference. The Excel options with
+    /// via a {@link ProtectionOptions} object. The Excel options with
     /// their default states are shown below:
     ///
     /// <img
@@ -5436,7 +5356,7 @@ impl Worksheet {
     /// # Parameters
     ///
     /// `options` - Worksheet protection options as defined by a
-    /// {@link ProtectionOptions} class reference.
+    /// {@link ProtectionOptions} object.
     ///
     /// # Examples
     ///
@@ -5484,9 +5404,9 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"RowColumnOrderError"` - First row greater than the last
+    /// - `RowColumnOrderError` - First row greater than the last
     ///   row.
     ///
     /// # Examples
@@ -5544,9 +5464,9 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"RowColumnOrderError"` - First row greater than the last
+    /// - `RowColumnOrderError` - First row greater than the last
     ///   row.
     ///
     /// # Examples
@@ -5611,7 +5531,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
     ///
     /// # Examples
@@ -5658,7 +5578,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
     ///
     /// # Examples
@@ -5801,7 +5721,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
     ///
     /// # Examples
@@ -5871,9 +5791,9 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"RowColumnOrderError"` - First row greater than the last
+    /// - `RowColumnOrderError` - First row greater than the last
     ///   row.
     ///
     /// # Examples
@@ -5957,9 +5877,9 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"RowColumnOrderError"` - First row greater than the last
+    /// - `RowColumnOrderError` - First row greater than the last
     ///   row.
     ///
     /// # Examples
@@ -6553,9 +6473,9 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"ParameterError"` - The number of page breaks exceeds
+    /// - `ParameterError` - The number of page breaks exceeds
     ///   Excel's limit of 1023 page breaks.
     ///
     /// # Examples
@@ -6595,9 +6515,9 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"ParameterError"` - The number of page breaks exceeds
+    /// - `ParameterError` - The number of page breaks exceeds
     ///   Excel's limit of 1023 page breaks.
     #[wasm_bindgen(js_name = "setVerticalPageBreaks")]
     pub fn set_vertical_page_breaks(
@@ -6685,7 +6605,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
     ///
     /// # Examples
@@ -6723,7 +6643,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
     ///
     /// # Examples
@@ -6798,21 +6718,21 @@ impl Worksheet {
     /// For example:
     ///
     /// ```text
-    /// worksheet.set_header("&LHello");
+    /// worksheet.setHeader("&LHello");
     ///
     ///  ---------------------------------------------------------------
     /// |                                                               |
     /// | Hello                                                         |
     /// |                                                               |
     ///
-    /// worksheet.set_header("&CHello");
+    /// worksheet.setHeader("&CHello");
     ///
     ///  ---------------------------------------------------------------
     /// |                                                               |
     /// |                          Hello                                |
     /// |                                                               |
     ///
-    /// worksheet.set_header("&RHello");
+    /// worksheet.setHeader("&RHello");
     ///
     ///  ---------------------------------------------------------------
     /// |                                                               |
@@ -6823,7 +6743,7 @@ impl Worksheet {
     /// You can also have text in each of the alignment areas:
     ///
     /// ```text
-    /// worksheet.set_header("&LCiao&CBello&RCielo");
+    /// worksheet.setHeader("&LCiao&CBello&RCielo");
     ///
     ///  ---------------------------------------------------------------
     /// |                                                               |
@@ -6835,7 +6755,7 @@ impl Worksheet {
     /// will update/expand as the workbook or worksheet changes.
     ///
     /// ```text
-    /// worksheet.set_header("&CPage &[Page] of &[Pages]");
+    /// worksheet.setHeader("&CPage &[Page] of &[Pages]");
     ///
     ///  ---------------------------------------------------------------
     /// |                                                               |
@@ -6846,7 +6766,7 @@ impl Worksheet {
     /// Times and dates are in the user's default format:
     ///
     /// ```text
-    /// worksheet.set_header("&CUpdated at &[Time]");
+    /// worksheet.setHeader("&CUpdated at &[Time]");
     ///
     ///  ---------------------------------------------------------------
     /// |                                                               |
@@ -6858,7 +6778,7 @@ impl Worksheet {
     /// should use a double ampersand `&&`:
     ///
     /// ```text
-    /// worksheet.set_header("&CCuriouser && Curiouser - Attorneys at Law");
+    /// worksheet.setHeader("&CCuriouser && Curiouser - Attorneys at Law");
     ///
     ///  ---------------------------------------------------------------
     /// |                                                               |
@@ -6870,8 +6790,8 @@ impl Worksheet {
     /// with the control character `&n` where `n` is the font size:
     ///
     /// ```text
-    /// worksheet1.set_header("&C&30Hello Big");
-    /// worksheet2.set_header("&C&10Hello Small");
+    /// worksheet1.setHeader("&C&30Hello Big");
+    /// worksheet2.setHeader("&C&10Hello Small");
     /// ```
     ///
     /// You can specify the font of a section of the text by prefixing it with
@@ -6882,9 +6802,9 @@ impl Worksheet {
     /// “Bold Italic”:
     ///
     /// ```text
-    /// worksheet1.set_header(r#"&C&"Courier New,Italic"Hello"#);
-    /// worksheet2.set_header(r#"&C&"Courier New,Bold Italic"Hello"#);
-    /// worksheet3.set_header(r#"&C&"Times New Roman,Regular"Hello"#);
+    /// worksheet1.setHeader("&C&\"Courier New,Italic\"Hello");
+    /// worksheet2.setHeader("&C&\"Courier New,Bold Italic\"Hello");
+    /// worksheet3.setHeader("&C&\"Times New Roman,Regular\"Hello");
     /// ```
     ///
     /// It is possible to combine all of these features together to create
@@ -6962,7 +6882,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"ParameterError"` - Parameter error if there isn't a
+    /// - `ParameterError` - Parameter error if there isn't a
     ///   corresponding `&[Picture]`/`&[G]` variable in the header string.
     ///
     /// # Examples
@@ -7027,7 +6947,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"ParameterError"` - Parameter error if there isn't a
+    /// - `ParameterError` - Parameter error if there isn't a
     ///   corresponding `&[Picture]`/`&[G]` variable in the header string.
     #[wasm_bindgen(js_name = "setFooterImage")]
     pub fn set_footer_image(
@@ -7429,9 +7349,9 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"RowColumnOrderError"` - First row or column is larger
+    /// - `RowColumnOrderError` - First row or column is larger
     ///   than the last row or column.
     ///
     /// # Examples
@@ -7485,9 +7405,9 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"RowColumnOrderError"` - First row greater than the last
+    /// - `RowColumnOrderError` - First row greater than the last
     ///   row.
     ///
     /// # Examples
@@ -7536,9 +7456,9 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"RowColumnOrderError"` - First row or column is larger
+    /// - `RowColumnOrderError` - First row or column is larger
     ///   than the last row or column.
     ///
     /// # Examples
@@ -7588,9 +7508,7 @@ impl Worksheet {
     ///
     /// - It is based on the default Excel font type and size of Calibri 11. It
     ///   will not give accurate results for other fonts or font sizes.
-    /// - It only takes formatting of numbers or dates into account if the
-    ///   `enhanced_autofit` feature is enabled, which requires the [`ssfmt`]
-    ///   crate. See the second example below.
+    /// - It doesn't take the formatting of numbers or dates into account. See the second example below.
     /// - Autofit is a relatively expensive operation since it performs a
     ///   calculation for all the populated cells in a worksheet. This can be
     ///   mitigated by using the {@link Worksheet#setAutofitMaxRow} method,
@@ -7612,7 +7530,6 @@ impl Worksheet {
     ///
     /// [Autofitting Columns]:
     ///     https://rustxlsxwriter.github.io/examples/autofit.html
-    /// [`ssfmt`]: https://crates.io/crates/ssfmt
     ///
     /// ```ts
     /// // Add some data to the worksheet.
@@ -7632,8 +7549,7 @@ impl Worksheet {
     /// src="https://rustxlsxwriter.github.io/images/worksheet_autofit.png">
     ///
     /// The following example demonstrates autofitting data with different
-    /// number formats. This requires the `enhanced_autofit` feature to be
-    /// enabled.
+    /// number formats. The widths fit the unformatted numbers.
     ///
     /// ```ts
     /// // Create some formats to use with the data below.
@@ -7655,12 +7571,6 @@ impl Worksheet {
     /// ```
     ///
     /// Output file:
-    ///
-    /// <img
-    /// src="https://rustxlsxwriter.github.io/images/worksheet_autofit_with_format1.png">
-    ///
-    /// Note, if the `enhanced_autofit` feature is not enabled the output will
-    /// look like this:
     ///
     /// <img
     /// src="https://rustxlsxwriter.github.io/images/worksheet_autofit_with_format2.png">
@@ -7747,7 +7657,7 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"VbaNameError"` - The name doesn't meet one of Excel's
+    /// - `VbaNameError` - The name doesn't meet one of Excel's
     ///   criteria, shown above.
     #[wasm_bindgen(js_name = "setVbaName")]
     pub fn set_vba_name(&self, name: &str) -> WasmResult<Worksheet> {
@@ -7763,7 +7673,7 @@ impl Worksheet {
     /// error `#NUM!`. However, this error isn't usually used outside of a
     /// formula result and it isn't stored as a number.
     ///
-    /// In order to deal with [`f64::NAN`] in a reasonable way `wasm-xlsxwriter`
+    /// In order to deal with `NaN` in a reasonable way `wasm-xlsxwriter`
     /// writes it as the string "NAN". The `setNanValue()` method allows you
     /// to override this default value.
     ///
@@ -7813,7 +7723,7 @@ impl Worksheet {
     /// error `#DIV/0`. However, this error isn't usually used outside of a
     /// formula result and it isn't stored as a number.
     ///
-    /// In order to deal with [`f64::INFINITY`] in a reasonable way
+    /// In order to deal with `Infinity` in a reasonable way
     /// `wasm-xlsxwriter` writes it as the string "INF". The
     /// `setInfiniteValue()` method allows you to override this default value.
     ///
@@ -7836,7 +7746,7 @@ impl Worksheet {
     /// displays the error `#DIV/0`. However, this error isn't usually used
     /// outside of a formula result and it isn't stored as a number.
     ///
-    /// In order to deal with [`f64::NEG_INFINITY`] in a reasonable way
+    /// In order to deal with `-Infinity` in a reasonable way
     /// `wasm-xlsxwriter` writes it as the string "-INF". The
     /// `setInfiniteValue()` method method allows you to override this default
     /// value.
@@ -7938,9 +7848,9 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"ParameterError"` - Parameter error if more than one rule
+    /// - `ParameterError` - Parameter error if more than one rule
     ///   is added to the same cell.
     ///
     /// # Examples
@@ -8003,11 +7913,11 @@ impl Worksheet {
     ///
     /// # Errors
     ///
-    /// - `"RowColumnLimitError"` - Row or column exceeds Excel's
+    /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `"RowColumnOrderError"` - First row or column is larger
+    /// - `RowColumnOrderError` - First row or column is larger
     ///   than the last row or column.
-    /// - `"ParameterError"` - Parameter error if more than one rule
+    /// - `ParameterError` - Parameter error if more than one rule
     ///   is added to the same range.
     #[wasm_bindgen(js_name = "ignoreErrorRange")]
     pub fn ignore_error_range(

@@ -10,7 +10,7 @@ use std::path::Path;
 use anyhow::Result;
 use regex::Regex;
 
-pub use example::example;
+pub use example::{example, expression};
 pub use translate::{Api, Translator, CONSTRUCTORS};
 
 /// Read the names exported by the package, and why upstream methods are

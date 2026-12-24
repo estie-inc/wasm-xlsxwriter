@@ -1,0 +1,89 @@
+# Wording of the rust_xlsxwriter documentation on the left, and its replacement
+# for JavaScript on the right. It applies to every item, wherever the lines
+# break. An empty replacement drops the wording.
+
+# Examples
+"Save the file to disk." = "Save the file to a buffer."
+"alternative tuple syntax" = "alternative array syntax"
+"using the Color::RGB() enum method" = "with the RGB variant"
+"with the optional u32 variant" = "with the optional number variant"
+"some different Rust number types" = "some different numbers"
+
+# Types
+"struct reference" = "object"
+"or a sub struct that implements [`IntoChartFormat`]" = "or one of its parts such as [`ChartLine`]"
+"or a sub struct that will convert into a `ChartFormat` instance. See the docs for [`IntoChartFormat`] for details." = "or one of its parts such as [`ChartLine`]."
+"or a sub-struct that implements [`IntoShapeFormat`]" = "or one of its parts such as [`ShapeLine`]"
+"or a sub-struct that will convert into a `ShapeFormat` instance. See the docs for [`IntoShapeFormat`] for details." = "or one of its parts such as [`ShapeLine`]."
+"or array-like data structures that implement [`IntoIterator`] and that contain a data type that implements [`IntoExcelData`]" = "of [`ExcelData`] values"
+"An type that implements the [`IntoExcelData`] trait." = "The [`ExcelData`] value to write."
+"A type that implements [`IntoCustomDateTime`]." = "A `Date` or an [`ExcelDateTime`]."
+"A conditional format instance that implements the [`ConditionalFormat`] trait." = "The [`ConditionalFormat`] to add."
+"The value can be a `&str`,`f64` or `i32` type for which the [`IntoFilterData`] trait is implemented." = "A string or a number."
+"enum value or a type that can convert [`Into`] a [`Color`]" = "value, an RGB number or an HTML color string"
+"enum value or a type that can convert [`Into`] a [`Color`] such as a html string" = "value, an RGB number or an HTML color string"
+"enum value or a type that can convert [`Into`] a [`Color`] such as html like string" = "value, an RGB number or an HTML color string"
+"enum value or a type that can convert [`Into`] a [`Color`]. Only the `Color::Name` and `Color::RGB()` variants are supported." = "value, an RGB number or an HTML color string. Only named and RGB colors are supported."
+"value or type that converts \"into\" a `Formula` such as a `&str` or `&Formula`" = "or a string"
+"`&ChartDataLabel` reference" = "`ChartDataLabel`"
+"theme colors in `Color` is `Theme(color, shade)`" = "theme colors in `Color` is `{ Theme: [color, shade] }`"
+"is `Theme(0, 0)`" = "is `{ Theme: [0, 0] }`"
+"is `Theme(9, 5)`" = "is `{ Theme: [9, 5] }`"
+
+# Numbers
+"can be an number type that convert [`Into`] [`f64`]" = "is a number"
+"x.5 values (hence the property is a f64 or types that can convert [`Into`] a f64)" = "x.5 values"
+"is a f64 number" = "is a number"
+"f64 values are allowed" = "floating point values are allowed"
+"\"Whole number\" but it equates to any Rust type that can convert [`Into`] a [`i32`] (`i64/u64` values aren't supported by Excel)" = "\"Whole number\""
+"\"Text length\" but it equates to any Rust type that can convert [`Into`] a [`u32`] (`u64` values or strings of that length aren't supported by Excel)" = "\"Text length\""
+"\"Decimal\" but it equates to the Rust type [`f64`]" = "\"Decimal\""
+"Doubles which are the equivalent of rust's [`f64`] type. This method will accept any rust type that will convert [`Into`] a f64. These include i8, u8, i16, u16, i32, u32 and f32 but not i64 or u64, see below." = "Doubles, the same as JavaScript numbers."
+"IEEE 754 Doubles and f64 have" = "IEEE 754 Doubles have"
+"For i64/u64 you can cast the numbers `as f64` which will allow you to store the number with a loss of precision outside Excel's integer range of +/- 999,999,999,999,999 (15 digits)." = ""
+"Any numeric type that will convert [`Into`] f64 can be transferred to Excel." = ""
+
+# Arrays in place of tuples
+"or a tuple with" = "or an array with"
+"or a tuple like" = "or an array like"
+"A tuple that can be used" = "An array that can be used"
+"specified as a tuple" = "specified as an array"
+"using a tuple" = "using an array"
+"5-tuple version of" = "array form of"
+"See [`IntoPivotTableSource`] for details." = ""
+"This should then be converted to an array of [`Format`] and [`str`] tuples:" = "This should then be converted to an array of `[Format, string]` pairs:"
+"An array reference of `(&Format, &str)` tuples." = "An array of `[Format, string]` pairs."
+"`(&Format, &str)` tuple" = "`[Format, string]` pair"
+"least 2 tuples" = "least 2 pairs"
+"any of the str elements is empty" = "any of the strings is empty"
+
+# Dates
+"This method uses date types that implement [`IntoExcelDateTime`]. The main date type supported is [`ExcelDateTime`]. If the `chrono` or `jiff` features are enabled you can also use [`Chrono`] or [`Jiff`] date types for which [`IntoExcelDateTime`] is implemented." = "The dates are given as `Date` or [`ExcelDateTime`] values."
+"This method uses time types that implement [`IntoExcelDateTime`]. The main date type supported is [`ExcelDateTime`]. If the `chrono` or `jiff` features are enabled you can also use [`Chrono`] or [`Jiff`] time types for which [`IntoExcelDateTime`] is implemented." = "The times are given as `Date` or [`ExcelDateTime`] values."
+"The date/time types supported are: - [`ExcelDateTime`]." = "The date/time types supported are:\n- `Date`, which is written as its UTC date and time.\n- [`ExcelDateTime`]."
+"[`write_datetime_with_format()`][Worksheet::write_datetime_with_format]" = "[`Worksheet::write_datetime_with_format()`]"
+"If the `chrono` feature is enabled you can use the following types:" = ""
+"If the `jiff` feature is enabled you can use the following types:" = ""
+"The main option is the inbuilt [`ExcelDateTime`] type which has a limited but workable set of conversion methods and which only targets" = "The inbuilt [`ExcelDateTime`] type has a limited but workable set of conversion methods and only targets"
+"The second is via the optional external crates [`Chrono`] and [`Jiff`] which have more comprehensive functionality for dealing with dates and times." = "A JavaScript `Date` can also be used wherever a method takes an [`ExcelDateTime`]."
+"For more comprehensive date parsing you should use the [`Chrono`] or [`Jiff`] libraries." = ""
+
+# Features that the package is built without
+"It only takes formatting of numbers or dates into account if the `enhanced_autofit` feature is enabled, which requires the [`ssfmt`] crate." = "It doesn't take the formatting of numbers or dates into account."
+"This requires the `enhanced_autofit` feature to be enabled." = "The widths fit the unformatted numbers."
+"<img src=\"https://rustxlsxwriter.github.io/images/worksheet_autofit_with_format1.png\"> Note, if the `enhanced_autofit` feature is not enabled the output will look like this:" = ""
+"[`ssfmt`]: https://crates.io/crates/ssfmt" = ""
+
+# Rust
+"closure expressions in Rust" = "arrow functions in JavaScript"
+"it is best to use a Rust raw string to avoid issues with the backslashes:" = "the backslashes must be escaped:"
+"(like in Rust)" = "(like in JavaScript)"
+"the the equivalent Rust expression" = "the equivalent expression"
+"Any Rust UTF-8 encoded string" = "Any string"
+"values and that support the `impl Into<Color>` trait" = "values"
+"Array in this context means Rust arrays or arrays like data types that implement [`IntoIterator`]. The array must also contain data types that implement `rust_xlsxwriter`'s [`IntoExcelData`]." = ""
+"via the `Table::*` methods" = "via the methods"
+"This method is similar to [`Image::new`], see above, except the image data can be in a buffer instead of a file path." = ""
+"as a `u8` array or vector" = "as a `Uint8Array`"
+"a u8 buffer" = "a `Uint8Array`"
+"Create a new `ChartRange` from a worksheet 5 tuple." = "Create a new `ChartRange` from a worksheet name and its first and last cells."

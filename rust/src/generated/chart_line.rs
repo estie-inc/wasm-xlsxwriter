@@ -83,8 +83,7 @@ impl ChartLine {
     ///
     /// # Parameters
     ///
-    /// - `color`: The color property defined by a {@link Color} enum value or
-    ///   a type that can convert `Into` a {@link Color}.
+    /// - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
     ///
     /// # Examples
     ///
@@ -118,8 +117,7 @@ impl ChartLine {
     /// # Parameters
     ///
     /// - `width`: The width should be specified in increments of 0.25 of a
-    ///   point as in Excel. The width can be an number type that convert
-    ///   `Into` `number`.
+    ///   point as in Excel. The width is a number.
     ///
     /// # Examples
     ///

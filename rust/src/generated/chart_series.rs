@@ -146,9 +146,9 @@ impl ChartSeries {
     /// - `range`: The range property which can be one of two generic types:
     ///    - A string with an Excel like range formula such as
     ///      `"Sheet1!$A$1:$A$3"`.
-    ///    - A tuple that can be used to create the range programmatically using
+    ///    - An array that can be used to create the range programmatically using
     ///      a sheet name and zero indexed row and column values like:
-    ///      `("Sheet1", 0, 0, 2, 0)` (this gives the same range as the previous
+    ///      `["Sheet1", 0, 0, 2, 0]` (this gives the same range as the previous
     ///      string value).
     ///
     /// # Examples
@@ -161,7 +161,7 @@ impl ChartSeries {
     /// // Add a data series using Excel formula syntax to describe the range.
     /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3"));
     ///
-    /// // Add another data series to the chart using the alternative tuple syntax
+    /// // Add another data series to the chart using the alternative array syntax
     /// // to describe the range. This method is better when you need to create the
     /// // ranges programmatically to match the data range in the worksheet.
     /// chart.pushSeries(new ChartSeries().setValues(["Sheet1", 0, 1, 2, 1]));
@@ -200,9 +200,9 @@ impl ChartSeries {
     /// - `range`: The range property which can be one of two generic types:
     ///    - A string with an Excel like range formula such as
     ///      `"Sheet1!$A$1:$A$3"`.
-    ///    - A tuple that can be used to create the range programmatically using
+    ///    - An array that can be used to create the range programmatically using
     ///      a sheet name and zero indexed row and column values like:
-    ///      `("Sheet1", 0, 0, 2, 0)` (this gives the same range as the previous
+    ///      `["Sheet1", 0, 0, 2, 0]` (this gives the same range as the previous
     ///      string value).
     ///
     /// # Examples
@@ -216,7 +216,7 @@ impl ChartSeries {
     /// // Add a data series using Excel formula syntax to describe the range.
     /// chart.pushSeries(new ChartSeries().setCategories("Sheet1!$A$1:$A$3").setValues("Sheet1!$B$1:$B$3"));
     ///
-    /// // Add another data series to the chart using the alternative tuple syntax
+    /// // Add another data series to the chart using the alternative array syntax
     /// // to describe the range. This method is better when you need to create the
     /// // ranges programmatically to match the data range in the worksheet.
     /// chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 1, 2, 1]).setValues(["Sheet1", 0, 2, 2, 2]));
@@ -291,7 +291,7 @@ impl ChartSeries {
     /// For non-Pie/Doughnut charts it is also displayed in the legend. The name
     /// property is optional and if it isn’t supplied it will default to `Series
     /// 1..n`. The name can be a simple string, a formula such as `Sheet1!$A$1`
-    /// or a tuple with a sheet name, row and column such as `('Sheet1', 0, 0)`.
+    /// or an array with a sheet name, row and column such as `['Sheet1', 0, 0]`.
     ///
     /// # Parameters
     ///
@@ -299,9 +299,9 @@ impl ChartSeries {
     ///   types:
     ///    - A simple string title.
     ///    - A string with an Excel like range formula such as `"Sheet1!$A$1"`.
-    ///    - A tuple that can be used to create the range programmatically using
+    ///    - An array that can be used to create the range programmatically using
     ///      a sheet name and zero indexed row and column values like:
-    ///      `("Sheet1", 0, 0)` (this gives the same range as the previous
+    ///      `["Sheet1", 0, 0]` (this gives the same range as the previous
     ///      string value).
     ///
     /// # Examples
@@ -317,7 +317,7 @@ impl ChartSeries {
     /// // Add a data series using Excel formula syntax to describe the range/name.
     /// chart.pushSeries(new ChartSeries().setName("Sheet1!$C$1").setCategories("Sheet1!$A$2:$A$4").setValues("Sheet1!$C$2:$C$4"));
     ///
-    /// // Add another data series to the chart using the alternative tuple syntax
+    /// // Add another data series to the chart using the alternative array syntax
     /// // to describe the range/name. This method is better when you need to create
     /// // the ranges programmatically to match the data range in the worksheet.
     /// chart.pushSeries(new ChartSeries().setName(["Sheet1", 0, 3]).setCategories(["Sheet1", 1, 0, 3, 0]).setValues(["Sheet1", 1, 3, 3, 3]));
@@ -343,7 +343,7 @@ impl ChartSeries {
     /// Set the formatting properties for a chart series.
     ///
     /// Set the formatting properties for a chart series via a {@link ChartFormat}
-    /// object or a sub object that implements `IntoChartFormat`.
+    /// object or one of its parts such as {@link ChartLine}.
     ///
     /// The formatting that can be applied via a {@link ChartFormat} object are:
     ///
@@ -359,9 +359,7 @@ impl ChartSeries {
     ///
     /// # Parameters
     ///
-    /// `format`: A {@link ChartFormat} class reference or a sub object that will
-    /// convert into a `ChartFormat` instance. See the docs for
-    /// `IntoChartFormat` for details.
+    /// `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,
@@ -697,7 +695,7 @@ impl ChartSeries {
     ///
     /// Excel allows you to add a trendline to a data series that represents the
     /// trend or regression of the data using different types of fit. A
-    /// {@link ChartTrendline} class reference is used to represents the options of
+    /// {@link ChartTrendline} object is used to represents the options of
     /// Excel trendlines and can be added to a series via the
     /// {@link ChartSeries#setTrendline} method.
     ///

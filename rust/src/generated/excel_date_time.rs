@@ -7,11 +7,7 @@ use crate::wrapper::{lock, WasmResult};
 /// The `ExcelDateTime` class is used to represent an Excel date and/or time.
 ///
 /// The `wasm-xlsxwriter` library supports converting different date and time
-/// types to an Excel serial datetime. The main option is the inbuilt
-/// {@link ExcelDateTime} type which has a limited but workable set of conversion
-/// methods and which only targets Excel specific dates and times. The second is
-/// via the optional external crates `Chrono` and `Jiff` which have more
-/// comprehensive functionality for dealing with dates and times.
+/// types to an Excel serial datetime. The inbuilt {@link ExcelDateTime} type has a limited but workable set of conversion methods and only targets Excel specific dates and times. A JavaScript `Date` can also be used wherever a method takes an {@link ExcelDateTime}.
 ///
 /// Here is an example using `ExcelDateTime` to write some dates and times:
 ///
@@ -54,51 +50,21 @@ use crate::wrapper::{lock, WasmResult};
 ///
 /// Datetimes in Excel are serial dates with days counted from an epoch (usually
 /// 1900-01-01) and where the time is a percentage/decimal of the milliseconds
-/// in the day. Both the date and time are stored in the same f64 value. For
+/// in the day. Both the date and time are stored in the same number. For
 /// example, 2023/01/01 12:00:00 is stored as 44927.5.
 ///
 /// Datetimes in Excel must also be formatted with a number format like
 /// `"yyyy/mm/dd hh:mm"` or otherwise they will appear as numbers (which
 /// technically they are).
 ///
-/// Excel doesn't use timezones or try to convert or encode timezone information
-/// in any way so they aren't supported by `wasm-xlsxwriter`.
+/// Excel has no timezones. A JavaScript `Date` is written as its UTC date and
+/// time, so `new Date(2023, 0, 25)`, which is midnight in the local timezone, can
+/// appear as a different date. Use `new Date(Date.UTC(2023, 0, 25))` or
+/// `ExcelDateTime.fromYmd(2023, 1, 25)` to write the date itself.
 ///
 /// Excel can also save dates in a text ISO 8601 format when the file is saved
 /// using the "Strict Open XML Spreadsheet" option in the "Save" dialog. However
 /// this is rarely used in practice and isn't supported by `wasm-xlsxwriter`.
-///
-/// ## `chrono` and `jiff` vs. `ExcelDateTime`
-///
-/// The `wasm-xlsxwriter` native `ExcelDateTime` type provides most of the
-/// functionality that you will need to work with Excel dates and times.
-///
-/// For anything more advanced you can use the naive/civil date/time variants of
-/// `Chrono` and `Jiff`, particularly if you are interacting with code that
-/// already uses `Chrono` or `Jiff`.
-///
-/// The supported `Chrono` or `Jiff` date/time types are:
-///
-/// - {@link ExcelDateTime}: The inbuilt `wasm-xlsxwriter` datetime type.
-/// - `Chrono` naive types:
-/// - `Jiff` civil types:
-///
-/// All date/time APIs in `wasm-xlsxwriter` support all of these types and the
-/// `ExcelDateTime` method names are similar to `Chrono` method names to allow
-/// easier portability between the two. Only the naive and civil types are
-/// supported since Excel doesn't support timezones.
-///
-/// In order to use `Chrono` or `Jiff` with `wasm-xlsxwriter` APIs you must
-/// enable the optional `chrono` and `jiff` features when adding
-/// `wasm-xlsxwriter` to your `Cargo.toml`.
-///
-/// # Serializing dates with `serde`
-///
-/// See the [Serializing dates and times] section of the `Working with Serde`
-/// documentation for more information on serializing dates and times with
-/// `wasm-xlsxwriter`.
-///
-/// [Serializing dates and times]: https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/serializer/index.html#serializing-dates-and-times
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ExcelDateTime {
@@ -166,9 +132,7 @@ impl ExcelDateTime {
     /// 3. Timezones aren't handled by Excel and are ignored in the input
     ///    string.
     /// 4. The `parseToStr()` method is deliberately simple and limited. It
-    ///    doesn't implement anything like a `strftime()` method. For more
-    ///    comprehensive date parsing you should use the `Chrono` or `Jiff`
-    ///    libraries.
+    ///    doesn't implement anything like a `strftime()` method.
     ///
     /// # Parameters
     ///
@@ -177,9 +141,9 @@ impl ExcelDateTime {
     ///
     /// # Errors
     ///
-    /// - `"DateTimeRangeError"` - One of the values used to create
+    /// - `DateTimeRangeError` - One of the values used to create
     ///   the date or time is outside Excel's allowed ranges.
-    /// - `"DateTimeParseError"` - The input string couldn't be
+    /// - `DateTimeParseError` - The input string couldn't be
     ///   parsed into a date/time.
     ///
     /// # Examples
@@ -231,7 +195,7 @@ impl ExcelDateTime {
     ///
     /// # Errors
     ///
-    /// - `"DateTimeRangeError"` - One of the values used to create the
+    /// - `DateTimeRangeError` - One of the values used to create the
     ///   date or time is outside Excel's allowed ranges. Excel dates must be in the
     ///   range 1900-01-01 to 9999-12-31.
     ///
@@ -282,7 +246,7 @@ impl ExcelDateTime {
     ///
     /// # Errors
     ///
-    /// - `"DateTimeRangeError"` - One of the values used to create the
+    /// - `DateTimeRangeError` - One of the values used to create the
     ///   date or time is outside Excel's allowed ranges.
     ///
     /// # Examples
@@ -332,7 +296,7 @@ impl ExcelDateTime {
     ///
     /// # Errors
     ///
-    /// - `"DateTimeRangeError"` - One of the values used to create the
+    /// - `DateTimeRangeError` - One of the values used to create the
     ///   date or time is outside Excel's allowed ranges.
     ///
     /// # Examples
@@ -390,7 +354,7 @@ impl ExcelDateTime {
     ///
     /// # Errors
     ///
-    /// - `"DateTimeRangeError"` - One of the values used to create the
+    /// - `DateTimeRangeError` - One of the values used to create the
     ///   date or time is outside Excel's allowed ranges.
     ///
     /// # Examples
@@ -445,7 +409,7 @@ impl ExcelDateTime {
     ///
     /// # Errors
     ///
-    /// - `"DateTimeRangeError"` - One of the values used to create the
+    /// - `DateTimeRangeError` - One of the values used to create the
     ///   date or time is outside Excel's allowed ranges.
     ///
     /// # Examples
@@ -493,7 +457,7 @@ impl ExcelDateTime {
     }
     /// Create a `ExcelDateTime` instance from an Excel serial date.
     ///
-    /// An Excel serial date is a f64 number that represents the time since the
+    /// An Excel serial date is a number that represents the time since the
     /// Excel epoch. The `fromSerialDatetime()` method allows you to create a
     /// `ExcelDateTime` instance from one of these numbers. This is generally
     /// only required if you are creating your own date handling routines or if
@@ -507,7 +471,7 @@ impl ExcelDateTime {
     ///
     /// # Errors
     ///
-    /// - `"DateTimeRangeError"` - One of the values used to create the
+    /// - `DateTimeRangeError` - One of the values used to create the
     ///   date or time is outside Excel's allowed ranges.
     ///
     /// # Examples
@@ -557,7 +521,7 @@ impl ExcelDateTime {
     ///
     /// # Errors
     ///
-    /// - `"DateTimeRangeError"` - One of the values used to create the
+    /// - `DateTimeRangeError` - One of the values used to create the
     ///   date or time is outside Excel's allowed ranges.
     ///
     /// # Examples
@@ -596,7 +560,7 @@ impl ExcelDateTime {
     }
     /// Convert the `ExcelDateTime` to an Excel serial date.
     ///
-    /// An Excel serial date is a f64 number that represents the time since the
+    /// An Excel serial date is a number that represents the time since the
     /// Excel epoch. This method is mainly used internally when converting an
     /// `ExcelDateTime` instance to an Excel datetime. The method is exposed
     /// publicly to allow some limited manipulation of the date/time in

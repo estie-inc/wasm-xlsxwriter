@@ -108,7 +108,7 @@ impl ChartFormat {
     ///
     /// # Parameters
     ///
-    /// - `line`: A {@link ChartLine} class reference.
+    /// - `line`: A {@link ChartLine} object.
     #[wasm_bindgen(js_name = "setLine")]
     pub fn set_line(&self, line: &ChartLine) -> WasmResult<ChartFormat> {
         let mut inner = self.lock()?;
@@ -124,7 +124,7 @@ impl ChartFormat {
     ///
     /// # Parameters
     ///
-    /// - `line`: A {@link ChartLine} class reference.
+    /// - `line`: A {@link ChartLine} object.
     ///
     /// # Examples
     ///
@@ -240,7 +240,7 @@ impl ChartFormat {
     ///
     /// # Parameters
     ///
-    /// - `fill`: A {@link ChartSolidFill} class reference.
+    /// - `fill`: A {@link ChartSolidFill} object.
     ///
     /// # Examples
     ///
@@ -272,7 +272,7 @@ impl ChartFormat {
     ///
     /// # Parameters
     ///
-    /// - `fill`: A {@link ChartPatternFill} class reference.
+    /// - `fill`: A {@link ChartPatternFill} object.
     ///
     /// # Examples
     ///
@@ -304,7 +304,7 @@ impl ChartFormat {
     ///
     /// # Parameters
     ///
-    /// - `fill`: A {@link ChartGradientFill} class reference.
+    /// - `fill`: A {@link ChartGradientFill} object.
     ///
     /// # Examples
     ///

@@ -128,7 +128,7 @@ impl ChartDataTable {
     /// Set the formatting properties for a chart data table.
     ///
     /// Set the formatting properties for a chart data table via a {@link ChartFormat}
-    /// object or a sub object that implements `IntoChartFormat`.
+    /// object or one of its parts such as {@link ChartLine}.
     ///
     /// The formatting that can be applied via a {@link ChartFormat} object are:
     ///
@@ -144,9 +144,7 @@ impl ChartDataTable {
     ///
     /// # Parameters
     ///
-    /// `format`: A {@link ChartFormat} class reference or a sub object that will
-    /// convert into a `ChartFormat` instance. See the docs for
-    /// `IntoChartFormat` for details.
+    /// `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,
@@ -180,7 +178,7 @@ impl ChartDataTable {
     ///
     /// # Parameters
     ///
-    /// `font`: A {@link ChartFont} class reference to represent the font
+    /// `font`: A {@link ChartFont} object to represent the font
     /// properties.
     #[wasm_bindgen(js_name = "setFont")]
     pub fn set_font(&self, font: &ChartFont) -> WasmResult<ChartDataTable> {

@@ -571,20 +571,38 @@ fn from_bounds(
             Ok(Param::StrOrWrapper(name.to_string()))
         }
         ("Into", Some(name)) if (cx.is_owned)(name) => wrapper(name, Pass::Owned),
-        ("IntoChartFormat", _) => Ok(Param::ChartFormatLike),
-        ("IntoShapeFormat", _) => Ok(Param::ShapeFormatLike),
-        ("IntoChartRange", _) => Ok(Param::ChartRange),
-        ("IntoExcelDateTime", _) | ("IntoCustomDateTime", _) => Ok(Param::DateTime),
-        ("IntoFilterData", _) => Ok(Param::FilterValue),
-        ("IntoCustomProperty", _) => Ok(Param::CustomPropertyValue),
-        ("IntoPivotTableSource", _) => Ok(Param::PivotTableSource),
-        ("IntoExcelData", _) => Ok(Param::ExcelData),
         ("IntoIterator", _) => match iterator_item(cx, method, key, bound)? {
             Param::ExcelData => Ok(Param::ExcelDataSlice),
             Param::ExcelDataSlice => Ok(Param::ExcelDataMatrix),
             _ => Err("iterator of unsupported items".to_string()),
         },
-        (trait_name, _) => Err(format!("parameter bound {trait_name}")),
+        (trait_name, _) => {
+            conversion_trait(trait_name).ok_or_else(|| format!("parameter bound {trait_name}"))
+        }
+    }
+}
+
+/// The parameter that stands for an upstream conversion trait.
+fn conversion_trait(name: &str) -> Option<Param> {
+    match name {
+        "IntoChartFormat" => Some(Param::ChartFormatLike),
+        "IntoShapeFormat" => Some(Param::ShapeFormatLike),
+        "IntoChartRange" => Some(Param::ChartRange),
+        "IntoExcelDateTime" | "IntoCustomDateTime" => Some(Param::DateTime),
+        "IntoFilterData" => Some(Param::FilterValue),
+        "IntoCustomProperty" => Some(Param::CustomPropertyValue),
+        "IntoPivotTableSource" => Some(Param::PivotTableSource),
+        "IntoExcelData" => Some(Param::ExcelData),
+        _ => None,
+    }
+}
+
+/// The TypeScript type of the values that implement an upstream conversion
+/// trait.
+pub fn conversion_trait_type(name: &str) -> Option<String> {
+    match conversion_trait(name)? {
+        Param::ExcelData => Some("ExcelData".to_string()),
+        param => param.ts_type(),
     }
 }
 

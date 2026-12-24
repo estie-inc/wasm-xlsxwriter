@@ -35,7 +35,7 @@ use super::ShapeLineDashType;
 /// // Insert a textbox in a cell.
 /// worksheet.insertShape(1, 1, textbox);
 ///
-/// // Save the file to disk.
+/// // Save the file to a buffer.
 /// workbook.saveToBufferSync();
 /// ```
 ///
@@ -85,8 +85,7 @@ impl ShapeLine {
     ///
     /// # Parameters
     ///
-    /// - `color`: The color property defined by a {@link Color} enum value or a
-    ///   type that can convert `Into` a {@link Color} such as html like string.
+    /// - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
     ///
     /// # Examples
     ///
@@ -120,8 +119,7 @@ impl ShapeLine {
     /// # Parameters
     ///
     /// - `width`: The width should be specified in increments of 0.25 of a
-    ///   point as in Excel. The width can be an number type that convert
-    ///   `Into` `number`. The default width is 0.75.
+    ///   point as in Excel. The width is a number. The default width is 0.75.
     ///
     /// # Examples
     ///

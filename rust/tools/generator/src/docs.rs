@@ -3,9 +3,15 @@ use std::cell::Cell;
 use heck::ToLowerCamelCase;
 use regex::{Captures, Regex};
 
+use crate::handwritten::{sections, Handwritten};
+use crate::types::conversion_trait_type;
+
 /// The regular expressions that rewrite rustdoc text into JSDoc text.
 struct Patterns {
+    trait_bound: Regex,
+    trait_name: Regex,
     method_link: Regex,
+    error_link: Regex,
     variant_link: Regex,
     type_link: Regex,
     code_link: Regex,
@@ -16,6 +22,8 @@ struct Patterns {
     relative_link: Regex,
     reference_suffix: Regex,
     path_code: Regex,
+    rust_code: Regex,
+    tuple_code: Regex,
     primitive: Regex,
     struct_word: Regex,
     library_name: Regex,
@@ -25,7 +33,14 @@ struct Patterns {
 impl Patterns {
     fn new() -> Result<Patterns, regex::Error> {
         Ok(Patterns {
-            method_link: Regex::new(r"\[`([A-Z][A-Za-z0-9]*)::([a-z_][a-z0-9_]*)\(\)`\](\()?")?,
+            trait_bound: Regex::new(
+                r"that\s+(?:implements?|supports?)\s+(?:the\s+)?\[`(Into\w+)`\](?:\s+trait)?",
+            )?,
+            trait_name: Regex::new(r"\[`(Into\w+)`\](?:\(crate::\w+\))?")?,
+            method_link: Regex::new(
+                r"\[`([A-Z][A-Za-z0-9]*)::([a-z_][a-z0-9_]*)(?:\(\))?`\](\()?",
+            )?,
+            error_link: Regex::new(r"\[`XlsxError::(\w+)`\]")?,
             variant_link: Regex::new(r"\[`[A-Z][A-Za-z0-9]*::([A-Z][A-Za-z0-9]*)`\]")?,
             type_link: Regex::new(r"\[`([A-Z][A-Za-z0-9]*)`\](\()?")?,
             code_link: Regex::new(r"\[(`[^`\]]+`)\]\([^)\s]*\)")?,
@@ -40,6 +55,8 @@ impl Patterns {
             relative_link: Regex::new(r"(\]\(|\]:\s*)(?:\.\./)?([a-z_]+)/index\.html(#[\w-]+)?")?,
             reference_suffix: Regex::new(r"(\[`[^`\]]+`\])\[[^\]\s]*\]")?,
             path_code: Regex::new(r"`([A-Z][A-Za-z0-9]*)::([a-z_][a-z0-9_]*)\(\)`")?,
+            rust_code: Regex::new(r"\[`(\w+::[^`]+)`\]|`(\w+::[^`]+)`")?,
+            tuple_code: Regex::new(r#"`\((["'][^`()]*)\)`"#)?,
             primitive: Regex::new(
                 r"\[?`(&str|&String|String|str|f32|f64|i8|i16|i32|i64|u8|u16|u32|u64|usize|isize|bool)`\]?",
             )?,
@@ -72,44 +89,84 @@ pub enum Page<'a> {
     Alias(&'a str),
 }
 
+impl Page<'_> {
+    /// The JavaScript name of the item, such as `Worksheet.writeRow`.
+    fn item(self) -> String {
+        match self {
+            Page::Struct(name) | Page::Enum(name) | Page::Alias(name) => name.to_string(),
+            Page::Method(ty, name) => format!("{ty}.{}", name.to_lower_camel_case()),
+            Page::Field(ty, name) | Page::Variant(ty, name) => format!("{ty}.{name}"),
+            Page::Function(name) => name.to_lower_camel_case(),
+        }
+    }
+}
+
 /// Converts the rustdoc comments of `rust_xlsxwriter` into JSDoc text, with
 /// the Rust examples translated into JavaScript.
 pub struct Docs {
     api: rust2js::Api,
     re: Patterns,
     version: String,
+    pub handwritten: Handwritten,
     pub translated: Cell<usize>,
     pub linked: Cell<usize>,
 }
 
 impl Docs {
-    pub fn new(api: rust2js::Api, version: &str) -> Result<Docs, regex::Error> {
+    pub fn new(
+        api: rust2js::Api,
+        version: &str,
+        handwritten: Handwritten,
+    ) -> Result<Docs, regex::Error> {
         Ok(Docs {
             api,
             re: Patterns::new()?,
             version: version.to_string(),
+            handwritten,
             translated: Cell::new(0),
             linked: Cell::new(0),
         })
     }
 
     pub fn convert(&self, docs: &str, page: Page) -> String {
+        let item = page.item();
+        let converted: Vec<String> = sections(&self.handwritten.reword(docs))
+            .iter()
+            .map(
+                |section| match self.handwritten.section(&item, &section.heading) {
+                    Some(text) => text,
+                    None => self.translate(&section.text, page),
+                },
+            )
+            .filter(|text| !text.is_empty())
+            .collect();
+        converted.join("\n\n")
+    }
+
+    fn translate(&self, docs: &str, page: Page) -> String {
         let re = &self.re;
         let with_examples = self.examples(docs, page);
         let with_examples = re.rust_date_item.replace_all(&with_examples, "");
         let with_examples = re.code_definition.replace_all(&with_examples, "");
-        let text = re
-            .crate_reference
-            .replace_all(&with_examples, |c: &Captures| {
-                let anchor = c[2].find('#').map_or("", |i| &c[2][i..]);
-                let url = match self.target(&c[2]) {
-                    Target::Url(url) => url,
-                    Target::Method(ty, method) => self.url(Page::Method(&ty, &method)),
-                    Target::Type(ty) => format!("{}{anchor}", self.url(Page::Struct(&ty))),
-                    Target::None => self.module_url("index.html"),
-                };
-                format!("{}{url}", &c[1])
-            });
+        let text =
+            re.trait_bound
+                .replace_all(&with_examples, |c: &Captures| match type_code(&c[1]) {
+                    Some(code) => format!("of type {code}"),
+                    None => c[0].to_string(),
+                });
+        let text = re.trait_name.replace_all(&text, |c: &Captures| {
+            type_code(&c[1]).unwrap_or_else(|| c[0].to_string())
+        });
+        let text = re.crate_reference.replace_all(&text, |c: &Captures| {
+            let anchor = c[2].find('#').map_or("", |i| &c[2][i..]);
+            let url = match self.target(&c[2]) {
+                Target::Url(url) => url,
+                Target::Method(ty, method) => self.url(Page::Method(&ty, &method)),
+                Target::Type(ty) => format!("{}{anchor}", self.url(Page::Struct(&ty))),
+                Target::None => self.module_url("index.html"),
+            };
+            format!("{}{url}", &c[1])
+        });
         let text = re.relative_link.replace_all(&text, |c: &Captures| {
             let anchor = c.get(3).map_or("", |m| m.as_str());
             let url = self.module_url(&format!("{}/index.html{anchor}", &c[2]));
@@ -138,6 +195,7 @@ impl Docs {
                 Some(_) => c[0].to_string(),
                 None => self.method_link(&c[1], &c[2]),
             });
+        let text = re.error_link.replace_all(&text, "`$1`");
         let text = re.variant_link.replace_all(&text, "`\"$1\"`");
         let text = re.type_link.replace_all(&text, |c: &Captures| {
             if c.get(2).is_some() {
@@ -152,6 +210,14 @@ impl Docs {
         let text = re
             .path_code
             .replace_all(&text, |c: &Captures| self.method_link(&c[1], &c[2]));
+        let text = re.rust_code.replace_all(&text, |c: &Captures| {
+            let code = c.get(1).or(c.get(2)).map_or("", |m| m.as_str());
+            match rust2js::expression(&self.api, code) {
+                Ok(code) => format!("`{code}`"),
+                Err(_) => c[0].to_string(),
+            }
+        });
+        let text = re.tuple_code.replace_all(&text, "`[$1]`");
         let text = re.method_code.replace_all(&text, |c: &Captures| {
             format!("`{}()`", c[1].to_lower_camel_case())
         });
@@ -257,7 +323,8 @@ impl Docs {
 
     /// Replace each Rust code block with its JavaScript translation, or with a
     /// link to the Rust example when it cannot be translated. Shell commands
-    /// are dropped, and blocks in other languages are kept.
+    /// are dropped, and in blocks of other languages only the lines that are
+    /// Rust statements are translated.
     fn examples(&self, docs: &str, page: Page) -> String {
         let mut out: Vec<String> = Vec::new();
         let mut block: Option<(String, Vec<&str>)> = None;
@@ -285,7 +352,11 @@ impl Docs {
         }
         if !matches!(lang, "" | "rust" | "ignore") {
             let mut kept = vec![format!("```{lang}")];
-            kept.extend(lines.iter().map(|l| l.to_string()));
+            kept.extend(lines.iter().map(|line| {
+                line.strip_suffix(';')
+                    .and_then(|code| rust2js::expression(&self.api, code).ok())
+                    .map_or(line.to_string(), |code| format!("{code};"))
+            }));
             kept.push("```".to_string());
             return kept;
         }
@@ -308,6 +379,17 @@ impl Docs {
     }
 }
 
+/// The TypeScript type of the values that implement an upstream conversion
+/// trait, as rustdoc code that links to the type when it has a name.
+fn type_code(trait_name: &str) -> Option<String> {
+    let ts_type = conversion_trait_type(trait_name)?;
+    if ts_type.chars().all(char::is_alphanumeric) {
+        Some(format!("[`{ts_type}`]"))
+    } else {
+        Some(format!("`{ts_type}`"))
+    }
+}
+
 fn squeeze_blank_lines(text: &str) -> String {
     let mut out: Vec<&str> = Vec::new();
     for line in text.lines() {
@@ -324,7 +406,7 @@ fn squeeze_blank_lines(text: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{Docs, Page};
+    use super::{Docs, Handwritten, Page};
 
     fn docs() -> Result<Docs, regex::Error> {
         let mut api = rust2js::Api::default();
@@ -332,6 +414,7 @@ mod tests {
             api.types.insert(name.to_string());
             api.classes.insert(name.to_string());
         }
+        api.enums.insert("Color".to_string());
         api.constructors.insert("Workbook".to_string());
         api.methods.insert("addWorksheet".to_string());
         for member in [
@@ -341,7 +424,7 @@ mod tests {
         ] {
             api.members.insert(member.to_string());
         }
-        Docs::new(api, "0.105.0")
+        Docs::new(api, "0.105.0", Handwritten::default())
     }
 
     #[test]
@@ -350,6 +433,18 @@ mod tests {
         assert_eq!(
             docs()?.convert(text, Page::Struct("Format")),
             "- {@link Format#setBold}: Bold.\n\nSee {@link Format#setBold} and {@link Color}, a sub object.\n\nUse `\"Center\"` with `setAlign()`."
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn converts_rust_terms() -> Result<(), regex::Error> {
+        let text = "Takes dates that implement [`IntoExcelDateTime`], such as `(\"Sheet1\", 0, 0)`.\n\n\
+                    - [`XlsxError::ParameterError`] - Raised for `Color::RGB(0xFF)` and [`f64::NAN`].";
+        assert_eq!(
+            docs()?.convert(text, Page::Struct("Format")),
+            "Takes dates of type `Date | ExcelDateTime`, such as `[\"Sheet1\", 0, 0]`.\n\n\
+             - `ParameterError` - Raised for `{ RGB: 0xFF }` and `NaN`."
         );
         Ok(())
     }
@@ -384,11 +479,11 @@ mod tests {
     #[test]
     fn translates_examples_and_keeps_text_blocks() -> Result<(), regex::Error> {
         let text = "Intro.\n\n```\n# use rust_xlsxwriter::Workbook;\n# fn main() {\nlet mut workbook = Workbook::new();\n\
-                    // Add a worksheet.\nlet worksheet = workbook.add_worksheet();\n# }\n```\n\n```text\n=SUM(A1)\n```";
+                    // Add a worksheet.\nlet worksheet = workbook.add_worksheet();\n# }\n```\n\n```text\n=SUM(A1)\nworkbook.add_worksheet();\n```";
         assert_eq!(
             docs()?.convert(text, Page::Struct("Workbook")),
             "Intro.\n\n```ts\nconst workbook = new Workbook();\n// Add a worksheet.\nconst worksheet = workbook.addWorksheet();\n```\n\n\
-             ```text\n=SUM(A1)\n```"
+             ```text\n=SUM(A1)\nworkbook.addWorksheet();\n```"
         );
         Ok(())
     }

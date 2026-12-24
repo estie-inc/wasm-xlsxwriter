@@ -64,7 +64,7 @@ use super::{CalculationMode, DocProperties, Format};
 /// const image = new Image(readFileSync("examples/rust_logo.png"));
 /// worksheet.insertImage(1, 2, image);
 ///
-/// // Save the file to disk.
+/// // Save the file to a buffer.
 /// workbook.saveToBufferSync();
 /// ```
 #[wasm_bindgen]
@@ -137,8 +137,8 @@ impl Workbook {
     ///
     /// ```text
     ///     // Global workbook name.
-    ///     workbook.define_name("Exchange_rate", "=0.96")?;
-    ///     worksheet.write_formula(0, 0, "=Exchange_rate")?;
+    /// workbook.defineName("Exchange_rate", "=0.96");
+    /// worksheet.writeFormula(0, 0, "=Exchange_rate");
     /// ```
     ///
     /// A name defined like this is "global" to the workbook and can be used in
@@ -154,7 +154,7 @@ impl Workbook {
     /// See the full example below.
     ///
     /// Note, Excel has limitations on names used in defined names. See
-    /// `"NameError"` for details. It is best to keep the name to
+    /// `NameError` for details. It is best to keep the name to
     /// simple words with alphabetic characters and non-leading digits. If in
     /// doubt test the name in Excel.
     ///
@@ -178,7 +178,7 @@ impl Workbook {
     ///
     /// # Errors
     ///
-    /// - `"NameError"` - The name doesn't meet one of Excel's
+    /// - `NameError` - The name doesn't meet one of Excel's
     ///   criteria for defined names.
     ///
     /// # Examples
@@ -308,7 +308,7 @@ impl Workbook {
     ///
     /// # Errors
     ///
-    /// - `"DefaultFormatError"` - This error occurs if you try to
+    /// - `DefaultFormatError` - This error occurs if you try to
     ///   set the default format after a worksheet has been added to the
     ///   workbook, or if the pixel column width is not one of the supported
     ///   values shown above.
@@ -391,7 +391,7 @@ impl Workbook {
     ///
     /// # Errors
     ///
-    /// - `"DefaultFormatError"` - This error occurs if you try to
+    /// - `DefaultFormatError` - This error occurs if you try to
     ///   change the default theme, and by extension the default format, after a
     ///   worksheet has been added to the workbook.
     ///
@@ -526,7 +526,7 @@ impl Workbook {
     ///
     /// # Errors
     ///
-    /// - `"VbaNameError"` - The name doesn't meet one of Excel's
+    /// - `VbaNameError` - The name doesn't meet one of Excel's
     ///   criteria, shown above.
     #[wasm_bindgen(js_name = "setVbaName")]
     pub fn set_vba_name(&self, name: &str) -> WasmResult<Workbook> {

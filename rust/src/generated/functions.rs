@@ -63,7 +63,7 @@ pub fn cell_autofit_width(string: &str) -> WasmResult<u32> {
 /// to an `A1:B1` style range reference.
 ///
 /// Note, this function should not be used to create a chart range. Use the
-/// 5-tuple version of `IntoChartRange` instead.
+/// array form of {@link ChartRangeLike} instead.
 ///
 /// # Parameters
 ///
@@ -105,7 +105,7 @@ pub fn cell_range(
 /// to an absolute `$A$1:$B$1` style range reference.
 ///
 /// Note, this function should not be used to create a chart range. Use the
-/// 5-tuple version of `IntoChartRange` instead.
+/// array form of {@link ChartRangeLike} instead.
 ///
 /// # Parameters
 ///
@@ -169,7 +169,7 @@ pub fn cell_range_absolute(
 ///
 /// # Errors
 ///
-/// - `"NameError"` - The name doesn't meet one of Excel's criteria
+/// - `NameError` - The name doesn't meet one of Excel's criteria
 ///   for Table names or Defined names, as outlined above.
 ///
 /// # Examples:
@@ -208,12 +208,12 @@ pub fn check_name(name: &str) -> WasmResult<()> {
 ///
 /// # Errors
 ///
-/// - `"SheetnameCannotBeBlank"` - Worksheet name cannot be blank.
-/// - `"SheetnameLengthExceeded"` - Worksheet name exceeds Excel's
+/// - `SheetnameCannotBeBlank` - Worksheet name cannot be blank.
+/// - `SheetnameLengthExceeded` - Worksheet name exceeds Excel's
 ///   limit of 31 characters.
-/// - `"SheetnameContainsInvalidCharacter"` - Worksheet name cannot
+/// - `SheetnameContainsInvalidCharacter` - Worksheet name cannot
 ///   contain invalid characters: `[ ] : * ? / \`
-/// - `"SheetnameStartsOrEndsWithApostrophe"` - Worksheet name cannot
+/// - `SheetnameStartsOrEndsWithApostrophe` - Worksheet name cannot
 ///   start or end with an apostrophe.
 ///
 /// # Examples
@@ -383,7 +383,7 @@ pub fn row_col_to_cell_absolute(
 /// ranges for formulas.
 ///
 /// Note, this function should not be used to create a chart range. Use the
-/// 5-tuple version of `IntoChartRange` instead.
+/// array form of {@link ChartRangeLike} instead.
 ///
 /// # Parameters
 ///
@@ -428,7 +428,7 @@ pub fn worksheet_range(
 /// ranges for formulas.
 ///
 /// Note, this function should not be used to create a chart range. Use the
-/// 5-tuple version of `IntoChartRange` instead.
+/// array form of {@link ChartRangeLike} instead.
 ///
 /// # Parameters
 ///

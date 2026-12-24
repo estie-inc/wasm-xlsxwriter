@@ -37,7 +37,7 @@ use super::ShapePatternFillType;
 /// // Insert a textbox in a cell.
 /// worksheet.insertShape(1, 1, textbox);
 ///
-/// // Save the file to disk.
+/// // Save the file to a buffer.
 /// workbook.saveToBufferSync();
 /// ```
 ///
@@ -124,8 +124,7 @@ impl ShapePatternFill {
     ///
     /// # Parameters
     ///
-    /// - `color`: The color property defined by a {@link Color} enum value or
-    ///   a type that can convert `Into` a {@link Color}.
+    /// - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
     #[wasm_bindgen(js_name = "setBackgroundColor")]
     pub fn set_background_color(
         &self,
@@ -144,8 +143,7 @@ impl ShapePatternFill {
     ///
     /// # Parameters
     ///
-    /// - `color`: The color property defined by a {@link Color} enum value or
-    ///   a type that can convert `Into` a {@link Color}.
+    /// - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
     #[wasm_bindgen(js_name = "setForegroundColor")]
     pub fn set_foreground_color(
         &self,

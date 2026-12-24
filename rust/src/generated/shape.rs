@@ -28,7 +28,7 @@ use super::{Formula, ObjectMovement, ShapeFont, ShapeText, Url};
 /// // Insert a textbox in a cell.
 /// worksheet.insertShape(1, 1, textbox);
 ///
-/// // Save the file to disk.
+/// // Save the file to a buffer.
 /// workbook.saveToBufferSync();
 /// ```
 ///
@@ -256,7 +256,7 @@ impl Shape {
     /// Set the formatting properties for a shape.
     ///
     /// Set the formatting properties for a shape via a {@link ShapeFormat}
-    /// object or a sub-struct that implements `IntoShapeFormat`.
+    /// object or one of its parts such as {@link ShapeLine}.
     ///
     /// The formatting that can be applied via a {@link ShapeFormat} object are:
     ///
@@ -270,9 +270,7 @@ impl Shape {
     ///
     /// # Parameters
     ///
-    /// `format`: A {@link ShapeFormat} class reference or a sub-struct that will
-    /// convert into a `ShapeFormat` instance. See the docs for
-    /// `IntoShapeFormat` for details.
+    /// `format`: A {@link ShapeFormat} object or one of its parts such as {@link ShapeLine}.
     ///
     /// # Examples
     ///
@@ -320,7 +318,7 @@ impl Shape {
     ///
     /// # Parameters
     ///
-    /// `font`: A {@link ShapeFont} class reference to represent the font
+    /// `font`: A {@link ShapeFont} object to represent the font
     /// properties.
     ///
     /// # Examples
@@ -388,11 +386,11 @@ impl Shape {
     ///
     /// # Errors
     ///
-    /// - `"MaxUrlLengthExceeded"` - URL string or anchor exceeds
+    /// - `MaxUrlLengthExceeded` - URL string or anchor exceeds
     ///   Excel's limit of 2080 characters.
-    /// - `"UnknownUrlType"` - The URL has an unknown URI type. See
+    /// - `UnknownUrlType` - The URL has an unknown URI type. See
     ///   {@link Worksheet#writeUrl}.
-    /// - `"ParameterError"` - URL mouseover tool tip exceeds Excel's
+    /// - `ParameterError` - URL mouseover tool tip exceeds Excel's
     ///   limit of 255 characters.
     #[wasm_bindgen(js_name = "setUrl")]
     pub fn set_url(

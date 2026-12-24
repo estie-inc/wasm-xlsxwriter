@@ -52,7 +52,7 @@ use super::{PivotTableLayout, PivotTableStyle, PivotTableValueField};
 /// worksheet = workbook.addWorksheet().setName("Pivot");
 /// worksheet.addPivotTable(2, 0, pivotTable);
 ///
-/// // Save the file to disk.
+/// // Save the file to a buffer.
 /// workbook.saveToBufferSync();
 /// ```
 ///
@@ -134,8 +134,7 @@ impl PivotTable {
     /// # Parameters
     ///
     /// - `source`: The source data range. This can be a string like
-    ///   `"Sheet1!A1:D9"` or a tuple like `("Sheet1", 0, 0, 8, 3)`. See
-    ///   `IntoPivotTableSource` for details.
+    ///   `"Sheet1!A1:D9"` or an array like `["Sheet1", 0, 0, 8, 3]`.
     ///
     /// # Examples
     ///
@@ -155,12 +154,12 @@ impl PivotTable {
     ///
     /// <img src="https://rustxlsxwriter.github.io/images/pivot_table_set_data_source.png">
     ///
-    /// The data source can also be specified as a tuple. This will generate the
+    /// The data source can also be specified as an array. This will generate the
     /// same results as the previous example.
     ///
     /// ```ts
     /// // Create a pivot table that sums the "Volume" by "Region". Set the data
-    /// // source to point to the data on the first worksheet, using a tuple.
+    /// // source to point to the data on the first worksheet, using an array.
     /// const pivotTable = new PivotTable().setDataSource(["Sheet1", 0, 0, 8, 3]).addRowField("Region").addValueField(new PivotTableValueField("Volume"));
     ///
     /// // Add a worksheet for the pivot table and add the pivot table to it.
@@ -249,7 +248,7 @@ impl PivotTable {
     ///
     /// # Parameters
     ///
-    /// - `value_field`: A {@link PivotTableValueField} class reference.
+    /// - `value_field`: A {@link PivotTableValueField} object.
     ///
     /// # Examples
     ///

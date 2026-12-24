@@ -10,8 +10,7 @@ use tsify::Tsify;
 /// {@link FilterCondition#addCustomFilter} method.
 ///
 /// Currently only Excel's string and number filter operations are supported.
-/// The numeric style criteria such as `>=` can also be applied to strings (like
-/// in Rust) but the string operations like `BeginsWith` are only applied to
+/// The numeric style criteria such as `>=` can also be applied to strings (like in JavaScript) but the string operations like `BeginsWith` are only applied to
 /// strings in Excel.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum FilterCriteria {
