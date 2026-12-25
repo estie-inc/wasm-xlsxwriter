@@ -4,6 +4,599 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
+/// The `Formula` class is used to define a worksheet formula.
+///
+/// The `Formula` class creates a formula type that can be used to write
+/// worksheet formulas.
+///
+/// In general, you would use the
+/// {@link Worksheet#writeFormula} with a
+/// string representation of the formula, like this:
+///
+/// ```ts
+/// worksheet.writeFormula(0, 0, "=10*B1 + C1");
+/// ```
+///
+/// The formula will then be displayed as expected in Excel:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/working_with_formulas1.png">
+///
+/// To differentiate a formula from an ordinary string (for example,
+/// when storing it in a data structure), you can also represent the formula with
+/// a {@link Formula} class:
+///
+/// ```ts
+/// worksheet.writeFormula(0, 0, new Formula("=10*B1 + C1"));
+/// ```
+///
+/// Using a `Formula` class also allows you to write a formula using the
+/// generic {@link Worksheet#write} method:
+///
+/// ```ts
+/// worksheet.write(0, 0, new Formula("=10*B1 + C1"));
+/// ```
+///
+/// As shown in the examples above, you can write a formula and expect to have
+/// the result appear in Excel. However, there are a few potential issues and
+/// differences that the user of `wasm-xlsxwriter` should be aware of. These are
+/// explained in the sections below.
+///
+/// # Formula Results
+///
+/// The `wasm-xlsxwriter` library doesn't calculate the result of a formula and
+/// instead stores the value "0" as the formula result. It then sets a global
+/// flag in the XLSX file to indicate that all formulas and functions should be
+/// recalculated when the file is opened.
+///
+/// This works fine with Excel and the majority of spreadsheet applications.
+/// However, applications that don't have a facility to calculate formulas will
+/// only display the "0" result. Examples of such applications are Excel
+/// viewers, PDF converters, and some mobile device applications.
+///
+/// If required, it is also possible to specify the calculated result of the
+/// formula using the {@link Worksheet#setFormulaResult} method or the
+/// {@link Formula#setResult} method:
+///
+/// ```ts
+/// // Using the formula string syntax.
+/// worksheet.writeFormula(0, 0, "1+1").setFormulaResult(0, 0, "2");
+///
+/// // Or using a Formula type.
+/// worksheet.writeFormula(1, 0, new Formula("2+2").setResult("4"));
+/// ```
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/worksheet_set_formula_result.png">
+///
+/// One common spreadsheet application where the formula recalculation doesn't
+/// work is `LibreOffice` (see the following [issue report]). If you wish to
+/// force recalculation in `LibreOffice` you can use the
+/// {@link Worksheet#setFormulaResultDefault} method to set the default result
+/// to an empty string:
+///
+/// ```ts
+/// worksheet.setFormulaResultDefault("");
+/// ```
+///
+/// [issue report]: https://bugs.documentfoundation.org/show_bug.cgi?id=144819
+///
+/// # Non US Excel functions and syntax
+///
+/// Excel stores formulas in the format of the US English version, regardless of
+/// the language or locale of the end-user's version of Excel. Therefore all
+/// formula function names written using `wasm-xlsxwriter` must be in English.
+/// In addition, formulas must be written with the US style separator/range
+/// operator which is a comma (not semi-colon).
+///
+/// Some examples of how formulas should and shouldn't be written are shown
+/// below:
+///
+/// ```ts
+/// // OK.
+/// worksheet.writeFormula(0, 0, "=SUM(1, 2, 3)");
+///
+/// // Semi-colon separator. Causes Excel error on file opening.
+/// worksheet.writeFormula(1, 0, "=SUM(1; 2; 3)");
+///
+/// // French function name. Causes Excel error on file opening.
+/// worksheet.writeFormula(2, 0, "=SOMME(1, 2, 3)");
+/// ```
+///
+/// If you have a non-English version of Excel you can use the following
+/// multi-lingual [Formula Translator](http://en.excel-translator.de/language/)
+/// to help you convert the formula. It can also replace semi-colons with
+/// commas.
+///
+/// # Dynamic Array support
+///
+/// In Office 365 Excel introduced the concept of "Dynamic Arrays" and new
+/// functions that use them. The new functions are:
+///
+/// - `BYCOL`
+/// - `BYROW`
+/// - `CHOOSECOLS`
+/// - `CHOOSEROWS`
+/// - `DROP`
+/// - `EXPAND`
+/// - `FILTER`
+/// - `HSTACK`
+/// - `LAMBDA`
+/// - `MAKEARRAY`
+/// - `MAP`
+/// - `RANDARRAY`
+/// - `REDUCE`
+/// - `SCAN`
+/// - `SEQUENCE`
+/// - `SORT`
+/// - `SORTBY`
+/// - `SWITCH`
+/// - `TAKE`
+/// - `TEXTSPLIT`
+/// - `TOCOL`
+/// - `TOROW`
+/// - `UNIQUE`
+/// - `VSTACK`
+/// - `WRAPCOLS`
+/// - `WRAPROWS`
+/// - `XLOOKUP`
+///
+/// The following special case functions were also added with Dynamic Arrays:
+///
+/// - `SINGLE`: Explained below in [The Implicit Intersection Operator
+///   `@`](#the-implicit-intersection-operator-)
+/// - `ANCHORARRAY`:  Explained below in [The Spilled Range Operator
+///   `#`](#the-spilled-range-operator-)
+///
+/// ## Dynamic Arrays - An introduction
+///
+/// Dynamic arrays in Excel are ranges of return values that can change size
+/// based on the results. For example, a function such as `FILTER()` returns an
+/// array of values that can vary in size depending on the the filter results
+///
+/// ```text
+/// worksheet.writeDynamicFormula(1, 5, "=FILTER(A1:D17,C1:C17=K2)");
+/// ```
+///
+/// This formula gives the results shown in the image below. The dynamic range
+/// here is "F2:I5" but it can vary based on the filter criteria.
+///
+/// <img src="https://rustxlsxwriter.github.io/images/dynamic_arrays02.png">
+///
+/// It is also possible to get dynamic array behavior with older Excel
+/// functions. For example, the Excel function `"=LEN(A1)"` applies to a single
+/// cell and returns a single value but it can also apply to a range of cells
+/// and return a range of values using an array formula like `"{=LEN(A1:A3)}"`.
+/// This type of "static" array behavior is referred to as a CSE
+/// (Ctrl+Shift+Enter) formula and has existed in Excel since early versions. In
+/// Office 365 Excel updated and extended this behavior to create the concept of
+/// dynamic arrays. In Excel 365 you can now write the previous LEN function as
+/// `"=LEN(A1:A3)"` and get a dynamic range of return values:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/intersection03.png">
+///
+/// The difference between the two types of array functions is explained in the
+/// Microsoft documentation on [Dynamic array formulas vs. legacy CSE array
+/// formulas].
+///
+/// In `wasm-xlsxwriter` you can use the {@link Worksheet#writeArrayFormula}
+/// function to get a static/CSE range and
+/// {@link Worksheet#writeDynamicArrayFormula} or
+/// {@link Worksheet#writeDynamicFormula} to get a dynamic range.
+///
+/// [Dynamic array formulas in Excel]:
+///     https://exceljet.net/dynamic-array-formulas-in-excel
+/// [Dynamic array formulas vs. legacy CSE array formulas]:
+///     https://support.microsoft.com/en-us/office/dynamic-array-formulas-vs-legacy-cse-array-formulas-ca421f1b-fbb2-4c99-9924-df571bd4f1b4
+///
+/// The `worksheet.write_dynamic_array_formula()` function takes a `(first_row,
+/// first_col, last_row, last_col)` cell range to define the area that the
+/// formula applies to. However, since the range is dynamic this generally won't
+/// be known in advance in which case you can specify the range with the same
+/// start and end cell. The following range is "F2:F2":
+///
+/// ```text
+/// worksheet.writeDynamicArrayFormula(1, 5, 1, 5, "=FILTER(A1:D17,C1:C17=K2)");
+/// ```
+/// As a syntactic shortcut you can use the `worksheet.write_dynamic_formula()`
+/// function which only requires the start cell:
+///
+/// ```text
+/// worksheet.writeDynamicFormula(1, 5, "=FILTER(A1:D17,C1:C17=K2)");
+/// ```
+///
+/// For a wider and more general introduction to dynamic arrays see the
+/// following: [Dynamic array formulas in Excel].
+///
+/// ## The Implicit Intersection Operator "@"
+///
+/// The Implicit Intersection Operator, "@", is used by Excel 365 to indicate a
+/// position in a formula that is implicitly returning a single value when a
+/// range or an array could be returned.
+///
+/// We can see how this operator works in practice by considering the formula we
+/// used in the last section: `=LEN(A1:A3)`. In Excel versions without support
+/// for dynamic arrays, i.e. prior to Excel 365, this formula would operate on a
+/// single value from the input range and return a single value, like the
+/// following in Excel 2011:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/intersection01.png">
+///
+/// There is an implicit conversion here of the range of input values, "A1:A3",
+/// to a single value "A1". Since this was the default behavior of older
+/// versions of Excel this conversion isn't highlighted in any way. But if you
+/// open the same file in Excel 365 it will appear as follows:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/intersection02.png">
+///
+/// The result of the formula is the same (this is important to note) and it
+/// still operates on, and returns, a single value. However the formula now
+/// contains a "@" operator to show that it is implicitly using a single value
+/// from the given range.
+///
+/// In Excel 365, and with {@link Worksheet#writeDynamicFormula} in
+/// `wasm-xlsxwriter`, it would operate on the entire range and return an array
+/// of values:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/intersection03.png">
+///
+/// If you are encountering the Implicit Intersection Operator "@" for the first
+/// time then it is probably from a point of view of "why is Excel or
+/// `wasm-xlsxwriter` putting @s in my formulas". In practical terms if you
+/// encounter this operator, and you don't intend it to be there, then you
+/// should probably write the formula as a CSE or dynamic array function using
+/// {@link Worksheet#writeArrayFormula} or
+/// {@link Worksheet#writeDynamicArrayFormula}
+///
+/// A full explanation of this operator is given in the Microsoft documentation
+/// on the [Implicit intersection operator: @].
+///
+/// [Implicit intersection operator: @]:
+///     https://support.microsoft.com/en-us/office/implicit-intersection-operator-ce3be07b-0101-4450-a24e-c1c999be2b34?ui=en-us&rs=en-us&ad=us>
+///
+/// One important thing to note is that the "@" operator isn't stored with the
+/// formula. It is just displayed by Excel 365 when reading "legacy" formulas.
+/// However, it is possible to write it to a formula, if necessary, using
+/// `SINGLE()`. The rare cases where this may be necessary are shown in the
+/// linked document in the previous paragraph.
+///
+/// ## The Spilled Range Operator "#"
+///
+/// In the sections above we saw that dynamic array formulas can return variable
+/// sized ranges of results. The Excel documentation refers to this as a
+/// "Spilled" range/array from the idea that the results spill into the required
+/// number of cells. This is explained in the Microsoft documentation on
+/// [Dynamic array formulas and spilled array behavior].
+///
+/// [Dynamic array formulas and spilled array behavior]:
+///     https://support.microsoft.com/en-us/office/dynamic-array-formulas-and-spilled-array-behavior-205c6b06-03ba-4151-89a1-87a7eb36e531
+///
+/// Since a spilled range is variable in size a new operator is required to
+/// refer to the range. This operator is the [Spilled range operator] and it is
+/// represented by "#". For example, the range `F2#` in the image below is used
+/// to refer to a dynamic array returned by `UNIQUE()` in the cell `F2`:
+///
+/// [Spilled range operator]:
+///     https://support.microsoft.com/en-us/office/spilled-range-operator-3dd5899f-bca2-4b9d-a172-3eae9ac22efd
+///
+/// <img src="https://rustxlsxwriter.github.io/images/spill01.png">
+///
+/// Unfortunately, Excel doesn't store the operator in the formula like this and
+/// in `wasm-xlsxwriter` you need to use the explicit function `ANCHORARRAY()`
+/// to refer to a spilled range. The example in the image above was generated
+/// using the following formula:
+///
+/// ```text
+/// worksheet.writeDynamicFormula(1, 9, "=COUNTA(ANCHORARRAY(F2))");
+/// ```
+///
+/// ## The Excel 365 `LAMBDA()` function
+///
+/// Recent versions of Excel 365 have introduced a powerful new function/feature
+/// called `LAMBDA()`. This is similar to arrow functions in JavaScript or [lambda
+/// expressions] in C++ (and other languages).
+///
+/// [lambda expressions]:
+///     https://docs.microsoft.com/en-us/cpp/cpp/lambda-expressions-in-cpp?view=msvc-160
+///
+/// Consider the following Excel example which converts the variable `temp` from
+/// Fahrenheit to Celsius:
+///
+/// ```text
+///     LAMBDA(temp, (5/9) * (temp-32))
+/// ```
+///
+/// This could be called in Excel with an argument:
+///
+/// ```text
+///     =LAMBDA(temp, (5/9) * (temp-32))(212)
+/// ```
+///
+/// Or assigned to a defined name and called as a user defined function:
+///
+/// ```text
+///     =ToCelsius(212)
+/// ```
+///
+/// A `wasm-xlsxwriter` example that replicates the described Excel
+/// functionality is shown below:
+///
+/// ```ts
+/// import { Workbook } from "wasm-xlsxwriter";
+///
+/// // Create a new Excel file object.
+/// const workbook = new Workbook();
+///
+/// // Write a Lambda function to convert Fahrenheit to Celsius to a cell as a
+/// // defined name and use that to calculate a value.
+/// //
+/// // Note that the formula name is prefixed with "_xlfn." (this is normally
+/// // converted automatically by write_formula*() but isn't for defined names)
+/// // and note that the lambda function parameters are prefixed with "_xlpm.".
+/// // These prefixes won't show up in Excel.
+/// workbook.defineName("ToCelsius", "=_xlfn.LAMBDA(_xlpm.temp, (5/9) * (_xlpm.temp-32))");
+///
+/// // Add a worksheet to the workbook.
+/// const worksheet = workbook.addWorksheet();
+///
+/// // Write the same Lambda function as a cell formula.
+/// //
+/// // Note that the lambda function parameters must be prefixed with "_xlpm.".
+/// // These prefixes won't show up in Excel.
+/// worksheet.writeFormula(0, 0, "=LAMBDA(_xlpm.temp, (5/9) * (_xlpm.temp-32))(32)");
+///
+/// // The user defined name needs to be written explicitly as a dynamic array
+/// // formula.
+/// worksheet.writeDynamicFormula(1, 0, "=ToCelsius(212)");
+///
+/// // Save the file to a buffer.
+/// workbook.saveToBufferSync();
+/// ```
+///
+/// Note, that the formula name must have a `_xlfn.` prefix and the parameters
+/// in the `LAMBDA()` function must have a `_xlpm.`  prefix for compatibility
+/// with how the formulas are stored in Excel. These prefixes won't show up in
+/// the formula, as shown in the image below.
+///
+/// <img src="https://rustxlsxwriter.github.io/images/app_lambda.png">
+///
+/// The `LET()` function is often used in conjunction with `LAMBDA()` to assign
+/// names to calculation results.
+///
+/// # Formulas added in Excel 2010 and later
+///
+/// Excel 2010 and later versions added functions which weren't defined in the
+/// original file specification. These functions are referred to by Microsoft as
+/// "Future Functions". Examples of these functions are `ACOT`, `CHISQ.DIST.RT`
+/// , `CONFIDENCE.NORM`, `STDEV.P`, `STDEV.S` and `WORKDAY.INTL`.
+///
+/// Although these formulas are displayed as normal in Excel they are stored
+/// with a prefix. For example `STDEV.S(B1:B5)` is stored in the Excel file as
+/// `xlfn.STDEV.S(B1:B5)`. The `wasm-xlsxwriter` library makes these changes
+/// automatically so in general you don't have to worry about this unless you
+/// are dealing with features such as Lambda functions, see above. However, if
+/// required you can manually prefix any required function with the `_xlfn.`
+/// prefix.
+///
+/// For completeness the following is a list of future functions taken from [MS
+/// XLSX extensions documentation on future functions].
+///
+/// [MS XLSX extensions documentation on future functions]:
+///     http://msdn.microsoft.com/en-us/library/dd907480%28v=office.12%29.aspx
+///
+/// Note, the Python in Excel functions aren't simple functions and aren't
+/// supported.
+///
+/// | Future Functions                 |
+/// | -------------------------------- |
+/// | `_xlfn.ACOTH`                    |
+/// | `_xlfn.ACOT`                     |
+/// | `_xlfn.AGGREGATE`                |
+/// | `_xlfn.ARABIC`                   |
+/// | `_xlfn.ARRAYTOTEXT`              |
+/// | `_xlfn.BASE`                     |
+/// | `_xlfn.BETA.DIST`                |
+/// | `_xlfn.BETA.INV`                 |
+/// | `_xlfn.BINOM.DIST.RANGE`         |
+/// | `_xlfn.BINOM.DIST`               |
+/// | `_xlfn.BINOM.INV`                |
+/// | `_xlfn.BITAND`                   |
+/// | `_xlfn.BITLSHIFT`                |
+/// | `_xlfn.BITOR`                    |
+/// | `_xlfn.BITRSHIFT`                |
+/// | `_xlfn.BITXOR`                   |
+/// | `_xlfn.CEILING.MATH`             |
+/// | `_xlfn.CEILING.PRECISE`          |
+/// | `_xlfn.CHISQ.DIST.RT`            |
+/// | `_xlfn.CHISQ.DIST`               |
+/// | `_xlfn.CHISQ.INV.RT`             |
+/// | `_xlfn.CHISQ.INV`                |
+/// | `_xlfn.CHISQ.TEST`               |
+/// | `_xlfn.COMBINA`                  |
+/// | `_xlfn.CONCAT`                   |
+/// | `_xlfn.CONFIDENCE.NORM`          |
+/// | `_xlfn.CONFIDENCE.T`             |
+/// | `_xlfn.COTH`                     |
+/// | `_xlfn.COT`                      |
+/// | `_xlfn.COVARIANCE.P`             |
+/// | `_xlfn.COVARIANCE.S`             |
+/// | `_xlfn.CSCH`                     |
+/// | `_xlfn.CSC`                      |
+/// | `_xlfn.DAYS`                     |
+/// | `_xlfn.DECIMAL`                  |
+/// | `ECMA.CEILING`                   |
+/// | `_xlfn.ERF.PRECISE`              |
+/// | `_xlfn.ERFC.PRECISE`             |
+/// | `_xlfn.EXPON.DIST`               |
+/// | `_xlfn.F.DIST.RT`                |
+/// | `_xlfn.F.DIST`                   |
+/// | `_xlfn.F.INV.RT`                 |
+/// | `_xlfn.F.INV`                    |
+/// | `_xlfn.F.TEST`                   |
+/// | `_xlfn.FIELDVALUE`               |
+/// | `_xlfn.FILTERXML`                |
+/// | `_xlfn.FLOOR.MATH`               |
+/// | `_xlfn.FLOOR.PRECISE`            |
+/// | `_xlfn.FORECAST.ETS.CONFINT`     |
+/// | `_xlfn.FORECAST.ETS.SEASONALITY` |
+/// | `_xlfn.FORECAST.ETS.STAT`        |
+/// | `_xlfn.FORECAST.ETS`             |
+/// | `_xlfn.FORECAST.LINEAR`          |
+/// | `_xlfn.FORMULATEXT`              |
+/// | `_xlfn.GAMMA.DIST`               |
+/// | `_xlfn.GAMMA.INV`                |
+/// | `_xlfn.GAMMALN.PRECISE`          |
+/// | `_xlfn.GAMMA`                    |
+/// | `_xlfn.GAUSS`                    |
+/// | `_xlfn.HYPGEOM.DIST`             |
+/// | `_xlfn.IFNA`                     |
+/// | `_xlfn.IFS`                      |
+/// | `_xlfn.IMAGE`                    |
+/// | `_xlfn.IMCOSH`                   |
+/// | `_xlfn.IMCOT`                    |
+/// | `_xlfn.IMCSCH`                   |
+/// | `_xlfn.IMCSC`                    |
+/// | `_xlfn.IMSECH`                   |
+/// | `_xlfn.IMSEC`                    |
+/// | `_xlfn.IMSINH`                   |
+/// | `_xlfn.IMTAN`                    |
+/// | `_xlfn.ISFORMULA`                |
+/// | `ISO.CEILING`                    |
+/// | `_xlfn.ISOMITTED`                |
+/// | `_xlfn.ISOWEEKNUM`               |
+/// | `_xlfn.LET`                      |
+/// | `_xlfn.LOGNORM.DIST`             |
+/// | `_xlfn.LOGNORM.INV`              |
+/// | `_xlfn.MAXIFS`                   |
+/// | `_xlfn.MINIFS`                   |
+/// | `_xlfn.MODE.MULT`                |
+/// | `_xlfn.MODE.SNGL`                |
+/// | `_xlfn.MUNIT`                    |
+/// | `_xlfn.NEGBINOM.DIST`            |
+/// | `NETWORKDAYS.INTL`               |
+/// | `_xlfn.NORM.DIST`                |
+/// | `_xlfn.NORM.INV`                 |
+/// | `_xlfn.NORM.S.DIST`              |
+/// | `_xlfn.NORM.S.INV`               |
+/// | `_xlfn.NUMBERVALUE`              |
+/// | `_xlfn.PDURATION`                |
+/// | `_xlfn.PERCENTILE.EXC`           |
+/// | `_xlfn.PERCENTILE.INC`           |
+/// | `_xlfn.PERCENTRANK.EXC`          |
+/// | `_xlfn.PERCENTRANK.INC`          |
+/// | `_xlfn.PERMUTATIONA`             |
+/// | `_xlfn.PHI`                      |
+/// | `_xlfn.POISSON.DIST`             |
+/// | `_xlfn.PQSOURCE`                 |
+/// | `_xlfn.PYTHON_STR`               |
+/// | `_xlfn.PYTHON_TYPE`              |
+/// | `_xlfn.PYTHON_TYPENAME`          |
+/// | `_xlfn.QUARTILE.EXC`             |
+/// | `_xlfn.QUARTILE.INC`             |
+/// | `_xlfn.QUERYSTRING`              |
+/// | `_xlfn.RANK.AVG`                 |
+/// | `_xlfn.RANK.EQ`                  |
+/// | `_xlfn.RRI`                      |
+/// | `_xlfn.SECH`                     |
+/// | `_xlfn.SEC`                      |
+/// | `_xlfn.SHEETS`                   |
+/// | `_xlfn.SHEET`                    |
+/// | `_xlfn.SKEW.P`                   |
+/// | `_xlfn.STDEV.P`                  |
+/// | `_xlfn.STDEV.S`                  |
+/// | `_xlfn.T.DIST.2T`                |
+/// | `_xlfn.T.DIST.RT`                |
+/// | `_xlfn.T.DIST`                   |
+/// | `_xlfn.T.INV.2T`                 |
+/// | `_xlfn.T.INV`                    |
+/// | `_xlfn.T.TEST`                   |
+/// | `_xlfn.TEXTAFTER`                |
+/// | `_xlfn.TEXTBEFORE`               |
+/// | `_xlfn.TEXTJOIN`                 |
+/// | `_xlfn.UNICHAR`                  |
+/// | `_xlfn.UNICODE`                  |
+/// | `_xlfn.VALUETOTEXT`              |
+/// | `_xlfn.VAR.P`                    |
+/// | `_xlfn.VAR.S`                    |
+/// | `_xlfn.WEBSERVICE`               |
+/// | `_xlfn.WEIBULL.DIST`             |
+/// | `WORKDAY.INTL`                   |
+/// | `_xlfn.XMATCH`                   |
+/// | `_xlfn.XOR`                      |
+/// | `_xlfn.Z.TEST`                   |
+///
+/// The dynamic array functions shown in the [Dynamic Array
+/// support](#dynamic-array-support) section are also future functions:
+///
+/// | Dynamic Array Functions          |
+/// | -------------------------------- |
+/// | `_xlfn.ANCHORARRAY`              |
+/// | `_xlfn.BYCOL`                    |
+/// | `_xlfn.BYROW`                    |
+/// | `_xlfn.CHOOSECOLS`               |
+/// | `_xlfn.CHOOSEROWS`               |
+/// | `_xlfn.DROP`                     |
+/// | `_xlfn.EXPAND`                   |
+/// | `_xlfn._xlws.FILTER`             |
+/// | `_xlfn.HSTACK`                   |
+/// | `_xlfn.LAMBDA`                   |
+/// | `_xlfn.MAKEARRAY`                |
+/// | `_xlfn.MAP`                      |
+/// | `_xlfn._xlws.PY`                 |
+/// | `_xlfn.RANDARRAY`                |
+/// | `_xlfn.REDUCE`                   |
+/// | `_xlfn.SCAN`                     |
+/// | `_xlfn.SINGLE`                   |
+/// | `_xlfn.SEQUENCE`                 |
+/// | `_xlfn._xlws.SORT`               |
+/// | `_xlfn.SORTBY`                   |
+/// | `_xlfn.SWITCH`                   |
+/// | `_xlfn.TAKE`                     |
+/// | `_xlfn.TEXTSPLIT`                |
+/// | `_xlfn.TOCOL`                    |
+/// | `_xlfn.TOROW`                    |
+/// | `_xlfn.UNIQUE`                   |
+/// | `_xlfn.VSTACK`                   |
+/// | `_xlfn.WRAPCOLS`                 |
+/// | `_xlfn.WRAPROWS`                 |
+/// | `_xlfn.XLOOKUP`                  |
+///
+/// # Dealing with formula errors
+///
+/// If there is an error in the syntax of a formula it is usually displayed in
+/// Excel as `#NAME?`. Alternatively you may get a warning from Excel when the
+/// file is loaded. If you encounter an error like this you can debug it using
+/// the following steps:
+///
+/// 1. Ensure the formula is valid in Excel by copying and pasting it into a
+///    cell. Note, this should be done in Excel and **not** other applications
+///    such as `OpenOffice` or `LibreOffice` since they may have slightly
+///    different syntax.
+///
+/// 2. Ensure the formula is using comma separators instead of semi-colons, see
+///    [Non US Excel functions and syntax](#non-us-excel-functions-and-syntax).
+///
+/// 3. Ensure the formula is in English, see [Non US Excel functions and
+///    syntax](#non-us-excel-functions-and-syntax).
+///
+/// 4. Ensure that the formula doesn't contain an Excel 2010+ future function,
+///    see [Formulas added in Excel 2010 and
+///    later](#formulas-added-in-excel-2010-and-later). If it does then ensure
+///    that the correct prefix is used.
+///
+/// 5. If the function loads in Excel but appears with one or more `@` symbols
+///    added then it is probably an array function and should be written using
+///    {@link Worksheet#writeArrayFormula} or
+///    {@link Worksheet#writeDynamicArrayFormula} (see also [Dynamic Array
+///    support](#dynamic-array-support)).
+///
+/// Finally if you have completed all the previous steps and still get a
+/// `#NAME?` error you can examine a valid Excel file to see what the correct
+/// syntax should be. To do this you should create a valid formula in Excel and
+/// save the file. You can then examine the XML in the unzipped file.
+///
+/// The following shows how to do that using Linux `unzip` and libxml's
+/// [xmllint](http://xmlsoft.org/xmllint.html) to format the XML for clarity:
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct Formula {
@@ -38,10 +631,43 @@ impl Formula {
     pub fn deep_clone(&self) -> WasmResult<Formula> {
         Ok(Formula::from_inner(self.lock()?.clone()))
     }
+    /// Create a new `Formula` class instance.
+    ///
+    /// # Parameters
+    ///
+    /// `formula` - A string like type representing an Excel formula.
     #[wasm_bindgen(constructor)]
     pub fn new(formula: &str) -> WasmResult<Formula> {
         Ok(Formula::from_inner(xlsx::Formula::new(formula)))
     }
+    /// Specify the result of a formula.
+    ///
+    /// As explained above in the section on [Formula
+    /// Results](#formula-results) it is occasionally necessary to specify the
+    /// result of a formula. This can be done using the `setResult()` method.
+    ///
+    /// # Parameters
+    ///
+    /// `result` - The formula result, as a string or string like type.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates manually setting the result of a
+    /// formula. Note, this is only required for non-Excel applications that
+    /// don't calculate formula results.
+    ///
+    /// ```ts
+    /// // Using string syntax.
+    /// worksheet.writeFormula(0, 0, "1+1").setFormulaResult(0, 0, "2");
+    ///
+    /// // Or using a Formula type.
+    /// worksheet.writeFormula(1, 0, new Formula("2+2").setResult("4"));
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/worksheet_set_formula_result.png">
     #[wasm_bindgen(js_name = "setResult")]
     pub fn set_result(&self, result: &str) -> WasmResult<Formula> {
         let mut inner = self.lock()?;

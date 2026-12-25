@@ -5,6 +5,39 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{ChartFont, ChartLayout, ChartLegendPosition};
+/// The `ChartLegend` class represents a chart legend.
+///
+/// The `ChartLegend` class is a representation of a legend on an Excel chart.
+/// The legend is a rectangular box that identifies the name and color of each
+/// of the series in the chart.
+///
+/// `ChartLegend` can be used to configure properties of the chart legend and is
+/// usually obtained via the {@link Chart#legend} method.
+///
+/// It is used in conjunction with the {@link Chart} class.
+///
+/// # Examples
+///
+/// An example of getting the chart legend object and setting some of its
+/// properties.
+///
+/// ```ts
+/// const chart = new Chart("Column");
+///
+/// // Add a data series using Excel formula syntax to describe the range.
+/// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3"));
+/// chart.pushSeries(new ChartSeries().setValues("Sheet1!$B$1:$B$3"));
+///
+/// // Turn on the chart legend and place it at the bottom of the chart.
+/// chart.legend().setPosition("Bottom");
+///
+/// // Add the chart to the worksheet.
+/// worksheet.insertChart(0, 3, chart);
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/chart_legend.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartLegend {
@@ -13,6 +46,32 @@ pub struct ChartLegend {
 }
 #[wasm_bindgen]
 impl ChartLegend {
+    /// Hide the legend for a Chart.
+    ///
+    /// The legend if usually on by default for an Excel chart. The
+    /// `setHidden()` method can be used to turn it off.
+    ///
+    /// # Examples
+    ///
+    /// An example of hiding a default chart legend.
+    ///
+    /// ```ts
+    /// // Create a new chart.
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3"));
+    ///
+    /// // Hide the chart legend.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_legend_set_hidden.png">
     #[wasm_bindgen(js_name = "setHidden")]
     pub fn set_hidden(&self) -> WasmResult<ChartLegend> {
         let mut parent = lock(&self.parent)?;
@@ -20,6 +79,42 @@ impl ChartLegend {
         inner.set_hidden();
         Ok(self.clone())
     }
+    /// Set the chart legend position.
+    ///
+    /// Set the position of the legend on the chart. The available positions in
+    /// Excel are:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/legend_position.png">
+    ///
+    /// The equivalent positions in `wasm-xlsxwriter` charts are defined by
+    /// {@link ChartLegendPosition}. The default chart position in Excel is to have
+    /// the legend at the right.
+    ///
+    /// # Parameters
+    ///
+    /// `position` - the {@link ChartLegendPosition} position value.
+    ///
+    /// # Examples
+    ///
+    /// An example of setting the position of the chart legend.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3"));
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$B$1:$B$3"));
+    ///
+    /// // Turn on the chart legend and place it at the bottom of the chart.
+    /// chart.legend().setPosition("Bottom");
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 3, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_legend.png">
     #[wasm_bindgen(js_name = "setPosition")]
     pub fn set_position(
         &self,
@@ -30,6 +125,28 @@ impl ChartLegend {
         inner.set_position(xlsx::ChartLegendPosition::from(position.to_rust()?));
         Ok(self.clone())
     }
+    /// Set the chart legend as overlaid on the chart.
+    ///
+    /// In the Excel "Format Legend" dialog there is a default option of "Show
+    /// the legend without overlapping the chart":
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/legend_position.png">
+    ///
+    /// This can be turned off using the `setOverlay()` method.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
+    ///
+    /// # Examples
+    ///
+    /// An example of overlaying the chart legend on the plot area.
+    ///
+    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartLegend.html#method.set_overlay).
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_legend_set_overlay.png">
     #[wasm_bindgen(js_name = "setOverlay")]
     pub fn set_overlay(&self, enable: bool) -> WasmResult<ChartLegend> {
         let mut parent = lock(&self.parent)?;
@@ -37,6 +154,17 @@ impl ChartLegend {
         inner.set_overlay(enable);
         Ok(self.clone())
     }
+    /// Set the manual position of the chart axis legend.
+    ///
+    /// This method is used to simulate manual positioning of a chart legend.
+    /// See {@link ChartLayout} for more details.
+    ///
+    /// Note, to position the title over the plot area of the chart you will
+    /// also need to set the {@link ChartLegend#setOverlay} property.
+    ///
+    /// # Parameters
+    ///
+    /// - `layout`: A {@link ChartLayout} object.
     #[wasm_bindgen(js_name = "setLayout")]
     pub fn set_layout(&self, layout: &ChartLayout) -> WasmResult<ChartLegend> {
         let mut parent = lock(&self.parent)?;
@@ -44,6 +172,27 @@ impl ChartLegend {
         inner.set_layout(&*layout.lock()?);
         Ok(self.clone())
     }
+    /// Set the formatting properties for a chart legend.
+    ///
+    /// Set the formatting properties for a chart legend via a {@link ChartFormat}
+    /// object or one of its parts such as {@link ChartLine}.
+    ///
+    /// The formatting that can be applied via a {@link ChartFormat} object are:
+    /// - {@link ChartFormat#setSolidFill}: Set the {@link ChartSolidFill} properties.
+    /// - {@link ChartFormat#setPatternFill}: Set the {@link ChartPatternFill} properties.
+    /// - {@link ChartFormat#setGradientFill}: Set the {@link ChartGradientFill} properties.
+    /// - {@link ChartFormat#setNoFill}: Turn off the fill for the chart object.
+    /// - {@link ChartFormat#setLine}: Set the {@link ChartLine} properties.
+    /// - {@link ChartFormat#setBorder}: Set the {@link ChartBorder} properties.
+    ///   A synonym for {@link ChartLine} depending on context.
+    /// - {@link ChartFormat#setNoLine}: Turn off the line for the chart object.
+    /// - {@link ChartFormat#setNoBorder}: Turn off the border for the chart object.
+    /// - `set_no_border`: Turn off the border for the chart object.
+    /// - `set_no_border`: Turn off the border for the chart object.
+    ///
+    /// # Parameters
+    ///
+    /// `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,
@@ -57,6 +206,45 @@ impl ChartLegend {
         inner.set_format(&mut crate::wrapper::chart_format_of_js(&format)?);
         Ok(self.clone())
     }
+    /// Set the font properties of a chart legend.
+    ///
+    /// Set the font properties of a chart legend using a {@link ChartFont}
+    /// reference. Example font properties that can be set are:
+    ///
+    /// - {@link ChartFont#setBold}
+    /// - {@link ChartFont#setItalic}
+    /// - {@link ChartFont#setName}
+    /// - {@link ChartFont#setSize}
+    /// - {@link ChartFont#setRotation}
+    ///
+    /// See {@link ChartFont} for full details.
+    ///
+    /// # Parameters
+    ///
+    /// `font` - A {@link ChartFont} object to represent the font
+    /// properties.
+    ///
+    /// # Examples
+    ///
+    /// An example of setting the font for a chart legend.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
+    ///
+    /// // Set the font.
+    /// chart.legend().setFont(new ChartFont().setBold().setColor("#FF0000"));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_legend_set_font.png">
     #[wasm_bindgen(js_name = "setFont")]
     pub fn set_font(&self, font: &ChartFont) -> WasmResult<ChartLegend> {
         let mut parent = lock(&self.parent)?;
@@ -64,6 +252,57 @@ impl ChartLegend {
         inner.set_font(&*font.lock()?);
         Ok(self.clone())
     }
+    /// Delete/hide series names from the chart legend.
+    ///
+    /// The `deleteEntries()` method deletes/hides one or more series names
+    /// from the chart legend. This is sometimes required if there are a lot of
+    /// secondary series and their names are cluttering the chart legend.
+    ///
+    /// The same effect can be accomplished using the
+    /// {@link ChartSeries#deleteFromLegend} and
+    /// {@link ChartTrendline#deleteFromLegend} methods. However, this method
+    /// can be used for some edge cases such as Pie/Doughnut charts which
+    /// display legend entries for each point in the series.
+    ///
+    /// Note, to hide all the names in the chart legend you should use the
+    /// {@link ChartLegend#setHidden} method instead.
+    ///
+    /// # Parameters
+    ///
+    /// - `entries`: A slice ref of `number` zero-indexed indices of the
+    ///   series names to be hidden.
+    ///
+    /// # Examples
+    ///
+    /// A chart example demonstrating deleting/hiding a series name from the
+    /// chart legend.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add some data series.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3"));
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$B$1:$B$3"));
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$C$1:$C$3"));
+    ///
+    /// // Delete the name of the second series (counted from zero) from the chart
+    /// // legend.
+    /// chart.legend().deleteEntries([1]);
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 3, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_series_delete_from_legend.png">
+    ///
+    /// The default display without deleting the names from the legend would
+    /// look like this:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_series_delete_from_legend2.png">
     #[wasm_bindgen(js_name = "deleteEntries")]
     pub fn delete_entries(
         &self,

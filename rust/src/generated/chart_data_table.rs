@@ -5,6 +5,43 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::ChartFont;
+/// The `ChartDataTable` class represents an optional data table displayed
+/// below the chart.
+///
+/// A chart data table in Excel is an additional table below a chart that shows
+/// the plotted data in tabular form.
+///
+/// <img src="https://rustxlsxwriter.github.io/images/chart_data_table.png">
+///
+/// The chart data table has the following default properties which can be set
+/// with the methods outlined below.
+///
+/// The `ChartDataTable` class is used in conjunction with the
+/// {@link Chart#setDataTable} method.
+///
+///  <img src="https://rustxlsxwriter.github.io/images/chart_data_table_options.png">
+///
+/// # Examples
+///
+/// An example of adding a data table to a chart.
+///
+/// ```ts
+/// const chart = Chart.newColumn();
+/// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
+/// chart.pushSeries(new ChartSeries().setValues("Sheet1!$B$1:$B$5"));
+/// chart.pushSeries(new ChartSeries().setValues("Sheet1!$C$1:$C$5"));
+///
+/// // Add a default data table to the chart.
+/// const table = new ChartDataTable();
+/// chart.setDataTable(table);
+///
+/// // Add the chart to the worksheet.
+/// worksheet.insertChart(0, 4, chart);
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/chart_set_data_table.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartDataTable {
@@ -39,34 +76,75 @@ impl ChartDataTable {
     pub fn deep_clone(&self) -> WasmResult<ChartDataTable> {
         Ok(ChartDataTable::from_inner(self.lock()?.clone()))
     }
+    /// Create a new `ChartDataTable` object to represent a Chart Data Table.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ChartDataTable> {
         Ok(ChartDataTable::from_inner(xlsx::ChartDataTable::new()))
     }
+    /// Turn on/off the horizontal border lines for a chart data table.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is on by default.
     #[wasm_bindgen(js_name = "showHorizontalBorders")]
     pub fn show_horizontal_borders(&self, enable: bool) -> WasmResult<ChartDataTable> {
         let mut inner = self.lock()?;
         *inner = inner.clone().show_horizontal_borders(enable);
         Ok(self.clone())
     }
+    /// Turn on/off the vertical border lines for a chart data table.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is on by default.
     #[wasm_bindgen(js_name = "showVerticalBorders")]
     pub fn show_vertical_borders(&self, enable: bool) -> WasmResult<ChartDataTable> {
         let mut inner = self.lock()?;
         *inner = inner.clone().show_vertical_borders(enable);
         Ok(self.clone())
     }
+    /// Turn on/off the outline border lines for a chart data table.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is on by default.
     #[wasm_bindgen(js_name = "showOutlineBorders")]
     pub fn show_outline_borders(&self, enable: bool) -> WasmResult<ChartDataTable> {
         let mut inner = self.lock()?;
         *inner = inner.clone().show_outline_borders(enable);
         Ok(self.clone())
     }
+    /// Turn on/off the legend keys for a chart data table.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "showLegendKeys")]
     pub fn show_legend_keys(&self, enable: bool) -> WasmResult<ChartDataTable> {
         let mut inner = self.lock()?;
         *inner = inner.clone().show_legend_keys(enable);
         Ok(self.clone())
     }
+    /// Set the formatting properties for a chart data table.
+    ///
+    /// Set the formatting properties for a chart data table via a {@link ChartFormat}
+    /// object or one of its parts such as {@link ChartLine}.
+    ///
+    /// The formatting that can be applied via a {@link ChartFormat} object are:
+    ///
+    /// - {@link ChartFormat#setSolidFill}: Set the {@link ChartSolidFill} properties.
+    /// - {@link ChartFormat#setPatternFill}: Set the {@link ChartPatternFill} properties.
+    /// - {@link ChartFormat#setGradientFill}: Set the {@link ChartGradientFill} properties.
+    /// - {@link ChartFormat#setNoFill}: Turn off the fill for the chart object.
+    /// - {@link ChartFormat#setLine}: Set the {@link ChartLine} properties.
+    /// - {@link ChartFormat#setBorder}: Set the {@link ChartBorder} properties.
+    ///   A synonym for {@link ChartLine} depending on context.
+    /// - {@link ChartFormat#setNoLine}: Turn off the line for the chart object.
+    /// - {@link ChartFormat#setNoBorder}: Turn off the border for the chart object.
+    ///
+    /// # Parameters
+    ///
+    /// `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,
@@ -81,6 +159,27 @@ impl ChartDataTable {
             .set_format(&mut crate::wrapper::chart_format_of_js(&format)?);
         Ok(self.clone())
     }
+    /// Set the font properties of a chart data table.
+    ///
+    /// Set the font properties of a chart data table using a {@link ChartFont}
+    /// reference. Example font properties that can be set are:
+    ///
+    /// - {@link ChartFont#setBold}
+    /// - {@link ChartFont#setItalic}
+    /// - {@link ChartFont#setColor}
+    /// - {@link ChartFont#setName}
+    /// - {@link ChartFont#setSize}
+    /// - {@link ChartFont#setRotation}
+    /// - {@link ChartFont#setUnderline}
+    /// - {@link ChartFont#setStrikethrough}
+    /// - {@link ChartFont#setRightToLeft}
+    ///
+    /// See {@link ChartFont} for full details.
+    ///
+    /// # Parameters
+    ///
+    /// `font`: A {@link ChartFont} object to represent the font
+    /// properties.
     #[wasm_bindgen(js_name = "setFont")]
     pub fn set_font(&self, font: &ChartFont) -> WasmResult<ChartDataTable> {
         let mut inner = self.lock()?;

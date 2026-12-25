@@ -4,6 +4,67 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
+/// The `ExcelDateTime` class is used to represent an Excel date and/or time.
+///
+/// The `wasm-xlsxwriter` library supports converting different date and time
+/// types to an Excel serial datetime. The inbuilt {@link ExcelDateTime} type has a limited but workable set of conversion methods and only targets Excel specific dates and times. A JavaScript `Date` can also be used wherever a method takes an {@link ExcelDateTime}.
+///
+/// Here is an example using `ExcelDateTime` to write some dates and times:
+///
+/// ```ts
+/// import { ExcelDateTime, Format, Workbook } from "wasm-xlsxwriter";
+///
+/// const workbook = new Workbook();
+///
+/// // Add a worksheet to the workbook.
+/// const worksheet = workbook.addWorksheet();
+///
+/// // Create some formats to use with the datetimes below.
+/// const format1 = new Format().setNumFormat("dd/mm/yyyy hh:mm");
+/// const format2 = new Format().setNumFormat("mm/dd/yyyy hh:mm");
+/// const format3 = new Format().setNumFormat("yyyy-mm-ddThh:mm:ss");
+/// const format4 = new Format().setNumFormat("ddd dd mmm yyyy hh:mm");
+/// const format5 = new Format().setNumFormat("dddd, mmmm dd, yyyy hh:mm");
+///
+/// // Set the column width for clarity.
+/// worksheet.setColumnWidth(0, 30);
+///
+/// // Create a datetime object.
+/// const datetime = ExcelDateTime.fromYmd(2023, 1, 25).andHms(12, 30, 0);
+///
+/// // Write the datetime with different Excel formats.
+/// worksheet.writeWithFormat(0, 0, datetime, format1);
+/// worksheet.writeWithFormat(1, 0, datetime, format2);
+/// worksheet.writeWithFormat(2, 0, datetime, format3);
+/// worksheet.writeWithFormat(3, 0, datetime, format4);
+/// worksheet.writeWithFormat(4, 0, datetime, format5);
+///
+/// workbook.saveToBufferSync();
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/datetime_intro.png">
+///
+/// ## Datetimes in Excel
+///
+/// Datetimes in Excel are serial dates with days counted from an epoch (usually
+/// 1900-01-01) and where the time is a percentage/decimal of the milliseconds
+/// in the day. Both the date and time are stored in the same number. For
+/// example, 2023/01/01 12:00:00 is stored as 44927.5.
+///
+/// Datetimes in Excel must also be formatted with a number format like
+/// `"yyyy/mm/dd hh:mm"` or otherwise they will appear as numbers (which
+/// technically they are).
+///
+/// Excel has no timezones. A JavaScript `Date` is written as its UTC date and
+/// time, so `new Date(2023, 0, 25)`, which is midnight in the local timezone, can
+/// appear as a different date. Use `new Date(Date.UTC(2023, 0, 25))` or
+/// `ExcelDateTime.fromYmd(2023, 1, 25)` to write the date itself.
+///
+/// Excel can also save dates in a text ISO 8601 format when the file is saved
+/// using the "Strict Open XML Spreadsheet" option in the "Save" dialog. However
+/// this is rarely used in practice and isn't supported by `wasm-xlsxwriter`.
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ExcelDateTime {
@@ -38,18 +99,234 @@ impl ExcelDateTime {
     pub fn deep_clone(&self) -> WasmResult<ExcelDateTime> {
         Ok(ExcelDateTime::from_inner(self.lock()?.clone()))
     }
+    /// Create a `ExcelDateTime` instance from a string reference.
+    ///
+    /// This method provides simple conversions from strings representing dates,
+    /// times and datetimes in approximate ISO 8601 format to `ExcelDateTime`
+    /// instances.
+    ///
+    /// The allowable formats are:
+    ///
+    /// ```text
+    /// Dates:
+    ///     yyyy-mm-dd
+    ///
+    /// Times:
+    ///     hh:mm
+    ///     hh:mm:ss
+    ///     hh:mm:ss.sss
+    ///
+    /// DateTimes:
+    ///     yyyy-mm-ddThh:mm:ss
+    ///     yyyy-mm-dd hh:mm:ss
+    ///
+    /// ```
+    ///
+    /// Notes:
+    ///
+    /// 1. The time portion of `DateTimes` can contain optional or fractional
+    ///    seconds like the `Times` examples.
+    /// 2. Leading or trailing whitespace or text that isn't part of the
+    ///    date/times is ignored. For example a trailing `Z` in the datetime is
+    ///    ignored.
+    /// 3. Timezones aren't handled by Excel and are ignored in the input
+    ///    string.
+    /// 4. The `parseToStr()` method is deliberately simple and limited. It
+    ///    doesn't implement anything like a `strftime()` method.
+    ///
+    /// # Parameters
+    ///
+    /// `datetime` - A string representing a date, time or datetime in the
+    /// formats shown above.
+    ///
+    /// # Errors
+    ///
+    /// - `DateTimeRangeError` - One of the values used to create
+    ///   the date or time is outside Excel's allowed ranges.
+    /// - `DateTimeParseError` - The input string couldn't be
+    ///   parsed into a date/time.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates writing datetimes parsed from
+    /// strings.
+    ///
+    /// ```ts
+    /// // Create some formats to use with the datetimes below.
+    /// const format1 = new Format().setNumFormat("hh:mm:ss");
+    /// const format2 = new Format().setNumFormat("yyyy-mm-dd");
+    /// const format3 = new Format().setNumFormat("yyyy-mm-dd hh:mm:ss");
+    ///
+    /// // Set the column width for clarity.
+    /// worksheet.setColumnWidth(0, 30);
+    ///
+    /// // Create different datetime objects.
+    /// const datetime1 = ExcelDateTime.parseFromStr("12:30");
+    /// const datetime2 = ExcelDateTime.parseFromStr("12:30:45");
+    /// const datetime3 = ExcelDateTime.parseFromStr("12:30:45.5");
+    /// const datetime4 = ExcelDateTime.parseFromStr("2023-01-31");
+    /// const datetime5 = ExcelDateTime.parseFromStr("2023-01-31 12:30:45");
+    /// const datetime6 = ExcelDateTime.parseFromStr("2023-01-31T12:30:45Z");
+    ///
+    /// // Write the datetime with different Excel formats.
+    /// worksheet.writeWithFormat(0, 0, datetime1, format1);
+    /// worksheet.writeWithFormat(1, 0, datetime2, format1);
+    /// worksheet.writeWithFormat(2, 0, datetime3, format1);
+    /// worksheet.writeWithFormat(3, 0, datetime4, format2);
+    /// worksheet.writeWithFormat(4, 0, datetime5, format3);
+    /// worksheet.writeWithFormat(5, 0, datetime6, format3);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/datetime_parse_from_str.png">
     #[wasm_bindgen(js_name = "parseFromStr")]
     pub fn parse_from_str(datetime: &str) -> WasmResult<ExcelDateTime> {
         Ok(ExcelDateTime::from_inner(xlsx::ExcelDateTime::parse_from_str(datetime)?))
     }
+    /// Create a `ExcelDateTime` instance from years, months and days.
+    ///
+    /// # Parameters
+    ///
+    /// - `year`: Integer year in range 1900-9999.
+    /// - `month`: Integer month in the range 1-12.
+    /// - `day`: Integer day in the range 1-31 (depending on year/month).
+    ///
+    /// # Errors
+    ///
+    /// - `DateTimeRangeError` - One of the values used to create the
+    ///   date or time is outside Excel's allowed ranges. Excel dates must be in the
+    ///   range 1900-01-01 to 9999-12-31.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates writing formatted dates in an Excel
+    /// worksheet.
+    ///
+    /// ```ts
+    /// // Create some formats to use with the datetimes below.
+    /// const format1 = new Format().setNumFormat("dd/mm/yyyy hh:mm");
+    /// const format2 = new Format().setNumFormat("mm/dd/yyyy hh:mm");
+    /// const format3 = new Format().setNumFormat("yyyy-mm-dd hh:mm:ss");
+    /// const format4 = new Format().setNumFormat("yyyy-mm-dd hh:mm:ss.0");
+    /// const format5 = new Format().setNumFormat("yyyy-mm-dd hh:mm:ss.000");
+    ///
+    /// // Set the column width for clarity.
+    /// worksheet.setColumnWidth(0, 30);
+    ///
+    /// // Create a datetime object.
+    /// const datetime = ExcelDateTime.fromYmd(2023, 1, 25).andHms(12, 30, 45.195);
+    ///
+    /// // Write the datetime with different Excel formats.
+    /// worksheet.writeWithFormat(0, 0, datetime, format1);
+    /// worksheet.writeWithFormat(1, 0, datetime, format2);
+    /// worksheet.writeWithFormat(2, 0, datetime, format3);
+    /// worksheet.writeWithFormat(3, 0, datetime, format4);
+    /// worksheet.writeWithFormat(4, 0, datetime, format5);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/datetime_from_ymd.png">
     #[wasm_bindgen(js_name = "fromYmd")]
     pub fn from_ymd(year: u16, month: u8, day: u8) -> WasmResult<ExcelDateTime> {
         Ok(ExcelDateTime::from_inner(xlsx::ExcelDateTime::from_ymd(year, month, day)?))
     }
+    /// Create a `ExcelDateTime` instance from hours, minutes and seconds.
+    ///
+    /// # Parameters
+    ///
+    /// - `hour`: Integer hour. Generally in the range 0-23 but can be greater
+    ///   than 24 for time durations.
+    /// - `min`: Integer minutes in the range 0-59.
+    /// - `sec`: Integer or float seconds in the range 0-59.999. Excel only
+    ///   supports millisecond precision.
+    ///
+    /// # Errors
+    ///
+    /// - `DateTimeRangeError` - One of the values used to create the
+    ///   date or time is outside Excel's allowed ranges.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates writing formatted times in an Excel
+    /// worksheet.
+    ///
+    /// ```ts
+    /// // Create some formats to use with the datetimes below.
+    /// const format1 = new Format().setNumFormat("hh:mm");
+    /// const format2 = new Format().setNumFormat("hh:mm:ss");
+    /// const format3 = new Format().setNumFormat("hh:mm:ss.0");
+    /// const format4 = new Format().setNumFormat("hh:mm:ss.000");
+    ///
+    /// // Set the column width for clarity.
+    /// worksheet.setColumnWidth(0, 30);
+    ///
+    /// // Create a datetime object.
+    /// const datetime = ExcelDateTime.fromHms(12, 30, 45.5);
+    ///
+    /// // Write the datetime with different Excel formats.
+    /// worksheet.writeWithFormat(0, 0, datetime, format1);
+    /// worksheet.writeWithFormat(1, 0, datetime, format2);
+    /// worksheet.writeWithFormat(2, 0, datetime, format3);
+    /// worksheet.writeWithFormat(3, 0, datetime, format4);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/datetime_from_hms.png">
     #[wasm_bindgen(js_name = "fromHms")]
     pub fn from_hms(hour: u16, min: u8, sec: f64) -> WasmResult<ExcelDateTime> {
         Ok(ExcelDateTime::from_inner(xlsx::ExcelDateTime::from_hms(hour, min, sec)?))
     }
+    /// Create a `ExcelDateTime` instance from hours, minutes, seconds and
+    /// milliseconds.
+    ///
+    /// # Parameters
+    ///
+    /// - `hour`: Integer hour. Generally in the range 0-23 but can be greater
+    ///   than 24 for time durations.
+    /// - `min`: Integer minutes in the range 0-59.
+    /// - `sec`: Integer seconds in the range 0-59.
+    /// - `milli`: Integer milliseconds in the range 0-999. Excel only supports
+    ///   millisecond precision.
+    ///
+    /// # Errors
+    ///
+    /// - `DateTimeRangeError` - One of the values used to create the
+    ///   date or time is outside Excel's allowed ranges.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates writing formatted times in an Excel
+    /// worksheet.
+    ///
+    /// ```ts
+    /// // Create some formats to use with the datetimes below.
+    /// const format1 = new Format().setNumFormat("hh:mm");
+    /// const format2 = new Format().setNumFormat("hh:mm:ss");
+    /// const format3 = new Format().setNumFormat("hh:mm:ss.0");
+    /// const format4 = new Format().setNumFormat("hh:mm:ss.000");
+    ///
+    /// // Set the column width for clarity.
+    /// worksheet.setColumnWidth(0, 30);
+    ///
+    /// // Create a datetime object.
+    /// const datetime = ExcelDateTime.fromHmsMilli(12, 30, 45, 123);
+    ///
+    /// // Write the datetime with different Excel formats.
+    /// worksheet.writeWithFormat(0, 0, datetime, format1);
+    /// worksheet.writeWithFormat(1, 0, datetime, format2);
+    /// worksheet.writeWithFormat(2, 0, datetime, format3);
+    /// worksheet.writeWithFormat(3, 0, datetime, format4);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/datetime_from_hms_milli.png">
     #[wasm_bindgen(js_name = "fromHmsMilli")]
     pub fn from_hms_milli(
         hour: u16,
@@ -63,12 +340,109 @@ impl ExcelDateTime {
             ),
         )
     }
+    /// Adds to a `ExcelDateTime` date instance with hours, minutes and seconds.
+    ///
+    /// Adds time to a existing `ExcelDateTime` date instance or creates a new
+    /// one if required.
+    ///
+    /// # Parameters
+    ///
+    /// - `hour`: Integer hours in the range 0-23.
+    /// - `min`: Integer minutes in the range 0-59.
+    /// - `sec`: Integer or float seconds in the range 0-59.999. Excel only
+    ///   supports millisecond precision.
+    ///
+    /// # Errors
+    ///
+    /// - `DateTimeRangeError` - One of the values used to create the
+    ///   date or time is outside Excel's allowed ranges.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates writing formatted datetimes in an
+    /// Excel worksheet.
+    ///
+    /// ```ts
+    /// // Create some formats to use with the datetimes below.
+    /// const format1 = new Format().setNumFormat("dd/mm/yyyy hh:mm");
+    /// const format2 = new Format().setNumFormat("mm/dd/yyyy hh:mm");
+    /// const format3 = new Format().setNumFormat("yyyy-mm-dd hh:mm:ss");
+    /// const format4 = new Format().setNumFormat("yyyy-mm-dd hh:mm:ss.0");
+    /// const format5 = new Format().setNumFormat("yyyy-mm-dd hh:mm:ss.000");
+    ///
+    /// // Set the column width for clarity.
+    /// worksheet.setColumnWidth(0, 30);
+    ///
+    /// // Create a datetime object.
+    /// const datetime = ExcelDateTime.fromYmd(2023, 1, 25).andHms(12, 30, 45.195);
+    ///
+    /// // Write the datetime with different Excel formats.
+    /// worksheet.writeWithFormat(0, 0, datetime, format1);
+    /// worksheet.writeWithFormat(1, 0, datetime, format2);
+    /// worksheet.writeWithFormat(2, 0, datetime, format3);
+    /// worksheet.writeWithFormat(3, 0, datetime, format4);
+    /// worksheet.writeWithFormat(4, 0, datetime, format5);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/datetime_and_hms.png">
     #[wasm_bindgen(js_name = "andHms")]
     pub fn and_hms(&self, hour: u16, min: u8, sec: f64) -> WasmResult<ExcelDateTime> {
         let mut inner = self.lock()?;
         *inner = inner.clone().and_hms(hour, min, sec)?;
         Ok(self.clone())
     }
+    /// Adds to a `ExcelDateTime` date instance with hours, minutes, seconds and
+    /// milliseconds.
+    ///
+    /// Adds time to a existing `ExcelDateTime` date instance or creates a new
+    /// one if required.
+    ///
+    /// # Parameters
+    ///
+    /// - `hour`: Integer hours in the range 0-23.
+    /// - `min`: Integer minutes in the range 0-59.
+    /// - `sec`: Integer seconds in the range 0-59.
+    /// - `milli`: Integer milliseconds in the range 0-999. Excel only supports
+    ///   millisecond precision.
+    ///
+    /// # Errors
+    ///
+    /// - `DateTimeRangeError` - One of the values used to create the
+    ///   date or time is outside Excel's allowed ranges.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates writing formatted datetimes in an
+    /// Excel worksheet.
+    ///
+    /// ```ts
+    /// // Create some formats to use with the datetimes below.
+    /// const format1 = new Format().setNumFormat("dd/mm/yyyy hh:mm");
+    /// const format2 = new Format().setNumFormat("mm/dd/yyyy hh:mm");
+    /// const format3 = new Format().setNumFormat("yyyy-mm-dd hh:mm:ss");
+    /// const format4 = new Format().setNumFormat("yyyy-mm-dd hh:mm:ss.0");
+    /// const format5 = new Format().setNumFormat("yyyy-mm-dd hh:mm:ss.000");
+    ///
+    /// // Set the column width for clarity.
+    /// worksheet.setColumnWidth(0, 30);
+    ///
+    /// // Create a datetime object.
+    /// const datetime = ExcelDateTime.fromYmd(2023, 1, 25).andHmsMilli(12, 30, 45, 195);
+    ///
+    /// // Write the datetime with different Excel formats.
+    /// worksheet.writeWithFormat(0, 0, datetime, format1);
+    /// worksheet.writeWithFormat(1, 0, datetime, format2);
+    /// worksheet.writeWithFormat(2, 0, datetime, format3);
+    /// worksheet.writeWithFormat(3, 0, datetime, format4);
+    /// worksheet.writeWithFormat(4, 0, datetime, format5);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/datetime_and_hms_milli.png">
     #[wasm_bindgen(js_name = "andHmsMilli")]
     pub fn and_hms_milli(
         &self,
@@ -81,10 +455,101 @@ impl ExcelDateTime {
         *inner = inner.clone().and_hms_milli(hour, min, sec, milli)?;
         Ok(self.clone())
     }
+    /// Create a `ExcelDateTime` instance from an Excel serial date.
+    ///
+    /// An Excel serial date is a number that represents the time since the
+    /// Excel epoch. The `fromSerialDatetime()` method allows you to create a
+    /// `ExcelDateTime` instance from one of these numbers. This is generally
+    /// only required if you are creating your own date handling routines or if
+    /// you want to manipulate the datetime output from one of the other
+    /// routines to account for some offset.
+    ///
+    /// # Parameters
+    ///
+    /// - `number`: Excel serial date in the range 0.0 to 2,958,466.0 (years
+    ///   1900 to 9999).
+    ///
+    /// # Errors
+    ///
+    /// - `DateTimeRangeError` - One of the values used to create the
+    ///   date or time is outside Excel's allowed ranges.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates writing formatted datetimes in an Excel
+    /// worksheet.
+    ///
+    /// ```ts
+    /// // Create a formats to use with the datetimes below.
+    /// const format = new Format().setNumFormat("yyyy-mm-dd hh:mm:ss");
+    ///
+    /// // Set the column width for clarity.
+    /// worksheet.setColumnWidth(0, 30);
+    ///
+    /// // Create a datetime object.
+    /// const datetime1 = ExcelDateTime.fromSerialDatetime(1.5);
+    /// const datetime2 = ExcelDateTime.fromSerialDatetime(36526.61);
+    /// const datetime3 = ExcelDateTime.fromSerialDatetime(44951.72);
+    ///
+    /// // Write the formatted datetime.
+    /// worksheet.writeWithFormat(0, 0, datetime1, format);
+    /// worksheet.writeWithFormat(1, 0, datetime2, format);
+    /// worksheet.writeWithFormat(2, 0, datetime3, format);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/datetime_from_serial_datetime.png">
     #[wasm_bindgen(js_name = "fromSerialDatetime")]
     pub fn from_serial_datetime(number: f64) -> WasmResult<ExcelDateTime> {
         Ok(ExcelDateTime::from_inner(xlsx::ExcelDateTime::from_serial_datetime(number)?))
     }
+    /// Create a `ExcelDateTime` instance from a Unix time.
+    ///
+    /// Create a `ExcelDateTime` instance from a [Unix Time] which is the number
+    /// of seconds since the 1970-01-01 00:00:00 UTC epoch. This is a common
+    /// format used for system times and timestamps.
+    ///
+    /// Leap seconds are not taken into account.
+    ///
+    /// [Unix Time]: https://en.wikipedia.org/wiki/Unix_time
+    ///
+    /// # Parameters
+    ///
+    /// - `timestamp`: Unix time in the range -2,209,075,200 to 253,402,300,800
+    ///   (years 1900 to 9999).
+    ///
+    /// # Errors
+    ///
+    /// - `DateTimeRangeError` - One of the values used to create the
+    ///   date or time is outside Excel's allowed ranges.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates writing formatted datetimes in an Excel
+    /// worksheet.
+    ///
+    /// ```ts
+    /// // Create a formats to use with the datetimes below.
+    /// const format = new Format().setNumFormat("yyyy-mm-dd hh:mm:ss");
+    ///
+    /// // Set the column width for clarity.
+    /// worksheet.setColumnWidth(0, 30);
+    ///
+    /// // Create a datetime object.
+    /// const datetime1 = ExcelDateTime.fromTimestamp(0);
+    /// const datetime2 = ExcelDateTime.fromTimestamp(1000000000);
+    /// const datetime3 = ExcelDateTime.fromTimestamp(1687108108);
+    ///
+    /// // Write the formatted datetime.
+    /// worksheet.writeWithFormat(0, 0, datetime1, format);
+    /// worksheet.writeWithFormat(1, 0, datetime2, format);
+    /// worksheet.writeWithFormat(2, 0, datetime3, format);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/datetime_from_timestamp.png">
     #[wasm_bindgen(js_name = "fromTimestamp")]
     pub fn from_timestamp(timestamp: f64) -> WasmResult<ExcelDateTime> {
         Ok(
@@ -93,6 +558,19 @@ impl ExcelDateTime {
             ),
         )
     }
+    /// Convert the `ExcelDateTime` to an Excel serial date.
+    ///
+    /// An Excel serial date is a number that represents the time since the
+    /// Excel epoch. This method is mainly used internally when converting an
+    /// `ExcelDateTime` instance to an Excel datetime. The method is exposed
+    /// publicly to allow some limited manipulation of the date/time in
+    /// conjunction with
+    /// {@link ExcelDateTime.fromSerialDatetime}.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates the `ExcelDateTime` `toExcel()`
+    /// method.
     #[wasm_bindgen(js_name = "toExcel")]
     pub fn to_excel(&self) -> WasmResult<f64> {
         let inner = self.lock()?;

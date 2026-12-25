@@ -5,6 +5,55 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{ChartGradientFillType, ChartGradientStop};
+/// The `ChartGradientFill` class represents a gradient fill for a chart
+/// element.
+///
+/// The {@link ChartGradientFill} class represents the formatting properties for
+/// the gradient fill of a Chart element. In Excel a gradient fill is comprised
+/// of two or more colors that are blended gradually along a gradient.
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/gradient_fill_options.png">
+///
+/// `ChartGradientFill` is a sub property of the {@link ChartFormat} class and is
+/// used with the {@link ChartFormat#setGradientFill} method.
+///
+/// It is used in conjunction with the {@link Chart} class.
+///
+/// # Examples
+///
+/// An example of setting a gradient fill for a chart element.
+///
+/// ```ts
+/// import { Chart, ChartGradientFill, ChartGradientStop, ChartSeries, Workbook } from "wasm-xlsxwriter";
+///
+/// const workbook = new Workbook();
+/// const worksheet = workbook.addWorksheet();
+///
+/// // Add some data for the chart.
+/// worksheet.write(0, 0, 10);
+/// worksheet.write(1, 0, 40);
+/// worksheet.write(2, 0, 50);
+/// worksheet.write(3, 0, 20);
+/// worksheet.write(4, 0, 10);
+/// worksheet.write(5, 0, 50);
+///
+/// // Create a new chart.
+/// const chart = new Chart("Column");
+///
+/// // Add a data series with formatting.
+/// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartGradientFill().setGradientStops([new ChartGradientStop("#963735", 0), new ChartGradientStop("#F1DCDB", 100)])));
+///
+/// // Add the chart to the worksheet.
+/// worksheet.insertChart(0, 2, chart);
+///
+/// // Save the file.
+/// workbook.saveToBufferSync();
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/chart_gradient_fill.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartGradientFill {
@@ -39,10 +88,42 @@ impl ChartGradientFill {
     pub fn deep_clone(&self) -> WasmResult<ChartGradientFill> {
         Ok(ChartGradientFill::from_inner(self.lock()?.clone()))
     }
+    /// Create a new `ChartGradientFill` object to represent a Chart gradient fill.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ChartGradientFill> {
         Ok(ChartGradientFill::from_inner(xlsx::ChartGradientFill::new()))
     }
+    /// Set the type of the gradient fill.
+    ///
+    /// Change the default type of the gradient fill to one of the styles
+    /// supported by Excel.
+    ///
+    /// The four gradient types supported by Excel are:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_gradient_fill_types.png">
+    ///
+    /// # Parameters
+    ///
+    /// `gradient_type`: a {@link ChartGradientFillType} enum value.
+    ///
+    /// # Examples
+    ///
+    /// An example of setting a gradient fill for a chart element with a non-default
+    /// gradient type.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series with formatting.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartGradientFill().setType("Rectangular").setGradientStops([new ChartGradientStop("#963735", 0), new ChartGradientStop("#F1DCDB", 100)])));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_gradient_fill_set_type.png">
     #[wasm_bindgen(js_name = "setType")]
     pub fn set_type(
         &self,
@@ -52,6 +133,48 @@ impl ChartGradientFill {
         inner.set_type(xlsx::ChartGradientFillType::from(gradient_type.to_rust()?));
         Ok(self.clone())
     }
+    /// Set the gradient stops (data points) for a chart gradient fill.
+    ///
+    /// A gradient stop, encapsulated by the {@link ChartGradientStop} class,
+    /// represents the properties of a data point that is used to generate a
+    /// gradient fill.
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/gradient_fill_options.png">
+    ///
+    /// Excel supports between 2 and 10 gradient stops which define the a color
+    /// and its position in the gradient as a percentage. These colors and
+    /// positions are used to interpolate a gradient fill.
+    ///
+    /// # Parameters
+    ///
+    /// `gradient_stops`: A slice ref of {@link ChartGradientStop} values. As in
+    /// Excel there must be between 2 and 10 valid gradient stops.
+    ///
+    /// # Examples
+    ///
+    /// An example of setting a gradient fill for a chart element.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Set the properties of the gradient stops.
+    /// const gradientStops = [new ChartGradientStop("#156B13", 0), new ChartGradientStop("#9CB86E", 50), new ChartGradientStop("#DDEBCF", 100)];
+    ///
+    /// // Add a data series with formatting.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartGradientFill().setGradientStops(gradientStops)));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_gradient_stops.png">
+    ///
+    /// Note, it can be clearer to add the gradient stops directly to the format
+    /// as follows. This gives the same output as above.
     #[wasm_bindgen(js_name = "setGradientStops")]
     pub fn set_gradient_stops(
         &self,
@@ -68,6 +191,12 @@ impl ChartGradientFill {
             );
         Ok(self.clone())
     }
+    /// Set the angle of the linear gradient fill type.
+    ///
+    /// # Parameters
+    ///
+    /// - `angle`: The angle of the linear gradient fill in the range `0 <=
+    ///   angle < 360`. The default angle is 90 degrees.
     #[wasm_bindgen(js_name = "setAngle")]
     pub fn set_angle(&self, angle: u16) -> WasmResult<ChartGradientFill> {
         let mut inner = self.lock()?;

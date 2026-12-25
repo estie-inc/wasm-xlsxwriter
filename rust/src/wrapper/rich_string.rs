@@ -55,7 +55,7 @@ impl Handle for RichString {
 
 #[wasm_bindgen]
 impl RichString {
-    /// Create a new RichString struct.
+    /// Create an empty `RichString`.
     #[wasm_bindgen(constructor)]
     pub fn new() -> RichString {
         RichString {

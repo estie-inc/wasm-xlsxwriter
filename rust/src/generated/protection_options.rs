@@ -4,6 +4,44 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
+/// The `ProtectionOptions` class is used to set protected elements in a worksheet.
+///
+/// You can specify which worksheet elements should be protected or unprotected via
+/// the `ProtectionOptions` members. The corresponding Excel options with
+/// their default states are shown below:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/worksheet_protect_with_options1.png">
+///
+/// # Examples
+///
+/// The following example demonstrates setting the worksheet properties to be
+/// protected in a worksheet. In this case, we protect the overall
+/// worksheet but allow columns and rows to be inserted.
+///
+/// ```ts
+/// import { ProtectionOptions, Workbook } from "wasm-xlsxwriter";
+///
+/// const workbook = new Workbook();
+///
+/// // Add a worksheet to the workbook.
+/// const worksheet = workbook.addWorksheet();
+///
+/// // Set some of the options and use the defaults for everything else.
+/// const options = Object.assign(new ProtectionOptions(), { insertColumns: true, insertRows: true });
+///
+/// // Set the protection options.
+/// worksheet.protectWithOptions(options);
+///
+/// worksheet.writeString(0, 0, "Unlock the worksheet to edit the cell");
+///
+/// workbook.saveToBufferSync();
+/// ```
+///
+/// Excel dialog for the output file. Compare this with the default image above:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/worksheet_protect_with_options2.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ProtectionOptions {
@@ -33,6 +71,8 @@ impl ProtectionOptions {
     pub fn __handle(&self) -> ProtectionOptions {
         self.clone()
     }
+    /// When `true` (the default), the user can select locked cells in a
+    /// protected worksheet.
     #[wasm_bindgen(getter = "selectLockedCells")]
     pub fn field_select_locked_cells(&self) -> WasmResult<bool> {
         Ok(self.lock()?.select_locked_cells)
@@ -42,6 +82,8 @@ impl ProtectionOptions {
         self.lock()?.select_locked_cells = value;
         Ok(())
     }
+    /// When `true` (the default), the user can select unlocked cells in a
+    /// protected worksheet.
     #[wasm_bindgen(getter = "selectUnlockedCells")]
     pub fn field_select_unlocked_cells(&self) -> WasmResult<bool> {
         Ok(self.lock()?.select_unlocked_cells)
@@ -51,6 +93,8 @@ impl ProtectionOptions {
         self.lock()?.select_unlocked_cells = value;
         Ok(())
     }
+    /// When `false` (the default), the user cannot format cells in a protected
+    /// worksheet.
     #[wasm_bindgen(getter = "formatCells")]
     pub fn field_format_cells(&self) -> WasmResult<bool> {
         Ok(self.lock()?.format_cells)
@@ -60,6 +104,8 @@ impl ProtectionOptions {
         self.lock()?.format_cells = value;
         Ok(())
     }
+    /// When `false` (the default), the user cannot format columns in a protected
+    /// worksheet.
     #[wasm_bindgen(getter = "formatColumns")]
     pub fn field_format_columns(&self) -> WasmResult<bool> {
         Ok(self.lock()?.format_columns)
@@ -69,6 +115,8 @@ impl ProtectionOptions {
         self.lock()?.format_columns = value;
         Ok(())
     }
+    /// When `false` (the default), the user cannot format rows in a protected
+    /// worksheet.
     #[wasm_bindgen(getter = "formatRows")]
     pub fn field_format_rows(&self) -> WasmResult<bool> {
         Ok(self.lock()?.format_rows)
@@ -78,6 +126,8 @@ impl ProtectionOptions {
         self.lock()?.format_rows = value;
         Ok(())
     }
+    /// When `false` (the default), the user cannot insert new columns in a
+    /// protected worksheet.
     #[wasm_bindgen(getter = "insertColumns")]
     pub fn field_insert_columns(&self) -> WasmResult<bool> {
         Ok(self.lock()?.insert_columns)
@@ -87,6 +137,8 @@ impl ProtectionOptions {
         self.lock()?.insert_columns = value;
         Ok(())
     }
+    /// When `false` (the default), the user cannot insert new rows in a
+    /// protected worksheet.
     #[wasm_bindgen(getter = "insertRows")]
     pub fn field_insert_rows(&self) -> WasmResult<bool> {
         Ok(self.lock()?.insert_rows)
@@ -96,6 +148,8 @@ impl ProtectionOptions {
         self.lock()?.insert_rows = value;
         Ok(())
     }
+    /// When `false` (the default), the user cannot insert hyperlinks/URLs in a
+    /// protected worksheet.
     #[wasm_bindgen(getter = "insertLinks")]
     pub fn field_insert_links(&self) -> WasmResult<bool> {
         Ok(self.lock()?.insert_links)
@@ -105,6 +159,8 @@ impl ProtectionOptions {
         self.lock()?.insert_links = value;
         Ok(())
     }
+    /// When `false` (the default), the user cannot delete columns in a protected
+    /// worksheet.
     #[wasm_bindgen(getter = "deleteColumns")]
     pub fn field_delete_columns(&self) -> WasmResult<bool> {
         Ok(self.lock()?.delete_columns)
@@ -114,6 +170,8 @@ impl ProtectionOptions {
         self.lock()?.delete_columns = value;
         Ok(())
     }
+    /// When `false` (the default), the user cannot delete rows in a protected
+    /// worksheet.
     #[wasm_bindgen(getter = "deleteRows")]
     pub fn field_delete_rows(&self) -> WasmResult<bool> {
         Ok(self.lock()?.delete_rows)
@@ -123,6 +181,8 @@ impl ProtectionOptions {
         self.lock()?.delete_rows = value;
         Ok(())
     }
+    /// When `false` (the default), the user cannot sort data in a protected
+    /// worksheet.
     #[wasm_bindgen(getter = "sort")]
     pub fn field_sort(&self) -> WasmResult<bool> {
         Ok(self.lock()?.sort)
@@ -132,6 +192,8 @@ impl ProtectionOptions {
         self.lock()?.sort = value;
         Ok(())
     }
+    /// When `false` (the default), the user cannot use autofilters in a
+    /// protected worksheet.
     #[wasm_bindgen(getter = "useAutofilter")]
     pub fn field_use_autofilter(&self) -> WasmResult<bool> {
         Ok(self.lock()?.use_autofilter)
@@ -141,6 +203,8 @@ impl ProtectionOptions {
         self.lock()?.use_autofilter = value;
         Ok(())
     }
+    /// When `false` (the default), the user cannot use pivot tables or pivot
+    /// charts in a protected worksheet.
     #[wasm_bindgen(getter = "usePivotTables")]
     pub fn field_use_pivot_tables(&self) -> WasmResult<bool> {
         Ok(self.lock()?.use_pivot_tables)
@@ -150,6 +214,8 @@ impl ProtectionOptions {
         self.lock()?.use_pivot_tables = value;
         Ok(())
     }
+    /// When `false` (the default), the user cannot edit scenarios in a protected
+    /// worksheet.
     #[wasm_bindgen(getter = "editScenarios")]
     pub fn field_edit_scenarios(&self) -> WasmResult<bool> {
         Ok(self.lock()?.edit_scenarios)
@@ -159,6 +225,8 @@ impl ProtectionOptions {
         self.lock()?.edit_scenarios = value;
         Ok(())
     }
+    /// When `false` (the default), the user cannot edit objects such as images,
+    /// charts, or textboxes in a protected worksheet.
     #[wasm_bindgen(getter = "editObjects")]
     pub fn field_edit_objects(&self) -> WasmResult<bool> {
         Ok(self.lock()?.edit_objects)
@@ -168,6 +236,8 @@ impl ProtectionOptions {
         self.lock()?.edit_objects = value;
         Ok(())
     }
+    /// When `true` (the default), the user can edit the contents of a protected
+    /// chartsheet. Applies to chartsheets only.
     #[wasm_bindgen(getter = "contents")]
     pub fn field_contents(&self) -> WasmResult<bool> {
         Ok(self.lock()?.contents)
@@ -182,6 +252,8 @@ impl ProtectionOptions {
     pub fn deep_clone(&self) -> WasmResult<ProtectionOptions> {
         Ok(ProtectionOptions::from_inner(self.lock()?.clone()))
     }
+    /// Create a new {@link ProtectionOptions} object to use with the
+    /// {@link Worksheet#protectWithOptions} method.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ProtectionOptions> {
         Ok(ProtectionOptions::from_inner(xlsx::ProtectionOptions::new()))

@@ -3,12 +3,45 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `FormatUnderline` enum defines the font underline type in a {@link Format}.
+///
+/// The difference between a normal underline and an "accounting" underline is
+/// that a normal underline only underlines the text/number in a cell whereas an
+/// accounting underline underlines the entire cell width.
+///
+/// # Examples
+///
+/// The following example demonstrates setting underline properties for a
+/// format.
+///
+/// ```ts
+/// const format1 = new Format().setUnderline("None");
+/// const format2 = new Format().setUnderline("Single");
+/// const format3 = new Format().setUnderline("Double");
+/// const format4 = new Format().setUnderline("SingleAccounting");
+/// const format5 = new Format().setUnderline("DoubleAccounting");
+///
+/// worksheet.writeWithFormat(0, 0, "None", format1);
+/// worksheet.writeWithFormat(1, 0, "Single", format2);
+/// worksheet.writeWithFormat(2, 0, "Double", format3);
+/// worksheet.writeWithFormat(3, 0, "Single Accounting", format4);
+/// worksheet.writeWithFormat(4, 0, "Double Accounting", format5);
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/format_set_underline.png">
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum FormatUnderline {
+    /// The default/automatic underline for an Excel font.
     None,
+    /// A single underline under the text/number in a cell.
     Single,
+    /// A double underline under the text/number in a cell.
     Double,
+    /// A single accounting style underline under the entire cell.
     SingleAccounting,
+    /// A double accounting style underline under the entire cell.
     DoubleAccounting,
 }
 impl From<FormatUnderline> for xlsx::FormatUnderline {

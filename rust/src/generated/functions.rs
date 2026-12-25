@@ -4,11 +4,91 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::WasmResult;
 #[wasm_bindgen(typescript_custom_section)]
-const TS_ALIASES: &'static str = "export type ChartBorder = ChartLine;\n";
+const TS_ALIASES: &'static str = "/**\n * A type to represent a Chart border. It can be used interchangeably with\n * {@link ChartLine}.\n *\n * Excel uses the chart element names \"Line\" and \"Border\" depending on the\n * context. For a Line chart the line is represented by a line property but for\n * a Column chart the line becomes the border. Both of these share the same\n * properties and are both represented in `wasm-xlsxwriter` by the\n * {@link ChartLine} class.\n *\n * The `ChartBorder` type is a type alias of {@link ChartLine} for use as a\n * syntactic shortcut where you would expect to write `ChartBorder` instead of\n * `ChartLine`.\n *\n * # Examples\n *\n * An example of formatting the border in a chart element.\n *\n * ```ts\n * const chart = new Chart(\"Column\");\n *\n * // Add a data series with formatting.\n * chart.pushSeries(new ChartSeries().setValues(\"Sheet1!$A$1:$A$6\").setFormat(new ChartFormat().setBorder(new ChartLine().setColor(\"#FF9900\").setWidth(5.25).setDashType(\"SquareDot\").setTransparency(70)).setNoFill()));\n *\n * // Add the chart to the worksheet.\n * worksheet.insertChart(0, 2, chart);\n * ```\n *\n * Output file:\n *\n * <img\n * src=\"https://rustxlsxwriter.github.io/images/chart_border_formatting.png\">\n */\nexport type ChartBorder = ChartLine;\n";
+/// Calculate the width required to auto-fit a string in a cell.
+///
+/// The {@link Worksheet#autofit} method can be used
+/// to auto-fit cell data to the optimal column width. However, in some cases
+/// you may wish to handle auto-fitting yourself and apply additional logic to
+/// limit the maximum and minimum ranges.
+///
+/// The `cellAutofitWidth()` function can be used to perform the required
+/// calculation. It works by estimating the pixel width of a string based on the
+/// width of each character. It also adds a 7 pixel padding for the cell
+/// boundary in the same way that Excel does.
+///
+/// You can use the  calculated width in conjunction with the
+/// {@link Worksheet#setColumnAutofitWidth}
+/// method, see the example below.
+///
+/// Notes:
+///
+/// - The width calculation is based on the default Excel font type of Calibri
+///   and character size of 11. It will not give correct results for other fonts
+///   or font sizes.
+///
+/// - If you are autofitting a header with an autofilter dropdown you should add
+///   an additional 6 pixels to account for the dropdown symbol.
+///
+/// - When dealing with large data sets you can use `cellAutofitWidth()` with
+///   just 50 or 100 rows of data as a performance optimization . This will
+///   produce a reasonably accurate autofit for the first visible page of data
+///   without incurring the performance penalty of calculating widths for
+///   thousands of non-visible strings.
+///
+/// # Parameters
+///
+/// - `string`: The string reference to calculate the cell width.
+///
+/// # Examples
+///
+/// The following example demonstrates "auto"-fitting the the width of a column
+/// in Excel based on the maximum string width. See also the
+/// {@link Worksheet#autofit} command.
+///
+/// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/fn.cell_autofit_width.html).
+///
+/// Output file:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/worksheet_set_column_autofit_width.png">
 #[wasm_bindgen(js_name = "cellAutofitWidth")]
 pub fn cell_autofit_width(string: &str) -> WasmResult<u32> {
     Ok(xlsx::cell_autofit_width(string))
 }
+/// Convert zero indexed row and col cell numbers to a `A1:B1` style range
+/// string.
+///
+/// This is a utility function to convert zero based row and column cell values
+/// to an `A1:B1` style range reference.
+///
+/// Note, this function should not be used to create a chart range. Use the
+/// array form of {@link ChartRangeLike} instead.
+///
+/// # Parameters
+///
+/// - `first_row`: The first row of the range. (All zero indexed.)
+/// - `first_col`: The first row of the range.
+/// - `last_row`: The last row of the range.
+/// - `last_col`: The last row of the range.
+///
+/// # Examples:
+///
+/// ```ts
+/// import { cellRange } from "wasm-xlsxwriter";
+///
+/// console.assert(cellRange(0, 0, 9, 0) === "A1:A10");
+/// console.assert(cellRange(1, 2, 8, 2) === "C2:C9");
+/// console.assert(cellRange(0, 0, 3, 4) === "A1:E4");
+/// ```
+///
+/// If the start and end cell are the same then a single cell range is created:
+///
+/// ```ts
+/// import { cellRange } from "wasm-xlsxwriter";
+///
+/// console.assert(cellRange(0, 0, 0, 0) === "A1");
+/// ```
 #[wasm_bindgen(js_name = "cellRange")]
 pub fn cell_range(
     first_row: xlsx::RowNum,
@@ -18,6 +98,39 @@ pub fn cell_range(
 ) -> WasmResult<String> {
     Ok(xlsx::cell_range(first_row, first_col, last_row, last_col))
 }
+/// Convert zero indexed row and col cell numbers to an absolute `$A$1:$B$1`
+/// style range string.
+///
+/// This is a utility function to convert zero based row and column cell values
+/// to an absolute `$A$1:$B$1` style range reference.
+///
+/// Note, this function should not be used to create a chart range. Use the
+/// array form of {@link ChartRangeLike} instead.
+///
+/// # Parameters
+///
+/// - `first_row`: The first row of the range. (All zero indexed.)
+/// - `first_col`: The first row of the range.
+/// - `last_row`: The last row of the range.
+/// - `last_col`: The last row of the range.
+///
+/// # Examples:
+///
+/// ```ts
+/// import { cellRangeAbsolute } from "wasm-xlsxwriter";
+///
+/// console.assert(cellRangeAbsolute(0, 0, 9, 0) === "$A$1:$A$10");
+/// console.assert(cellRangeAbsolute(1, 2, 8, 2) === "$C$2:$C$9");
+/// console.assert(cellRangeAbsolute(0, 0, 3, 4) === "$A$1:$E$4");
+/// ```
+///
+/// If the start and end cell are the same then a single cell range is created:
+///
+/// ```ts
+/// import { cellRangeAbsolute } from "wasm-xlsxwriter";
+///
+/// console.assert(cellRangeAbsolute(0, 0, 0, 0) === "$A$1");
+/// ```
 #[wasm_bindgen(js_name = "cellRangeAbsolute")]
 pub fn cell_range_absolute(
     first_row: xlsx::RowNum,
@@ -27,32 +140,234 @@ pub fn cell_range_absolute(
 ) -> WasmResult<String> {
     Ok(xlsx::cell_range_absolute(first_row, first_col, last_row, last_col))
 }
+/// Check that a defined name or table name meets Excel's naming rules.
+///
+/// This function checks a name according to the following Excel rules for Table
+/// names and Defined names:
+///
+/// - The name cannot be blank.
+/// - The name should not contain non-word characters apart from period `.`,
+///   underscore `_` and backslash `\`. Word characters include Unicode letters
+///   and digits.
+/// - The first character must be a letter, an underscore character `_`, or a
+///   backslash `\`.
+/// - The name cannot contain spaces.
+/// - The name cannot exceed 255 characters.
+/// - The name cannot be the same as a cell reference like `A1`, `Z100` or
+///   `R1C1`, or any lowercase variant.
+/// - The name cannot match Excel's internally reserved names.
+///
+/// Note, this function doesn't disallow all the names that Excel disallows. In
+/// particular there are a large number of Unicode symbols that Excel disallows
+/// in names. It is best to keep the names to characters and non-leading digits
+/// with underscores and periods for any separating characters. If in doubt test
+/// the name in Excel.
+///
+/// # Parameters
+///
+/// - `name`: The name to check.
+///
+/// # Errors
+///
+/// - `NameError` - The name doesn't meet one of Excel's criteria
+///   for Table names or Defined names, as outlined above.
+///
+/// # Examples:
+///
+/// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/fn.check_name.html).
 #[wasm_bindgen(js_name = "checkName")]
 pub fn check_name(name: &str) -> WasmResult<()> {
     xlsx::check_name(name)?;
     Ok(())
 }
+/// Check that a worksheet name is valid in Excel.
+///
+/// This function checks if an worksheet name is valid according to the Excel
+/// rules:
+///
+/// - The name is less than 32 characters.
+/// - The name isn't blank.
+/// - The name doesn't contain any of the characters: `[ ] : * ? / \` or the
+///   null character.
+/// - The name doesn't start or end with an apostrophe.
+///
+/// The worksheet name "History" isn't allowed in English versions of Excel
+/// since it is a reserved name. However it is allowed in some other language
+/// versions so this function doesn't raise it as an error. Overall it is best
+/// to avoid using it.
+///
+/// The rules for worksheet names in Excel are explained in the [Microsoft
+/// Office documentation].
+///
+/// [Microsoft Office documentation]:
+///     https://support.office.com/en-ie/article/rename-a-worksheet-3f1f7148-ee83-404d-8ef0-9ff99fbad1f9
+///
+/// # Parameters
+///
+/// - `name`: The worksheet name. It must follow the Excel rules, shown above.
+///
+/// # Errors
+///
+/// - `SheetnameCannotBeBlank` - Worksheet name cannot be blank.
+/// - `SheetnameLengthExceeded` - Worksheet name exceeds Excel's
+///   limit of 31 characters.
+/// - `SheetnameContainsInvalidCharacter` - Worksheet name cannot
+///   contain invalid characters: `[ ] : * ? / \`
+/// - `SheetnameStartsOrEndsWithApostrophe` - Worksheet name cannot
+///   start or end with an apostrophe.
+///
+/// # Examples
+///
+/// The following example demonstrates testing for a valid worksheet name.
 #[wasm_bindgen(js_name = "checkSheetName")]
 pub fn check_sheet_name(name: &str) -> WasmResult<()> {
     xlsx::check_sheet_name(name)?;
     Ok(())
 }
+/// Convert a column string such as `"A"` to a zero indexed column reference.
+///
+/// This is a utility function to convert a column string representation to a
+/// zero based column reference.
+///
+/// # Parameters
+///
+/// - `column`: A string representing a column reference.
+///
+/// # Examples:
+///
+/// ```ts
+/// import { columnNameToNumber } from "wasm-xlsxwriter";
+///
+/// console.assert(columnNameToNumber("A") === 0);
+/// console.assert(columnNameToNumber("B") === 1);
+/// console.assert(columnNameToNumber("AAA") === 702);
+/// ```
 #[wasm_bindgen(js_name = "columnNameToNumber")]
 pub fn column_name_to_number(column: &str) -> WasmResult<xlsx::ColNum> {
     Ok(xlsx::column_name_to_number(column))
 }
+/// Convert a zero indexed column cell reference to a string like `"A"`.
+///
+/// This is a utility function to convert a zero based column reference to a
+/// string representation. This can be useful when constructing ranges for
+/// formulas.
+///
+/// # Parameters
+///
+/// - `col_num`: The zero indexed column number.
+///
+/// # Examples:
+///
+/// ```ts
+/// import { columnNumberToName } from "wasm-xlsxwriter";
+///
+/// console.assert(columnNumberToName(0) === "A");
+/// console.assert(columnNumberToName(1) === "B");
+/// console.assert(columnNumberToName(702) === "AAA");
+/// ```
 #[wasm_bindgen(js_name = "columnNumberToName")]
 pub fn column_number_to_name(col_num: xlsx::ColNum) -> WasmResult<String> {
     Ok(xlsx::column_number_to_name(col_num))
 }
+/// Enclose a worksheet name in single quotes as required by Excel.
+///
+/// Worksheet names that are used in Excel range references must be single
+/// quoted if they contain non-word characters or if they look like cell
+/// references. The most common instance of this is when the worksheet name
+/// contains spaces. For example, `Sheet1` would be represented without
+/// change in a formula as `=Sheet1!A1`, whereas `Sheet 1` would be represented
+/// as `='Sheet 1'!A1`.
+///
+/// Named that don't need to be quoted are returned cloned but unchanged.
+///
+/// # Parameters
+///
+/// - `sheetname`: The worksheet name to quote.
+///
+/// # Examples
+///
+/// The following example demonstrates quoting worksheet names.
+///
+/// ```ts
+/// import { quoteSheetName } from "wasm-xlsxwriter";
+///
+/// // Doesn't need to be quoted: unchanged.
+/// let result = quoteSheetName("Sheet1");
+/// console.assert(result === "Sheet1");
+///
+/// // Spaces need to be quoted.
+/// result = quoteSheetName("Sheet 1");
+/// console.assert(result === "'Sheet 1'");
+///
+/// // Special characters need to be quoted.
+/// result = quoteSheetName("Sheet-1");
+/// console.assert(result === "'Sheet-1'");
+///
+/// // Single quotes need to be escaped with a quote.
+/// result = quoteSheetName("Sheet'1");
+/// console.assert(result === "'Sheet''1'");
+///
+/// // A1 style cell references don't need to be quoted.
+/// result = quoteSheetName("A1");
+/// console.assert(result === "'A1'");
+///
+/// // R1C1 style cell references need to be quoted.
+/// result = quoteSheetName("RC1");
+/// console.assert(result === "'RC1'");
+///
+/// // Boolean values need to be quoted.
+/// result = quoteSheetName("TRUE");
+/// console.assert(result === "'TRUE'");
+/// ```
 #[wasm_bindgen(js_name = "quoteSheetName")]
 pub fn quote_sheet_name(sheetname: &str) -> WasmResult<String> {
     Ok(xlsx::quote_sheet_name(sheetname))
 }
+/// Convert zero indexed row and column cell numbers to a `A1` style string.
+///
+/// This is a utility function to convert zero indexed row and column cell
+/// values to an `A1` cell reference. This can be useful when constructing
+/// ranges for formulas.
+///
+/// # Parameters
+///
+/// - `row`: The zero indexed row number.
+/// - `col`: The zero indexed column number.
+///
+/// # Examples:
+///
+/// ```ts
+/// import { rowColToCell } from "wasm-xlsxwriter";
+///
+/// console.assert(rowColToCell(0, 0) === "A1");
+/// console.assert(rowColToCell(0, 1) === "B1");
+/// console.assert(rowColToCell(1, 1) === "B2");
+/// ```
 #[wasm_bindgen(js_name = "rowColToCell")]
 pub fn row_col_to_cell(row: xlsx::RowNum, col: xlsx::ColNum) -> WasmResult<String> {
     Ok(xlsx::row_col_to_cell(row, col))
 }
+/// Convert zero indexed row and column cell numbers to an absolute `$A$1` style
+/// range string.
+///
+/// This is a utility function to convert zero indexed row and column cell
+/// values to an absolute `$A$1` cell reference. This can be useful when
+/// constructing ranges for formulas.
+///
+/// # Parameters
+///
+/// - `row`: The zero indexed row number.
+/// - `col`: The zero indexed column number.
+///
+/// # Examples:
+///
+/// ```ts
+/// import { rowColToCellAbsolute } from "wasm-xlsxwriter";
+///
+/// console.assert(rowColToCellAbsolute(0, 0) === "$A$1");
+/// console.assert(rowColToCellAbsolute(0, 1) === "$B$1");
+/// console.assert(rowColToCellAbsolute(1, 1) === "$B$2");
+/// ```
 #[wasm_bindgen(js_name = "rowColToCellAbsolute")]
 pub fn row_col_to_cell_absolute(
     row: xlsx::RowNum,
@@ -60,6 +375,41 @@ pub fn row_col_to_cell_absolute(
 ) -> WasmResult<String> {
     Ok(xlsx::row_col_to_cell_absolute(row, col))
 }
+/// Convert a worksheet name and cell reference to an Excel "Sheet1!A1:B1" style
+/// range string.
+///
+/// This is a utility function to convert a worksheet name zero based column
+/// reference to a string representation. This can be useful when constructing
+/// ranges for formulas.
+///
+/// Note, this function should not be used to create a chart range. Use the
+/// array form of {@link ChartRangeLike} instead.
+///
+/// # Parameters
+///
+/// - `sheet_name`: The worksheet name that the range refers to.
+/// - `first_row`: The first row of the range. (All zero indexed.)
+/// - `first_col`: The first row of the range.
+/// - `last_row`: The last row of the range.
+/// - `last_col`: The last row of the range.
+///
+/// # Examples:
+///
+/// ```ts
+/// import { worksheetRange } from "wasm-xlsxwriter";
+///
+/// // Single cell range.
+/// let range = worksheetRange("Sheet1", 0, 0, 0, 0);
+/// console.assert(range === "Sheet1!A1");
+///
+/// // Cell range.
+/// range = worksheetRange("Sheet1", 0, 0, 9, 0);
+/// console.assert(range === "Sheet1!A1:A10");
+///
+/// // Sheetname that requires quoting.
+/// range = worksheetRange("Sheet 1", 0, 0, 9, 0);
+/// console.assert(range === "'Sheet 1'!A1:A10");
+/// ```
 #[wasm_bindgen(js_name = "worksheetRange")]
 pub fn worksheet_range(
     sheet_name: &str,
@@ -70,6 +420,41 @@ pub fn worksheet_range(
 ) -> WasmResult<String> {
     Ok(xlsx::worksheet_range(sheet_name, first_row, first_col, last_row, last_col))
 }
+/// Convert a worksheet name and cell reference to an Excel "Sheet1!$A$1:$B$1"
+/// style absolute range string.
+///
+/// This is a utility function to convert a worksheet name zero based column
+/// reference to a string representation. This can be useful when constructing
+/// ranges for formulas.
+///
+/// Note, this function should not be used to create a chart range. Use the
+/// array form of {@link ChartRangeLike} instead.
+///
+/// # Parameters
+///
+/// - `sheet_name`: The worksheet name that the range refers to.
+/// - `first_row`: The first row of the range. (All zero indexed.)
+/// - `first_col`: The first row of the range.
+/// - `last_row`: The last row of the range.
+/// - `last_col`: The last row of the range.
+///
+/// # Examples:
+///
+/// ```ts
+/// import { worksheetRangeAbsolute } from "wasm-xlsxwriter";
+///
+/// // Single cell range.
+/// let range = worksheetRangeAbsolute("Sheet1", 0, 0, 0, 0);
+/// console.assert(range === "Sheet1!$A$1");
+///
+/// // Cell range.
+/// range = worksheetRangeAbsolute("Sheet1", 0, 0, 9, 0);
+/// console.assert(range === "Sheet1!$A$1:$A$10");
+///
+/// // Sheetname that requires quoting.
+/// range = worksheetRangeAbsolute("Sheet 1", 0, 0, 9, 0);
+/// console.assert(range === "'Sheet 1'!$A$1:$A$10");
+/// ```
 #[wasm_bindgen(js_name = "worksheetRangeAbsolute")]
 pub fn worksheet_range_absolute(
     sheet_name: &str,

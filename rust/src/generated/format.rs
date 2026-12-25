@@ -8,6 +8,375 @@ use super::{
     FontScheme, FormatAlign, FormatBorder, FormatDiagonalBorder, FormatPattern,
     FormatScript, FormatUnderline,
 };
+/// The `Format` class is used to define cell formatting for data in a
+/// worksheet.
+///
+/// The properties of a cell that can be formatted include: fonts, colors,
+/// patterns, borders, alignment and number formatting.
+///
+/// <img src="https://rustxlsxwriter.github.io/images/format_intro.png">
+///
+/// The output file above was created with the following code:
+///
+/// ```ts
+/// import { Format, Workbook } from "wasm-xlsxwriter";
+///
+/// // Create a new Excel file object.
+/// const workbook = new Workbook();
+///
+/// // Add a worksheet.
+/// const worksheet = workbook.addWorksheet();
+///
+/// // Make the first column wider for clarity.
+/// worksheet.setColumnWidth(0, 14);
+///
+/// // Create some sample formats to display
+/// const format1 = new Format().setFontName("Arial");
+/// worksheet.writeWithFormat(0, 0, "Fonts", format1);
+///
+/// const format2 = new Format().setFontName("Algerian").setFontSize(14);
+/// worksheet.writeWithFormat(1, 0, "Fonts", format2);
+///
+/// const format3 = new Format().setFontName("Comic Sans MS");
+/// worksheet.writeWithFormat(2, 0, "Fonts", format3);
+///
+/// const format4 = new Format().setFontName("Edwardian Script ITC");
+/// worksheet.writeWithFormat(3, 0, "Fonts", format4);
+///
+/// const format5 = new Format().setFontColor("Red");
+/// worksheet.writeWithFormat(4, 0, "Font color", format5);
+///
+/// const format6 = new Format().setBackgroundColor({ RGB: 0xDAA520 });
+/// worksheet.writeWithFormat(5, 0, "Fills", format6);
+///
+/// const format7 = new Format().setBorder("Thin");
+/// worksheet.writeWithFormat(6, 0, "Borders", format7);
+///
+/// const format8 = new Format().setBold();
+/// worksheet.writeWithFormat(7, 0, "Bold", format8);
+///
+/// const format9 = new Format().setItalic();
+/// worksheet.writeWithFormat(8, 0, "Italic", format9);
+///
+/// const format10 = new Format().setBold().setItalic();
+/// worksheet.writeWithFormat(9, 0, "Bold and Italic", format10);
+///
+/// workbook.saveToBufferSync();
+/// ```
+///
+/// # Contents
+///
+/// - [Creating and using a Format object](#creating-and-using-a-format-object)
+/// - [Format methods and Format
+///   properties](#format-methods-and-format-properties)
+/// - [Format Colors](#format-colors)
+/// - [Format Defaults](#format-defaults)
+/// - [Row and Column Formats](#row-and-column-formats)
+/// - [Number Format Categories](#number-format-categories)
+/// - [Number Formats in Different
+///   Locales](#number-formats-in-different-locales)
+/// - [API](#implementations)
+///
+/// # Creating and using a Format object
+///
+/// Formats are created by calling the {@link Format | `new Format()`} method and properties as
+/// set using the various methods shown is this section of the document. Once
+/// the Format has been created it can be passed to one of the worksheet
+/// `write_*()` methods. Multiple properties can be set by chaining them
+/// together:
+///
+/// ```ts
+/// // Create a new format and set some properties.
+/// const format = new Format().setBold().setItalic().setFontColor("Red");
+///
+/// worksheet.writeWithFormat(0, 0, "Hello", format);
+/// ```
+///
+/// <img src="https://rustxlsxwriter.github.io/images/format_create.png">
+///
+/// Formats can be cloned in the usual way:
+///
+/// ```ts
+/// const format1 = new Format().setBold();
+///
+/// // Clone a new format and set some properties.
+/// const format2 = format1.clone().setFontColor("Blue");
+///
+/// worksheet.writeWithFormat(0, 0, "Hello", format1);
+/// worksheet.writeWithFormat(1, 0, "Hello", format2);
+/// ```
+///
+/// <img src="https://rustxlsxwriter.github.io/images/format_clone.png">
+///
+/// You can also merge two formats into a new combined format using the
+/// {@link Format#merge} method, as shown in the example below. The example also
+/// demonstrates that properties in the primary format take precedence.
+///
+/// ```ts
+/// // Add some formats.
+/// const format1 = new Format().setFontColor("006100").setBold();
+/// const format2 = new Format().setFontColor("9C0006").setItalic();
+///
+/// // Create new formats based on a merge of two formats.
+/// const merged1 = format1.merge(format2);
+/// const merged2 = format2.merge(format1);
+///
+/// // Write some strings with the formats.
+/// worksheet.writeWithFormat(0, 0, "Format 1: green and bold", format1);
+/// worksheet.writeWithFormat(1, 0, "Format 2: red and italic", format2);
+/// worksheet.writeWithFormat(3, 0, "Merged 2 into 1", merged1);
+/// worksheet.writeWithFormat(4, 0, "Merged 1 into 2", merged2);
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/format_merge2.png">
+///
+/// # Format methods and Format properties
+///
+/// The following table shows the Excel format categories, in the order shown in
+/// the Excel "Format Cell" dialog, and the equivalent `wasm-xlsxwriter` Format
+/// method:
+///
+/// | Category        | Description           |  Method Name                             |
+/// | :-------------- | :-------------------- |  :-------------------------------------- |
+/// | **Number**      | Numeric format        |  {@link Format#setNumFormat}            |
+/// | **Alignment**   | Horizontal align      |  {@link Format#setAlign}                 |
+/// |                 | Vertical align        |  {@link Format#setAlign}                 |
+/// |                 | Rotation              |  {@link Format#setRotation}              |
+/// |                 | Text wrap             |  {@link Format#setTextWrap}             |
+/// |                 | Indentation           |  {@link Format#setIndent}                |
+/// |                 | Reading direction     |  {@link Format#setReadingDirection}     |
+/// |                 | Shrink to fit         |  {@link Format#setShrink}                |
+/// | **Font**        | Font type             |  {@link Format#setFontName}             |
+/// |                 | Font size             |  {@link Format#setFontSize}             |
+/// |                 | Font color            |  {@link Format#setFontColor}            |
+/// |                 | Bold                  |  {@link Format#setBold}                  |
+/// |                 | Italic                |  {@link Format#setItalic}                |
+/// |                 | Underline             |  {@link Format#setUnderline}             |
+/// |                 | Strikethrough         |  {@link Format#setFontStrikethrough}    |
+/// |                 | Super/Subscript       |  {@link Format#setFontScript}           |
+/// | **Border**      | Cell border           |  {@link Format#setBorder}                |
+/// |                 | Bottom border         |  {@link Format#setBorderBottom}         |
+/// |                 | Top border            |  {@link Format#setBorderTop}            |
+/// |                 | Left border           |  {@link Format#setBorderLeft}           |
+/// |                 | Right border          |  {@link Format#setBorderRight}          |
+/// |                 | Border color          |  {@link Format#setBorderColor}          |
+/// |                 | Bottom color          |  {@link Format#setBorderBottomColor}   |
+/// |                 | Top color             |  {@link Format#setBorderTopColor}      |
+/// |                 | Left color            |  {@link Format#setBorderLeftColor}     |
+/// |                 | Right color           |  {@link Format#setBorderRightColor}    |
+/// |                 | Diagonal border       |  {@link Format#setBorderDiagonal}       |
+/// |                 | Diagonal border color |  {@link Format#setBorderDiagonalColor} |
+/// |                 | Diagonal border type  |  {@link Format#setBorderDiagonalType}  |
+/// | **Fill**        | Cell pattern          |  {@link Format#setPattern}               |
+/// |                 | Background color      |  {@link Format#setBackgroundColor}      |
+/// |                 | Foreground color      |  {@link Format#setForegroundColor}      |
+/// | **Protection**  | Unlock cells          |  {@link Format#setUnlocked}              |
+/// |                 | Hide formulas         |  {@link Format#setHidden}                |
+///
+/// # Format Colors
+///
+/// Format property colors are specified by using the {@link Color} enum with a Html
+/// style RGB integer value or a limited number of defined colors:
+///
+/// ```ts
+/// // Create a new Excel file object.
+/// const workbook = new Workbook();
+///
+/// const format1 = new Format().setFontColor("Red");
+/// const format2 = new Format().setFontColor("Green");
+/// const format3 = new Format().setFontColor({ RGB: 0x4F026A });
+/// const format4 = new Format().setFontColor({ RGB: 0x73CC5F });
+/// const format5 = new Format().setFontColor({ RGB: 0xFFACFF });
+/// const format6 = new Format().setFontColor({ RGB: 0xCC7E16 });
+///
+/// const worksheet = workbook.addWorksheet();
+/// worksheet.writeWithFormat(0, 0, "Red", format1);
+/// worksheet.writeWithFormat(1, 0, "Green", format2);
+/// worksheet.writeWithFormat(2, 0, "#4F026A", format3);
+/// worksheet.writeWithFormat(3, 0, "#73CC5F", format4);
+/// worksheet.writeWithFormat(4, 0, "#FFACFF", format5);
+/// worksheet.writeWithFormat(5, 0, "#CC7E16", format6);
+/// ```
+///
+/// <img src="https://rustxlsxwriter.github.io/images/enum_xlsxcolor.png">
+///
+/// # Format Defaults
+///
+/// The default Excel 365 cell format is a font setting of Calibri size 11 with
+/// all other properties turned off.
+///
+/// It is occasionally useful to use a default format with a method that
+/// requires a format but where you don't actually want to change the
+/// formatting.
+///
+/// ```ts
+/// // Create a new default format.
+/// const format = new Format();
+///
+/// // These methods calls are equivalent.
+/// worksheet.write(0, 0, "Hello");
+/// worksheet.writeWithFormat(1, 0, "Hello", format);
+/// ```
+///
+/// <img src="https://rustxlsxwriter.github.io/images/format_default.png">
+///
+/// # Row and Column Formats
+///
+/// Formatting can be applied to rows and columns in a worksheet using the
+/// {@link Worksheet#setRowFormat} and
+/// {@link Worksheet#setColumnFormat}
+/// methods. The `wasm-xlsxwriter` library ensures that the row and column
+/// formats are applied to any cells in the row or column that contain data but
+/// don't have an explicit format. It also ensures that the cell at the
+/// intersection of a row and column format inherits the properties of both
+/// formats, like in Excel:
+///
+/// ```ts
+/// // Add some formats.
+/// const red = new Format().setFontColor("9C0006");
+/// const bold = new Format().setBold();
+///
+/// // Set some row and column formats.
+/// worksheet.setRowFormat(2, bold);
+/// worksheet.setColumnFormat(2, red);
+///
+/// // Write some strings without explicit formats.
+/// worksheet.write(0, 2, "C1");
+/// worksheet.write(2, 0, "A3");
+/// worksheet.write(2, 2, "C3");
+/// ```
+///
+/// <img src="https://rustxlsxwriter.github.io/images/format_merge3.png">
+///
+/// It should be noted that the intersection format (in cell C3 in the example
+/// above) requires that the row and column formats are set before data is
+/// written to the intersection cell. This restriction doesn't apply to
+/// non-intersection row and column cells.
+///
+/// # Number Format Categories
+///
+/// The {@link Format#setNumFormat} method is used to set the number format for
+/// numbers used with
+/// {@link Worksheet#writeWithFormat}
+/// and
+/// {@link Worksheet#writeNumberWithFormat}:
+///
+/// ```ts
+/// import { Format, Workbook } from "wasm-xlsxwriter";
+///
+/// // Create a new Excel file object.
+/// const workbook = new Workbook();
+///
+/// // Add a worksheet.
+/// const worksheet = workbook.addWorksheet();
+///
+/// // Add a format.
+/// const currencyFormat = new Format().setNumFormat("$#,##0.00");
+///
+/// worksheet.writeWithFormat(0, 0, 1234.56, currencyFormat);
+///
+/// workbook.saveToBufferSync();
+/// ```
+///
+/// If the number format you use is the same as one of Excel's built in number
+/// formats then it will have a number category other than "General" or
+/// "Number". The Excel number categories are:
+///
+/// - General
+/// - Number
+/// - Currency
+/// - Accounting
+/// - Date
+/// - Time
+/// - Percentage
+/// - Fraction
+/// - Scientific
+/// - Text
+/// - Custom
+///
+/// In the case of the example above the formatted output shows up as a Number
+/// category:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/format_currency1.png">
+///
+/// If we wanted to have the number format display as a different category, such
+/// as Currency, then would need to match the number format string used in the
+/// code with the number format used by Excel. The easiest way to do this is to
+/// open the Number Formatting dialog in Excel and set the required format:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/format_currency2.png">
+///
+/// Then, while still in the dialog, change to Custom. The format displayed is
+/// the format used by Excel.
+///
+/// <img src="https://rustxlsxwriter.github.io/images/format_currency3.png">
+///
+/// If we put the format that we found (`"[$$-409]#,##0.00"`) into our previous
+/// example and rerun it we will get a number format in the Currency category:
+///
+/// ```ts
+/// const currencyFormat = new Format().setNumFormat("[$$-409]#,##0.00");
+///
+/// worksheet.writeWithFormat(0, 0, 1234.56, currencyFormat);
+/// ```
+///
+/// That give us the following updated output. Note that the number category is
+/// now shown as Currency:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/format_currency4.png">
+///
+/// The same process can be used to find format strings for "Date" or
+/// "Accountancy" formats.
+///
+/// # Number Formats in Different Locales
+///
+/// As shown in the previous section the `format.set_num_format()` method is
+/// used to set the number format for `wasm-xlsxwriter` formats. A common use
+/// case is to set a number format with a "grouping/thousands" separator and a
+/// "decimal" point:
+///
+/// ```ts
+/// import { Format, Workbook } from "wasm-xlsxwriter";
+///
+/// // Create a new Excel file object.
+/// const workbook = new Workbook();
+///
+/// // Add a worksheet.
+/// const worksheet = workbook.addWorksheet();
+///
+/// // Add a format.
+/// const currencyFormat = new Format().setNumFormat("#,##0.00");
+///
+/// worksheet.writeWithFormat(0, 0, 1234.56, currencyFormat);
+///
+/// workbook.saveToBufferSync();
+/// ```
+///
+/// In the US locale (and some others) where the number "grouping/thousands"
+/// separator is `","` and the "decimal" point is `"."` which would be shown in
+/// Excel as:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/format_currency5.png">
+///
+/// In other locales these values may be reversed or different. They are
+/// generally set in the "Region" settings of Windows or Mac OS.  Excel handles
+/// this by storing the number format in the file format in the US locale, in
+/// this case `#,##0.00`, but renders it according to the regional settings of
+/// the host OS. For example, here is the same, unmodified, output file shown
+/// above in a German locale:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/format_currency6.png">
+///
+/// And here is the same file in a Russian locale. Note the use of a space as
+/// the "grouping/thousands" separator:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/format_currency7.png">
+///
+/// In order to replicate Excel's behavior all `wasm-xlsxwriter` programs should
+/// use US locale formatting which will then be rendered in the settings of your
+/// host OS.
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct Format {
@@ -42,39 +411,300 @@ impl Format {
     pub fn deep_clone(&self) -> WasmResult<Format> {
         Ok(Format::from_inner(self.lock()?.clone()))
     }
+    /// Create a new Format object.
+    ///
+    /// Create a new Format object to use with worksheet formatting.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates creating a new format.
+    ///
+    /// ```ts
+    /// import { Format } from "wasm-xlsxwriter";
+    ///
+    /// const format = new Format();
+    /// ```
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<Format> {
         Ok(Format::from_inner(xlsx::Format::new()))
     }
+    /// Merge two formats into a new combined Format.
+    ///
+    /// The method returns a new Format object that is a combination of two
+    /// formats.
+    ///
+    /// Precedence is given to the properties of the primary format that have
+    /// been set. The primary format is the calling format. The order of
+    /// precedence can be reversed by reversing the order of the primary and
+    /// secondary formats, see the second example below.
+    ///
+    /// # Parameters
+    ///
+    /// - `other`: A Format object to merge with the primary Format.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates creating a format that is a
+    /// combination of two formats.
+    ///
+    /// ```ts
+    /// // Add a format. Green fill with dark green text.
+    /// const format1 = new Format().setFontColor("006100").setBackgroundColor("C6EFCE");
+    ///
+    /// // Add a format. Bold and italic.
+    /// const format2 = new Format().setBold().setItalic();
+    ///
+    /// // Create a new format based on a merge of two formats.
+    /// const merged = format1.merge(format2);
+    ///
+    /// // Write some strings with the formats.
+    /// worksheet.writeWithFormat(0, 0, "Format 1", format1);
+    /// worksheet.writeWithFormat(2, 0, "Format 2", format2);
+    /// worksheet.writeWithFormat(4, 0, "Merged", merged);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/format_merge1.png">
+    ///
+    /// The following example demonstrates creating a format that is a
+    /// combination of two formats. This example demonstrates that
+    /// the properties in the primary format take precedence.
+    ///
+    /// ```ts
+    /// // Add some formats.
+    /// const format1 = new Format().setFontColor("006100").setBold();
+    /// const format2 = new Format().setFontColor("9C0006").setItalic();
+    ///
+    /// // Create new formats based on a merge of two formats.
+    /// const merged1 = format1.merge(format2);
+    /// const merged2 = format2.merge(format1);
+    ///
+    /// // Write some strings with the formats.
+    /// worksheet.writeWithFormat(0, 0, "Format 1: green and bold", format1);
+    /// worksheet.writeWithFormat(1, 0, "Format 2: red and italic", format2);
+    /// worksheet.writeWithFormat(3, 0, "Merged 2 into 1", merged1);
+    /// worksheet.writeWithFormat(4, 0, "Merged 1 into 2", merged2);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/format_merge2.png">
     #[wasm_bindgen(js_name = "merge")]
     pub fn merge(&self, other: &Format) -> WasmResult<Format> {
         let inner = self.lock()?;
         Ok(Format::from_inner(inner.merge(&*other.lock()?)))
     }
+    /// Set the number format for a Format.
+    ///
+    /// This method is used to define the numerical format of a number in Excel.
+    /// It controls whether a number is displayed as an integer, a floating-point
+    /// number, a date, a currency value, or some other user-defined
+    /// format.
+    ///
+    /// See also [Number Format Categories] and [Number Formats in Different
+    /// Locales].
+    ///
+    /// [Number Format Categories]: https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#number-format-categories
+    /// [Number Formats in Different Locales]:
+    ///     https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Format.html#number-formats-in-different-locales
+    ///
+    /// # Parameters
+    ///
+    /// - `num_format`: The number format property.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting different types of Excel
+    /// number formatting.
+    ///
+    /// ```ts
+    /// const format1 = new Format().setNumFormat("0.00");
+    /// const format2 = new Format().setNumFormat("0.000");
+    /// const format3 = new Format().setNumFormat("#,##0");
+    /// const format4 = new Format().setNumFormat("#,##0.00");
+    /// const format5 = new Format().setNumFormat("mm/dd/yy");
+    /// const format6 = new Format().setNumFormat("mmm d yyyy");
+    /// const format7 = new Format().setNumFormat("d mmmm yyyy");
+    /// const format8 = new Format().setNumFormat("dd/mm/yyyy hh:mm AM/PM");
+    ///
+    /// worksheet.writeWithFormat(0, 0, 1.23456, format1);
+    /// worksheet.writeWithFormat(1, 0, 1.23456, format2);
+    /// worksheet.writeWithFormat(2, 0, 1234.56, format3);
+    /// worksheet.writeWithFormat(3, 0, 1234.56, format4);
+    /// worksheet.writeWithFormat(4, 0, 44927.521, format5);
+    /// worksheet.writeWithFormat(5, 0, 44927.521, format6);
+    /// worksheet.writeWithFormat(6, 0, 44927.521, format7);
+    /// worksheet.writeWithFormat(7, 0, 44927.521, format8);
+    /// ```
+    ///
+    /// Note how the numbers above have been displayed by Excel in the output
+    /// file according to the given number format:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/format_set_num_format.png">
     #[wasm_bindgen(js_name = "setNumFormat")]
     pub fn set_num_format(&self, num_format: &str) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_num_format(num_format);
         Ok(self.clone())
     }
+    /// Set the number format for a Format using a legacy format index.
+    ///
+    /// This method is similar to {@link Format#setNumFormat} except that it
+    /// uses an index to a limited number of Excel's built-in, and legacy,
+    /// number formats.
+    ///
+    /// Unless you need to specifically access one of Excel's built-in number
+    /// formats the {@link Format#setNumFormat} method is a better solution.
+    /// This method is mainly included for backward compatibility and
+    /// completeness.
+    ///
+    /// The Excel built-in number formats as shown in the table below:
+    ///
+    /// | Index | Format String                                        |
+    /// | :---- | :--------------------------------------------------- |
+    /// | 1     | `0`                                                  |
+    /// | 2     | `0.00`                                               |
+    /// | 3     | `#,##0`                                              |
+    /// | 4     | `#,##0.00`                                           |
+    /// | 5     | `($#,##0_);($#,##0)`                                 |
+    /// | 6     | `($#,##0_);[Red]($#,##0)`                            |
+    /// | 7     | `($#,##0.00_);($#,##0.00)`                           |
+    /// | 8     | `($#,##0.00_);[Red]($#,##0.00)`                      |
+    /// | 9     | `0%`                                                 |
+    /// | 10    | `0.00%`                                              |
+    /// | 11    | `0.00E+00`                                           |
+    /// | 12    | `# ?/?`                                              |
+    /// | 13    | `# ??/??`                                            |
+    /// | 14    | `m/d/yy`                                             |
+    /// | 15    | `d-mmm-yy`                                           |
+    /// | 16    | `d-mmm`                                              |
+    /// | 17    | `mmm-yy`                                             |
+    /// | 18    | `h:mm AM/PM`                                         |
+    /// | 19    | `h:mm:ss AM/PM`                                      |
+    /// | 20    | `h:mm`                                               |
+    /// | 21    | `h:mm:ss`                                            |
+    /// | 22    | `m/d/yy h:mm`                                        |
+    /// | ...   | ...                                                  |
+    /// | 37    | `(#,##0_);(#,##0)`                                   |
+    /// | 38    | `(#,##0_);[Red](#,##0)`                              |
+    /// | 39    | `(#,##0.00_);(#,##0.00)`                             |
+    /// | 40    | `(#,##0.00_);[Red](#,##0.00)`                        |
+    /// | 41    | `_(* #,##0_);_(* (#,##0);_(* "-"_);_(@_)`            |
+    /// | 42    | `_($* #,##0_);_($* (#,##0);_($* "-"_);_(@_)`         |
+    /// | 43    | `_(* #,##0.00_);_(* (#,##0.00);_(* "-"??_);_(@_)`    |
+    /// | 44    | `_($* #,##0.00_);_($* (#,##0.00);_($* "-"??_);_(@_)` |
+    /// | 45    | `mm:ss`                                              |
+    /// | 46    | `[h]:mm:ss`                                          |
+    /// | 47    | `mm:ss.0`                                            |
+    /// | 48    | `##0.0E+0`                                           |
+    /// | 49    | `@`                                                  |
+    ///
+    /// Notes:
+    ///
+    ///  - Numeric formats 23 to 36 are not documented by Microsoft and may
+    ///    differ in international versions. The listed date and currency
+    ///    formats may also vary depending on system settings.
+    ///  - The dollar sign in the above format appears as the defined local
+    ///    currency symbol.
+    ///  - These formats can also be set via
+    ///    {@link Format#setNumFormat}.
+    ///
+    /// # Parameters
+    ///
+    /// - `num_format_index`: The index to one of the inbuilt formats shown in
+    ///   the table above.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the bold property for a
+    /// format.
+    ///
+    /// ```ts
+    /// const format = new Format().setNumFormatIndex(15);
+    ///
+    /// worksheet.writeWithFormat(0, 0, 44927.521, format);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/format_set_num_format_index.png">
     #[wasm_bindgen(js_name = "setNumFormatIndex")]
     pub fn set_num_format_index(&self, num_format_index: u8) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_num_format_index(num_format_index);
         Ok(self.clone())
     }
+    /// Set the bold property for a Format font.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the bold property for a format.
+    ///
+    /// ```ts
+    /// const format = new Format().setBold();
+    ///
+    /// worksheet.writeWithFormat(0, 0, "Hello", format);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/format_set_bold.png">
     #[wasm_bindgen(js_name = "setBold")]
     pub fn set_bold(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_bold();
         Ok(self.clone())
     }
+    /// Set the italic property for the Format font.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the italic property for a format.
+    ///
+    /// ```ts
+    /// const format = new Format().setItalic();
+    ///
+    /// worksheet.writeWithFormat(0, 0, "Hello", format);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/format_set_italic.png">
     #[wasm_bindgen(js_name = "setItalic")]
     pub fn set_italic(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_italic();
         Ok(self.clone())
     }
+    /// Set the color property for the Format font.
+    ///
+    /// The `setFontColor()` method is used to set the font color in a cell.
+    /// To set the color of a cell background use the `setBgColor()` and
+    /// `setPattern()` methods.
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The font color property defined by a {@link Color} enum
+    ///   value.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the italic property for a
+    /// format.
+    ///
+    /// ```ts
+    /// const format = new Format().setFontColor("Red");
+    ///
+    /// worksheet.writeWithFormat(0, 0, "Wheelbarrow", format);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/format_set_font_color.png">
     #[wasm_bindgen(js_name = "setFontColor")]
     pub fn set_font_color(
         &self,
@@ -85,18 +715,81 @@ impl Format {
         *inner = inner.clone().set_font_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
+    /// Set the Format font name property.
+    ///
+    /// Set the font for a cell format.
+    ///
+    /// # Parameters
+    ///
+    /// - `font_name`: The font name property.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the font name/type for a
+    /// format.
+    ///
+    /// ```ts
+    /// const format = new Format().setFontName("Avenir Black Oblique");
+    ///
+    /// worksheet.writeWithFormat(0, 0, "Avenir Black Oblique", format);
+    /// ```
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/format_set_font_name.png">
     #[wasm_bindgen(js_name = "setFontName")]
     pub fn set_font_name(&self, font_name: &str) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_font_name(font_name);
         Ok(self.clone())
     }
+    /// Set the Format font size property.
+    ///
+    /// Set the font size of the cell format. The size is generally an integer
+    /// value but Excel allows x.5 values.
+    ///
+    /// Excel adjusts the height of a row to accommodate the largest font size
+    /// in the row.
+    ///
+    /// # Parameters
+    ///
+    /// - `font_size`: The font size property.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the font size for a format.
+    ///
+    /// ```ts
+    /// const format = new Format().setFontSize(30);
+    ///
+    /// worksheet.writeWithFormat(0, 0, "Font Size 30", format);
+    /// ```
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/format_set_font_size.png">
     #[wasm_bindgen(js_name = "setFontSize")]
     pub fn set_font_size(&self, font_size: f64) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_font_size(font_size);
         Ok(self.clone())
     }
+    /// Set the Format font scheme property.
+    ///
+    /// This method can be used to indicate that a font is part of a theme using
+    /// `"Body"`. The theme must also contain the appropriate font
+    /// for this to work.
+    ///
+    /// This method can also be used to indicate that a font is not part of a
+    /// theme, for example, if you wished to use a "Calibri" font that is not
+    /// connected to the theme and which will not change if the theme is
+    /// changed.
+    ///
+    /// See also
+    /// `Workbook.useCustomTheme()` and
+    /// {@link Workbook#setDefaultFormat}.
+    ///
+    /// # Parameters
+    ///
+    /// - `scheme`: The {@link FontScheme} property.
     #[wasm_bindgen(js_name = "setFontScheme")]
     pub fn set_font_scheme(&self, scheme: tsify::Ts<FontScheme>) -> WasmResult<Format> {
         let mut inner = self.lock()?;
@@ -105,18 +798,67 @@ impl Format {
             .set_font_scheme(xlsx::FontScheme::from(scheme.to_rust()?));
         Ok(self.clone())
     }
+    /// Set the Format font family property.
+    ///
+    /// Set the font family. This is usually an integer in the range 1-4. This
+    /// function is implemented for completeness but is rarely used in practice.
+    ///
+    /// # Parameters
+    ///
+    /// - `font_family`: The font family property.
     #[wasm_bindgen(js_name = "setFontFamily")]
     pub fn set_font_family(&self, font_family: u8) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_font_family(font_family);
         Ok(self.clone())
     }
+    /// Set the Format font character set property.
+    ///
+    /// Set the font character. This function is implemented for completeness
+    /// but is rarely used in practice.
+    ///
+    /// # Parameters
+    ///
+    /// - `font_charset`: The font character set property.
     #[wasm_bindgen(js_name = "setFontCharset")]
     pub fn set_font_charset(&self, font_charset: u8) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_font_charset(font_charset);
         Ok(self.clone())
     }
+    /// Set the underline properties for a format.
+    ///
+    /// The difference between a normal underline and an "accounting" underline
+    /// is that a normal underline only underlines the text/number in a cell
+    /// whereas an accounting underline underlines the entire cell width.
+    ///
+    /// # Parameters
+    ///
+    /// - `underline`: The underline type defined by a {@link FormatUnderline} enum
+    ///   value.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting underline properties for a
+    /// format.
+    ///
+    /// ```ts
+    /// const format1 = new Format().setUnderline("None");
+    /// const format2 = new Format().setUnderline("Single");
+    /// const format3 = new Format().setUnderline("Double");
+    /// const format4 = new Format().setUnderline("SingleAccounting");
+    /// const format5 = new Format().setUnderline("DoubleAccounting");
+    ///
+    /// worksheet.writeWithFormat(0, 0, "None", format1);
+    /// worksheet.writeWithFormat(1, 0, "Single", format2);
+    /// worksheet.writeWithFormat(2, 0, "Double", format3);
+    /// worksheet.writeWithFormat(3, 0, "Single Accounting", format4);
+    /// worksheet.writeWithFormat(4, 0, "Double Accounting", format5);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/format_set_underline.png">
     #[wasm_bindgen(js_name = "setUnderline")]
     pub fn set_underline(
         &self,
@@ -128,12 +870,38 @@ impl Format {
             .set_underline(xlsx::FormatUnderline::from(underline.to_rust()?));
         Ok(self.clone())
     }
+    /// Set the Format font strikethrough property.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the text strikethrough
+    /// property for a format.
+    ///
+    /// ```ts
+    /// const format = new Format().setFontStrikethrough();
+    ///
+    /// worksheet.writeWithFormat(0, 0, "Strikethrough Text", format);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/format_set_font_strikethrough.png">
     #[wasm_bindgen(js_name = "setFontStrikethrough")]
     pub fn set_font_strikethrough(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_font_strikethrough();
         Ok(self.clone())
     }
+    /// Set the Format font super/subscript property.
+    ///
+    /// This feature is generally only useful when using a font in a "rich"
+    /// string. See
+    /// {@link Worksheet#writeRichString}.
+    ///
+    /// # Parameters
+    ///
+    /// - `font_script`: The font superscript or subscript property via a
+    ///   {@link FormatScript} enum.
     #[wasm_bindgen(js_name = "setFontScript")]
     pub fn set_font_script(
         &self,
@@ -145,42 +913,242 @@ impl Format {
             .set_font_script(xlsx::FormatScript::from(font_script.to_rust()?));
         Ok(self.clone())
     }
+    /// Set the Format alignment properties.
+    ///
+    /// This method is used to set the horizontal and vertical data alignment
+    /// within a cell.
+    ///
+    /// # Parameters
+    ///
+    /// - `align`: The vertical and or horizontal alignment direction as
+    ///   defined by the {@link FormatAlign} enum.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting various cell alignment
+    /// properties.
+    ///
+    /// ```ts
+    /// const format1 = new Format().setAlign("Center");
+    ///
+    /// const format2 = new Format().setAlign("Top").setAlign("Left");
+    ///
+    /// const format3 = new Format().setAlign("VerticalCenter").setAlign("Center");
+    ///
+    /// const format4 = new Format().setAlign("Bottom").setAlign("Right");
+    ///
+    /// worksheet.writeWithFormat(0, 0, "Center", format1);
+    /// worksheet.writeWithFormat(1, 0, "Top - Left", format2);
+    /// worksheet.writeWithFormat(2, 0, "Center - Center", format3);
+    /// worksheet.writeWithFormat(3, 0, "Bottom - Right", format4);
+    /// ```
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/format_set_align.png">
     #[wasm_bindgen(js_name = "setAlign")]
     pub fn set_align(&self, align: tsify::Ts<FormatAlign>) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_align(xlsx::FormatAlign::from(align.to_rust()?));
         Ok(self.clone())
     }
+    /// Set the Format text wrap property.
+    ///
+    /// This method is used to turn on automatic text wrapping for text in a
+    /// cell. If you wish to control where the string is wrapped you can add
+    /// newlines to the text (see the example below).
+    ///
+    /// Excel generally adjusts the height of the cell to fit the wrapped text
+    /// unless a explicit row height has be set via
+    /// {@link Worksheet#setRowHeight}.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting an implicit (without newline)
+    /// text wrap and a user defined text wrap (with newlines).
+    ///
+    /// ```ts
+    /// const format1 = new Format().setTextWrap();
+    ///
+    /// worksheet.write(0, 0, "Some text that isn't wrapped");
+    /// worksheet.writeWithFormat(1, 0, "Some text that is wrapped", format1);
+    /// worksheet.writeWithFormat(2, 0, "Some text\nthat is\nwrapped\nat newlines", format1);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/format_set_text_wrap.png">
     #[wasm_bindgen(js_name = "setTextWrap")]
     pub fn set_text_wrap(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_text_wrap();
         Ok(self.clone())
     }
+    /// Set the Format indent property.
+    ///
+    /// This method can be used to indent text in a cell.
+    ///
+    /// Indentation is a horizontal alignment property. It can be used in Excel
+    /// in conjunction with the `"Left"`, `"Right"`
+    /// and `"Distributed"` alignments. It will override any other
+    /// horizontal properties that don't support indentation.
+    ///
+    /// # Parameters
+    ///
+    /// - `indent`: The indentation level for the cell.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the indentation level for
+    /// cell text.
+    ///
+    /// ```ts
+    /// const format1 = new Format().setIndent(1);
+    /// const format2 = new Format().setIndent(2);
+    ///
+    /// worksheet.write(0, 0, "Indent 0");
+    /// worksheet.writeWithFormat(1, 0, "Indent 1", format1);
+    /// worksheet.writeWithFormat(2, 0, "Indent 2", format2);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/format_set_indent.png">
     #[wasm_bindgen(js_name = "setIndent")]
     pub fn set_indent(&self, indent: u8) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_indent(indent);
         Ok(self.clone())
     }
+    /// Set the Format rotation property.
+    ///
+    /// Set the rotation angle of the text in a cell. The rotation can be any
+    /// angle in the range -90 to 90 degrees, or 270 to indicate text where the
+    /// letters run from top to bottom.
+    ///
+    /// # Parameters
+    ///
+    /// - `rotation`: The rotation angle.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting text rotation for a cell.
+    ///
+    /// ```ts
+    /// const format1 = new Format().setRotation(30);
+    /// const format2 = new Format().setRotation(-30);
+    /// const format3 = new Format().setRotation(270);
+    ///
+    /// worksheet.writeWithFormat(0, 0, "Rust", format1);
+    /// worksheet.writeWithFormat(1, 0, "Rust", format2);
+    /// worksheet.writeWithFormat(2, 0, "Rust", format3);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/format_set_rotation.png">
     #[wasm_bindgen(js_name = "setRotation")]
     pub fn set_rotation(&self, rotation: i16) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_rotation(rotation);
         Ok(self.clone())
     }
+    /// Set the Format text reading order property.
+    ///
+    /// Set the text reading direction. This is useful when creating Arabic,
+    /// Hebrew or other near or far eastern worksheets. It can be used in
+    /// conjunction with the Worksheet
+    /// {@link Worksheet#setRightToLeft} method
+    /// which changes the cell display direction of the worksheet.
+    ///
+    /// # Parameters
+    ///
+    /// - `reading_direction`: The reading order property, should be 0, 1, or
+    ///   2, where these values refer to:
+    ///
+    ///   0. The reading direction is determined heuristically by Excel
+    ///      depending on the text. This is the default option.
+    ///   1. The text is displayed Left-to-Right, like English.
+    ///   2. The text is displayed Right-to-Left, like Hebrew or Arabic.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the text reading direction.
+    /// This is useful when creating Arabic, Hebrew or other near or far eastern
+    /// worksheets.
+    ///
+    /// ```ts
+    /// const format1 = new Format().setReadingDirection(1);
+    /// const format2 = new Format().setReadingDirection(2);
+    ///
+    /// worksheet.write(0, 0, "نص عربي / English text");
+    /// worksheet.writeWithFormat(1, 0, "نص عربي / English text", format1);
+    /// worksheet.writeWithFormat(2, 0, "نص عربي / English text", format2);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/format_set_reading_direction.png">
     #[wasm_bindgen(js_name = "setReadingDirection")]
     pub fn set_reading_direction(&self, reading_direction: u8) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_reading_direction(reading_direction);
         Ok(self.clone())
     }
+    /// Set the Format shrink property.
+    ///
+    /// This method can be used to shrink text so that it fits in a cell
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the text shrink format.
+    ///
+    /// ```ts
+    /// const format1 = new Format().setShrink();
+    ///
+    /// worksheet.writeWithFormat(0, 0, "Shrink text to fit", format1);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/format_set_shrink.png">
     #[wasm_bindgen(js_name = "setShrink")]
     pub fn set_shrink(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_shrink();
         Ok(self.clone())
     }
+    /// Set the Format pattern property.
+    ///
+    /// Set the pattern for a cell. The most commonly used pattern is
+    /// `"Solid"`.
+    ///
+    /// To set the pattern colors see {@link Format#setBackgroundColor} and
+    /// {@link Format#setForegroundColor}.
+    ///
+    /// # Parameters
+    ///
+    /// - `pattern`: The pattern property defined by a {@link FormatPattern} enum
+    ///   value.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the cell pattern (with
+    /// colors).
+    ///
+    /// ```ts
+    /// const format1 = new Format().setBackgroundColor("Green").setPattern("Solid");
+    ///
+    /// const format2 = new Format().setBackgroundColor("Yellow").setForegroundColor("Red").setPattern("DarkVertical");
+    ///
+    /// worksheet.writeWithFormat(0, 0, "Rust", format1);
+    /// worksheet.writeBlank(1, 0, format2);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/format_set_pattern.png">
     #[wasm_bindgen(js_name = "setPattern")]
     pub fn set_pattern(&self, pattern: tsify::Ts<FormatPattern>) -> WasmResult<Format> {
         let mut inner = self.lock()?;
@@ -189,6 +1157,32 @@ impl Format {
             .set_pattern(xlsx::FormatPattern::from(pattern.to_rust()?));
         Ok(self.clone())
     }
+    /// Set the Format pattern background color property.
+    ///
+    /// The `set_background_color` method can be used to set the background
+    /// color of a pattern. Patterns are defined via the {@link Format#setPattern}
+    /// method. If a pattern hasn't been defined then a solid fill pattern is
+    /// used as the default.
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The background color property defined by a {@link Color} value, an RGB number or an HTML color string.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the cell background color,
+    /// with a default solid pattern.
+    ///
+    /// ```ts
+    /// const format1 = new Format().setBackgroundColor("Green");
+    ///
+    /// worksheet.writeWithFormat(0, 0, "Rust", format1);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/format_set_background_color.png">
     #[wasm_bindgen(js_name = "setBackgroundColor")]
     pub fn set_background_color(
         &self,
@@ -201,6 +1195,30 @@ impl Format {
             .set_background_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
+    /// Set the Format pattern foreground color property.
+    ///
+    /// The `set_foreground_color` method can be used to set the
+    /// foreground/pattern color of a pattern. Patterns are defined via the
+    /// {@link Format#setPattern} method.
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The foreground color property defined by a {@link Color} value, an RGB number or an HTML color string.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the foreground/pattern color.
+    ///
+    /// ```ts
+    /// const format1 = new Format().setBackgroundColor("Yellow").setForegroundColor("Red").setPattern("DarkVertical");
+    ///
+    /// worksheet.writeBlank(0, 0, format1);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/format_set_foreground_color.png">
     #[wasm_bindgen(js_name = "setForegroundColor")]
     pub fn set_foreground_color(
         &self,
@@ -213,12 +1231,78 @@ impl Format {
             .set_foreground_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
+    /// Set the Format border property.
+    ///
+    /// Set the cell border style. Individual border elements can be configured
+    /// using the following methods with the same parameters:
+    ///
+    /// - {@link Format#setBorderTop}
+    /// - {@link Format#setBorderLeft}
+    /// - {@link Format#setBorderRight}
+    /// - {@link Format#setBorderColor}
+    ///
+    /// # Parameters
+    ///
+    /// - `border`: The border property as defined by a {@link FormatBorder} enum
+    ///   value.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting a cell border.
+    ///
+    /// ```ts
+    /// const format1 = new Format().setBorder("Thin");
+    /// const format2 = new Format().setBorder("Dotted");
+    /// const format3 = new Format().setBorder("Double");
+    ///
+    /// worksheet.writeBlank(1, 1, format1);
+    /// worksheet.writeBlank(3, 1, format2);
+    /// worksheet.writeBlank(5, 1, format3);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/format_set_border.png">
     #[wasm_bindgen(js_name = "setBorder")]
     pub fn set_border(&self, border: tsify::Ts<FormatBorder>) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_border(xlsx::FormatBorder::from(border.to_rust()?));
         Ok(self.clone())
     }
+    /// Set the Format border color property.
+    ///
+    /// Set the cell border color. Individual border elements can be configured
+    /// using the following methods with the same parameters:
+    ///
+    /// - {@link Format#setBorderTopColor}
+    /// - {@link Format#setBorderLeftColor}
+    /// - {@link Format#setBorderRightColor}
+    /// - {@link Format#setBorderBottomColor}
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The border color as defined by a {@link Color} value, an RGB number or an HTML color string.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting a cell border and color.
+    ///
+    /// ```ts
+    /// const format1 = new Format().setBorder("Thin").setBorderColor("Blue");
+    ///
+    /// const format2 = new Format().setBorder("Dotted").setBorderColor("Red");
+    ///
+    /// const format3 = new Format().setBorder("Double").setBorderColor("Green");
+    ///
+    /// worksheet.writeBlank(1, 1, format1);
+    /// worksheet.writeBlank(3, 1, format2);
+    /// worksheet.writeBlank(5, 1, format3);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/format_set_border_color.png">
     #[wasm_bindgen(js_name = "setBorderColor")]
     pub fn set_border_color(
         &self,
@@ -229,6 +1313,14 @@ impl Format {
         *inner = inner.clone().set_border_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
+    /// Set the cell top border style.
+    ///
+    /// See {@link Format#setBorder} for details.
+    ///
+    /// # Parameters
+    ///
+    /// - `border`: The border property as defined by a {@link FormatBorder} enum
+    ///   value.
     #[wasm_bindgen(js_name = "setBorderTop")]
     pub fn set_border_top(&self, border: tsify::Ts<FormatBorder>) -> WasmResult<Format> {
         let mut inner = self.lock()?;
@@ -237,6 +1329,13 @@ impl Format {
             .set_border_top(xlsx::FormatBorder::from(border.to_rust()?));
         Ok(self.clone())
     }
+    /// Set the cell top border color.
+    ///
+    /// See {@link Format#setBorderColor} for details.
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The border color as defined by a {@link Color} value, an RGB number or an HTML color string.
     #[wasm_bindgen(js_name = "setBorderTopColor")]
     pub fn set_border_top_color(
         &self,
@@ -249,6 +1348,14 @@ impl Format {
             .set_border_top_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
+    /// Set the cell bottom border style.
+    ///
+    /// See {@link Format#setBorder} for details.
+    ///
+    /// # Parameters
+    ///
+    /// - `border`: The border property as defined by a {@link FormatBorder} enum
+    ///   value.
     #[wasm_bindgen(js_name = "setBorderBottom")]
     pub fn set_border_bottom(
         &self,
@@ -260,6 +1367,13 @@ impl Format {
             .set_border_bottom(xlsx::FormatBorder::from(border.to_rust()?));
         Ok(self.clone())
     }
+    /// Set the cell bottom border color.
+    ///
+    /// See {@link Format#setBorderColor} for details.
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The border color as defined by a {@link Color} value, an RGB number or an HTML color string.
     #[wasm_bindgen(js_name = "setBorderBottomColor")]
     pub fn set_border_bottom_color(
         &self,
@@ -272,6 +1386,14 @@ impl Format {
             .set_border_bottom_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
+    /// Set the cell left border style.
+    ///
+    /// See {@link Format#setBorder} for details.
+    ///
+    /// # Parameters
+    ///
+    /// - `border`: The border property as defined by a {@link FormatBorder} enum
+    ///   value.
     #[wasm_bindgen(js_name = "setBorderLeft")]
     pub fn set_border_left(
         &self,
@@ -283,6 +1405,13 @@ impl Format {
             .set_border_left(xlsx::FormatBorder::from(border.to_rust()?));
         Ok(self.clone())
     }
+    /// Set the cell left border color.
+    ///
+    /// See {@link Format#setBorderColor} for details.
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The border color as defined by a {@link Color} value, an RGB number or an HTML color string.
     #[wasm_bindgen(js_name = "setBorderLeftColor")]
     pub fn set_border_left_color(
         &self,
@@ -295,6 +1424,14 @@ impl Format {
             .set_border_left_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
+    /// Set the cell right border style.
+    ///
+    /// See {@link Format#setBorder} for details.
+    ///
+    /// # Parameters
+    ///
+    /// - `border`: The border property as defined by a {@link FormatBorder} enum
+    ///   value.
     #[wasm_bindgen(js_name = "setBorderRight")]
     pub fn set_border_right(
         &self,
@@ -306,6 +1443,13 @@ impl Format {
             .set_border_right(xlsx::FormatBorder::from(border.to_rust()?));
         Ok(self.clone())
     }
+    /// Set the cell right border color.
+    ///
+    /// See {@link Format#setBorderColor} for details.
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The border color as defined by a {@link Color} value, an RGB number or an HTML color string.
     #[wasm_bindgen(js_name = "setBorderRightColor")]
     pub fn set_border_right_color(
         &self,
@@ -318,6 +1462,40 @@ impl Format {
             .set_border_right_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
+    /// Set the Format border diagonal property.
+    ///
+    /// Set the cell border diagonal line style. This method should be used in
+    /// conjunction with the {@link Format#setBorderDiagonalType} method to
+    /// set the diagonal type.
+    ///
+    /// # Parameters
+    ///
+    /// - `border`: The border property as defined by a {@link FormatBorder} enum
+    ///   value.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting cell diagonal borders.
+    ///
+    /// ```ts
+    /// const format1 = new Format().setBorderDiagonal("Thin").setBorderDiagonalType("BorderUp");
+    ///
+    /// const format2 = new Format().setBorderDiagonal("Thin").setBorderDiagonalType("BorderDown");
+    ///
+    /// const format3 = new Format().setBorderDiagonal("Thin").setBorderDiagonalType("BorderUpDown");
+    ///
+    /// const format4 = new Format().setBorderDiagonal("Thin").setBorderDiagonalType("BorderUpDown").setBorderDiagonalColor("Red");
+    ///
+    /// worksheet.writeBlank(1, 1, format1);
+    /// worksheet.writeBlank(3, 1, format2);
+    /// worksheet.writeBlank(5, 1, format3);
+    /// worksheet.writeBlank(7, 1, format4);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/format_set_border_diagonal.png">
     #[wasm_bindgen(js_name = "setBorderDiagonal")]
     pub fn set_border_diagonal(
         &self,
@@ -329,6 +1507,13 @@ impl Format {
             .set_border_diagonal(xlsx::FormatBorder::from(border.to_rust()?));
         Ok(self.clone())
     }
+    /// Set the cell diagonal border color.
+    ///
+    /// See {@link Format#setBorderDiagonal} for details.
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The border color as defined by a {@link Color} value, an RGB number or an HTML color string.
     #[wasm_bindgen(js_name = "setBorderDiagonalColor")]
     pub fn set_border_diagonal_color(
         &self,
@@ -341,6 +1526,14 @@ impl Format {
             .set_border_diagonal_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
+    /// Set the cell diagonal border direction type.
+    ///
+    /// See {@link Format#setBorderDiagonal} for details.
+    ///
+    /// # Parameters
+    ///
+    /// - `border_type`: The diagonal border type as defined by a
+    ///   {@link FormatDiagonalBorder} enum value.
     #[wasm_bindgen(js_name = "setBorderDiagonalType")]
     pub fn set_border_diagonal_type(
         &self,
@@ -354,90 +1547,197 @@ impl Format {
             );
         Ok(self.clone())
     }
+    /// Set the hyperlink style.
+    ///
+    /// Set the hyperlink style for use with urls. This is usually set
+    /// automatically when writing urls without a format applied.
     #[wasm_bindgen(js_name = "setHyperlink")]
     pub fn set_hyperlink(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_hyperlink();
         Ok(self.clone())
     }
+    /// Set the Format cell unlocked state.
+    ///
+    /// This method can be used to allow modification of a cell in a protected
+    /// worksheet. In Excel, cell locking is turned on by default for all cells.
+    /// However, it only has an effect if the worksheet has been protected using
+    /// the {@link Worksheet#protect} method.
+    ///
+    /// # Examples
+    ///
+    /// Example of cell locking and formula hiding in an Excel worksheet
+    /// `wasm-xlsxwriter` library.
+    ///
+    /// ```ts
+    /// // Create some format objects.
+    /// const unlocked = new Format().setUnlocked();
+    /// const hidden = new Format().setHidden();
+    ///
+    /// // Protect the worksheet to turn on cell locking.
+    /// worksheet.protect();
+    ///
+    /// // Examples of cell locking and hiding.
+    /// worksheet.write(0, 0, "Cell B1 is locked. It cannot be edited.");
+    /// worksheet.writeFormula(0, 1, "=1+2");
+    ///
+    /// worksheet.write(1, 0, "Cell B2 is unlocked. It can be edited.");
+    /// worksheet.writeFormulaWithFormat(1, 1, "=1+2", unlocked);
+    ///
+    /// worksheet.write(2, 0, "Cell B3 is hidden. The formula isn't visible.");
+    /// worksheet.writeFormulaWithFormat(2, 1, "=1+2", hidden);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/app_worksheet_protection.png">
     #[wasm_bindgen(js_name = "setUnlocked")]
     pub fn set_unlocked(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_unlocked();
         Ok(self.clone())
     }
+    /// Set the Format property to hide formulas in a cell.
+    ///
+    /// This method can be used to hide a formula while still displaying its
+    /// result. This is generally used to hide complex calculations from end
+    /// users who are only interested in the result. It only has an effect if
+    /// the worksheet has been protected using the
+    /// {@link Worksheet#protect} method.
+    ///
+    /// See the example above.
     #[wasm_bindgen(js_name = "setHidden")]
     pub fn set_hidden(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_hidden();
         Ok(self.clone())
     }
+    /// Set the `quote_prefix` property for a Format.
+    ///
+    /// Set the quote prefix property of a format to ensure a string is treated
+    /// as a string after editing. This is the same as prefixing the string with
+    /// a single quote in Excel. You don't need to add the quote to the string
+    /// but you do need to add the format.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the quote prefix property for a
+    /// format.
+    ///
+    /// ```ts
+    /// const format = new Format().setQuotePrefix();
+    ///
+    /// // If the "=Hello" string was edited in Excel it would change into an
+    /// // invalid formula and raise an error. The quote prefix adds a virtual quote
+    /// // to the start of the string and prevents this from happening.
+    /// worksheet.writeWithFormat(0, 0, "=Hello", format);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/format_set_quote_prefix.png">
     #[wasm_bindgen(js_name = "setQuotePrefix")]
     pub fn set_quote_prefix(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_quote_prefix();
         Ok(self.clone())
     }
+    /// Set the Format property to show a checkbox in a cell.
+    ///
+    /// This format property can be used with a cell that contains a boolean
+    /// value to display it as a checkbox. This property isn't required very
+    /// often and it is generally easier to create a checkbox using the
+    /// {@link Worksheet#insertCheckbox}
+    /// method.
     #[wasm_bindgen(js_name = "setCheckbox")]
     pub fn set_checkbox(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_checkbox();
         Ok(self.clone())
     }
+    /// Unset the bold Format property back to its default "off" state.
+    ///
+    /// The opposite of {@link Format#setBold}.
     #[wasm_bindgen(js_name = "unsetBold")]
     pub fn unset_bold(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().unset_bold();
         Ok(self.clone())
     }
+    /// Unset the italic Format property back to its default "off" state.
+    ///
+    /// The opposite of {@link Format#setItalic}.
     #[wasm_bindgen(js_name = "unsetItalic")]
     pub fn unset_italic(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().unset_italic();
         Ok(self.clone())
     }
+    /// Unset the font strikethrough Format property back to its default "off" state.
+    ///
+    /// The opposite of {@link Format#setFontStrikethrough}.
     #[wasm_bindgen(js_name = "unsetFontStrikethrough")]
     pub fn unset_font_strikethrough(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().unset_font_strikethrough();
         Ok(self.clone())
     }
+    /// Unset the text wrap Format property back to its default "off" state.
+    ///
+    /// The opposite of {@link Format#setTextWrap}.
     #[wasm_bindgen(js_name = "unsetTextWrap")]
     pub fn unset_text_wrap(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().unset_text_wrap();
         Ok(self.clone())
     }
+    /// Unset the shrink Format property back to its default "off" state.
+    ///
+    /// The opposite of {@link Format#setShrink}.
     #[wasm_bindgen(js_name = "unsetShrink")]
     pub fn unset_shrink(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().unset_shrink();
         Ok(self.clone())
     }
+    /// Set the locked Format property back to its default "on" state.
+    ///
+    /// The opposite of {@link Format#setUnlocked}.
     #[wasm_bindgen(js_name = "setLocked")]
     pub fn set_locked(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_locked();
         Ok(self.clone())
     }
+    /// Unset the hidden Format property back to its default "off" state.
+    ///
+    /// The opposite of {@link Format#setHidden}.
     #[wasm_bindgen(js_name = "unsetHidden")]
     pub fn unset_hidden(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().unset_hidden();
         Ok(self.clone())
     }
+    /// Unset the hyperlink style. Doesn't reset the other properties.
     #[wasm_bindgen(js_name = "unsetHyperlinkStyle")]
     pub fn unset_hyperlink_style(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().unset_hyperlink_style();
         Ok(self.clone())
     }
+    /// Unset the `quote_prefix` Format property back to its default "off" state.
+    ///
+    /// The opposite of {@link Format#setQuotePrefix}.
     #[wasm_bindgen(js_name = "unsetQuotePrefix")]
     pub fn unset_quote_prefix(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().unset_quote_prefix();
         Ok(self.clone())
     }
+    /// Unset the `checkbox` Format property back to its default "off" state.
+    ///
+    /// The opposite of {@link Format#setCheckbox}.
     #[wasm_bindgen(js_name = "unsetCheckbox")]
     pub fn unset_checkbox(&self) -> WasmResult<Format> {
         let mut inner = self.lock()?;

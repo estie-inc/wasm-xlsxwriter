@@ -3,14 +3,32 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `ChartTrendlineType` enum defines the trendline types of a
+/// {@link ChartSeries}.
+///
+/// The following are the trendline types supported by Excel.
+///
+/// <img src="https://rustxlsxwriter.github.io/images/trendline_types.png">
+///
+/// The trendline type is used in conjunction with the
+/// {@link ChartTrendline#setType} method and a {@link ChartSeries}.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartTrendlineType {
+    /// Don't show any trendline for the data series. The default.
     None,
+    /// Display an exponential fit trendline.
     Exponential,
+    /// Display a linear best fit trendline.
     Linear,
+    /// Display a logarithmic best fit trendline.
     Logarithmic,
+    /// Display a polynomial fit trendline. The order of the polynomial can be
+    /// specified in the range 2-6.
     Polynomial(u8),
+    /// Display a power fit trendline.
     Power,
+    /// Display a moving average trendline. The period of the moving average can
+    /// be specified in the range 2-4.
     MovingAverage(u8),
 }
 impl From<ChartTrendlineType> for xlsx::ChartTrendlineType {

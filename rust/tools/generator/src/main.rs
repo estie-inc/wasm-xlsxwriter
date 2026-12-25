@@ -1,8 +1,11 @@
 mod codegen;
 mod config;
+mod docs;
 mod enums;
 mod functions;
+mod handwritten;
 mod model;
+mod names;
 mod report;
 mod rustdoc;
 mod structs;
@@ -27,9 +30,24 @@ fn main() -> Result<()> {
         .crate_version
         .clone()
         .context("rustdoc JSON has no crate version")?;
-    let output = codegen::generate(&model)?;
+    let undocumented = docs::Docs::new(
+        rust2js::Api::default(),
+        &version,
+        handwritten::Handwritten::default(),
+    )?;
+    let exported = codegen::generate(&model, &undocumented)?;
+    let api = names::api(
+        &exported.files,
+        &rust_dir.join("src/wrapper"),
+        &exported.outcomes,
+    )?;
+    let handwritten =
+        handwritten::Handwritten::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("docs"))?;
+    let docs = docs::Docs::new(api, &version, handwritten)?;
+    let output = codegen::generate(&model, &docs)?;
+    docs.handwritten.check_used()?;
     let files = output.files;
-    let report = report::render(&version, &model, &output.outcomes);
+    let report = report::render(&version, &model, &output.outcomes, &docs);
 
     write_files(&out_dir, &files)?;
     write_if_changed(&report_path, &report)?;

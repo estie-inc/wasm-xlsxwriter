@@ -5,6 +5,99 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{DataValidationErrorStyle, Formula};
+/// The `DataValidation` class represents a data validation in Excel.
+///
+/// `DataValidation` is used in conjunction with the
+/// {@link Worksheet#addDataValidation}
+/// method.
+///
+/// # Working with Data Validation
+///
+/// Data validation is a feature of Excel that allows you to restrict the data
+/// that a user enters in a cell and to display associated help and warning
+/// messages. It also allows you to restrict input to values in a dropdown list.
+///
+/// A typical use case would be to restrict data in a cell to integer values
+/// within a certain range, to provide a help message to explain the required
+/// value, and to issue a warning if the input data doesn't meet the defined
+/// criteria. For example:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/data_validation_intro1.png">
+///
+/// The example above was created with the following code:
+///
+/// ```ts
+/// import { DataValidation, Workbook } from "wasm-xlsxwriter";
+///
+/// // Create a new Excel file object.
+/// const workbook = new Workbook();
+/// const worksheet = workbook.addWorksheet();
+///
+/// worksheet.write(1, 0, "Enter rating in cell D2:");
+///
+/// const dataValidation = new DataValidation().allowWholeNumber({ Between: [1, 5] }).setInputTitle("Enter a star rating!").setInputMessage("Enter rating 1-5.\nWhole numbers only.").setErrorTitle("Value outside allowed range").setErrorMessage("The input value must be an integer in the range 1-5.");
+///
+/// worksheet.addDataValidation(1, 3, 1, 3, dataValidation);
+///
+/// // Save the file.
+/// workbook.saveToBufferSync();
+/// ```
+///
+/// Another common data validation task is to limit input to values in a
+/// dropdown list.
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/data_validation_allow_list_strings.png">
+///
+/// The example above was created with the following code:
+///
+/// ```ts
+/// import { DataValidation, Workbook } from "wasm-xlsxwriter";
+///
+/// // Create a new Excel file object.
+/// const workbook = new Workbook();
+/// const worksheet = workbook.addWorksheet();
+///
+/// worksheet.write(1, 0, "Select value in cell D2:");
+///
+/// const dataValidation = new DataValidation().allowListStrings(["Pass", "Fail", "Incomplete"]);
+///
+/// worksheet.addDataValidation(1, 3, 1, 3, dataValidation);
+///
+/// // Save the file.
+/// workbook.saveToBufferSync();
+/// ```
+///
+/// For more information and examples see the API documentation below.
+///
+/// ## Using cell references in Data Validations
+///
+/// Excel allows the values for data validation to be either a "literal" number,
+/// date or time value or a cell reference such as `=D1`. In the
+/// `DataValidation` interfaces the cell reference values are represented using
+/// a {@link Formula} value, like this:
+///
+/// ```ts
+/// const dataValidation = new DataValidation().allowWholeNumberFormula({ LessThanOrEqualTo: new Formula("=D1") });
+/// ```
+/// In Excel this creates the following data validation:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/data_validation_allow_whole_number_formula.png">
+///
+/// As a syntactic shorthand you can also use `into()` for `Formula` like this:
+///
+/// ```ts
+/// const dataValidation = new DataValidation().allowWholeNumberFormula({ LessThanOrEqualTo: "=D1" });
+/// ```
+///
+/// APIs that use {@link Formula} can also take Excel formulas, where appropriate.
+///
+/// **Note**: The contents of the `Formula` aren't validated by
+/// `wasm-xlsxwriter`, so if you are using anything other than a simple cell
+/// reference, you should take care to ensure that the ranges or formulas are
+/// valid in Excel.
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct DataValidation {
@@ -39,10 +132,45 @@ impl DataValidation {
     pub fn deep_clone(&self) -> WasmResult<DataValidation> {
         Ok(DataValidation::from_inner(self.lock()?.clone()))
     }
+    /// Create a new cell Data Validation object.
+    ///
+    /// The default type of a new data validation is equivalent to Excel's "Any"
+    /// data validation. Refer to the `allow_TYPE()` functions below to
+    /// constrain the data validation to defined types and to apply rules.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<DataValidation> {
         Ok(DataValidation::from_inner(xlsx::DataValidation::new()))
     }
+    /// Set a data validation to limit input to integers using defined rules.
+    ///
+    /// Set a data validation rule to restrict cell input to integers based on
+    /// {@link DataValidationRule} rules such as "between" or "less than". Excel
+    /// refers to this data validation type as "Whole number".
+    ///
+    /// # Parameters
+    ///
+    /// - `rule`: A {@link DataValidationRule} with `number` values.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a data validation to a worksheet cell. This validation
+    /// restricts input to integer values in a fixed range.
+    ///
+    /// ```ts
+    /// const dataValidation = new DataValidation().allowWholeNumber({ Between: [1, 10] });
+    ///
+    /// worksheet.addDataValidation(1, 3, 1, 3, dataValidation);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/data_validation_allow_whole_number.png">
+    ///
+    /// The Excel Data Validation dialog for this file should look something like this:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/data_validation_allow_whole_number_dialog.png">
     #[wasm_bindgen(js_name = "allowWholeNumber")]
     pub fn allow_whole_number(
         &self,
@@ -60,6 +188,39 @@ impl DataValidation {
             );
         Ok(self.clone())
     }
+    /// Set a data validation to limit input to integers using defined rules and
+    /// a cell reference.
+    ///
+    /// Set a data validation rule to restrict cell input to integers based on
+    /// {@link DataValidationRule} rules such as "between" or "less than". Excel
+    /// refers to this data validation type as "Whole number". The values used
+    /// for the rules should be a cell reference represented by a {@link Formula},
+    /// see [Using cell references in Data Validations] and the example below.
+    ///
+    /// # Parameters
+    ///
+    /// - `rule`: A {@link DataValidationRule} with cell references using
+    ///   {@link Formula} values. See [Using cell references in Data Validations].
+    ///
+    /// [Using cell references in Data Validations]:
+    ///     #using-cell-references-in-data-validations
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a data validation to a worksheet cell. This validation
+    /// restricts input to integer values based on a value from another cell.
+    ///
+    /// ```ts
+    /// const dataValidation = new DataValidation().allowWholeNumberFormula({ LessThanOrEqualTo: "=D1" });
+    ///
+    /// worksheet.addDataValidation(1, 3, 1, 3, dataValidation);
+    /// ```
+    ///
+    /// The Excel Data Validation dialog for the output file should look
+    /// something like this:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/data_validation_allow_whole_number_formula.png">
     #[wasm_bindgen(js_name = "allowWholeNumberFormula")]
     pub fn allow_whole_number_formula(
         &self,
@@ -79,6 +240,37 @@ impl DataValidation {
             );
         Ok(self.clone())
     }
+    /// Set a data validation to limit input to floating point numbers using
+    /// defined rules.
+    ///
+    /// Set a data validation rule to restrict cell input to floating point
+    /// numbers based on {@link DataValidationRule} rules such as "between" or "less
+    /// than". Excel refers to this data validation type as "Decimal".
+    ///
+    /// # Parameters
+    ///
+    /// - `rule`: A {@link DataValidationRule} with `number` values.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a data validation to a worksheet cell. This validation
+    /// restricts input to floating point values in a fixed range.
+    ///
+    /// ```ts
+    /// const dataValidation = new DataValidation().allowDecimalNumber({ Between: [-9.9, 9.9] });
+    ///
+    /// worksheet.addDataValidation(1, 3, 1, 3, dataValidation);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/data_validation_allow_decimal_number.png">
+    ///
+    /// The Excel Data Validation dialog for this file should look something like this:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/data_validation_allow_decimal_number_dialog.png">
     #[wasm_bindgen(js_name = "allowDecimalNumber")]
     pub fn allow_decimal_number(
         &self,
@@ -96,6 +288,40 @@ impl DataValidation {
             );
         Ok(self.clone())
     }
+    /// Set a data validation to limit input to floating point numbers using
+    /// defined rules and a cell reference.
+    ///
+    /// Set a data validation rule to restrict cell input to floating point
+    /// numbers based on {@link DataValidationRule} rules such as "between" or "less
+    /// than". Excel refers to this data validation type as "Decimal". The
+    /// values used for the rules should be a cell reference represented by a
+    /// {@link Formula}, see [Using cell references in Data Validations] and the
+    /// example below.
+    ///
+    /// # Parameters
+    ///
+    /// - `rule`: A {@link DataValidationRule} with cell references using
+    ///   {@link Formula} values. See [Using cell references in Data Validations].
+    ///
+    /// [Using cell references in Data Validations]:
+    ///     #using-cell-references-in-data-validations
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a data validation to a worksheet cell. This validation
+    /// restricts input to floating point values based on a value from another
+    /// cell.
+    ///
+    /// ```ts
+    /// const dataValidation = new DataValidation().allowDecimalNumberFormula({ LessThanOrEqualTo: "=D1" });
+    ///
+    /// worksheet.addDataValidation(1, 3, 1, 3, dataValidation);
+    /// ```
+    ///
+    /// The Excel Data Validation dialog for the output file should look something like this:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/data_validation_allow_decimal_number_formula.png">
     #[wasm_bindgen(js_name = "allowDecimalNumberFormula")]
     pub fn allow_decimal_number_formula(
         &self,
@@ -115,12 +341,110 @@ impl DataValidation {
             );
         Ok(self.clone())
     }
+    /// Set a data validation rule to restrict cell input to a selection of
+    /// strings via a dropdown menu.
+    ///
+    /// This type of validation presents the user with a list of allowed strings
+    /// via a dropdown menu similar to online forms.
+    ///
+    /// Excel has a 255 character limit to the string used to store the
+    /// comma-separated list of strings, including the commas. This limit makes
+    /// it unsuitable for long lists such as a list of provinces or states. For
+    /// longer lists, it is better to place the string values somewhere in the
+    /// Excel workbook and refer to them using a range formula via the
+    /// {@link DataValidation#allowListFormula} method shown below.
+    ///
+    /// # Parameters
+    ///
+    /// - `list`: A list of string-like objects.
+    ///
+    /// # Errors
+    ///
+    /// - `DataValidationError` - The length of the combined
+    ///   comma-separated list of strings, including commas, exceeds Excel's
+    ///   limit of 255 characters, see the explanation above.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a data validation to a worksheet cell. This validation
+    /// restricts users to a selection of values from a dropdown list.
+    ///
+    /// ```ts
+    /// const dataValidation = new DataValidation().allowListStrings(["Pass", "Fail", "Incomplete"]);
+    ///
+    /// worksheet.addDataValidation(1, 3, 1, 3, dataValidation);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/data_validation_allow_list_strings.png">
+    ///
+    /// The Excel Data Validation dialog for this file should look something
+    /// like this:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/data_validation_allow_list_strings_dialog.png">
+    ///
+    /// The following is a similar example but it demonstrates how to
+    /// pre-populate a default choice.
+    ///
+    /// ```ts
+    /// const dataValidation = new DataValidation().allowListStrings(["Pass", "Fail", "Incomplete"]);
+    ///
+    /// worksheet.addDataValidation(1, 3, 1, 3, dataValidation);
+    ///
+    /// // Add a default string to the cell with the data validation
+    /// // to pre-populate a default choice.
+    /// worksheet.write(1, 3, "Pass");
+    /// ```
     #[wasm_bindgen(js_name = "allowListStrings")]
     pub fn allow_list_strings(&self, list: Vec<String>) -> WasmResult<DataValidation> {
         let mut inner = self.lock()?;
         *inner = inner.clone().allow_list_strings(&list)?;
         Ok(self.clone())
     }
+    /// Set a data validation rule to restrict cell input to a selection of
+    /// strings via a dropdown menu and a cell range reference.
+    ///
+    /// The strings for the dropdown should be placed somewhere in the
+    /// worksheet/workbook and should be referred to via a cell range reference
+    /// represented by a {@link Formula}, see [Using cell references in Data
+    /// Validations] and the example below.
+    ///
+    /// # Parameters
+    /// - `list`: A cell range reference such as `=B1:B9`, `=$B$1:$B$9` or
+    ///   `=Sheet2!B1:B9` using a {@link Formula}. See [Using cell references in
+    ///   Data Validations].
+    ///
+    /// [Using cell references in Data Validations]:
+    ///     #using-cell-references-in-data-validations
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a data validation to a worksheet cell. This validation
+    /// restricts users to a selection of values from a dropdown list. The list data
+    /// is provided from a cell range.
+    ///
+    /// ```ts
+    /// // Write the string list data to some cells.
+    /// const stringList = ["Pass", "Fail", "Incomplete"];
+    /// worksheet.writeColumn(1, 5, stringList);
+    ///
+    /// const dataValidation = new DataValidation().allowListFormula("F2:F4");
+    ///
+    /// worksheet.addDataValidation(1, 3, 1, 3, dataValidation);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/data_validation_allow_list_formula.png">
+    ///
+    /// The Excel Data Validation dialog for this file should look something
+    /// like this:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/data_validation_allow_list_formula_dialog.png">
     #[wasm_bindgen(js_name = "allowListFormula")]
     pub fn allow_list_formula(
         &self,
@@ -137,6 +461,34 @@ impl DataValidation {
             );
         Ok(self.clone())
     }
+    /// Set a data validation to limit input to dates using defined rules.
+    ///
+    /// Set a data validation rule to restrict cell input to date values based
+    /// on {@link DataValidationRule} rules such as "between" or "less than". Excel
+    /// refers to this data validation type as "Date".
+    ///
+    /// The dates are given as `Date` or {@link ExcelDateTime} values.
+    ///
+    /// # Parameters
+    ///
+    /// - `rule`: A {@link DataValidationRule} with `Date | ExcelDateTime` values.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a data validation to a worksheet cell. This validation
+    /// restricts input to date values in a fixed range.
+    ///
+    /// ```ts
+    /// const dataValidation = new DataValidation().allowDate({ Between: [ExcelDateTime.parseFromStr("2025-01-01"), ExcelDateTime.parseFromStr("2025-12-12")] });
+    ///
+    /// worksheet.addDataValidation(1, 3, 1, 3, dataValidation);
+    /// ```
+    ///
+    /// The Excel Data Validation dialog for this file should look something
+    /// like this:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/data_validation_allow_date_dialog.png">
     #[wasm_bindgen(js_name = "allowDate")]
     pub fn allow_date(
         &self,
@@ -156,6 +508,24 @@ impl DataValidation {
             );
         Ok(self.clone())
     }
+    /// Set a data validation to limit input to dates using defined rules and a
+    /// cell reference.
+    ///
+    /// Set a data validation rule to restrict cell input to date values based
+    /// on {@link DataValidationRule} rules such as "between" or "less than". Excel
+    /// refers to this data validation type as "Date".
+    ///
+    /// The values used for the rules should be a cell reference represented by
+    /// a {@link Formula}, see [Using cell references in Data Validations] and the
+    /// `allow_TYPE_formula()` examples above.
+    ///
+    /// # Parameters
+    ///
+    /// - `rule`: A {@link DataValidationRule} with cell references using
+    ///   {@link Formula} values. See [Using cell references in Data Validations].
+    ///
+    /// [Using cell references in Data Validations]:
+    ///     #using-cell-references-in-data-validations
     #[wasm_bindgen(js_name = "allowDateFormula")]
     pub fn allow_date_formula(
         &self,
@@ -175,6 +545,34 @@ impl DataValidation {
             );
         Ok(self.clone())
     }
+    /// Set a data validation to limit input to time values using defined rules.
+    ///
+    /// Set a data validation rule to restrict cell input to time values based
+    /// on {@link DataValidationRule} rules such as "between" or "less than". Excel
+    /// refers to this data validation type as "Time".
+    ///
+    /// The times are given as `Date` or {@link ExcelDateTime} values.
+    ///
+    /// # Parameters
+    ///
+    /// - `rule`: A {@link DataValidationRule} with `Date | ExcelDateTime` values.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a data validation to a worksheet cell. This validation
+    /// restricts input to time values in a fixed range.
+    ///
+    /// ```ts
+    /// const dataValidation = new DataValidation().allowTime({ Between: [ExcelDateTime.parseFromStr("6:00"), ExcelDateTime.parseFromStr("12:00")] });
+    ///
+    /// worksheet.addDataValidation(1, 3, 1, 3, dataValidation);
+    /// ```
+    ///
+    /// The Excel Data Validation dialog for this file should look something
+    /// like this:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/data_validation_allow_time_dialog.png">
     #[wasm_bindgen(js_name = "allowTime")]
     pub fn allow_time(
         &self,
@@ -194,6 +592,24 @@ impl DataValidation {
             );
         Ok(self.clone())
     }
+    /// Set a data validation to limit input to time values using defined rules
+    /// and a cell reference.
+    ///
+    /// Set a data validation rule to restrict cell input to time values based
+    /// on {@link DataValidationRule} rules such as "between" or "less than". Excel
+    /// refers to this data validation type as "Time".
+    ///
+    /// The values used for the rules should be a cell reference represented by
+    /// a {@link Formula}, see [Using cell references in Data Validations] and the
+    /// `allow_TYPE_formula()` examples above.
+    ///
+    /// # Parameters
+    ///
+    /// - `rule`: A {@link DataValidationRule} with cell references using
+    ///   {@link Formula} values. See [Using cell references in Data Validations].
+    ///
+    /// [Using cell references in Data Validations]:
+    ///     #using-cell-references-in-data-validations
     #[wasm_bindgen(js_name = "allowTimeFormula")]
     pub fn allow_time_formula(
         &self,
@@ -213,6 +629,33 @@ impl DataValidation {
             );
         Ok(self.clone())
     }
+    /// Set a data validation to limit input to string lengths using defined
+    /// rules.
+    ///
+    /// Set a data validation rule to restrict cell input to string lengths
+    /// based on {@link DataValidationRule} rules such as "between" or "less than".
+    /// Excel refers to this data validation type as "Text length".
+    ///
+    /// # Parameters
+    ///
+    /// - `rule`: A {@link DataValidationRule} with `number` values.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a data validation to a worksheet cell. This validation
+    /// restricts input to strings whose length is in a fixed range.
+    ///
+    /// ```ts
+    /// const dataValidation = new DataValidation().allowTextLength({ Between: [4, 8] });
+    ///
+    /// worksheet.addDataValidation(1, 3, 1, 3, dataValidation);
+    /// ```
+    ///
+    /// The Excel Data Validation dialog for this file should look something
+    /// like this:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/data_validation_allow_text_length_dialog.png">
     #[wasm_bindgen(js_name = "allowTextLength")]
     pub fn allow_text_length(
         &self,
@@ -230,6 +673,24 @@ impl DataValidation {
             );
         Ok(self.clone())
     }
+    /// Set a data validation to limit input to string lengths using defined
+    /// rules and a cell reference.
+    ///
+    /// Set a data validation rule to restrict cell input to string lengths
+    /// based on {@link DataValidationRule} rules such as "between" or "less than".
+    /// Excel refers to this data validation type as "Text length".
+    ///
+    /// The values used for the rules should be a cell reference represented by
+    /// a {@link Formula}, see [Using cell references in Data Validations] and the
+    /// `allow_TYPE_formula()` examples above.
+    ///
+    /// # Parameters
+    ///
+    /// - `rule`: A {@link DataValidationRule} with cell references using
+    ///   {@link Formula} values. See [Using cell references in Data Validations].
+    ///
+    /// [Using cell references in Data Validations]:
+    ///     #using-cell-references-in-data-validations
     #[wasm_bindgen(js_name = "allowTextLengthFormula")]
     pub fn allow_text_length_formula(
         &self,
@@ -249,6 +710,33 @@ impl DataValidation {
             );
         Ok(self.clone())
     }
+    /// Set a data validation to limit input based on a custom formula.
+    ///
+    /// Set a data validation rule to restrict cell input based on an Excel
+    /// formula that returns a boolean value. Excel refers to this data
+    /// validation type as "Custom".
+    ///
+    /// # Parameters
+    ///
+    /// - `rule`: A {@link Formula} value. You should ensure that the formula is
+    ///   valid in Excel.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a data validation to a worksheet cell. This validation
+    /// restricts input to text/strings that are uppercase.
+    ///
+    /// ```ts
+    /// const dataValidation = new DataValidation().allowCustom("=AND(ISTEXT(D2), EXACT(D2, UPPER(D2)))");
+    ///
+    /// worksheet.addDataValidation(1, 3, 1, 3, dataValidation);
+    /// ```
+    ///
+    /// The Excel Data Validation dialog for this file should look something
+    /// like this:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/data_validation_allow_custom_dialog.png">
     #[wasm_bindgen(js_name = "allowCustom")]
     pub fn allow_custom(
         &self,
@@ -265,60 +753,245 @@ impl DataValidation {
             );
         Ok(self.clone())
     }
+    /// Set a data validation to allow any input data.
+    ///
+    /// The "Any" data validation type doesn't restrict data input and is mainly
+    /// used to allow access to the "Input Message" dialog when a user enters data
+    /// in a cell.
+    ///
+    /// This is the default validation type for {@link DataValidation} if no other
+    /// `allow_TYPE()` method is used. Situations where this type of data
+    /// validation are required are uncommon.
     #[wasm_bindgen(js_name = "allowAnyValue")]
     pub fn allow_any_value(&self) -> WasmResult<DataValidation> {
         let mut inner = self.lock()?;
         *inner = inner.clone().allow_any_value();
         Ok(self.clone())
     }
+    /// Set the data validation option that defines how blank cells are handled.
+    ///
+    /// By default, Excel data validations have an "Ignore blank" option turned
+    /// on. This allows the user to optionally leave the cell blank and not
+    /// enter any value. This is generally the best default option since it
+    /// allows users to exit the cell without inputting any data.
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/data_validation_allow_whole_number_dialog.png">
+    ///
+    /// If you need to ensure that the user inserts some information, then you
+    /// can use `ignoreBlank()` to turn this option off.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is on by default.
     #[wasm_bindgen(js_name = "ignoreBlank")]
     pub fn ignore_blank(&self, enable: bool) -> WasmResult<DataValidation> {
         let mut inner = self.lock()?;
         *inner = inner.clone().ignore_blank(enable);
         Ok(self.clone())
     }
+    /// Turn on/off the in-cell dropdown for list data validations.
+    ///
+    /// By default, the Excel list data validation has an "In-cell drop-down"
+    /// option turned on. This shows a dropdown arrow for list-style data
+    /// validations and displays the list items.
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/data_validation_allow_list_strings_dialog.png">
+    ///
+    /// If this option is turned off the data validation will restrict input to
+    /// the specified list values but it won't display a visual indicator of
+    /// what those values are.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is on by default.
     #[wasm_bindgen(js_name = "showDropdown")]
     pub fn show_dropdown(&self, enable: bool) -> WasmResult<DataValidation> {
         let mut inner = self.lock()?;
         *inner = inner.clone().show_dropdown(enable);
         Ok(self.clone())
     }
+    /// Toggle option to show an input message when the cell is entered.
+    ///
+    /// This function is used to toggle the option that controls whether an
+    /// input message is shown when a data validation cell is entered.
+    ///
+    /// The option only has an effect if there is an input message, so for the
+    /// majority of use cases it isn't required.
+    ///
+    /// See also {@link DataValidation#setInputMessage} below.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is on by default.
     #[wasm_bindgen(js_name = "showInputMessage")]
     pub fn show_input_message(&self, enable: bool) -> WasmResult<DataValidation> {
         let mut inner = self.lock()?;
         *inner = inner.clone().show_input_message(enable);
         Ok(self.clone())
     }
+    /// Set the title for the input message when the cell is entered.
+    ///
+    /// This option is used to set a title in bold for the input message when a
+    /// data validation cell is entered.
+    ///
+    /// The title is only visible if there is also an input message. See the
+    /// {@link DataValidation#setInputMessage} example below.
+    ///
+    /// # Parameters
+    ///
+    /// - `text`: Title string. Must be less than or equal to the Excel limit
+    ///   of 32 characters.
+    ///
+    /// # Errors
+    ///
+    /// - `DataValidationError` - The length of the title exceeds
+    ///   Excel's limit of 32 characters.
     #[wasm_bindgen(js_name = "setInputTitle")]
     pub fn set_input_title(&self, text: &str) -> WasmResult<DataValidation> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_input_title(text)?;
         Ok(self.clone())
     }
+    /// Set the input message when a data validation cell is entered.
+    ///
+    /// This option is used to set an input message when a data validation cell
+    /// is entered. This can be used to explain to the user what the data
+    /// validation rules are for the cell.
+    ///
+    /// # Parameters
+    ///
+    /// - `text`: Message string. Must be less than or equal to the Excel limit
+    ///   of 255 characters. The string can contain newlines to split it over
+    ///   several lines.
+    ///
+    /// # Errors
+    ///
+    /// - `DataValidationError` - The length of the message exceeds
+    ///   Excel's limit of 255 characters.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a data validation to a worksheet cell. This validation
+    /// uses an input message to explain to the user what type of input is
+    /// required.
+    ///
+    /// ```ts
+    /// const dataValidation = new DataValidation().allowWholeNumber({ Between: [1, 5] }).setInputTitle("Enter a star rating!").setInputMessage("Enter rating 1-5.\nWhole numbers only.");
+    ///
+    /// worksheet.addDataValidation(1, 3, 1, 3, dataValidation);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/data_validation_set_input_message.png">
     #[wasm_bindgen(js_name = "setInputMessage")]
     pub fn set_input_message(&self, text: &str) -> WasmResult<DataValidation> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_input_message(text)?;
         Ok(self.clone())
     }
+    /// Toggle option to show an error message when there is a validation error.
+    ///
+    /// This function is used to toggle the option that controls whether an
+    /// error message is shown when there is a validation error.
+    ///
+    /// If this option is toggled off then any data can be entered in a cell and
+    /// an error message will not be raised, which has limited practical
+    /// applications for a data validation.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is on by default.
     #[wasm_bindgen(js_name = "showErrorMessage")]
     pub fn show_error_message(&self, enable: bool) -> WasmResult<DataValidation> {
         let mut inner = self.lock()?;
         *inner = inner.clone().show_error_message(enable);
         Ok(self.clone())
     }
+    /// Set the title for the error message when there is a validation error.
+    ///
+    /// This option is used to set a title in bold for the error message when
+    /// there is a validation error.
+    ///
+    /// # Parameters
+    ///
+    /// - `text`: Title string. Must be less than or equal to the Excel limit
+    ///   of 32 characters.
+    ///
+    /// # Errors
+    ///
+    /// - `DataValidationError` - The length of the title exceeds
+    ///   Excel's limit of 32 characters.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a data validation to a worksheet cell. This validation
+    /// shows a custom error title.
+    ///
+    /// ```ts
+    /// const dataValidation = new DataValidation().allowWholeNumber({ Between: [1, 10] }).setErrorTitle("Danger, Will Robinson!");
+    ///
+    /// worksheet.addDataValidation(1, 3, 1, 3, dataValidation);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/data_validation_set_error_title.png">
     #[wasm_bindgen(js_name = "setErrorTitle")]
     pub fn set_error_title(&self, text: &str) -> WasmResult<DataValidation> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_error_title(text)?;
         Ok(self.clone())
     }
+    /// Set the error message when there is a validation error.
+    ///
+    /// This option is used to set an error message when there is a validation
+    /// error. This can be used to explain to the user what the data validation
+    /// rules are for the cell.
+    ///
+    /// # Parameters
+    ///
+    /// - `text`: Message string. Must be less than or equal to the Excel limit
+    ///   of 255 characters. The string can contain newlines to split it over
+    ///   several lines.
+    ///
+    /// # Errors
+    ///
+    /// - `DataValidationError` - The length of the message exceeds
+    ///   Excel's limit of 255 characters.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a data validation to a worksheet cell. This validation
+    /// shows a custom error message.
+    ///
+    /// ```ts
+    /// const dataValidation = new DataValidation().allowWholeNumber({ Between: [1, 10] }).setErrorTitle("Value outside allowed range").setErrorMessage("The input value must be an integer in the range 1-10.");
+    ///
+    /// worksheet.addDataValidation(1, 3, 1, 3, dataValidation);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/data_validation_set_error_message.png">
     #[wasm_bindgen(js_name = "setErrorMessage")]
     pub fn set_error_message(&self, text: &str) -> WasmResult<DataValidation> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_error_message(text)?;
         Ok(self.clone())
     }
+    /// Set the style of the error dialog type for a data validation.
+    ///
+    /// Set the error dialog to be either "Stop" (the default), "Warning" or
+    /// "Information". This option only has an effect on Windows.
+    ///
+    /// # Parameters
+    ///
+    /// - `error_style`: A {@link DataValidationErrorStyle} enum value.
     #[wasm_bindgen(js_name = "setErrorStyle")]
     pub fn set_error_style(
         &self,
@@ -332,6 +1005,14 @@ impl DataValidation {
             );
         Ok(self.clone())
     }
+    /// Set an additional multi-cell range for the data validation.
+    ///
+    /// The `setMultiRange()` method is used to extend a data validation
+    /// over non-contiguous ranges like `"B3 I3 B9:D12 I9:K12"`.
+    ///
+    /// # Parameters
+    ///
+    /// - `range`: A string-like type representing an Excel range.
     #[wasm_bindgen(js_name = "setMultiRange")]
     pub fn set_multi_range(&self, range: &str) -> WasmResult<DataValidation> {
         let mut inner = self.lock()?;

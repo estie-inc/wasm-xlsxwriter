@@ -5,6 +5,45 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{ChartDataLabel, ChartErrorBars, ChartMarker, ChartPoint, ChartTrendline};
+/// The `ChartSeries` class represents a chart series.
+///
+/// A chart in Excel can contain one of more data series. The `ChartSeries`
+/// object represents the Category and Value ranges, and the formatting and
+/// options for the chart series.
+///
+/// It is used in conjunction with the {@link Chart} class.
+///
+/// # Examples
+///
+/// A simple chart example using the `wasm-xlsxwriter` library.
+///
+/// ```ts
+/// import { Chart, ChartSeries, Workbook } from "wasm-xlsxwriter";
+///
+/// const workbook = new Workbook();
+/// const worksheet = workbook.addWorksheet();
+///
+/// // Add some data for the chart.
+/// worksheet.write(0, 0, 50);
+/// worksheet.write(1, 0, 30);
+/// worksheet.write(2, 0, 40);
+///
+/// // Create a new chart.
+/// const chart = new Chart("Column");
+///
+/// // Add a data series using Excel formula syntax to describe the range.
+/// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3"));
+///
+/// // Add the chart to the worksheet.
+/// worksheet.insertChart(0, 2, chart);
+///
+/// // Save the file.
+/// workbook.saveToBufferSync();
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/chart_simple.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartSeries {
@@ -39,10 +78,102 @@ impl ChartSeries {
     pub fn deep_clone(&self) -> WasmResult<ChartSeries> {
         Ok(ChartSeries::from_inner(self.lock()?.clone()))
     }
+    /// Create a new chart series object.
+    ///
+    /// Create a new chart series object. A chart in Excel must contain at least
+    /// one data series. The `ChartSeries` class represents the category and
+    /// value ranges, and the formatting and options for the chart series.
+    ///
+    /// It is used in conjunction with the {@link Chart} class.
+    ///
+    /// A chart series is usually created via the `Chart.addSeries()`
+    /// method, see the first example below. However, if required you can create
+    /// a standalone `ChartSeries` object and add it to a chart via the
+    /// {@link Chart#pushSeries} method, see the second example below.
+    ///
+    /// # Examples
+    ///
+    /// An example of creating a chart series via `Chart.addSeries()`.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3"));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// An example of creating a chart series as a standalone object and then
+    /// adding it to a chart via the {@link Chart#pushSeries} method.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Create a chart series and set the range for the values.
+    /// const series = new ChartSeries();
+    /// series.setValues("Sheet1!$A$1:$A$3");
+    ///
+    /// // Add the data series to the chart.
+    /// chart.pushSeries(series);
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file for both examples:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_simple.png">
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ChartSeries> {
         Ok(ChartSeries::from_inner(xlsx::ChartSeries::new()))
     }
+    /// Add a values range to a chart series.
+    ///
+    /// All chart series in Excel must have a data range that defines the range
+    /// of values for the series. In Excel this is typically a range like
+    /// `"Sheet1!$B$1:$B$5"`.
+    ///
+    /// This is the most important property of a series and is the only
+    /// mandatory option for every chart object. This series values links the
+    /// chart with the worksheet data that it displays. The data range can be
+    /// set using a formula as shown in the first part of the example below or
+    /// using a list of values as shown in the second part.
+    ///
+    /// # Parameters
+    ///
+    /// - `range`: The range property which can be one of two generic types:
+    ///    - A string with an Excel like range formula such as
+    ///      `"Sheet1!$A$1:$A$3"`.
+    ///    - An array that can be used to create the range programmatically using
+    ///      a sheet name and zero indexed row and column values like:
+    ///      `["Sheet1", 0, 0, 2, 0]` (this gives the same range as the previous
+    ///      string value).
+    ///
+    /// # Examples
+    ///
+    /// A chart example demonstrating setting the chart series values.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3"));
+    ///
+    /// // Add another data series to the chart using the alternative array syntax
+    /// // to describe the range. This method is better when you need to create the
+    /// // ranges programmatically to match the data range in the worksheet.
+    /// chart.pushSeries(new ChartSeries().setValues(["Sheet1", 0, 1, 2, 1]));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 3, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_series_set_values.png">
     #[wasm_bindgen(js_name = "setValues")]
     pub fn set_values(
         &self,
@@ -53,6 +184,51 @@ impl ChartSeries {
         inner.set_values(&crate::wrapper::chart_range_of_js(&range)?);
         Ok(self.clone())
     }
+    /// Add a category range chart series.
+    ///
+    /// This method sets the chart category labels. The category is more or less
+    /// the same as the X axis. In most chart types the categories property is
+    /// optional and the chart will just assume a sequential series from `1..n`.
+    /// The exception to this is the Scatter chart types for which a category
+    /// range is mandatory in Excel.
+    ///
+    /// The data range can be set using a formula as shown in the first part of
+    /// the example below or using a list of values as shown in the second part.
+    ///
+    /// # Parameters
+    ///
+    /// - `range`: The range property which can be one of two generic types:
+    ///    - A string with an Excel like range formula such as
+    ///      `"Sheet1!$A$1:$A$3"`.
+    ///    - An array that can be used to create the range programmatically using
+    ///      a sheet name and zero indexed row and column values like:
+    ///      `["Sheet1", 0, 0, 2, 0]` (this gives the same range as the previous
+    ///      string value).
+    ///
+    /// # Examples
+    ///
+    /// A chart example demonstrating setting the chart series categories and
+    /// values.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range.
+    /// chart.pushSeries(new ChartSeries().setCategories("Sheet1!$A$1:$A$3").setValues("Sheet1!$B$1:$B$3"));
+    ///
+    /// // Add another data series to the chart using the alternative array syntax
+    /// // to describe the range. This method is better when you need to create the
+    /// // ranges programmatically to match the data range in the worksheet.
+    /// chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 1, 2, 1]).setValues(["Sheet1", 0, 2, 2, 2]));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 4, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_series_set_categories.png">
     #[wasm_bindgen(js_name = "setCategories")]
     pub fn set_categories(
         &self,
@@ -63,12 +239,97 @@ impl ChartSeries {
         inner.set_categories(&crate::wrapper::chart_range_of_js(&range)?);
         Ok(self.clone())
     }
+    /// Plot the chart series on the secondary axis.
+    ///
+    /// It is possible to add a secondary axis of the same type to a chart by
+    /// setting the `secondary_axis` property of the series. See [Chart Secondary
+    /// Axes](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/chart/index.html#secondary-axes)
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
+    ///
+    /// # Examples
+    ///
+    /// A chart example demonstrating setting a secondary Y axis.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Line");
+    ///
+    /// // Configure a series that defaults to the primary axis.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
+    ///
+    /// // Configure another series with a secondary axis.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$B$1:$B$6").setSecondaryAxis(true));
+    ///
+    /// // Add some axis labels.
+    /// chart.yAxis().setName("Y axis");
+    /// chart.y2Axis().setName("Y2 axis");
+    ///
+    /// // Move the legend to the bottom for clarity.
+    /// chart.legend().setPosition("Bottom");
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChartWithOffset(0, 2, chart, 5, 5);
+    ///
+    /// workbook.saveToBufferSync();
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_series_set_secondary_axis.png">
     #[wasm_bindgen(js_name = "setSecondaryAxis")]
     pub fn set_secondary_axis(&self, enable: bool) -> WasmResult<ChartSeries> {
         let mut inner = self.lock()?;
         inner.set_secondary_axis(enable);
         Ok(self.clone())
     }
+    /// Add a name for a chart series.
+    ///
+    /// Set the name for the series. The name is displayed in the formula bar.
+    /// For non-Pie/Doughnut charts it is also displayed in the legend. The name
+    /// property is optional and if it isn’t supplied it will default to `Series
+    /// 1..n`. The name can be a simple string, a formula such as `Sheet1!$A$1`
+    /// or an array with a sheet name, row and column such as `['Sheet1', 0, 0]`.
+    ///
+    /// # Parameters
+    ///
+    /// - `range`: The range property which can be one of the following generic
+    ///   types:
+    ///    - A simple string title.
+    ///    - A string with an Excel like range formula such as `"Sheet1!$A$1"`.
+    ///    - An array that can be used to create the range programmatically using
+    ///      a sheet name and zero indexed row and column values like:
+    ///      `["Sheet1", 0, 0]` (this gives the same range as the previous
+    ///      string value).
+    ///
+    /// # Examples
+    ///
+    /// A chart example demonstrating setting the chart series name.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series with a simple string name.
+    /// chart.pushSeries(new ChartSeries().setName("Year to date").setCategories("Sheet1!$A$2:$A$4").setValues("Sheet1!$B$2:$B$4"));
+    ///
+    /// // Add a data series using Excel formula syntax to describe the range/name.
+    /// chart.pushSeries(new ChartSeries().setName("Sheet1!$C$1").setCategories("Sheet1!$A$2:$A$4").setValues("Sheet1!$C$2:$C$4"));
+    ///
+    /// // Add another data series to the chart using the alternative array syntax
+    /// // to describe the range/name. This method is better when you need to create
+    /// // the ranges programmatically to match the data range in the worksheet.
+    /// chart.pushSeries(new ChartSeries().setName(["Sheet1", 0, 3]).setCategories(["Sheet1", 1, 0, 3, 0]).setValues(["Sheet1", 1, 3, 3, 3]));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 5, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_series_set_name.png">
     #[wasm_bindgen(js_name = "setName")]
     pub fn set_name(
         &self,
@@ -79,6 +340,26 @@ impl ChartSeries {
         inner.set_name(&crate::wrapper::chart_range_of_js(&name)?);
         Ok(self.clone())
     }
+    /// Set the formatting properties for a chart series.
+    ///
+    /// Set the formatting properties for a chart series via a {@link ChartFormat}
+    /// object or one of its parts such as {@link ChartLine}.
+    ///
+    /// The formatting that can be applied via a {@link ChartFormat} object are:
+    ///
+    /// - {@link ChartFormat#setSolidFill}: Set the {@link ChartSolidFill} properties.
+    /// - {@link ChartFormat#setPatternFill}: Set the {@link ChartPatternFill} properties.
+    /// - {@link ChartFormat#setGradientFill}: Set the {@link ChartGradientFill} properties.
+    /// - {@link ChartFormat#setNoFill}: Turn off the fill for the chart object.
+    /// - {@link ChartFormat#setLine}: Set the {@link ChartLine} properties.
+    /// - {@link ChartFormat#setBorder}: Set the {@link ChartBorder} properties.
+    ///   A synonym for {@link ChartLine} depending on context.
+    /// - {@link ChartFormat#setNoLine}: Turn off the line for the chart object.
+    /// - {@link ChartFormat#setNoBorder}: Turn off the border for the chart object.
+    ///
+    /// # Parameters
+    ///
+    /// `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,
@@ -91,12 +372,57 @@ impl ChartSeries {
         inner.set_format(&mut crate::wrapper::chart_format_of_js(&format)?);
         Ok(self.clone())
     }
+    /// Set the markers for a chart series.
+    ///
+    /// Set the markers and marker properties for a data series using a
+    /// {@link ChartMarker} instance. In general only Line, Scatter and Radar chart
+    /// support markers.
+    ///
+    /// # Parameters
+    ///
+    /// `marker`: A {@link ChartMarker} instance.
+    ///
+    /// # Examples
+    ///
+    /// An example of adding markers to a Line chart.
+    ///
+    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.ChartSeries.html#method.set_marker).
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_marker.png">
     #[wasm_bindgen(js_name = "setMarker")]
     pub fn set_marker(&self, marker: &ChartMarker) -> WasmResult<ChartSeries> {
         let mut inner = self.lock()?;
         inner.set_marker(&*marker.lock()?);
         Ok(self.clone())
     }
+    /// Set the data labels for a chart series.
+    ///
+    /// Set the data labels and marker properties for a data series using a
+    /// {@link ChartDataLabel} instance.
+    ///
+    /// # Parameters
+    ///
+    /// `data_label`: A {@link ChartDataLabel} instance.
+    ///
+    /// # Examples
+    ///
+    /// An example of adding data labels to a chart series.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setDataLabel(new ChartDataLabel().showValue()));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_data_labels.png">
     #[wasm_bindgen(js_name = "setDataLabel")]
     pub fn set_data_label(
         &self,
@@ -106,6 +432,144 @@ impl ChartSeries {
         inner.set_data_label(&*data_label.lock()?);
         Ok(self.clone())
     }
+    /// Set custom data labels for a data series.
+    ///
+    /// The {@link ChartSeries#setDataLabel} method sets the data label
+    /// properties for every label in a series but it is occasionally required
+    /// to set separate properties for individual data labels, or set a custom
+    /// display value, or format or hide some of the labels. This can be
+    /// achieved with the `setCustomDataLabels()` method, see the examples
+    /// below.
+    ///
+    /// # Parameters
+    ///
+    /// `data_labels`: A slice of {@link ChartDataLabel} objects.
+    ///
+    /// # Examples
+    ///
+    /// An example of adding custom data labels to a chart series. This is
+    /// useful when you want to label the points of a data series with
+    /// information that isn't contained in the value or category names.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Line");
+    ///
+    /// // Create some custom data labels.
+    /// const dataLabels = [new ChartDataLabel().setValue("Alice").toCustom(), new ChartDataLabel().setValue("Bob").toCustom(), new ChartDataLabel().setValue("Carol").toCustom(), new ChartDataLabel().setValue("Dave").toCustom(), new ChartDataLabel().setValue("Eve").toCustom(), new ChartDataLabel().setValue("Frank").toCustom()];
+    ///
+    /// // Add a data series.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setCustomDataLabels(dataLabels));
+    ///
+    /// // Turn legend off for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_set_custom_data_labels1.png">
+    ///
+    /// This example shows how to get the data from cells. In Excel this is a
+    /// single command called "Value from Cells" but in `wasm-xlsxwriter` it
+    /// needs to be broken down into a cell reference for each data label.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Line");
+    ///
+    /// // Create some custom data labels.
+    /// const dataLabels = [new ChartDataLabel().setValue("=Sheet1!$B$1").toCustom(), new ChartDataLabel().setValue("=Sheet1!$B$2").toCustom(), new ChartDataLabel().setValue("=Sheet1!$B$3").toCustom(), new ChartDataLabel().setValue("=Sheet1!$B$4").toCustom(), new ChartDataLabel().setValue("=Sheet1!$B$5").toCustom(), new ChartDataLabel().setValue("=Sheet1!$B$6").toCustom()];
+    ///
+    /// // Add a data series.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setCustomDataLabels(dataLabels));
+    ///
+    /// // Turn legend off for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_set_custom_data_labels2.png">
+    ///
+    /// This example shows how to add default/non-custom data labels along with
+    /// custom data labels. This is done in two ways: with an explicit
+    /// `default()` data label and with an implicit default for points that
+    /// aren't covered at the end of the list.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Line");
+    ///
+    /// // Create some custom data labels.
+    /// const dataLabels = [new ChartDataLabel(), new ChartDataLabel(), new ChartDataLabel().setValue("Alice").toCustom(), new ChartDataLabel().setValue("Bob").toCustom()];
+    ///
+    /// // Add a data series.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setCustomDataLabels(dataLabels));
+    ///
+    /// // Turn legend off for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_set_custom_data_labels3.png">
+    ///
+    /// This example shows how to hide some of the data labels and keep others
+    /// visible.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Line");
+    ///
+    /// // Create some custom data labels.
+    /// const dataLabels = [new ChartDataLabel(), new ChartDataLabel().setHidden().toCustom(), new ChartDataLabel().setHidden().toCustom(), new ChartDataLabel().setHidden().toCustom(), new ChartDataLabel().setHidden().toCustom(), new ChartDataLabel()];
+    ///
+    /// // Add a data series.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setCustomDataLabels(dataLabels));
+    ///
+    /// // Turn legend off for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_set_custom_data_labels4.png">
+    ///
+    /// This example shows how to format some of the data labels and leave the
+    /// rest with the default formatting.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Line");
+    ///
+    /// // Create some custom data labels.
+    /// const dataLabels = [new ChartDataLabel().setValue("Start").setFormat(new ChartFormat().setBorder(new ChartLine().setColor("#FF0000")).setSolidFill(new ChartSolidFill().setColor("#FFFF00"))).toCustom(), new ChartDataLabel().setHidden().toCustom(), new ChartDataLabel().setHidden().toCustom(), new ChartDataLabel().setHidden().toCustom(), new ChartDataLabel().setHidden().toCustom(), new ChartDataLabel().setValue("End").setFormat(new ChartFormat().setBorder(new ChartLine().setColor("#FF0000")).setSolidFill(new ChartSolidFill().setColor("#FFFF00"))).toCustom()];
+    ///
+    /// // Add a data series.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setCustomDataLabels(dataLabels));
+    ///
+    /// // Turn legend off for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_set_custom_data_labels5.png">
     #[wasm_bindgen(js_name = "setCustomDataLabels")]
     pub fn set_custom_data_labels(
         &self,
@@ -122,6 +586,43 @@ impl ChartSeries {
             );
         Ok(self.clone())
     }
+    /// Set the formatting and properties for points in a chart series.
+    ///
+    /// The meaning of "point" varies between chart types. For a Line chart a point
+    /// is a line segment; in a Column chart a point is a an individual bar; and in
+    /// a Pie chart a point is a pie segment.
+    ///
+    /// A point is represented by the {@link ChartPoint} class.
+    ///
+    /// Chart points are most commonly used for Pie and Doughnut charts to format
+    /// individual segments of the chart. In all other chart types the formatting
+    /// happens at the chart series level.
+    ///
+    /// # Parameters
+    ///
+    /// `points`: A slice of {@link ChartPoint} objects.
+    ///
+    /// # Examples
+    ///
+    /// An example of formatting the individual segments of a Pie chart.
+    ///
+    /// ```ts
+    /// // Some point object with formatting to use in the Pie chart.
+    /// const points = [new ChartPoint().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FF0000"))), new ChartPoint().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFC000"))), new ChartPoint().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFFF00")))];
+    ///
+    /// // Create a simple Pie chart.
+    /// const chart = Chart.newPie();
+    ///
+    /// // Add a data series with formatting.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3").setPoints(points));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_set_points.png">
     #[wasm_bindgen(js_name = "setPoints")]
     pub fn set_points(
         &self,
@@ -138,6 +639,42 @@ impl ChartSeries {
             );
         Ok(self.clone())
     }
+    /// Set the colors for points in a chart series.
+    ///
+    /// As explained above, in the section on {@link ChartSeries#setPoints}, the
+    /// most common use case for point formatting is to set the formatting of
+    /// individual segments of Pie charts, or in particular to set the colors of
+    /// pie segments. For this simple use case the {@link ChartSeries#setPoints}
+    /// method can be overly verbose.
+    ///
+    /// As a syntactic shortcut the `setPointColors()` method allows you to
+    /// set the colors of chart points with a simpler interface.
+    ///
+    /// Compare the example below with the previous more general example which
+    /// both produce the same result.
+    ///
+    /// # Parameters
+    ///
+    /// `colors`: a slice of {@link Color} enum values or types that will convert
+    /// into {@link Color}.
+    ///
+    /// # Examples
+    ///
+    /// An example of setting the individual segment colors of a Pie chart.
+    ///
+    /// ```ts
+    /// const chart = Chart.newPie();
+    ///
+    /// // Add a data series with formatting.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3").setPointColors(["#FF000", "#FFC000", "#FFFF00"]));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_set_points.png">
     #[wasm_bindgen(js_name = "setPointColors")]
     pub fn set_point_colors(
         &self,
@@ -154,12 +691,98 @@ impl ChartSeries {
             );
         Ok(self.clone())
     }
+    /// Set the trendline for a chart series.
+    ///
+    /// Excel allows you to add a trendline to a data series that represents the
+    /// trend or regression of the data using different types of fit. A
+    /// {@link ChartTrendline} object is used to represents the options of
+    /// Excel trendlines and can be added to a series via the
+    /// {@link ChartSeries#setTrendline} method.
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/trendline_options.png">
+    ///
+    /// # Parameters
+    ///
+    /// `trendline`: A {@link ChartTrendline} reference.
+    ///
+    /// # Examples
+    ///
+    /// An example of adding a trendline to a chart data series. The options
+    /// used are shown in the image above.
+    ///
+    /// ```ts
+    /// const workbook = new Workbook();
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// // Add some data for the chart.
+    /// worksheet.write(0, 0, 11.1);
+    /// worksheet.write(1, 0, 18.8);
+    /// worksheet.write(2, 0, 33.2);
+    /// worksheet.write(3, 0, 37.5);
+    /// worksheet.write(4, 0, 52.1);
+    /// worksheet.write(5, 0, 58.9);
+    ///
+    /// // Create a trendline.
+    /// const trendline = new ChartTrendline();
+    /// trendline.setType("Linear").displayEquation(true).displayRSquared(true);
+    ///
+    /// // Create a new chart.
+    /// const chart = new Chart("Line");
+    ///
+    /// // Add a data series with a trendline.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setTrendline(trendline));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    ///
+    /// // Save the file.
+    /// workbook.saveToBufferSync();
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_trendline_intro.png">
     #[wasm_bindgen(js_name = "setTrendline")]
     pub fn set_trendline(&self, trendline: &ChartTrendline) -> WasmResult<ChartSeries> {
         let mut inner = self.lock()?;
         inner.set_trendline(&*trendline.lock()?);
         Ok(self.clone())
     }
+    /// Set the vertical error bars for a chart series.
+    ///
+    /// Error bars on Excel charts allow you to show margins of error for a series
+    /// based on measures such as Standard Deviation, Standard Error, Fixed values,
+    /// Percentages or even custom defined ranges.
+    ///
+    /// The `ChartErrorBars` class represents the error bars for a chart series.
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_error_bars_options.png">
+    ///
+    /// # Parameters
+    ///
+    /// `error_bars`: A {@link ChartErrorBars} reference.
+    ///
+    /// # Examples
+    ///
+    /// An example of adding error bars to a chart data series.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Line");
+    ///
+    /// // Add a data series with error bars.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setYErrorBars(new ChartErrorBars().setType("StandardError").setFormat(new ChartLine().setColor("#FF0000"))));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_error_bars_intro.png">
     #[wasm_bindgen(js_name = "setYErrorBars")]
     pub fn set_y_error_bars(
         &self,
@@ -169,6 +792,16 @@ impl ChartSeries {
         inner.set_y_error_bars(&*error_bars.lock()?);
         Ok(self.clone())
     }
+    /// Set the horizontal error bars for a chart series.
+    ///
+    /// See {@link ChartSeries#setYErrorBars} above for a description of error
+    /// bars and their properties.
+    ///
+    /// Horizontal error bars can only be set in Excel for Scatter and Bar charts.
+    ///
+    /// # Parameters
+    ///
+    /// `error_bars`: A {@link ChartErrorBars} reference.
     #[wasm_bindgen(js_name = "setXErrorBars")]
     pub fn set_x_error_bars(
         &self,
@@ -178,30 +811,165 @@ impl ChartSeries {
         inner.set_x_error_bars(&*error_bars.lock()?);
         Ok(self.clone())
     }
+    /// Set the series overlap for a chart/bar chart.
+    ///
+    /// Set the overlap between series in a Bar/Column chart. The range is -100
+    /// <= overlap <= 100 and the default is 0.
+    ///
+    /// Note, In Excel this property is only available for Bar and Column charts
+    /// and also only needs to be applied to one of the data series of the
+    /// chart.
+    ///
+    /// # Parameters
+    ///
+    /// - `overlap`: Overlap percentage of columns in Bar/Column charts. The
+    ///   range is -100 <= overlap <= 100 and the default is 0.
+    ///
+    /// # Examples
+    ///
+    /// an example of setting the chart series gap and overlap. Note that it
+    /// only needs to be applied to one of the series in the chart.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Configure the data series and add a gap/overlap. Note that it only needs
+    /// // to be applied to one of the series in the chart.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$4").setOverlap(37).setGap(70));
+    ///
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$B$1:$B$4"));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(1, 3, chart);
+    ///
+    /// workbook.saveToBufferSync();
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_series_set_overlap.png">
     #[wasm_bindgen(js_name = "setOverlap")]
     pub fn set_overlap(&self, overlap: i8) -> WasmResult<ChartSeries> {
         let mut inner = self.lock()?;
         inner.set_overlap(overlap);
         Ok(self.clone())
     }
+    /// Set the gap width for a chart/bar chart.
+    ///
+    /// Set the gap width between series in a Bar/Column chart. The range is 0
+    /// <= gap <= 500 and the default is 150.
+    ///
+    /// Note, In Excel this property is only available for Bar and Column charts
+    /// and also only needs to be applied to one of the data series of the
+    /// chart.
+    ///
+    /// # Parameters
+    ///
+    /// - `gap`: Gap percentage of columns in Bar/Column charts. The range is 0
+    ///   <= gap <= 500 and the default is 150.
+    ///
+    /// See the example for {@link ChartSeries#setOverlap} above.
     #[wasm_bindgen(js_name = "setGap")]
     pub fn set_gap(&self, gap: u16) -> WasmResult<ChartSeries> {
         let mut inner = self.lock()?;
         inner.set_gap(gap);
         Ok(self.clone())
     }
+    /// Set line type charts to smooth for a series.
+    ///
+    /// Line and Scatter charts can have a linear or smoothed line connecting
+    /// their data points. Some chart types such as `"ScatterSmooth"` have
+    /// smoothed series by default and some such as
+    /// `"ScatterStraight"` don't.
+    ///
+    /// The {@link ChartSeries#setSmooth} method can be used to turn on/off the
+    /// smooth property for a series.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. The default depends on the chart
+    ///   type.
     #[wasm_bindgen(js_name = "setSmooth")]
     pub fn set_smooth(&self, enable: bool) -> WasmResult<ChartSeries> {
         let mut inner = self.lock()?;
         inner.set_smooth(enable);
         Ok(self.clone())
     }
+    /// Invert the color for negative values in a column/bar chart series.
+    ///
+    /// Bar and Column charts in Excel offer a series property called "Invert if
+    /// negative". This isn't available for other types of charts.
+    ///
+    /// The negative values are shown as a white solid fill with a black border.
+    /// To set the color of the negative part of the bar/column see
+    /// {@link ChartSeries#setInvertIfNegativeColor} below.
+    ///
+    /// # Examples
+    ///
+    /// A chart example demonstrating setting the "Invert if negative" property
+    /// for a chart series.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series and set the "Invert if negative" property.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5").setInvertIfNegative());
+    ///
+    /// // Hide legend for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_series_set_invert_if_negative.png">
     #[wasm_bindgen(js_name = "setInvertIfNegative")]
     pub fn set_invert_if_negative(&self) -> WasmResult<ChartSeries> {
         let mut inner = self.lock()?;
         inner.set_invert_if_negative();
         Ok(self.clone())
     }
+    /// Set the inverted color for negative values in a column/bar chart series.
+    ///
+    /// Bar and Column charts in Excel offer a series property called "Invert if
+    /// negative" (see {@link ChartSeries#setInvertIfNegative} above).
+    ///
+    /// The negative values are usually shown as a white solid fill with a black
+    /// border but the `setInvertIfNegativeColor()` method can be use to set
+    /// a user defined color. This also requires that you set a
+    /// {@link ChartSolidFill} for the series.
+    ///
+    /// # Parameters
+    ///
+    /// - `color`: The inverse color property defined by a {@link Color} enum value.
+    ///
+    /// # Examples
+    ///
+    /// A chart example demonstrating setting the "Invert if negative" property
+    /// and associated color for a chart series. This also requires that you set
+    /// a solid fill color for the series.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a data series and set the "Invert if negative" property and color.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5").setFormat(new ChartSolidFill().setColor("#4C9900")).setInvertIfNegativeColor("#FF6666"));
+    ///
+    /// // Hide legend for clarity.
+    /// chart.legend().setHidden();
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 2, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_series_set_invert_if_negative_color.png">
     #[wasm_bindgen(js_name = "setInvertIfNegativeColor")]
     pub fn set_invert_if_negative_color(
         &self,
@@ -212,6 +980,53 @@ impl ChartSeries {
         inner.set_invert_if_negative_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
+    /// Delete/hide the series name from the chart legend.
+    ///
+    /// The `deleteFromLegend()` method deletes/hides the series name from the
+    /// chart legend. This is sometimes required if there are a lot of secondary
+    /// series and their names are cluttering the chart legend.
+    ///
+    /// Note, to hide all the names in the chart legend you should use the
+    /// {@link ChartLegend#setHidden} method instead.
+    ///
+    /// See also the {@link ChartTrendline#deleteFromLegend} and the
+    /// {@link ChartLegend#deleteEntries} methods.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
+    ///
+    /// # Examples
+    ///
+    /// A chart example demonstrating deleting/hiding a series name from the
+    /// chart legend.
+    ///
+    /// ```ts
+    /// const chart = new Chart("Column");
+    ///
+    /// // Add a series whose name will appear in the legend.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3"));
+    ///
+    /// // Add a series but delete/hide its names from the legend.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$B$1:$B$3").deleteFromLegend(true));
+    ///
+    /// // Add a series whose name will appear in the legend.
+    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$C$1:$C$3"));
+    ///
+    /// // Add the chart to the worksheet.
+    /// worksheet.insertChart(0, 3, chart);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_series_delete_from_legend.png">
+    ///
+    /// The default display without deleting the names from the legend would
+    /// look like this:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_series_delete_from_legend2.png">
     #[wasm_bindgen(js_name = "deleteFromLegend")]
     pub fn delete_from_legend(&self, enable: bool) -> WasmResult<ChartSeries> {
         let mut inner = self.lock()?;

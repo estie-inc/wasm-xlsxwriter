@@ -5,6 +5,65 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{TableColumn, TableStyle};
+/// The `Table` class represents a worksheet table.
+///
+/// Tables in Excel are a way of grouping a range of cells into a single entity
+/// that has common formatting or that can be referenced in formulas. Tables
+/// can have column headers, autofilters, total rows, column formulas, and
+/// different formatting styles.
+///
+/// The image below shows a default table in Excel with the default properties
+/// displayed in the ribbon bar.
+///
+/// <img src="https://rustxlsxwriter.github.io/images/table_intro.png">
+///
+/// A table is added to a worksheet via the
+/// {@link Worksheet#addTable} method. The headers
+/// and total row of a table should be configured via a `Table` class, but the
+/// table data can be added using standard
+/// {@link Worksheet#write} methods:
+///
+/// ```ts
+/// import { Table, TableColumn, Workbook } from "wasm-xlsxwriter";
+///
+/// // Create a new Excel file object.
+/// const workbook = new Workbook();
+///
+/// // Add a worksheet to the workbook.
+/// const worksheet = workbook.addWorksheet();
+///
+/// // Some sample data for the table.
+/// const items = ["Apples", "Pears", "Bananas", "Oranges"];
+/// const data = [[10000, 5000, 8000, 6000], [2000, 3000, 4000, 5000], [6000, 6000, 6500, 6000], [500, 300, 200, 700]];
+///
+/// // Write the table data.
+/// worksheet.writeColumn(3, 1, items);
+/// worksheet.writeRowMatrix(3, 2, data);
+///
+/// // Set the column widths for clarity.
+/// worksheet.setColumnRangeWidth(1, 6, 12);
+///
+/// // Create a new table and configure it.
+/// const columns = [new TableColumn().setHeader("Product").setTotalLabel("Totals"), new TableColumn().setHeader("Quarter 1").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 2").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 3").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 4").setTotalFunction("Sum"), new TableColumn().setHeader("Year").setTotalFunction("Sum").setFormula("SUM(Table1[@[Quarter 1]:[Quarter 4]])")];
+///
+/// const table = new Table().setColumns(columns).setTotalRow(true);
+///
+/// // Add the table to the worksheet.
+/// worksheet.addTable(2, 1, 7, 6, table);
+///
+/// // Save the file to a buffer.
+/// workbook.saveToBufferSync();
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/table_set_columns.png">
+///
+/// For more information on tables see the Microsoft documentation on [Overview
+/// of Excel tables].
+///
+/// [Overview of Excel tables]:
+///     https://support.microsoft.com/en-us/office/overview-of-excel-tables-7ab0bb7d-3a9e-4b56-a3c9-6c94334e492c
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct Table {
@@ -39,52 +98,394 @@ impl Table {
     pub fn deep_clone(&self) -> WasmResult<Table> {
         Ok(Table::from_inner(self.lock()?.clone()))
     }
+    /// Create a new Table object instance.
+    ///
+    /// Create a table that can be added to a data range of a worksheet. The
+    /// headers, totals, formulas, and other properties can be set via the methods shown below. The data should be added to the table
+    /// region using the standard
+    /// {@link Worksheet#write} methods.
+    ///
+    /// # Examples
+    ///
+    /// Example of creating a new table and adding it to a worksheet.
+    ///
+    /// ```ts
+    /// import { Table, Workbook } from "wasm-xlsxwriter";
+    ///
+    /// // Create a new Excel file object.
+    /// const workbook = new Workbook();
+    ///
+    /// // Add a worksheet to the workbook.
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// // Some sample data for the table.
+    /// const items = ["Apples", "Pears", "Bananas", "Oranges"];
+    /// const data = [[10000, 5000, 8000, 6000], [2000, 3000, 4000, 5000], [6000, 6000, 6500, 6000], [500, 300, 200, 700]];
+    ///
+    /// // Write the table data.
+    /// worksheet.writeColumn(3, 1, items);
+    /// worksheet.writeRowMatrix(3, 2, data);
+    ///
+    /// // Set the column widths for clarity.
+    /// worksheet.setColumnRangeWidth(1, 6, 12);
+    ///
+    /// // Create a new table.
+    /// const table = new Table();
+    ///
+    /// // Add the table to the worksheet.
+    /// worksheet.addTable(2, 1, 6, 5, table);
+    ///
+    /// // Save the file to a buffer.
+    /// workbook.saveToBufferSync();
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/table_set_header_row2.png">
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<Table> {
         Ok(Table::from_inner(xlsx::Table::new()))
     }
+    /// Turn on/off the header row for a table.
+    ///
+    /// Turn on or off the header row in the table. The header row displays the
+    /// column names and, unless it is turned off, an autofilter. It is on by
+    /// default.
+    ///
+    /// The header row will display default captions such as `Column 1`, `Column
+    /// 2`, etc. These captions can be overridden using the
+    /// {@link Table#setColumns} method, see the examples below. They shouldn't
+    /// be written or overwritten using standard
+    /// {@link Worksheet#write} methods since that will
+    /// cause a warning when the file is loaded in Excel.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is on by default.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a worksheet table with a default header.
+    ///
+    /// ```ts
+    /// // Create a new table.
+    /// const table = new Table();
+    ///
+    /// // Add the table to the worksheet.
+    /// worksheet.addTable(2, 1, 6, 5, table);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/table_set_header_row2.png">
+    ///
+    /// Example of turning off the default header on a worksheet table. Note,
+    /// that the table range has been adjusted in relation to the previous
+    /// example to account for the missing header.
+    ///
+    /// ```ts
+    /// // Create a new table and configure the header.
+    /// const table = new Table().setHeaderRow(false);
+    ///
+    /// // Add the table to the worksheet.
+    /// worksheet.addTable(2, 1, 5, 5, table);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/table_set_header_row.png">
+    ///
+    /// Example of adding a worksheet table with a user defined header captions.
+    ///
+    /// ```ts
+    /// // Set the captions for the header row.
+    /// const columns = [new TableColumn().setHeader("Product"), new TableColumn().setHeader("Quarter 1"), new TableColumn().setHeader("Quarter 2"), new TableColumn().setHeader("Quarter 3"), new TableColumn().setHeader("Quarter 4")];
+    ///
+    /// // Create a new table and configure the column headers.
+    /// const table = new Table().setColumns(columns);
+    ///
+    /// // Add the table to the worksheet.
+    /// worksheet.addTable(2, 1, 6, 5, table);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/table_set_header_row3.png">
     #[wasm_bindgen(js_name = "setHeaderRow")]
     pub fn set_header_row(&self, enable: bool) -> WasmResult<Table> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_header_row(enable);
         Ok(self.clone())
     }
+    /// Turn on a totals row for a table.
+    ///
+    /// The `setTotalRow()` method can be used to turn on the total row in the
+    /// last row of a table. The total row is distinguished from the other rows
+    /// by a different formatting and with dropdown `SUBTOTAL()` functions.
+    ///
+    /// Note, you will need to use {@link TableColumn} methods to populate this row.
+    /// Overwriting the total row cells with `worksheet.write()` calls will
+    /// cause Excel to warn that the table is corrupt when loading the file.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
+    ///
+    /// # Examples
+    ///
+    /// Example of turning on the "totals" row at the bottom of a worksheet
+    /// table. Note, this just turns on the total run it doesn't add captions or
+    /// subtotal functions. See the next example below.
+    ///
+    /// ```ts
+    /// // Create a new table and configure the total row.
+    /// const table = new Table().setTotalRow(true);
+    ///
+    /// // Add the table to the worksheet.
+    /// worksheet.addTable(2, 1, 7, 5, table);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/table_set_total_row.png">
+    ///
+    /// Example of turning on the "totals" row at the bottom of a worksheet
+    /// table with captions and subtotal functions.
+    ///
+    /// ```ts
+    /// // Set the caption and subtotal in the total row.
+    /// const columns = [new TableColumn().setTotalLabel("Totals"), new TableColumn().setTotalFunction("Sum"), new TableColumn().setTotalFunction("Sum"), new TableColumn().setTotalFunction("Sum"), new TableColumn().setTotalFunction({ Custom: new Formula("SUM([Column5])") })];
+    ///
+    /// // Create a new table and configure the total row.
+    /// const table = new Table().setTotalRow(true).setColumns(columns);
+    ///
+    /// // Add the table to the worksheet.
+    /// worksheet.addTable(2, 1, 7, 5, table);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/table_set_total_row2.png">
     #[wasm_bindgen(js_name = "setTotalRow")]
     pub fn set_total_row(&self, enable: bool) -> WasmResult<Table> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_total_row(enable);
         Ok(self.clone())
     }
+    /// Turn on/off banded rows for a table.
+    ///
+    /// By default, Excel uses "banded" rows of alternating colors in a table to
+    /// distinguish each data row, like this:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/table_set_header_row2.png">
+    ///
+    /// If you prefer not to have this type of formatting, you can turn it off,
+    /// see the example below.
+    ///
+    /// Note, you can also select a table style without banded rows using the
+    /// {@link Table#setStyle} method.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is on by default.
+    ///
+    /// # Examples
+    ///
+    /// Example of turning off the banded rows property in a worksheet table.
+    ///
+    /// ```ts
+    /// // Create a new table and configure the banded rows.
+    /// const table = new Table().setBandedRows(false);
+    ///
+    /// // Add the table to the worksheet.
+    /// worksheet.addTable(2, 1, 6, 5, table);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/table_set_banded_rows.png">
     #[wasm_bindgen(js_name = "setBandedRows")]
     pub fn set_banded_rows(&self, enable: bool) -> WasmResult<Table> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_banded_rows(enable);
         Ok(self.clone())
     }
+    /// Turn on/off banded columns for a table.
+    ///
+    /// By default, Excel uses the same format color for each data column in a
+    /// table but alternates the color of rows. If you wish, you can set "banded"
+    /// columns of alternating colors in a table to distinguish each data column.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
+    ///
+    /// # Examples
+    ///
+    /// Example of turning on the banded columns property in a worksheet table. These
+    /// are normally off by default,
+    ///
+    /// ```ts
+    /// // Create a new table and configure the banded columns (but turn off banded
+    /// // rows for clarity).
+    /// const table = new Table().setBandedColumns(true).setBandedRows(false);
+    ///
+    /// // Add the table to the worksheet.
+    /// worksheet.addTable(2, 1, 6, 5, table);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/table_set_banded_columns.png">
     #[wasm_bindgen(js_name = "setBandedColumns")]
     pub fn set_banded_columns(&self, enable: bool) -> WasmResult<Table> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_banded_columns(enable);
         Ok(self.clone())
     }
+    /// Turn on/off the first column highlighting for a table.
+    ///
+    /// The first column of a worksheet table is often used for a list of items,
+    /// whereas the other columns are more commonly used for data. In these
+    /// cases, it is sometimes desirable to highlight the first column differently.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
+    ///
+    /// # Examples
+    ///
+    /// Example of turning on the first column highlighting property in a
+    /// worksheet table. This is normally off by default,
+    ///
+    /// ```ts
+    /// // Create a new table and configure the first column highlighting.
+    /// const table = new Table().setFirstColumn(true);
+    ///
+    /// // Add the table to the worksheet.
+    /// worksheet.addTable(2, 1, 6, 5, table);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/table_set_first_column.png">
     #[wasm_bindgen(js_name = "setFirstColumn")]
     pub fn set_first_column(&self, enable: bool) -> WasmResult<Table> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_first_column(enable);
         Ok(self.clone())
     }
+    /// Turn on/off the last column highlighting for a table.
+    ///
+    /// The last column of a worksheet table is often used for a `SUM()` or
+    /// other formula operating on the data in the other columns. In these
+    /// cases, it is sometimes required to highlight the last column differently.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
+    ///
+    /// # Examples
+    ///
+    /// Example of turning on the last column highlighting property in a
+    /// worksheet table. This is normally off by default,
+    ///
+    /// ```ts
+    /// // Add a structured reference formula to the last column and set the header
+    /// // caption. The last column in `addTable()` should be extended to account
+    /// // for this extra column.
+    /// const columns = [new TableColumn(), new TableColumn(), new TableColumn(), new TableColumn(), new TableColumn(), new TableColumn().setHeader("Totals").setFormula("SUM(Table1[@[Column2]:[Column5]])")];
+    ///
+    /// // Create a new table and configure the last column highlighting.
+    /// const table = new Table().setLastColumn(true).setColumns(columns);
+    ///
+    /// // Add the table to the worksheet.
+    /// worksheet.addTable(2, 1, 6, 6, table);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/table_set_last_column.png">
     #[wasm_bindgen(js_name = "setLastColumn")]
     pub fn set_last_column(&self, enable: bool) -> WasmResult<Table> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_last_column(enable);
         Ok(self.clone())
     }
+    /// Turn on/off the autofilter for a table.
+    ///
+    /// By default, Excel adds an autofilter to the header of a table. This
+    /// method can be used to turn it off if necessary.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is on by default.
+    ///
+    /// # Examples
+    ///
+    /// Example of turning off the autofilter in a worksheet table.
+    ///
+    /// ```ts
+    /// // Create a new table and configure the autofilter.
+    /// const table = new Table().setAutofilter(false);
+    ///
+    /// // Add the table to the worksheet.
+    /// worksheet.addTable(2, 1, 6, 5, table);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/table_set_autofilter.png">
     #[wasm_bindgen(js_name = "setAutofilter")]
     pub fn set_autofilter(&self, enable: bool) -> WasmResult<Table> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_autofilter(enable);
         Ok(self.clone())
     }
+    /// Set properties for the columns in a table.
+    ///
+    /// Set the properties for columns in a worksheet table via an array of
+    /// {@link TableColumn} structs. This can be used to set the following
+    /// properties of a table column:
+    ///
+    /// - The header caption.
+    /// - The total row caption.
+    /// - The total row subtotal function.
+    /// - A formula for the column.
+    ///
+    /// # Parameters
+    ///
+    /// - `columns`: An array reference of {@link TableColumn} structs. Use
+    ///   {@link TableColumn | `new TableColumn()`} to get default values.
+    ///
+    /// # Examples
+    ///
+    /// Example of creating a worksheet table.
+    ///
+    /// ```ts
+    /// // Create a new table and configure it.
+    /// const columns = [new TableColumn().setHeader("Product").setTotalLabel("Totals"), new TableColumn().setHeader("Quarter 1").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 2").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 3").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 4").setTotalFunction("Sum"), new TableColumn().setHeader("Year").setTotalFunction("Sum").setFormula("SUM(Table1[@[Quarter 1]:[Quarter 4]])")];
+    ///
+    /// const table = new Table().setColumns(columns).setTotalRow(true);
+    ///
+    /// // Add the table to the worksheet.
+    /// worksheet.addTable(2, 1, 7, 6, table);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/table_set_columns.png">
     #[wasm_bindgen(js_name = "setColumns")]
     pub fn set_columns(
         &self,
@@ -102,24 +503,128 @@ impl Table {
             );
         Ok(self.clone())
     }
+    /// Set the name for a table.
+    ///
+    /// The name of a worksheet table in Excel is similar to a defined name
+    /// representing a data region, and it can be used in structured reference
+    /// formulas.
+    ///
+    /// By default, Excel and `wasm-xlsxwriter` use a `Table1` .. `TableN`
+    /// naming convention for tables in a workbook. If required, you can set an
+    /// alternative user-defined name using this function. The name must follow
+    /// the Excel naming rules described in `NameError`. It is best
+    /// to keep the name to simple words with alphabetic characters and
+    /// non-leading digits. If in doubt test the name in Excel. The name is
+    /// validated when the table is added with
+    /// {@link Worksheet#addTable}.
+    ///
+    /// The name must also be unique across the workbook and cannot conflict
+    /// with a Defined name. Duplicate names are validated when the workbook is
+    /// saved.
+    ///
+    /// # Parameters
+    ///
+    /// - `name`: The name of the table. It must be unique across the workbook.
+    ///
+    /// # Examples
+    ///
+    /// Example of setting the name of a worksheet table.
+    ///
+    /// ```ts
+    /// // Create a new table and set the name.
+    /// const table = new Table().setName("ProduceSales");
+    ///
+    /// // Add the table to the worksheet.
+    /// worksheet.addTable(2, 1, 6, 5, table);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/table_set_name.png">
     #[wasm_bindgen(js_name = "setName")]
     pub fn set_name(&self, name: &str) -> WasmResult<Table> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_name(name);
         Ok(self.clone())
     }
+    /// Set the style for a table.
+    ///
+    /// Excel supports 61 different styles for tables divided into Light, Medium,
+    /// and Dark categories.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/table_styles.png">
+    ///
+    /// You can set one of these styles using a {@link TableStyle} enum value. The
+    /// default table style in Excel is equivalent to `"Medium9"`.
+    ///
+    /// # Parameters
+    ///
+    /// - `style`: a {@link TableStyle} enum value.
+    ///
+    /// # Examples
+    ///
+    /// Example of setting the style of a worksheet table.
+    ///
+    /// ```ts
+    /// // Create a new table and set the style.
+    /// const table = new Table().setStyle("Medium10");
+    ///
+    /// // Add the table to the worksheet.
+    /// worksheet.addTable(2, 1, 6, 5, table);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/table_set_style.png">
     #[wasm_bindgen(js_name = "setStyle")]
     pub fn set_style(&self, style: tsify::Ts<TableStyle>) -> WasmResult<Table> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_style(xlsx::TableStyle::from(style.to_rust()?));
         Ok(self.clone())
     }
+    /// Set the alt text for the table to help accessibility.
+    ///
+    /// The alt text is used with screen readers to help people with visual
+    /// disabilities.
+    ///
+    /// See the following Microsoft documentation on [Everything you need to
+    /// know to write effective alt
+    /// text](https://support.microsoft.com/en-us/office/everything-you-need-to-know-to-write-effective-alt-text-df98f884-ca3d-456c-807b-1a1fa82f5dc2).
+    ///
+    /// # Parameters
+    ///
+    /// - `alt_text`: The alt text string to add to the table.
+    ///
+    /// # Examples
+    ///
+    /// Example of adding a worksheet table with alt text.
+    ///
+    /// ```ts
+    /// // Create a new table with alt text.
+    /// const table = new Table().setAltText("Table with volume data for fruit sales.");
+    ///
+    /// // Add the table to the worksheet.
+    /// worksheet.addTable(2, 1, 6, 5, table);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/table_set_alt_text.png">
     #[wasm_bindgen(js_name = "setAltText")]
     pub fn set_alt_text(&self, alt_text: &str) -> WasmResult<Table> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_alt_text(alt_text);
         Ok(self.clone())
     }
+    /// Set the alt text title for the table to help accessibility.
+    ///
+    /// The alt text title is used in conjunction with the alt text, and the
+    /// {@link Table#setAltText} method, to provide context for the table. It
+    /// is only displayed as a title in Excel for Windows.
+    ///
+    /// # Parameters
+    ///
+    /// - `title`: The alt text title string to add to the table.
     #[wasm_bindgen(js_name = "setAltTextTitle")]
     pub fn set_alt_text_title(&self, title: &str) -> WasmResult<Table> {
         let mut inner = self.lock()?;

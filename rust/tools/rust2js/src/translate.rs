@@ -1,11 +1,12 @@
 //! Translate Rust code that uses rust_xlsxwriter into JavaScript that uses
 //! this package.
 
-use std::collections::{BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 use heck::{ToLowerCamelCase, ToUpperCamelCase};
 use quote::ToTokens;
 use syn::punctuated::Punctuated;
+use syn::spanned::Spanned;
 use syn::{BinOp, Block, Expr, ExprMethodCall, Lit, Pat, Stmt, Token, UnOp};
 
 type R<T> = Result<T, String>;
@@ -19,9 +20,15 @@ pub struct Api {
     pub methods: HashSet<String>,
     /// `Class.method` for static methods.
     pub statics: HashSet<String>,
+    /// `Class#method` for instance methods.
+    pub members: HashSet<String>,
     pub constructors: HashSet<String>,
+    /// Instance property names of all classes.
+    pub properties: HashSet<String>,
     /// Top-level functions.
     pub functions: HashSet<String>,
+    /// Every exported class, type and interface name.
+    pub types: HashSet<String>,
     /// Type aliases such as `ChartBorder` mapped to the class they name.
     pub aliases: HashMap<String, String>,
     /// Why a JavaScript method name is missing.
@@ -44,16 +51,29 @@ const JS_RESERVED: &[&str] = &[
 /// Upstream functions exposed as the JavaScript constructor, besides `new`.
 pub const CONSTRUCTORS: &[(&str, &str)] = &[("Image", "new_from_buffer")];
 
+/// Where the source lines of a documentation example are hidden, blank or
+/// comments, by line number.
+pub(crate) struct Layout {
+    pub hidden: HashSet<usize>,
+    pub blanks: HashSet<usize>,
+    pub comments: BTreeMap<usize, String>,
+}
+
 pub struct Translator<'a> {
     api: &'a Api,
+    layout: Option<&'a Layout>,
     pub imports: BTreeSet<String>,
     pub helpers: BTreeSet<String>,
     pub inputs: BTreeSet<String>,
+    pub(crate) reads_files: bool,
     /// Rust names declared in each block, mapped to their JavaScript names.
     scopes: Vec<HashMap<String, String>>,
     renamed: usize,
     /// JavaScript names assigned again after their declaration.
     reassigned: HashSet<String>,
+    hiding: bool,
+    /// JavaScript names declared only by hidden statements so far.
+    hidden_names: HashSet<String>,
     /// The `ChartType` variant of each chart binding, by JavaScript name.
     chart_types: HashMap<String, String>,
     /// The last `workbook.save(filename)` of the function, which becomes its
@@ -65,12 +85,16 @@ impl<'a> Translator<'a> {
     pub fn new(api: &'a Api) -> Self {
         Translator {
             api,
+            layout: None,
             imports: BTreeSet::new(),
             helpers: BTreeSet::new(),
             inputs: BTreeSet::new(),
+            reads_files: false,
             scopes: Vec::new(),
             renamed: 0,
             reassigned: HashSet::new(),
+            hiding: false,
+            hidden_names: HashSet::new(),
             chart_types: HashMap::new(),
             final_save: None,
         }
@@ -80,7 +104,8 @@ impl<'a> Translator<'a> {
     /// shadow one of the same name, even in its own initializer, which
     /// JavaScript does not, so a binding that shadows one of an outer block
     /// gets a new name, and one that shadows a binding of the same block
-    /// assigns to it.
+    /// assigns to it. A binding that only hidden lines of an example declared
+    /// is declared again where the example shows it.
     fn declare(&mut self, name: &str) -> (String, bool) {
         if let Some(existing) = self
             .scopes
@@ -88,7 +113,8 @@ impl<'a> Translator<'a> {
             .and_then(|scope| scope.get(name))
             .cloned()
         {
-            return (existing, true);
+            let redeclared = !self.hiding && self.hidden_names.remove(&existing);
+            return (existing, !redeclared);
         }
         let visible = self.scopes.iter().any(|scope| scope.contains_key(name));
         let js_name = if visible {
@@ -99,6 +125,9 @@ impl<'a> Translator<'a> {
         };
         if let Some(scope) = self.scopes.last_mut() {
             scope.insert(name.to_string(), js_name.clone());
+        }
+        if self.hiding {
+            self.hidden_names.insert(js_name.clone());
         }
         (js_name, false)
     }
@@ -111,12 +140,23 @@ impl<'a> Translator<'a> {
             .unwrap_or_else(|| js_ident(name))
     }
 
-    /// Translate the body of `fn create_new_xlsx_file(filename: &str)`.
+    pub(crate) fn for_example(api: &'a Api, layout: &'a Layout) -> Self {
+        Translator {
+            layout: Some(layout),
+            ..Translator::new(api)
+        }
+    }
+
+    /// Translate the body of `fn create_new_xlsx_file(filename: &str)`, or
+    /// of `fn main()` of a documentation example.
     pub fn function_body(&mut self, block: &Block) -> R<Vec<String>> {
-        self.final_save = block.stmts.iter().rev().find_map(|stmt| match stmt {
-            Stmt::Expr(expr, _) if saved_workbook(expr).is_some() => Some(expr as *const Expr),
-            _ => None,
-        });
+        self.final_save = match self.layout {
+            Some(_) => None,
+            None => block.stmts.iter().rev().find_map(|stmt| match stmt {
+                Stmt::Expr(expr, _) if saved_workbook(expr).is_some() => Some(expr as *const Expr),
+                _ => None,
+            }),
+        };
         let mut lines = self.block(block, 1)?;
         prefer_const(&mut lines, &self.reassigned);
         Ok(lines)
@@ -125,8 +165,35 @@ impl<'a> Translator<'a> {
     fn block(&mut self, block: &Block, indent: usize) -> R<Vec<String>> {
         self.scopes.push(HashMap::new());
         let mut lines = Vec::new();
+        let layout = self.layout;
+        let mut last = block.brace_token.span.open().start().line;
         for stmt in &block.stmts {
+            let start = stmt.span().start().line;
+            if let Some(layout) = layout {
+                if indent == 1 && layout.hidden.contains(&start) {
+                    self.hiding = true;
+                    let hidden = self.stmt(stmt, indent, &mut Vec::new());
+                    self.hiding = false;
+                    hidden?;
+                    last = stmt.span().end().line;
+                    continue;
+                }
+                let pad = "  ".repeat(indent);
+                for line in last + 1..start {
+                    if layout.hidden.contains(&line) {
+                        continue;
+                    }
+                    if layout.blanks.contains(&line) {
+                        if lines.last().is_some_and(|l: &String| !l.is_empty()) {
+                            lines.push(String::new());
+                        }
+                    } else if let Some(comment) = layout.comments.get(&line) {
+                        lines.push(format!("{pad}{comment}"));
+                    }
+                }
+            }
             self.stmt(stmt, indent, &mut lines)?;
+            last = stmt.span().end().line;
         }
         self.scopes.pop();
         Ok(lines)
@@ -187,6 +254,22 @@ impl<'a> Translator<'a> {
                 } else {
                     out.push(format!("{pad}{};", self.expr(expr)?));
                 }
+            }
+            Stmt::Macro(mac)
+                if mac.mac.path.is_ident("assert_eq") || mac.mac.path.is_ident("assert") =>
+            {
+                let args = mac
+                    .mac
+                    .parse_body_with(Punctuated::<Expr, Token![,]>::parse_terminated)
+                    .map_err(|e| format!("assert body: {e}"))?;
+                let condition = match args.iter().collect::<Vec<_>>().as_slice() {
+                    [left, right, ..] if mac.mac.path.is_ident("assert_eq") => {
+                        format!("{} === {}", self.expr(left)?, self.expr(right)?)
+                    }
+                    [condition, ..] => self.expr(condition)?,
+                    [] => return Err("assert without arguments".to_string()),
+                };
+                out.push(format!("{pad}console.assert({condition});"));
             }
             Stmt::Macro(mac) => {
                 return Err(format!(
@@ -255,7 +338,7 @@ impl<'a> Translator<'a> {
         }
     }
 
-    fn expr(&mut self, expr: &Expr) -> R<String> {
+    pub(crate) fn expr(&mut self, expr: &Expr) -> R<String> {
         match expr {
             Expr::Lit(lit) => literal(&lit.lit),
             Expr::Path(path) => self.path(&path.path),
@@ -319,6 +402,7 @@ impl<'a> Translator<'a> {
                     Ok(format!("range({start}, {end})"))
                 }
             }
+            Expr::Struct(literal) => self.struct_literal(literal),
             Expr::Field(field) => match &field.member {
                 syn::Member::Unnamed(index) => {
                     Ok(format!("{}[{}]", self.expr(&field.base)?, index.index))
@@ -414,6 +498,13 @@ impl<'a> Translator<'a> {
             }
             [type_name, name] if self.api.classes.contains(type_name) => {
                 self.imports.insert(type_name.clone());
+                if type_name == "Image" && name == "new" && self.layout.is_some() {
+                    self.reads_files = true;
+                    return Ok(format!(
+                        "new Image(readFileSync({}))",
+                        self.expr(call.args.first().ok_or("Image::new without a path")?)?
+                    ));
+                }
                 if type_name == "Image" && name == "new" {
                     let path = image_path(call.args.first())?;
                     self.helpers.insert("readInput".to_string());
@@ -503,6 +594,39 @@ impl<'a> Translator<'a> {
             }
         }
         Ok(Some(format!("new Date(Date.UTC({}))", parts.join(", "))))
+    }
+
+    fn struct_literal(&mut self, literal: &syn::ExprStruct) -> R<String> {
+        let segments = self.segments(&literal.path);
+        let [type_name] = segments.as_slice() else {
+            return Err(format!("struct literal {}", segments.join("::")));
+        };
+        if !self.api.constructors.contains(type_name) {
+            return Err(self.api.unavailable(&format!("new {type_name}()")));
+        }
+        if let Some(rest) = &literal.rest {
+            let is_default = matches!(rest.as_ref(), Expr::Call(call)
+                if matches!(call.func.as_ref(), Expr::Path(p) if p.path.segments.last().is_some_and(|s| s.ident == "default")));
+            if !is_default {
+                return Err("struct literal with a non-default base".to_string());
+            }
+        }
+        let mut fields = Vec::new();
+        for field in &literal.fields {
+            let syn::Member::Named(name) = &field.member else {
+                return Err("struct literal with unnamed fields".to_string());
+            };
+            let js_name = name.to_string().to_lower_camel_case();
+            if !self.api.properties.contains(&js_name) {
+                return Err(self.api.unavailable(&js_name));
+            }
+            fields.push(format!("{js_name}: {}", self.expr(&field.expr)?));
+        }
+        self.imports.insert(type_name.clone());
+        Ok(format!(
+            "Object.assign(new {type_name}(), {{ {} }})",
+            fields.join(", ")
+        ))
     }
 
     fn link(&mut self, call: &ExprMethodCall) -> R<String> {
@@ -686,7 +810,6 @@ fn kind(expr: &Expr) -> &'static str {
         Expr::Block(_) => "block",
         Expr::While(_) => "while",
         Expr::Loop(_) => "loop",
-        Expr::Struct(_) => "struct literal",
         Expr::Return(_) => "return",
         Expr::Let(_) => "let expression",
         _ => "other",

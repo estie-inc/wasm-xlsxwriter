@@ -5,6 +5,37 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::ChartErrorBarsDirection;
+/// The `ChartErrorBars` class represents the error bars for a chart series.
+///
+/// Error bars on Excel charts allow you to show margins of error for a series
+/// based on measures such as Standard Deviation, Standard Error, Fixed values,
+/// Percentages or even custom defined ranges.
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/chart_error_bars_options.png">
+///
+/// The `ChartErrorBars` class can be added to a series via the
+/// {@link ChartSeries#setYErrorBars} and {@link ChartSeries#setXErrorBars}
+/// methods.
+///
+/// # Examples
+///
+/// An example of adding error bars to a chart data series.
+///
+/// ```ts
+/// const chart = new Chart("Line");
+///
+/// // Add a data series with error bars.
+/// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setYErrorBars(new ChartErrorBars().setType("StandardError").setFormat(new ChartLine().setColor("#FF0000"))));
+///
+/// // Add the chart to the worksheet.
+/// worksheet.insertChart(0, 2, chart);
+/// ```
+///
+/// Output file:
+///
+/// <img
+/// src="https://rustxlsxwriter.github.io/images/chart_error_bars_intro.png">
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct ChartErrorBars {
@@ -39,10 +70,22 @@ impl ChartErrorBars {
     pub fn deep_clone(&self) -> WasmResult<ChartErrorBars> {
         Ok(ChartErrorBars::from_inner(self.lock()?.clone()))
     }
+    /// Create a new `ChartErrorBars` object to represent Chart series error bars.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<ChartErrorBars> {
         Ok(ChartErrorBars::from_inner(xlsx::ChartErrorBars::new()))
     }
+    /// Set the type of the Chart series error bars.
+    ///
+    /// Set the error bar type to one of the Excel allowable amounts represented
+    /// by the {@link ChartErrorBarsType} enum.
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/chart_error_bars_types.png">
+    ///
+    /// # Parameters
+    ///
+    /// - `error_type`: A {@link ChartErrorBarsType} enum reference.
     #[wasm_bindgen(js_name = "setType")]
     pub fn set_type(
         &self,
@@ -53,6 +96,16 @@ impl ChartErrorBars {
         inner.set_type(crate::wrapper::chart_error_bars_type_of_js(&error_type)?);
         Ok(self.clone())
     }
+    /// Set the direction of a Chart series error bars.
+    ///
+    /// The {@link ChartErrorBarsDirection} enum defines the error bar direction for a
+    /// chart series.
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/chart_error_bars_directions.png">
+    ///
+    /// # Parameters
+    ///
+    /// - `direction`: A {@link ChartErrorBarsDirection} enum reference.
     #[wasm_bindgen(js_name = "setDirection")]
     pub fn set_direction(
         &self,
@@ -62,12 +115,28 @@ impl ChartErrorBars {
         inner.set_direction(xlsx::ChartErrorBarsDirection::from(direction.to_rust()?));
         Ok(self.clone())
     }
+    /// Set the end cap on/off for a Chart series error bars.
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is on by default.
     #[wasm_bindgen(js_name = "setEndCap")]
     pub fn set_end_cap(&self, enable: bool) -> WasmResult<ChartErrorBars> {
         let mut inner = self.lock()?;
         inner.set_end_cap(enable);
         Ok(self.clone())
     }
+    /// Set the formatting properties for a chart series error bars.
+    ///
+    /// Set the formatting properties for a chart series via a {@link ChartFormat}
+    /// object or one of its parts such as {@link ChartLine}.
+    ///
+    /// For error bars the only formatting supported by Excel is
+    /// {@link ChartFormat#setLine}.
+    ///
+    /// # Parameters
+    ///
+    /// `format`: A {@link ChartFormat} object or one of its parts such as {@link ChartLine}.
     #[wasm_bindgen(js_name = "setFormat")]
     pub fn set_format(
         &self,

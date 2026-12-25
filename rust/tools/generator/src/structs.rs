@@ -5,7 +5,9 @@ use proc_macro2::TokenStream;
 use quote::{format_ident, quote};
 use rustdoc_types::Type;
 
+use crate::codegen::doc_attrs;
 use crate::config;
+use crate::docs::{Docs, Page};
 use crate::model::{MethodDef, Model, Receiver, StructDef};
 use crate::types::{self, Return, Signature};
 
@@ -104,7 +106,12 @@ fn mentions(ty: &Type, name: &str) -> bool {
     }
 }
 
-pub fn generate(model: &Model, kinds: &BTreeMap<String, Kind>, def: &StructDef) -> Generated {
+pub fn generate(
+    model: &Model,
+    kinds: &BTreeMap<String, Kind>,
+    def: &StructDef,
+    docs: &Docs,
+) -> Generated {
     let kind = &kinds[&def.name];
     let name = format_ident!("{}", def.name);
     let mut uses: BTreeSet<String> = BTreeSet::new();
@@ -126,12 +133,14 @@ pub fn generate(model: &Model, kinds: &BTreeMap<String, Kind>, def: &StructDef) 
             let setter = format_ident!("set_field_{}", field.name);
             let js_name = field.name.to_lower_camel_case();
             let ty = format_ident!("{}", field.ty.rust_name());
+            let field_docs = doc_attrs(docs, &field.docs, Page::Field(&def.name, &field.name));
             let value = if field.ty.is_copy() {
                 quote!(self.lock()?.#ident)
             } else {
                 quote!(self.lock()?.#ident.clone())
             };
             methods.push(quote! {
+                #field_docs
                 #[wasm_bindgen(getter = #js_name)]
                 pub fn #getter(&self) -> WasmResult<#ty> {
                     Ok(#value)
@@ -181,7 +190,7 @@ pub fn generate(model: &Model, kinds: &BTreeMap<String, Kind>, def: &StructDef) 
             continue;
         }
         match types::signature(&cx, &def.name, method)
-            .and_then(|sig| method_tokens(def, kind, method, &sig, &mut uses))
+            .and_then(|sig| method_tokens(docs, def, kind, method, &sig, &mut uses))
         {
             Ok(tokens) => {
                 methods.push(tokens);
@@ -191,6 +200,7 @@ pub fn generate(model: &Model, kinds: &BTreeMap<String, Kind>, def: &StructDef) 
         }
     }
 
+    let struct_docs = doc_attrs(docs, &def.docs, Page::Struct(&def.name));
     let upstream = quote!(xlsx::#name);
     let (fields, helpers, sync_imports) = match kind {
         Kind::Owned => (
@@ -261,6 +271,7 @@ pub fn generate(model: &Model, kinds: &BTreeMap<String, Kind>, def: &StructDef) 
         use crate::wrapper::{lock, WasmResult};
         #super_import
 
+        #struct_docs
         #[wasm_bindgen]
         #[derive(Clone)]
         pub struct #name {
@@ -278,6 +289,7 @@ pub fn generate(model: &Model, kinds: &BTreeMap<String, Kind>, def: &StructDef) 
 }
 
 fn method_tokens(
+    docs: &Docs,
     def: &StructDef,
     kind: &Kind,
     method: &MethodDef,
@@ -289,7 +301,7 @@ fn method_tokens(
     let method_docs = if method.hidden {
         quote!(#[doc = " @hidden"])
     } else {
-        quote!()
+        doc_attrs(docs, &method.docs, Page::Method(&def.name, &method.name))
     };
 
     let mut wasm_params = Vec::new();

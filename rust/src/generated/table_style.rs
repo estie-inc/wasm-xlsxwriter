@@ -3,68 +3,155 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `TableStyle` enum defines the worksheet table styles.
+///
+/// Excel supports 61 different styles for tables divided into Light, Medium and
+/// Dark categories. You can set one of these styles using a `TableStyle` enum
+/// value.
+///
+/// <img src="https://rustxlsxwriter.github.io/images/table_styles.png">
+///
+/// The style is set via the {@link Table#setStyle} method. The default table
+/// style in Excel is equivalent to `"Medium9"`.
+///
+/// # Examples
+///
+/// Example of setting the style of a worksheet table.
+///
+/// ```ts
+/// // Create a new table and set the style.
+/// const table = new Table().setStyle("Medium10");
+///
+/// // Add the table to the worksheet.
+/// worksheet.addTable(2, 1, 6, 5, table);
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/table_set_style.png">
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum TableStyle {
+    /// No table style.
     None,
+    /// Table Style Light 1, White.
     Light1,
+    /// Table Style Light 2, Light Blue.
     Light2,
+    /// Table Style Light 3, Light Orange.
     Light3,
+    /// Table Style Light 4, White.
     Light4,
+    /// Table Style Light 5, Light Yellow.
     Light5,
+    /// Table Style Light 6, Light Blue.
     Light6,
+    /// Table Style Light 7, Light Green.
     Light7,
+    /// Table Style Light 8, White.
     Light8,
+    /// Table Style Light 9, Blue.
     Light9,
+    /// Table Style Light 10, Orange.
     Light10,
+    /// Table Style Light 11, White.
     Light11,
+    /// Table Style Light 12, Gold.
     Light12,
+    /// Table Style Light 13, Blue.
     Light13,
+    /// Table Style Light 14, Green.
     Light14,
+    /// Table Style Light 15, White.
     Light15,
+    /// Table Style Light 16, Light Blue.
     Light16,
+    /// Table Style Light 17, Light Orange.
     Light17,
+    /// Table Style Light 18, White.
     Light18,
+    /// Table Style Light 19, Light Yellow.
     Light19,
+    /// Table Style Light 20, Light Blue.
     Light20,
+    /// Table Style Light 21, Light Green.
     Light21,
+    /// Table Style Medium 1, White.
     Medium1,
+    /// Table Style Medium 2, Blue.
     Medium2,
+    /// Table Style Medium 3, Orange.
     Medium3,
+    /// Table Style Medium 4, White.
     Medium4,
+    /// Table Style Medium 5, Gold.
     Medium5,
+    /// Table Style Medium 6, Blue.
     Medium6,
+    /// Table Style Medium 7, Green.
     Medium7,
+    /// Table Style Medium 8, Light Grey.
     Medium8,
+    /// Table Style Medium 9, Blue.
     Medium9,
+    /// Table Style Medium 10, Orange.
     Medium10,
+    /// Table Style Medium 11, Light Grey.
     Medium11,
+    /// Table Style Medium 12, Gold.
     Medium12,
+    /// Table Style Medium 13, Blue.
     Medium13,
+    /// Table Style Medium 14, Green.
     Medium14,
+    /// Table Style Medium 15, White.
     Medium15,
+    /// Table Style Medium 16, Blue.
     Medium16,
+    /// Table Style Medium 17, Orange.
     Medium17,
+    /// Table Style Medium 18, White.
     Medium18,
+    /// Table Style Medium 19, Gold.
     Medium19,
+    /// Table Style Medium 20, Blue.
     Medium20,
+    /// Table Style Medium 21, Green.
     Medium21,
+    /// Table Style Medium 22, Light Grey.
     Medium22,
+    /// Table Style Medium 23, Light Blue.
     Medium23,
+    /// Table Style Medium 24, Light Orange.
     Medium24,
+    /// Table Style Medium 25, Light Grey.
     Medium25,
+    /// Table Style Medium 26, Light Yellow.
     Medium26,
+    /// Table Style Medium 27, Light Blue.
     Medium27,
+    /// Table Style Medium 28, Light Green.
     Medium28,
+    /// Table Style Dark 1, Dark Grey.
     Dark1,
+    /// Table Style Dark 2, Dark Blue.
     Dark2,
+    /// Table Style Dark 3, Brown.
     Dark3,
+    /// Table Style Dark 4, Grey.
     Dark4,
+    /// Table Style Dark 5, Dark Yellow.
     Dark5,
+    /// Table Style Dark 6, Blue.
     Dark6,
+    /// Table Style Dark 7, Dark Green.
     Dark7,
+    /// Table Style Dark 8, Light Grey.
     Dark8,
+    /// Table Style Dark 9, Light Orange.
     Dark9,
+    /// Table Style Dark 10, Gold.
     Dark10,
+    /// Table Style Dark 11, Green.
     Dark11,
 }
 impl From<TableStyle> for xlsx::TableStyle {

@@ -6,6 +6,7 @@ use proc_macro2::TokenStream;
 use quote::{format_ident, quote};
 
 use crate::config;
+use crate::docs::{Docs, Page};
 use crate::enums;
 use crate::functions;
 use crate::model::Model;
@@ -22,7 +23,7 @@ pub struct Output {
     pub outcomes: BTreeMap<(String, String), Outcome>,
 }
 
-pub fn generate(model: &Model) -> Result<Output> {
+pub fn generate(model: &Model, docs: &Docs) -> Result<Output> {
     let mut files = BTreeMap::new();
     let mut outcomes = BTreeMap::new();
     let mut modules = Vec::new();
@@ -31,14 +32,14 @@ pub fn generate(model: &Model) -> Result<Output> {
         let module = e.name.to_snake_case();
         files.insert(
             format!("{module}.rs"),
-            render(enums::generate(e)).with_context(|| e.name.clone())?,
+            render(enums::generate(e, docs)).with_context(|| e.name.clone())?,
         );
         modules.push((module, e.name.clone()));
     }
 
     let kinds = structs::kinds(model);
     for def in model.structs.iter().filter(|s| config::is_wrapped(&s.name)) {
-        let generated = structs::generate(model, &kinds, def);
+        let generated = structs::generate(model, &kinds, def, docs);
         let module = def.name.to_snake_case();
         files.insert(
             format!("{module}.rs"),
@@ -50,7 +51,7 @@ pub fn generate(model: &Model) -> Result<Output> {
         }
     }
 
-    let generated = functions::generate(model, &kinds);
+    let generated = functions::generate(model, &kinds, docs);
     files.insert(
         "functions.rs".to_string(),
         render(generated.tokens).context("functions")?,
@@ -78,4 +79,17 @@ pub fn generate(model: &Model) -> Result<Output> {
 fn render(tokens: TokenStream) -> Result<String> {
     let file: syn::File = syn::parse2(tokens)?;
     Ok(format!("{HEADER}{}", prettyplease::unparse(&file)))
+}
+
+pub fn doc_attrs(docs: &Docs, rustdoc: &str, page: Page) -> TokenStream {
+    let converted = docs.convert(rustdoc, page);
+    let lines = converted.lines().map(|line| {
+        let line = if line.is_empty() {
+            String::new()
+        } else {
+            format!(" {line}")
+        };
+        quote!(#[doc = #line])
+    });
+    quote!(#(#lines)*)
 }

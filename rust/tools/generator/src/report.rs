@@ -4,6 +4,7 @@ use std::fmt::Write;
 use heck::ToLowerCamelCase;
 
 use crate::config;
+use crate::docs::Docs;
 use crate::model::Model;
 use crate::structs::Outcome;
 
@@ -13,6 +14,7 @@ pub fn render(
     version: &str,
     model: &Model,
     outcomes: &BTreeMap<(String, String), Outcome>,
+    docs: &Docs,
 ) -> String {
     let count = |f: fn(&Outcome) -> bool| outcomes.values().filter(|o| f(o)).count();
     let generated = count(|o| matches!(o, Outcome::Generated));
@@ -32,6 +34,14 @@ pub fn render(
     let _ = writeln!(out, "| Written by hand | {hand_written} |");
     let _ = writeln!(out, "| Excluded | {excluded} |");
     let _ = writeln!(out, "| Not yet supported | {unsupported} |\n");
+    let _ = writeln!(
+        out,
+        "| Rust examples in the documentation | Count |\n| --- | ---: |\n\
+         | Translated into JavaScript | {} |\n\
+         | Linked to the Rust documentation | {} |\n",
+        docs.translated.get(),
+        docs.linked.get()
+    );
 
     let section = |out: &mut String, title: &str, pick: &dyn Fn(&Outcome) -> Option<String>| {
         let rows: Vec<String> = outcomes

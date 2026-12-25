@@ -5,6 +5,68 @@ use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
 use super::{CalculationMode, DocProperties, Format};
+/// The `Workbook` class represents an Excel file in its entirety. It is the
+/// starting point for creating a new Excel xlsx file.
+///
+/// <img src="https://rustxlsxwriter.github.io/images/demo.png">
+///
+/// # Examples
+///
+/// Sample code to generate the Excel file shown above.
+///
+/// ```ts
+/// import { readFileSync } from "node:fs";
+/// import { ExcelDateTime, Format, Formula, Image, Url, Workbook } from "wasm-xlsxwriter";
+///
+/// // Create a new Excel file object.
+/// const workbook = new Workbook();
+///
+/// // Create some formats to use in the worksheet.
+/// const boldFormat = new Format().setBold();
+/// const decimalFormat = new Format().setNumFormat("0.000");
+/// const dateFormat = new Format().setNumFormat("yyyy-mm-dd");
+/// const mergeFormat = new Format().setBorder("Thin").setAlign("Center");
+///
+/// // Add a worksheet to the workbook.
+/// const worksheet = workbook.addWorksheet();
+///
+/// // Set the column width for clarity.
+/// worksheet.setColumnWidth(0, 22);
+///
+/// // Write a string without formatting.
+/// worksheet.write(0, 0, "Hello");
+///
+/// // Write a string with the bold format defined above.
+/// worksheet.writeWithFormat(1, 0, "World", boldFormat);
+///
+/// // Write some numbers.
+/// worksheet.write(2, 0, 1);
+/// worksheet.write(3, 0, 2.34);
+///
+/// // Write a number with formatting.
+/// worksheet.writeWithFormat(4, 0, 3.00, decimalFormat);
+///
+/// // Write a formula.
+/// worksheet.write(5, 0, new Formula("=SIN(PI()/4)"));
+///
+/// // Write a date.
+/// const date = ExcelDateTime.fromYmd(2023, 1, 25);
+/// worksheet.writeWithFormat(6, 0, date, dateFormat);
+///
+/// // Write some links.
+/// worksheet.write(7, 0, new Url("https://www.rust-lang.org"));
+/// worksheet.write(8, 0, new Url("https://www.rust-lang.org").setText("Rust"));
+///
+/// // Write some merged cells.
+/// worksheet.mergeRange(9, 0, 9, 1, "Merged cells", mergeFormat);
+///
+/// // Insert an image.
+/// const image = new Image(readFileSync("examples/rust_logo.png"));
+/// worksheet.insertImage(1, 2, image);
+///
+/// // Save the file to a buffer.
+/// workbook.saveToBufferSync();
+/// ```
 #[wasm_bindgen]
 #[derive(Clone)]
 pub struct Workbook {
@@ -34,22 +96,267 @@ impl Workbook {
     pub fn __handle(&self) -> Workbook {
         self.clone()
     }
+    /// Create a new Workbook object to represent an Excel spreadsheet file.
+    ///
+    /// The {@link Workbook | `new Workbook()`} constructor is used to create a new Excel workbook
+    /// object. This is used to create worksheets and add data prior to saving
+    /// everything to an xlsx file with `Workbook.save()`, or
+    /// `Workbook.saveToBuffer()`.
+    ///
+    /// **Note**: `wasm-xlsxwriter` can only create new files. It cannot read or
+    /// modify existing files.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates creating a simple workbook, with one
+    /// unused worksheet.
+    ///
+    /// ```ts
+    /// const workbook = new Workbook();
+    ///
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// workbook.saveToBufferSync();
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/workbook_new.png">
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<Workbook> {
         Ok(Workbook::from_inner(xlsx::Workbook::new()))
     }
+    /// Create a defined name in the workbook to use as a variable.
+    ///
+    /// The `defineName()` method is used to define a variable name that can be
+    /// used to represent a value, a single cell, or a range of cells in a
+    /// workbook. These are sometimes referred to as "Named Ranges."
+    ///
+    /// Defined names are generally used to simplify or clarify formulas by
+    /// using descriptive variable names. For example:
+    ///
+    /// ```text
+    ///     // Global workbook name.
+    /// workbook.defineName("Exchange_rate", "=0.96");
+    /// worksheet.writeFormula(0, 0, "=Exchange_rate");
+    /// ```
+    ///
+    /// A name defined like this is "global" to the workbook and can be used in
+    /// any worksheet in the workbook.  It is also possible to define a
+    /// local/worksheet name by prefixing it with the sheet name using the
+    /// syntax `"sheetname!defined_name"`:
+    ///
+    /// ```text
+    ///     // Local worksheet name.
+    ///     workbook.define_name('Sheet2!Sales', '=Sheet2!$G$1:$G$10')?;
+    /// ```
+    ///
+    /// See the full example below.
+    ///
+    /// Note, Excel has limitations on names used in defined names. See
+    /// `NameError` for details. It is best to keep the name to
+    /// simple words with alphabetic characters and non-leading digits. If in
+    /// doubt test the name in Excel.
+    ///
+    /// For local defined names sheet name must exist (at the time of saving)
+    /// and if the sheet name contains spaces or special characters you must
+    /// follow the Excel convention and enclose it in single quotes:
+    ///
+    /// ```text
+    ///     workbook.define_name("'New Data'!Sales", ""=Sheet2!$G$1:$G$10")?;
+    /// ```
+    ///
+    /// The rules for names in Excel are explained in the Microsoft Office
+    /// documentation on how to [Define and use names in
+    /// formulas](https://support.microsoft.com/en-us/office/define-and-use-names-in-formulas-4d0f13ac-53b7-422e-afd2-abd7ff379c64)
+    /// and subsections.
+    ///
+    /// # Parameters
+    ///
+    /// - `name`: The variable name to define.
+    /// - `formula`: The formula, value or range that the name defines..
+    ///
+    /// # Errors
+    ///
+    /// - `NameError` - The name doesn't meet one of Excel's
+    ///   criteria for defined names.
+    ///
+    /// # Examples
+    ///
+    /// Example of how to create defined names using the `wasm-xlsxwriter`
+    /// library.
+    ///
+    /// This functionality is used to define user friendly variable names to
+    /// represent a value, a single cell,  or a range of cells in a workbook.
+    ///
+    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Workbook.html#method.define_name).
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/app_defined_name1.png">
+    ///
+    /// Here is the output in the Excel Name Manager. Note that there is a
+    /// Global/Workbook "Sales" variable name and a Local/Worksheet version.
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/app_defined_name2.png">
     #[wasm_bindgen(js_name = "defineName")]
     pub fn define_name(&self, name: &str, formula: &str) -> WasmResult<Workbook> {
         let mut inner = self.lock()?;
         inner.define_name(name, formula)?;
         Ok(self.clone())
     }
+    /// Set the Excel document metadata properties.
+    ///
+    /// Set various Excel document metadata properties such as Author or
+    /// Creation Date. It is used in conjunction with the {@link DocProperties}
+    /// object.
+    ///
+    /// # Parameters
+    ///
+    /// - `properties`: A reference to a {@link DocProperties} object.
+    ///
+    /// # Examples
+    ///
+    /// An example of setting workbook document properties for a file created
+    /// using the `wasm-xlsxwriter` library.
+    ///
+    /// ```ts
+    /// const properties = new DocProperties().setTitle("This is an example spreadsheet").setSubject("That demonstrates document properties").setAuthor("A. Rust User").setManager("J. Alfred Prufrock").setCompany("Rust Solutions Inc").setCategory("Sample spreadsheets").setKeywords("Sample, Example, Properties").setComment("Created with Rust and rust_xlsxwriter");
+    ///
+    /// workbook.setProperties(properties);
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/app_doc_properties.png">
+    ///
+    /// The document properties can also be used to set a constant creation date
+    /// so that a file generated by a `wasm-xlsxwriter` program will have the
+    /// same checksum no matter when it is created.
+    ///
+    /// ```ts
+    /// import { DocProperties, ExcelDateTime, Workbook } from "wasm-xlsxwriter";
+    ///
+    /// const workbook = new Workbook();
+    ///
+    /// // Create a file creation date for the file.
+    /// const date = ExcelDateTime.fromYmd(2023, 1, 1);
+    ///
+    /// // Add it to the document metadata.
+    /// const properties = new DocProperties().setCreationDatetime(date);
+    /// workbook.setProperties(properties);
+    ///
+    /// const worksheet = workbook.addWorksheet();
+    /// worksheet.writeString(0, 0, "Hello");
+    ///
+    /// workbook.saveToBufferSync();
+    /// ```
+    ///
+    ///  See also [Checksum of a saved
+    ///  file](https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/workbook/index.html#checksum-of-a-saved-file).
     #[wasm_bindgen(js_name = "setProperties")]
     pub fn set_properties(&self, properties: &DocProperties) -> WasmResult<Workbook> {
         let mut inner = self.lock()?;
         inner.set_properties(&*properties.lock()?);
         Ok(self.clone())
     }
+    /// Set the default cell format for a workbook.
+    ///
+    /// The `wasm-xlsxwriter` library uses the Excel 2007 default cell format of
+    /// "Calibri 11" for all worksheets. If required, it is possible to change
+    /// the default format, mainly the font properties, to something like the
+    /// more recent Excel default of "Aptos Narrow 11", the older "Arial 10", or
+    /// an international font such as "ＭＳ Ｐゴシック".
+    ///
+    /// Changing the default format, and font, changes the default column width
+    /// and row height for a worksheet and as a result it changes the
+    /// positioning and scaling of objects such as images and charts. As such,
+    /// it is also necessary to set the default column pixel width and row pixel
+    /// height when changing the default format/font. These dimensions can be
+    /// obtained by clicking on the row and column gridlines in a sample
+    /// worksheet in Excel. See the example below for a "Aptos Narrow 11"
+    /// workbook where the required height and width dimensions would be 20 and
+    /// 64:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/workbook_aptos_narrow.png">
+    ///
+    /// These dimensions should be obtained from a Windows version of Excel
+    /// since the macOS versions use non-standard dimensions.
+    ///
+    /// Only fonts that have the following column pixel width are currently
+    /// supported: 56, 64, 72, 80, 96, 104 and 120. However, this should cover
+    /// the most common fonts that Excel uses. If you need to support a
+    /// different font/width combination please open a feature request in the
+    /// GitHub repository with a sample blank workbook.
+    ///
+    /// This method must be called before adding any worksheets to the workbook
+    /// so that the default format can be shared with new worksheets.
+    ///
+    /// This method doesn't currently adapt the {@link Worksheet#autofit} method
+    /// for the new format font but this will hopefully be added in a future
+    /// release.
+    ///
+    /// # Parameters
+    ///
+    /// - `format`: The new default {@link Format} property for the workbook.
+    /// - `row_height`: The default row height in pixels.
+    /// - `col_width`: The default column width in pixels.
+    ///
+    /// # Errors
+    ///
+    /// - `DefaultFormatError` - This error occurs if you try to
+    ///   set the default format after a worksheet has been added to the
+    ///   workbook, or if the pixel column width is not one of the supported
+    ///   values shown above.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates changing the default format for a
+    /// workbook.
+    ///
+    /// ```ts
+    /// // Create a new default format for the workbook.
+    /// const format = new Format().setFontName("Aptos Narrow").setFontSize(11);
+    ///
+    /// // Set the default format for the workbook.
+    /// workbook.setDefaultFormat(format, 20, 64);
+    ///
+    /// // Add a worksheet to the workbook.
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// // Write some text to demonstrate the changed default format.
+    /// worksheet.write(0, 0, "Hello");
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/workbook_set_default_format1.png">
+    ///
+    /// Here is another example:
+    ///
+    /// ```ts
+    /// // Create a new default format for the workbook.
+    /// const format = new Format().setFontName("ＭＳ Ｐゴシック").setFontSize(11).setFontCharset(128).setAlign("VerticalCenter");
+    ///
+    /// // Set the default format for the workbook.
+    /// workbook.setDefaultFormat(format, 18, 72);
+    ///
+    /// // Add a worksheet to the workbook.
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// // Write some text to demonstrate the changed default format.
+    /// worksheet.write(0, 0, "結局きたよ");
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/workbook_set_default_format2.png">
     #[wasm_bindgen(js_name = "setDefaultFormat")]
     pub fn set_default_format(
         &self,
@@ -61,36 +368,254 @@ impl Workbook {
         inner.set_default_format(&*format.lock()?, row_height, col_width)?;
         Ok(self.clone())
     }
+    /// Change the default workbook theme to the Excel 2023 Office/Aptos theme.
+    ///
+    /// Excel uses themes to define default fonts and colors for a workbook. The
+    /// default theme in Excel from 2007 to 2022 was the "Office" theme with the
+    /// Calibri 11 font and an associated color palette. In Excel 2023 and later
+    /// the "Office" theme uses the Aptos 11 font and a different color palette.
+    /// The older "Office" theme is now referred to as the "Office 2013-2022"
+    /// theme.
+    ///
+    /// The `wasm-xlsxwriter` library uses the original "Office" theme with
+    /// Calibri 11 as the default font but, if required,
+    /// `useExcel2023Theme()` can be used to change to the newer Excel 2023
+    /// "Office" theme with Aptos Narrow 11.
+    ///
+    /// Changing the theme and default font also changes the default row height
+    /// and column width which in turn affects the positioning of objects such
+    /// as images and charts. These changes are handled automatically.
+    ///
+    /// This method must be called before adding any worksheets to the workbook
+    /// so that the default format can be shared with new worksheets.
+    ///
+    /// # Errors
+    ///
+    /// - `DefaultFormatError` - This error occurs if you try to
+    ///   change the default theme, and by extension the default format, after a
+    ///   worksheet has been added to the workbook.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates changing the default theme for a
+    /// workbook. The example uses the Excel 2023 Office/Aptos theme.
+    ///
+    /// ```ts
+    /// // Use the Excel 2023 Office/Aptos theme in the workbook.
+    /// workbook.useExcel2023Theme();
+    ///
+    /// // Add a worksheet to the workbook.
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// // Write some text to demonstrate the changed theme.
+    /// worksheet.write(0, 0, "Hello");
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/workbook_use_excel_2023_theme.png">
     #[wasm_bindgen(js_name = "useExcel2023Theme")]
     pub fn use_excel_2023_theme(&self) -> WasmResult<Workbook> {
         let mut inner = self.lock()?;
         inner.use_excel_2023_theme()?;
         Ok(self.clone())
     }
+    /// Use zip large file/ZIP64 extensions.
+    ///
+    /// The `wasm-xlsxwriter` library uses the [zip.rs] crate to provide the zip
+    /// container for the xlsx file that it generates. The size limit for a
+    /// standard zip file is 4GB for the overall container or for any of the
+    /// uncompressed files within it.  Anything greater than that requires
+    /// [ZIP64] support. In practice this would apply to worksheets with
+    /// approximately 150 million cells, or more.
+    ///
+    /// The `useZipLargeFile()` option enables ZIP64/large file support by
+    /// enabling the `zip.rs` [`largeFile()`] option. Here is what the `zip.rs`
+    /// library says about the `largeFile()` option:
+    ///
+    /// > If `largeFile()` is set to false and the file exceeds the limit, an
+    /// > I/O error is thrown and the file is aborted. If set to true, readers
+    /// > will require ZIP64 support and if the file does not exceed the limit,
+    /// > 20 B are wasted. The default is false.
+    ///
+    /// You can interpret this to mean that it is safe/efficient to turn on
+    /// large file mode by default if you anticipate that your application may
+    /// generate files that exceed the 4GB limit. At least for Excel. Other
+    /// applications may have issues if they don't support ZIP64 extensions.
+    ///
+    /// [zip.rs]: https://crates.io/crates/zip
+    /// [ZIP64]: https://en.wikipedia.org/wiki/ZIP_(file_format)#ZIP64
+    /// [`largeFile()`]:
+    ///     https://docs.rs/zip/latest/zip/write/struct.FileOptions.html#method.large_file
+    ///
+    /// # Parameters
+    ///
+    /// - `enable`: Turn the property on/off. It is off by default.
     #[wasm_bindgen(js_name = "useZipLargeFile")]
     pub fn use_zip_large_file(&self, enable: bool) -> WasmResult<Workbook> {
         let mut inner = self.lock()?;
         inner.use_zip_large_file(enable);
         Ok(self.clone())
     }
+    /// Set the compression level for the xlsx zip container.
+    ///
+    /// Set the deflate compression level used for the XML files in the xlsx zip
+    /// container. Lower levels are faster and higher levels produce smaller
+    /// files.
+    ///
+    /// See the [Zip compression level] section of the performance documentation
+    /// for a comparison of the file size and save time at each level.
+    ///
+    /// [Zip compression level]: https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/performance/index.html#zip-compression-level
+    ///
+    /// # Parameters
+    ///
+    /// - `level`: The compression level in the range 1 to 9. The default is 6.
+    ///   Values outside the range are ignored with a warning.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the zip compression level of
+    /// a workbook to a different level than the default, to make saving faster
+    /// in exchange for a slightly larger file.
+    ///
+    /// ```ts
+    /// const workbook = new Workbook();
+    ///
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// // Write some data to the worksheet.
+    /// for (let row = 0; row < 1000; row++) {
+    ///   worksheet.writeNumber(row, 0, row);
+    ///   worksheet.writeString(row, 1, "Hello");
+    /// }
+    ///
+    /// // Use a faster compression level than the default level 6.
+    /// workbook.setZipCompressionLevel(3);
+    /// ```
     #[wasm_bindgen(js_name = "setZipCompressionLevel")]
     pub fn set_zip_compression_level(&self, level: u8) -> WasmResult<Workbook> {
         let mut inner = self.lock()?;
         inner.set_zip_compression_level(level);
         Ok(self.clone())
     }
+    /// Set the workbook name used in VBA macros.
+    ///
+    /// This method can be used to set the VBA name for the workbook. This is
+    /// sometimes required when a VBA macro included via
+    /// `Workbook.addVbaProject()` makes reference to the workbook with a
+    /// name other than the default Excel VBA name of `ThisWorkbook`.
+    ///
+    /// See also the
+    /// {@link Worksheet#setVbaName} method
+    /// for setting a worksheet VBA name.
+    ///
+    /// The name must be a valid Excel VBA object name as defined by the
+    /// following rules:
+    ///
+    /// - The name must be less than 32 characters.
+    /// - The name can only contain word characters: letters, numbers and
+    ///   underscores.
+    /// - The name must start with a letter.
+    /// - The name cannot be blank.
+    ///
+    /// # Parameters
+    ///
+    /// - `name`: The vba name. It must follow the Excel rules, shown above.
+    ///
+    /// # Errors
+    ///
+    /// - `VbaNameError` - The name doesn't meet one of Excel's
+    ///   criteria, shown above.
     #[wasm_bindgen(js_name = "setVbaName")]
     pub fn set_vba_name(&self, name: &str) -> WasmResult<Workbook> {
         let mut inner = self.lock()?;
         inner.set_vba_name(name)?;
         Ok(self.clone())
     }
+    /// Add a recommendation to open the file in “read-only” mode.
+    ///
+    /// This method can be used to set the Excel “Read-only Recommended” option
+    /// that is available when saving a file. This presents the user of the file
+    /// with an option to open it in "read-only" mode. This means that any
+    /// changes to the file can’t be saved back to the same file and must be
+    /// saved to a new file.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates creating a simple workbook which opens
+    /// with a recommendation that the file should be opened in read only mode.
+    ///
+    /// ```ts
+    /// const workbook = new Workbook();
+    ///
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// workbook.readOnlyRecommended();
+    ///
+    /// workbook.saveToBufferSync();
+    /// ```
+    ///
+    /// Alert when you open the output file:
+    ///
+    /// <img src="https://rustxlsxwriter.github.io/images/workbook_read_only_recommended.png">
     #[wasm_bindgen(js_name = "readOnlyRecommended")]
     pub fn read_only_recommended(&self) -> WasmResult<Workbook> {
         let mut inner = self.lock()?;
         inner.read_only_recommended();
         Ok(self.clone())
     }
+    /// Set the calculation mode for formulas in the workbook.
+    ///
+    /// By default Excel recalculates all the formulas in a `wasm-xlsxwriter`
+    /// file when it is opened, and then whenever a value that a formula depends
+    /// on changes. The `setCalculationMode()` method can be used to change
+    /// this behavior. See {@link CalculationMode} for the available modes.
+    ///
+    /// `"Manual"` is mainly of use for large workbooks with
+    /// slow formulas, where the user can trigger the calculation manually,
+    /// generally by pressing F9. In this mode Excel doesn't recalculate the
+    /// formulas when the file is opened, so it displays the formula results
+    /// stored in the file. Since `wasm-xlsxwriter` doesn't calculate formulas
+    /// these results will be 0 unless they have been set with
+    /// {@link Worksheet#setFormulaResult}
+    /// or {@link Formula#setResult}.
+    ///
+    /// # Parameters
+    ///
+    /// - `mode`: A {@link CalculationMode} enum value.
+    ///
+    /// # Examples
+    ///
+    /// The following example demonstrates setting the calculation mode of a
+    /// workbook to manual, so that Excel displays the stored formula result
+    /// when the file is opened instead of recalculating it.
+    ///
+    /// Note, that Excel has added a strike-through to the cell with the
+    /// calculation to indicate that the calculated value is stale.
+    ///
+    /// ```ts
+    /// const workbook = new Workbook();
+    ///
+    /// const worksheet = workbook.addWorksheet();
+    ///
+    /// // Write a formula and its result.
+    /// worksheet.writeFormula(0, 0, "=SUM(A2:A3)");
+    /// worksheet.setFormulaResult(0, 0, "30");
+    /// worksheet.writeNumber(1, 0, 10);
+    /// worksheet.writeNumber(2, 0, 20);
+    ///
+    /// // Only recalculate formulas when the user requests it.
+    /// workbook.setCalculationMode("Manual");
+    ///
+    /// workbook.saveToBufferSync();
+    /// ```
+    ///
+    /// Output file:
+    ///
+    /// <img
+    /// src="https://rustxlsxwriter.github.io/images/workbook_set_calculation_mode.png">
     #[wasm_bindgen(js_name = "setCalculationMode")]
     pub fn set_calculation_mode(
         &self,
@@ -100,6 +625,17 @@ impl Workbook {
         inner.set_calculation_mode(xlsx::CalculationMode::from(mode.to_rust()?));
         Ok(self.clone())
     }
+    /// Set the ratio between the worksheet tabs and the horizontal scroll bar.
+    ///
+    /// The `setTabRatio()` method can be used to set the width of the
+    /// worksheet tab bar as a percentage of the space that it shares with the
+    /// horizontal scroll bar at the bottom of the Excel window. The default is
+    /// 60%.
+    ///
+    /// # Parameters
+    ///
+    /// - `ratio`: The tab bar ratio as a percentage in the range 0 <= ratio <=
+    ///   100.
     #[wasm_bindgen(js_name = "setTabRatio")]
     pub fn set_tab_ratio(&self, ratio: u8) -> WasmResult<Workbook> {
         let mut inner = self.lock()?;

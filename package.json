@@ -39,7 +39,8 @@
         "build:nodejs": "wasm-bindgen --target experimental-nodejs-module --out-dir nodejs rust/target/wasm32-unknown-unknown/release/wasm_xlsxwriter.wasm && wasm-opt -O nodejs/wasm_xlsxwriter_bg.wasm -o nodejs/wasm_xlsxwriter_bg.wasm",
         "test": "vitest",
         "test:upstream": "node scripts/convert-upstream-tests.mjs && vitest run test/upstream",
-        "api:update": "cp nodejs/wasm_xlsxwriter.d.ts api/wasm_xlsxwriter.d.ts"
+        "api:update": "cp nodejs/wasm_xlsxwriter.d.ts api/wasm_xlsxwriter.d.ts",
+        "docs:site": "npm ci --prefix docs/typedoc && docs/typedoc/node_modules/.bin/typedoc"
     },
     "devDependencies": {
         "@tsconfig/strictest": "2.0.9",
