@@ -91,7 +91,6 @@ describe("xlsx-wasm test", () => {
     // Assert
     const actual = await readXlsx(workbook.saveToBufferSync());
     const sheet = actual.files.get("xl/worksheets/sheet1.xml");
-    // The heading rows are collapsed, and not the rows after the groups.
     expect(sheet).toMatch(/<row r="1" [^>]*collapsed="1">/);
     expect(sheet).toMatch(/<row r="5" [^>]*collapsed="1">/);
     expect(sheet).not.toContain('<row r="9"');
