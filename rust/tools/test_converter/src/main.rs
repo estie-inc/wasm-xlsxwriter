@@ -12,7 +12,7 @@ use anyhow::{bail, Context, Result};
 use regex::Regex;
 use syn::{Expr, Item, Meta};
 
-use rust2js::{read_api, Api, Translator};
+use rust2js::{read_api, read_sources, Api, Translator};
 
 /// Features of rust_xlsxwriter enabled in the wasm build.
 const FEATURES: &[&str] = &["wasm", "chrono"];
@@ -90,9 +90,11 @@ fn main() -> Result<()> {
         .join("../../..")
         .canonicalize()?;
     let out_dir = repo.join("test/upstream");
+    let mut sources = read_sources(&repo.join("rust/src/generated"))?;
+    sources.extend(read_sources(&repo.join("rust/src/wrapper"))?);
     let api = read_api(
-        &repo.join("api/wasm_xlsxwriter.d.ts"),
-        &repo.join("docs/coverage.md"),
+        &sources,
+        &fs::read_to_string(repo.join("docs/coverage.md"))?,
     )?;
     let tests_dir = upstream.join("tests/integration");
     let copyright = Regex::new(r"(?m)^// Copyright .*$")?;
