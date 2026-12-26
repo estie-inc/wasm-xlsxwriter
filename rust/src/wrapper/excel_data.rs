@@ -176,12 +176,8 @@ impl TryInto<ExcelData> for JsValue {
             "undefined" => Ok(ExcelData::None),
             "string" => Ok(ExcelData::String(self.as_string().unwrap())),
             "number" => Ok(ExcelData::Number(self.as_f64().unwrap())),
-            "bigint" => {
-                todo!("BigInt is not supported yet")
-            }
             "boolean" => Ok(ExcelData::Bool(self.as_bool().unwrap())),
             "object" => {
-                // FIXME: what should we do when writing `null`?
                 if self.is_null() {
                     Ok(ExcelData::None)
                 } else if let Some(date) = self.dyn_ref::<js_sys::Date>() {
@@ -202,7 +198,7 @@ impl TryInto<ExcelData> for JsValue {
                     )))
                 }
             }
-            "function" | "symbol" => {
+            "bigint" | "function" | "symbol" => {
                 Err(XlsxError::Type(format!("Cannot write {js_type} to a cell")))
             }
             _ => unreachable!(),

@@ -189,3 +189,12 @@ describe("xlsx-wasm test", () => {
     expect(actual).matchXlsx(expected);
   });
 });
+
+describe("xlsx-wasm test", () => {
+  test("write bigint", () => {
+    const worksheet = new Workbook().addWorksheet();
+
+    // @ts-expect-error ExcelData does not include bigint
+    expect(() => worksheet.write(0, 0, 10n)).toThrow('TypeError("Cannot write bigint to a cell")');
+  });
+});

@@ -20,20 +20,18 @@ describe("xlsx-wasm test", () => {
 
   test("panic hook test", async () => {
     // Arrange
-    // Writing a BigInt hits a todo!() in the wrapper, which triggers the panic hook.
-    // (Since rust_xlsxwriter 0.105, an empty image buffer returns an error instead
-    // of panicking.)
+    // rust_xlsxwriter drops page break 0 and then panics on the empty list.
     const worksheet = new Workbook().addWorksheet();
 
     // Act
     try {
-      worksheet.write(0, 0, 10n as unknown as number);
+      worksheet.setPageBreaks([0]);
     } catch (e) {
       // ignore
     }
 
     // Assert
     expect(consoleErrorSpy).toHaveBeenCalledOnce();
-    expect(consoleErrorSpy.mock.calls[0]?.[0]).toContain("BigInt is not supported yet");
+    expect(consoleErrorSpy.mock.calls[0]?.[0]).toContain("panicked at");
   });
 });
