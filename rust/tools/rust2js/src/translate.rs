@@ -148,6 +148,10 @@ impl<'a> Translator<'a> {
         match stmt {
             Stmt::Local(local) => {
                 let init = local.init.as_ref().ok_or("let without a value")?;
+                if matches!((&local.pat, &*init.expr), (Pat::Ident(_), Expr::MethodCall(call)) if call.method == "into")
+                {
+                    return Err("into() without a type".to_string());
+                }
                 let value = self.expr(&init.expr)?;
                 if matches!(local.pat, Pat::Wild(_)) {
                     out.push(format!("{pad}{value};"));
@@ -175,7 +179,7 @@ impl<'a> Translator<'a> {
                     out.push(format!("{pad}let {name}{annotation} = {value};"));
                 }
             }
-            Stmt::Expr(expr, _) if is_pinning_call(expr) || is_ok_unit(expr) => {}
+            Stmt::Expr(expr, _) if is_ok_unit(expr) => {}
             Stmt::Expr(expr, _) => {
                 if let Some(target) = saved_workbook(expr) {
                     if self.final_save == Some(expr as *const Expr) {
@@ -497,13 +501,13 @@ impl<'a> Translator<'a> {
                 }
             }
             [type_name, name] if self.api.classes.contains(type_name) => {
-                self.imports.insert(type_name.clone());
                 if type_name == "Image" && name == "new" {
                     let path = image_path(call.args.first())?;
-                    self.helpers.insert("readInput".to_string());
+                    self.helpers.insert("readImage".to_string());
                     self.inputs.insert(path.clone());
-                    return Ok(format!("new Image(readInput(\"{path}\"))"));
+                    return Ok(format!("readImage(\"{path}\")"));
                 }
+                self.imports.insert(type_name.clone());
                 if name == "new"
                     || name == "default"
                     || CONSTRUCTORS.contains(&(type_name.as_str(), name.as_str()))
@@ -596,6 +600,25 @@ impl<'a> Translator<'a> {
                 Ok(String::new())
             }
             "concat" if call.args.is_empty() => Ok(".join(\"\")".to_string()),
+            // Hidden from the upstream docs, which use a `Url` with the text and
+            // the tip instead.
+            "write_url_with_options" => {
+                let args: Vec<String> = call
+                    .args
+                    .iter()
+                    .map(|arg| self.expr(arg))
+                    .collect::<R<_>>()?;
+                let [row, col, link, text, tip, format] = args.as_slice() else {
+                    return Err("write_url_with_options arguments".to_string());
+                };
+                self.imports.insert("Url".to_string());
+                let url = format!("new Url({link}).setText({text}).setTip({tip})");
+                Ok(if format == "undefined" {
+                    format!(".writeUrl({row}, {col}, {url})")
+                } else {
+                    format!(".writeUrlWithFormat({row}, {col}, {url}, {format})")
+                })
+            }
             _ => {
                 let js_name = method.to_lower_camel_case();
                 if !self.api.methods.contains(&js_name) {
@@ -669,18 +692,6 @@ impl<'a> Translator<'a> {
         out.push('`');
         Ok(out)
     }
-}
-
-/// Upstream calls that only pin values to those in its Excel files. The
-/// harness compares chart axis ids by order of appearance instead.
-const PINNING_CALLS: &[&str] = &["set_axis_ids", "set_axis2_ids"];
-
-fn is_pinning_call(expr: &Expr) -> bool {
-    let expr = match expr {
-        Expr::Try(try_) => try_.expr.as_ref(),
-        other => other,
-    };
-    matches!(expr, Expr::MethodCall(call) if PINNING_CALLS.contains(&call.method.to_string().as_str()))
 }
 
 fn static_name(type_name: &str, name: &str) -> String {

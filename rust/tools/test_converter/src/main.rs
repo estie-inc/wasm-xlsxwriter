@@ -387,7 +387,10 @@ fn json(text: &str) -> String {
 
 fn render_group(outcomes: &[Outcome], copyrights: &BTreeSet<String>) -> String {
     let mut imports = BTreeSet::new();
-    let mut helpers: BTreeSet<String> = BTreeSet::from(["assertMatchesExcel".to_string()]);
+    let mut helpers: BTreeSet<String> = BTreeSet::from([
+        "assertMatchesExcel".to_string(),
+        "initWasModule".to_string(),
+    ]);
     for outcome in outcomes {
         if let Outcome::Converted(c) = outcome {
             imports.extend(c.imports.iter().cloned());
@@ -402,12 +405,11 @@ fn render_group(outcomes: &[Outcome], copyrights: &BTreeSet<String>) -> String {
     if !imports.is_empty() {
         let _ = writeln!(
             out,
-            "import {{ {} }} from \"wasm-xlsxwriter/web\";",
+            "import {{ {} }} from \"./pkg/wasm_xlsxwriter\";",
             imports.into_iter().collect::<Vec<_>>().join(", ")
         );
     }
     let _ = writeln!(out, "import {{ beforeAll, test }} from \"vitest\";");
-    let _ = writeln!(out, "import {{ initWasModule }} from \"../common\";");
     let _ = writeln!(
         out,
         "import {{ {} }} from \"./harness\";\n",

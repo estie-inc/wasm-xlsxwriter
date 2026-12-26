@@ -16,6 +16,6 @@
         ]
     },
     "exclude": [
-        "test/upstream/*.test.ts"
+        "test/upstream"
     ]
 }

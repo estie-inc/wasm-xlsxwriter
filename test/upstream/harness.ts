@@ -10,7 +10,7 @@ import fs from "fs";
 import path from "path";
 import unzipper from "unzipper";
 import { expect } from "vitest";
-import type { Workbook } from "wasm-xlsxwriter/web";
+import initWasmBindgen, { Image, type Workbook } from "./pkg/wasm_xlsxwriter";
 
 export interface CompareOptions {
   ignoreFiles?: string[];
@@ -18,8 +18,17 @@ export interface CompareOptions {
   ignoreSpans?: boolean;
 }
 
-export function readInput(relativePath: string): Uint8Array {
+export async function initWasModule() {
+  await initWasmBindgen({ module_or_path: fs.readFileSync(path.join(__dirname, "pkg/wasm_xlsxwriter_bg.wasm")) });
+}
+
+function readInput(relativePath: string): Uint8Array {
   return fs.readFileSync(path.join(__dirname, "input", relativePath));
+}
+
+/** Upstream names an image after its file. */
+export function readImage(relativePath: string): Image {
+  return new Image(readInput(relativePath)).setVmlName(path.parse(relativePath).name);
 }
 
 export function range(start: number, end: number): number[] {
@@ -130,12 +139,7 @@ function normalize(filename: string, exp: string, got: string, options: CompareO
     got = got.replace(workbookView, "<workbookView").replace(calcPr, "<calcPr/>");
   }
   if (filename.startsWith("xl/charts/chart")) {
-    exp = renumberAxisIds(exp.replace(/000000000000\d+/g, ""));
-    got = renumberAxisIds(got);
-  }
-  if (filename.endsWith(".vml")) {
-    exp = untitleImages(exp);
-    got = untitleImages(got);
+    exp = exp.replace(/000000000000\d+/g, "");
   }
   if (options.ignoreSpans && filename.startsWith("xl/worksheets/sheet")) {
     exp = exp.replace(spans, "");
@@ -157,26 +161,6 @@ function normalize(filename: string, exp: string, got: string, options: CompareO
     gotElements = gotElements.filter((element) => !pattern.test(element));
   }
   return [expElements, gotElements];
-}
-
-// The upstream tests pin chart axis ids to the values in the Excel files with
-// a method hidden from the API. Without it the ids come from the chart number,
-// so they are compared by order of first appearance, which keeps the links
-// between axes.
-function renumberAxisIds(xml: string): string {
-  const ids = new Map<string, number>();
-  return xml.replace(/(<c:(?:axId|crossAx) val=")(\d+)"/g, (_, prefix: string, id: string) => {
-    if (!ids.has(id)) {
-      ids.set(id, ids.size);
-    }
-    return `${prefix}${ids.get(id)}"`;
-  });
-}
-
-// Upstream titles an image in VML after the file it was read from, while an
-// image made from a buffer is titled "image".
-function untitleImages(vml: string): string {
-  return vml.replace(/(<v:imagedata [^>]*o:title=")[^"]*"/g, '$1"');
 }
 
 function xmlToVec(xml: string): string[] {
