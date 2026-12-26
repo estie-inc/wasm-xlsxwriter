@@ -37,6 +37,6 @@ impl From<tsify::Error> for XlsxError {
 
 impl From<XlsxError> for JsValue {
     fn from(e: XlsxError) -> JsValue {
-        JsValue::from_str(e.to_string().as_str())
+        js_sys::Error::new(&e.to_string()).into()
     }
 }

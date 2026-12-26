@@ -198,3 +198,13 @@ describe("xlsx-wasm test", () => {
     expect(() => worksheet.write(0, 0, 10n)).toThrow('TypeError("Cannot write bigint to a cell")');
   });
 });
+
+describe("xlsx-wasm test", () => {
+  test("write outside the worksheet limits throws an Error", () => {
+    const worksheet = new Workbook().addWorksheet();
+
+    const write = () => worksheet.write(2_000_000, 0, 1);
+    expect(write).toThrow(Error);
+    expect(write).toThrow("XlsxError(RowColumnLimitError)");
+  });
+});
