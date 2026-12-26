@@ -1733,18 +1733,6 @@ impl Worksheet {
     /// but the rows in the group are hidden and the group is displayed in the
     /// collapsed state.
     ///
-    /// **Note**: the collapsed state is stored on the row after the group
-    /// (`last_row + 1`). This matches Excel by default, but when
-    /// {@link Worksheet#groupSymbolsAbove} is enabled Excel stores it on the
-    /// row above the group instead. With that option the file can differ
-    /// from Excel when:
-    ///
-    /// - groups are nested: expanding the outer group can also expand the
-    ///   collapsed groups inside it.
-    /// - the row after a collapsed group is the row above another group: that
-    ///   row is marked as collapsed, which is where Excel stores the other
-    ///   group's state, even if it was added with {@link Worksheet#groupRows}.
-    ///
     /// @param {number} first_row - The first row of the range. Zero indexed.
     /// @param {number} last_row - The last row of the range.
     /// @returns {Worksheet} - The worksheet object.
@@ -1752,8 +1740,7 @@ impl Worksheet {
     /// # Errors
     ///
     /// - [`XlsxError::RowColumnLimitError`] - Row exceeds Excel's worksheet
-    ///   limits. This includes `last_row` being the last worksheet row, since
-    ///   the collapsed state is stored on the row after it.
+    ///   limits.
     /// - [`XlsxError::RowColumnOrderError`] - First row greater than the last
     ///   row.
     /// - [`XlsxError::MaxGroupLevelExceeded`] - Group depth level exceeds
