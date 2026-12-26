@@ -34,16 +34,17 @@ pub fn load_upstream(rust_dir: &Path) -> Result<Crate> {
 
     let path = target_dir(rust_dir)?.join("wasm32-unknown-unknown/doc/rust_xlsxwriter.json");
     let file = File::open(&path).with_context(|| format!("failed to open {}", path.display()))?;
-    let krate: Crate = serde_json::from_reader(BufReader::new(file))
+    let json: serde_json::Value = serde_json::from_reader(BufReader::new(file))
         .with_context(|| format!("failed to parse {}", path.display()))?;
-    if krate.format_version != rustdoc_types::FORMAT_VERSION {
+    let format_version = &json["format_version"];
+    if *format_version != rustdoc_types::FORMAT_VERSION {
         bail!(
-            "rustdoc JSON format {} does not match rustdoc-types {}; update rustdoc-types to match the toolchain",
-            krate.format_version,
+            "rustdoc JSON format {format_version} does not match rustdoc-types {}; \
+             set rustdoc-types to \"=0.{format_version}.0\" in rust/tools/generator/Cargo.toml",
             rustdoc_types::FORMAT_VERSION
         );
     }
-    Ok(krate)
+    Ok(serde_json::from_value(json)?)
 }
 
 fn target_dir(rust_dir: &Path) -> Result<PathBuf> {
