@@ -24,7 +24,6 @@ pub fn load_upstream(rust_dir: &Path) -> Result<Crate> {
             "unstable-options",
             "--output-format",
             "json",
-            "--document-hidden-items",
         ])
         .status()
         .context("failed to run cargo rustdoc")?;

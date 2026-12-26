@@ -162,9 +162,6 @@ pub fn generate(model: &Model, kinds: &BTreeMap<String, Kind>, def: &StructDef) 
         is_child: &is_child,
     };
     for method in &def.methods {
-        if method.hidden && !config::is_exposed_hidden(&def.name, &method.name) {
-            continue;
-        }
         if let Some(reason) = config::hand_written(&def.name, &method.name) {
             outcomes.push((method.name.clone(), Outcome::HandWritten(reason)));
             continue;
@@ -286,12 +283,6 @@ fn method_tokens(
 ) -> Result<TokenStream, String> {
     let type_name = format_ident!("{}", def.name);
     let rust_name = format_ident!("{}", method.name);
-    let method_docs = if method.hidden {
-        quote!(#[doc = " @hidden"])
-    } else {
-        quote!()
-    };
-
     let mut wasm_params = Vec::new();
     let mut args = Vec::new();
     for (param_name, param) in &sig.params {
@@ -398,7 +389,6 @@ fn method_tokens(
     };
 
     Ok(quote! {
-        #method_docs
         #attr
         pub fn #rust_name(#self_param #(#wasm_params),*) -> WasmResult<#ret_type> {
             #body

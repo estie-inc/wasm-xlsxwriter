@@ -1,4 +1,4 @@
-import { Format, Note, Workbook } from "wasm-xlsxwriter/web";
+import { Note, Workbook } from "wasm-xlsxwriter/web";
 import { describe, test, beforeAll, expect } from "vitest";
 import { initWasModule, readXlsx, readXlsxFile } from "./common";
 
@@ -23,15 +23,13 @@ describe("xlsx-wasm test", () => {
       .setAltText("Alt text")
       .setObjectMovement("DontMoveOrSizeWithCells");
     note1.resetText("This is other note");
-    const format = new Format()
-      .setBackgroundColor("Green")
-      .setFontName("Meiryo UI")
-      .setFontSize(11);
     const note2 = new Note("This is a note")
       .addAuthorPrefix(true)
       .setWidth(100)
       .setHeight(100)
-      .setFormat(format)
+      .setBackgroundColor("Green")
+      .setFontName("Meiryo UI")
+      .setFontSize(11)
       .setVisible(true)
       .setObjectMovement("MoveAndSizeWithCells");
 

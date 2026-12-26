@@ -46,8 +46,6 @@ pub enum Param {
     DataValidationRule(RuleValue),
     /// A single character given as a JS string.
     Char,
-    /// A wrapper object or `undefined`, for an upstream `Option<&T>`.
-    OptionalWrapper(String),
     /// A `RichString` or `[Format, string]` pairs, for upstream
     /// `&[(&Format, &str)]`.
     RichString,
@@ -101,7 +99,6 @@ impl Param {
             Param::Converted(_)
             | Param::StrOrWrapper(_)
             | Param::DataValidationRule(_)
-            | Param::OptionalWrapper(_)
             | Param::RichString => quote!(JsValue),
             Param::ExcelData => quote!(&crate::wrapper::JsExcelData),
             Param::ExcelDataSlice => quote!(&crate::wrapper::JsExcelDataArray),
@@ -125,7 +122,6 @@ impl Param {
                     RuleValue::DateTime => "Date | ExcelDateTime",
                 }
             )),
-            Param::OptionalWrapper(name) => Some(format!("{name} | undefined")),
             Param::RichString => Some("RichString | [Format, string][]".to_string()),
             _ => None,
         }
@@ -191,10 +187,6 @@ impl Param {
                 quote!(crate::wrapper::data_validation_rule_of_js(&#name, #item)?)
             }
             Param::Char => quote!(crate::wrapper::char_of_js(#name)?),
-            Param::OptionalWrapper(wrapper) => {
-                let ident = format_ident!("{}", wrapper);
-                quote!(crate::wrapper::optional_of_js::<#ident>(&#name)?.as_ref())
-            }
             Param::RichString => quote! {
                 &crate::wrapper::rich_string_of_js(&#name)?
                     .iter()
@@ -229,8 +221,8 @@ impl Param {
             | Param::Wrapper(name)
             | Param::WrapperClone(name)
             | Param::EnumSlice(name)
-            | Param::WrapperSlice(name) => Some(name),
-            Param::StrOrWrapper(name) | Param::OptionalWrapper(name) => Some(name),
+            | Param::WrapperSlice(name)
+            | Param::StrOrWrapper(name) => Some(name),
             Param::DataValidationRule(RuleValue::Formula) => Some("Formula"),
             _ => None,
         }
@@ -339,19 +331,6 @@ pub fn param(cx: &Context, method: &MethodDef, ty: &Type) -> Result<Param, Strin
             "RowNum" => Ok(Param::Plain(quote!(xlsx::RowNum))),
             "ColNum" => Ok(Param::Plain(quote!(xlsx::ColNum))),
             "String" => Ok(Param::String),
-            "Option" => match generic_args(path).as_slice() {
-                [Type::BorrowedRef {
-                    is_mutable: false,
-                    type_,
-                    ..
-                }] => match type_.as_ref() {
-                    Type::ResolvedPath(inner) if (cx.is_owned)(&inner.path) => {
-                        Ok(Param::OptionalWrapper(inner.path.clone()))
-                    }
-                    _ => Err("parameter type Option".to_string()),
-                },
-                _ => Err("parameter type Option".to_string()),
-            },
             DATA_VALIDATION_RULE => match generic_args(path).first() {
                 Some(Type::Primitive(p)) => {
                     Ok(Param::DataValidationRule(RuleValue::Number(plain(p)?)))

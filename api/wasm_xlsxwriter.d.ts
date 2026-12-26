@@ -1019,16 +1019,8 @@ export class Note {
     setAltText(alt_text: string): Note;
     setAuthor(name: string): Note;
     setBackgroundColor(color: Color | number | (string & {})): Note;
-    /**
-     * @hidden
-     */
-    setFontFamily(font_family: number): Note;
     setFontName(font_name: string): Note;
     setFontSize(font_size: number): Note;
-    /**
-     * @hidden
-     */
-    setFormat(format: string | Format): Note;
     setHeight(height: number): Note;
     setObjectMovement(option: ObjectMovement): Note;
     setVisible(enable: boolean): Note;
@@ -1512,10 +1504,6 @@ export class Worksheet {
     writeColumnMatrix(row: number, col: number, data: ExcelDataMatrix): Worksheet;
     writeColumnWithFormat(row: number, col: number, data: ExcelDataArray, format: Format): Worksheet;
     writeColumn(row: number, col: number, data: ExcelDataArray): Worksheet;
-    /**
-     * @hidden
-     */
-    writeDateWithFormat(row: number, col: number, date: Date | ExcelDateTime, format: Format): Worksheet;
     writeDatetimeWithFormat(row: number, col: number, datetime: Date | ExcelDateTime, format: Format): Worksheet;
     writeDatetime(row: number, col: number, datetime: Date | ExcelDateTime): Worksheet;
     writeDynamicArrayFormulaWithFormat(first_row: number, first_col: number, last_row: number, last_col: number, formula: string | Formula, format: Format): Worksheet;
@@ -1534,10 +1522,6 @@ export class Worksheet {
     writeStringWithFormat(row: number, col: number, string: string, format: Format): Worksheet;
     writeString(row: number, col: number, string: string): Worksheet;
     writeUrlWithFormat(row: number, col: number, link: string | Url, format: Format): Worksheet;
-    /**
-     * @hidden
-     */
-    writeUrlWithOptions(row: number, col: number, link: string | Url, text: string, tip: string, format: Format | undefined): Worksheet;
     writeUrlWithText(row: number, col: number, link: string | Url, text: string): Worksheet;
     writeUrl(row: number, col: number, link: string | Url): Worksheet;
     writeWithFormat(row: number, col: number, data: ExcelData, format: Format): Worksheet;
