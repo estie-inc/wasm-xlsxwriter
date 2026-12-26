@@ -145,6 +145,7 @@ pub const HAND_WRITTEN: &[(&str, &str)] = &[
         "Workbook::worksheet_from_name",
         "worksheets are addressed by index",
     ),
+    ("Workbook::worksheets", "worksheets are addressed by index"),
 ];
 
 /// Upstream methods that are not exposed to JavaScript.
@@ -170,12 +171,8 @@ pub const EXCLUDED: &[(&str, &str)] = &[
     ("Workbook::save_to_writer", "takes a Rust writer"),
     ("Workbook::use_custom_theme", "reads a file path"),
     (
-        "Workbook::worksheets",
-        "returns Rust worksheet references; use worksheetFromIndex",
-    ),
-    (
         "Workbook::worksheets_mut",
-        "returns Rust worksheet references; use worksheetFromIndex",
+        "returns the Rust list of worksheets; use worksheets",
     ),
     ("Worksheet::new", "worksheets are created by addWorksheet"),
     (

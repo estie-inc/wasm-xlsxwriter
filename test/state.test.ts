@@ -93,3 +93,17 @@ describe("setters change the object they are called on", () => {
     expect(files.get("xl/charts/chart1.xml")).toContain("Months");
   });
 });
+
+describe("worksheets", () => {
+  test("returns the sheets of the workbook in the order they were added", () => {
+    const workbook = new Workbook();
+    workbook.addWorksheet().setName("a");
+    workbook.addChartsheet().setName("b");
+
+    const worksheets = workbook.worksheets();
+    worksheets[0]?.setName("renamed");
+    worksheets.reverse();
+
+    expect(workbook.worksheets().map((worksheet) => worksheet.name())).toEqual(["renamed", "b"]);
+  });
+});

@@ -1373,6 +1373,13 @@ export class Workbook {
      * Get a worksheet by its name.
      */
     worksheetFromName(name: string): Worksheet;
+    /**
+     * Get all worksheets, including chartsheets, in the order they were added.
+     *
+     * Changes to a worksheet are applied to the workbook, but changes to the
+     * array itself are not.
+     */
+    worksheets(): Worksheet[];
 }
 
 export class Worksheet {

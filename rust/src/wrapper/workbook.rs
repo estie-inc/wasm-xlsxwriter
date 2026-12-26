@@ -41,6 +41,15 @@ impl Workbook {
         Ok(self.worksheet_at(workbook.worksheets().len() - 1))
     }
 
+    /// Get all worksheets, including chartsheets, in the order they were added.
+    ///
+    /// Changes to a worksheet are applied to the workbook, but changes to the
+    /// array itself are not.
+    pub fn worksheets(&self) -> WasmResult<Vec<Worksheet>> {
+        let count = self.lock()?.worksheets().len();
+        Ok((0..count).map(|index| self.worksheet_at(index)).collect())
+    }
+
     /// Get a worksheet by its index in the order the worksheets were added.
     #[wasm_bindgen(js_name = "worksheetFromIndex")]
     pub fn worksheet_from_index(&self, index: usize) -> WasmResult<Worksheet> {
