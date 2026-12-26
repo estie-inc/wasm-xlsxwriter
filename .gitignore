@@ -9,3 +9,4 @@
 **/dist
 /test/upstream/*
 !/test/upstream/harness.ts
+!/test/upstream/tsconfig.json

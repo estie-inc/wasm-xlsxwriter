@@ -56,6 +56,9 @@ pub struct Translator<'a> {
     reassigned: HashSet<String>,
     /// The `ChartType` variant of each chart binding, by JavaScript name.
     chart_types: HashMap<String, String>,
+    /// The class of each binding that a constructor creates, by JavaScript
+    /// name.
+    classes: HashMap<String, String>,
     /// The last `workbook.save(filename)` of the function, which becomes its
     /// return value. Earlier saves stay as saves.
     final_save: Option<*const Expr>,
@@ -72,6 +75,7 @@ impl<'a> Translator<'a> {
             renamed: 0,
             reassigned: HashSet::new(),
             chart_types: HashMap::new(),
+            classes: HashMap::new(),
             final_save: None,
         }
     }
@@ -80,15 +84,22 @@ impl<'a> Translator<'a> {
     /// shadow one of the same name, even in its own initializer, which
     /// JavaScript does not, so a binding that shadows one of an outer block
     /// gets a new name, and one that shadows a binding of the same block
-    /// assigns to it.
-    fn declare(&mut self, name: &str) -> (String, bool) {
+    /// assigns to it, unless it holds an object of another class.
+    fn declare(&mut self, name: &str, class: Option<&String>) -> (String, bool) {
         if let Some(existing) = self
             .scopes
             .last()
             .and_then(|scope| scope.get(name))
             .cloned()
         {
-            return (existing, true);
+            let other_class = class.is_some()
+                && self
+                    .classes
+                    .get(&existing)
+                    .is_some_and(|c| Some(c) != class);
+            if !other_class {
+                return (existing, true);
+            }
         }
         let visible = self.scopes.iter().any(|scope| scope.contains_key(name));
         let js_name = if visible {
@@ -142,15 +153,26 @@ impl<'a> Translator<'a> {
                     out.push(format!("{pad}{value};"));
                     return Ok(());
                 }
-                let (name, declared) = self.binding(&local.pat)?;
+                let annotation = match self.tuple_type(&init.expr) {
+                    Some(ty) => format!(": {ty}"),
+                    None => String::new(),
+                };
+                let class = self.class_of(&init.expr);
+                let (name, declared) = match &local.pat {
+                    Pat::Ident(ident) => self.declare(&ident.ident.to_string(), class.as_ref()),
+                    pat => self.binding(pat)?,
+                };
                 if let Some(chart_type) = chart_type(&init.expr) {
                     self.chart_types.insert(name.clone(), chart_type);
+                }
+                if let Some(class) = class {
+                    self.classes.insert(name.clone(), class);
                 }
                 if declared {
                     self.reassigned.insert(name.clone());
                     out.push(format!("{pad}{name} = {value};"));
                 } else {
-                    out.push(format!("{pad}let {name} = {value};"));
+                    out.push(format!("{pad}let {name}{annotation} = {value};"));
                 }
             }
             Stmt::Expr(expr, _) if is_pinning_call(expr) || is_ok_unit(expr) => {}
@@ -236,7 +258,7 @@ impl<'a> Translator<'a> {
     /// is already declared in this block, so the statement is an assignment.
     fn binding(&mut self, pat: &Pat) -> R<(String, bool)> {
         match pat {
-            Pat::Ident(ident) => Ok(self.declare(&ident.ident.to_string())),
+            Pat::Ident(ident) => Ok(self.declare(&ident.ident.to_string(), None)),
             Pat::Type(typed) => self.binding(&typed.pat),
             Pat::Reference(reference) => self.binding(&reference.pat),
             Pat::Tuple(tuple) => {
@@ -252,6 +274,68 @@ impl<'a> Translator<'a> {
             }
             Pat::Wild(_) => Ok((String::new(), false)),
             _ => Err(format!("pattern {}", pat.to_token_stream())),
+        }
+    }
+
+    /// The class that an expression such as `Format::new().set_bold()`
+    /// creates an object of.
+    fn class_of(&self, expr: &Expr) -> Option<String> {
+        match expr {
+            Expr::MethodCall(call) => self.class_of(&call.receiver),
+            Expr::Try(try_) => self.class_of(&try_.expr),
+            Expr::Reference(reference) => self.class_of(&reference.expr),
+            Expr::Call(call) => match call.func.as_ref() {
+                Expr::Path(func) => match self.segments(&func.path).as_slice() {
+                    [class, _] if self.api.classes.contains(class) => Some(class.clone()),
+                    _ => None,
+                },
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
+    /// The type of an expression that holds tuples, which TypeScript would
+    /// infer to be arrays.
+    fn tuple_type(&mut self, expr: &Expr) -> Option<String> {
+        match expr {
+            Expr::Array(array) => match array.elems.first() {
+                Some(Expr::Tuple(tuple)) => {
+                    let types: Option<Vec<String>> =
+                        tuple.elems.iter().map(|e| self.element_type(e)).collect();
+                    Some(format!("[{}][]", types?.join(", ")))
+                }
+                _ => None,
+            },
+            Expr::Call(call) if call.args.len() > 1 => {
+                let Expr::Path(func) = call.func.as_ref() else {
+                    return None;
+                };
+                match self.segments(&func.path).as_slice() {
+                    [type_name, _] if self.api.enums.contains(type_name) => {
+                        self.imports.insert(format!("type {type_name}"));
+                        Some(type_name.clone())
+                    }
+                    _ => None,
+                }
+            }
+            _ => None,
+        }
+    }
+
+    fn element_type(&self, expr: &Expr) -> Option<String> {
+        match expr {
+            Expr::Reference(reference) => self.element_type(&reference.expr),
+            Expr::Path(path) => {
+                let name = self.lookup(&path.path.get_ident()?.to_string());
+                self.classes.get(&name).cloned()
+            }
+            Expr::Lit(lit) => match lit.lit {
+                Lit::Str(_) => Some("string".to_string()),
+                Lit::Int(_) | Lit::Float(_) => Some("number".to_string()),
+                _ => None,
+            },
+            _ => None,
         }
     }
 
@@ -754,7 +838,8 @@ fn prefer_const(lines: &mut [String], reassigned: &HashSet<String>) {
         else {
             continue;
         };
-        if pattern
+        let names = pattern.split(": ").next().unwrap_or(pattern);
+        if names
             .trim_matches(['[', ']'])
             .split(", ")
             .all(|name| !reassigned.contains(name))
