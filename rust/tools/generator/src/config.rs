@@ -18,32 +18,112 @@ pub fn is_wrapped(type_name: &str) -> bool {
     !NOT_WRAPPED.iter().any(|(name, _)| *name == type_name)
 }
 
-/// Upstream enums the generator cannot mirror, and how JavaScript passes
-/// them instead.
-pub const HAND_WRITTEN_ENUMS: &[(&str, &str)] = &[
-    (
-        "ChartErrorBarsType",
-        "TypeScript type and conversion written by hand",
-    ),
-    (
-        "ConditionalFormatCellRule",
-        "TypeScript type and conversion written by hand",
-    ),
-    (
-        "DataValidationRule",
-        "TypeScript type and conversion written by hand",
-    ),
-    (
-        "TableFunction",
-        "TypeScript type and conversion written by hand",
-    ),
+/// An upstream type or trait whose values are read from a `JsValue` by a
+/// function in `rust/src/wrapper`.
+pub struct Conversion {
+    /// The type, or the trait that the parameter is bound by.
+    pub upstream: &'static str,
+    pub ts_type: &'static str,
+    pub function: &'static str,
+    pub pass: Pass,
+}
+
+/// How a converted value is passed to the upstream method.
+pub enum Pass {
+    Owned,
+    Ref,
+    RefMut,
+}
+
+const CONVERSIONS: &[Conversion] = &[
+    Conversion {
+        upstream: "ChartErrorBarsType",
+        ts_type: "ChartErrorBarsType",
+        function: "chart_error_bars_type_of_js",
+        pass: Pass::Owned,
+    },
+    Conversion {
+        upstream: "Color",
+        ts_type: "Color | number | (string & {})",
+        function: "color_of_js",
+        pass: Pass::Owned,
+    },
+    Conversion {
+        upstream: "ConditionalFormat",
+        ts_type: "ConditionalFormat",
+        function: "conditional_format_of_js",
+        pass: Pass::Ref,
+    },
+    Conversion {
+        upstream: "ConditionalFormatCellRule",
+        ts_type: "ConditionalFormatCellRule",
+        function: "cell_rule_of_js",
+        pass: Pass::Owned,
+    },
+    Conversion {
+        upstream: "ConditionalFormatValue",
+        ts_type: "ConditionalFormatValue",
+        function: "conditional_format_value_of_js",
+        pass: Pass::Owned,
+    },
+    Conversion {
+        upstream: "IntoChartFormat",
+        ts_type: "ChartFormat | ChartLine | ChartSolidFill | ChartPatternFill | ChartGradientFill",
+        function: "chart_format_of_js",
+        pass: Pass::RefMut,
+    },
+    Conversion {
+        upstream: "IntoChartRange",
+        ts_type: "ChartRangeLike",
+        function: "chart_range_of_js",
+        pass: Pass::Ref,
+    },
+    Conversion {
+        upstream: "IntoCustomDateTime",
+        ts_type: "Date | ExcelDateTime",
+        function: "datetime_of_js",
+        pass: Pass::Owned,
+    },
+    Conversion {
+        upstream: "IntoCustomProperty",
+        ts_type: "string | number | boolean | Date | ExcelDateTime",
+        function: "custom_property_value_of_js",
+        pass: Pass::Owned,
+    },
+    Conversion {
+        upstream: "IntoExcelDateTime",
+        ts_type: "Date | ExcelDateTime",
+        function: "datetime_of_js",
+        pass: Pass::Owned,
+    },
+    Conversion {
+        upstream: "IntoFilterData",
+        ts_type: "string | number",
+        function: "filter_value_of_js",
+        pass: Pass::Owned,
+    },
+    Conversion {
+        upstream: "IntoPivotTableSource",
+        ts_type: "string | [string, number, number, number, number]",
+        function: "pivot_table_source_of_js",
+        pass: Pass::Owned,
+    },
+    Conversion {
+        upstream: "IntoShapeFormat",
+        ts_type: "ShapeFormat | ShapeLine | ShapeSolidFill | ShapePatternFill | ShapeGradientFill",
+        function: "shape_format_of_js",
+        pass: Pass::Ref,
+    },
+    Conversion {
+        upstream: "TableFunction",
+        ts_type: "TableFunction",
+        function: "table_function_of_js",
+        pass: Pass::Owned,
+    },
 ];
 
-pub fn hand_written_enum(name: &str) -> Option<&'static str> {
-    HAND_WRITTEN_ENUMS
-        .iter()
-        .find(|(n, _)| *n == name)
-        .map(|(_, reason)| *reason)
+pub fn conversion(upstream: &str) -> Option<&'static Conversion> {
+    CONVERSIONS.iter().find(|c| c.upstream == upstream)
 }
 
 /// Upstream methods implemented by hand in `rust/src/wrapper`.

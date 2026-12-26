@@ -6,6 +6,7 @@ use heck::ToLowerCamelCase;
 use crate::config;
 use crate::model::Model;
 use crate::structs::Outcome;
+use crate::types;
 
 /// Render `docs/coverage.md`: how every public method of the upstream crate is
 /// exposed to JavaScript.
@@ -77,7 +78,11 @@ pub fn render(
     );
     for e in &model.enums {
         if let Some(reason) = &e.unsupported {
-            let reason = config::hand_written_enum(&e.name).unwrap_or(reason);
+            let reason = if types::is_converted(&e.name) {
+                "TypeScript type and conversion written by hand"
+            } else {
+                reason
+            };
             let _ = writeln!(out, "| `{}` | {reason} |", e.name);
         }
     }

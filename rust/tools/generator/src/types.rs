@@ -2,6 +2,7 @@ use proc_macro2::TokenStream;
 use quote::{format_ident, quote};
 use rustdoc_types::Type;
 
+use crate::config::{conversion, Conversion, Pass};
 use crate::model::{Bound, MethodDef, Model, Receiver};
 
 /// How a parameter crosses the wasm boundary and becomes the upstream
@@ -21,8 +22,10 @@ pub enum Param {
     Bytes,
     /// A generated Tsify enum converted with `From`.
     Enum(String),
-    /// A wrapper object, passed to upstream as described by `pass`.
-    Wrapper { name: String, pass: Pass },
+    /// A wrapper object that upstream borrows.
+    Wrapper(String),
+    /// A wrapper object that upstream takes by value.
+    WrapperClone(String),
     /// A JS array of numbers. Holds the upstream element type.
     NumberSlice(String),
     /// A JS array of strings.
@@ -31,46 +34,16 @@ pub enum Param {
     EnumSlice(String),
     /// A JS array of wrapper objects, borrowed without consuming them.
     WrapperSlice(String),
-    /// A JS `Date` or an `ExcelDateTime`.
-    DateTime,
-    /// A range string such as `"Sheet1!$A$1:$A$5"`, a plain name, a
-    /// `ChartRange`, or a `[sheet, row, col]` or
-    /// `[sheet, first_row, first_col, last_row, last_col]` array, as upstream
-    /// accepts for `IntoChartRange`.
-    ChartRange,
-    /// A `Color` value, an RGB number, or an HTML color string such as
-    /// `"#FF9966"`, as upstream accepts for `impl Into<Color>`.
-    Color,
+    /// A value read by a function written by hand.
+    Converted(&'static Conversion),
+    /// A JS array of values, each read by a function written by hand.
+    ConvertedSlice(&'static Conversion),
     /// A string or a wrapper of a type that upstream builds from `&str`, such
     /// as `Url` or `Formula`.
     StrOrWrapper(String),
-    /// Any of the chart format types that implement `IntoChartFormat`.
-    ChartFormatLike,
-    /// Any of the shape format types that implement `IntoShapeFormat`.
-    ShapeFormatLike,
-    /// A JS array of colors, each read as for `Color`.
-    ColorSlice,
-    /// A number, string, boolean, `Formula`, `Date` or `ExcelDateTime`, as
-    /// upstream accepts for `impl Into<ConditionalFormatValue>`.
-    ConditionalFormatValue,
-    /// A `ConditionalFormatCellRule` object such as `{ GreaterThan: 5 }`.
-    CellRule,
     /// A `DataValidationRule` object whose values are read as described by
     /// the rule value.
     DataValidationRule(RuleValue),
-    /// A `ChartErrorBarsType` value such as `"StandardError"` or
-    /// `{ FixedValue: 2 }`.
-    ErrorBarsType,
-    /// A string or number, as upstream accepts for `IntoFilterData`.
-    FilterValue,
-    /// A string, number, boolean, `Date` or `ExcelDateTime`, as upstream
-    /// accepts for `IntoCustomProperty`.
-    CustomPropertyValue,
-    /// A range string or a `[sheet, first_row, first_col, last_row, last_col]`
-    /// array, as upstream accepts for `IntoPivotTableSource`.
-    PivotTableSource,
-    /// Any of the conditional format types.
-    ConditionalFormat,
     /// A single character given as a JS string.
     Char,
     /// A wrapper object or `undefined`, for an upstream `Option<&T>`.
@@ -78,8 +51,6 @@ pub enum Param {
     /// A `RichString` or `[Format, string]` pairs, for upstream
     /// `&[(&Format, &str)]`.
     RichString,
-    /// A `TableFunction` value such as `"Sum"` or `{ Custom: "SUM([Col])" }`.
-    TableFunction,
     /// Any value that can be written to a cell, as upstream accepts for
     /// `IntoExcelData`.
     ExcelData,
@@ -87,6 +58,13 @@ pub enum Param {
     ExcelDataSlice,
     /// An array of arrays of cell values.
     ExcelDataMatrix,
+}
+
+const DATA_VALIDATION_RULE: &str = "DataValidationRule";
+
+/// Whether values of the upstream type are read by a function written by hand.
+pub fn is_converted(name: &str) -> bool {
+    name == DATA_VALIDATION_RULE || conversion(name).is_some()
 }
 
 /// The values of a `DataValidationRule`.
@@ -109,7 +87,7 @@ impl Param {
                 let ident = format_ident!("{}", name);
                 quote!(tsify::Ts<#ident>)
             }
-            Param::Wrapper { name, .. } => {
+            Param::Wrapper(name) | Param::WrapperClone(name) => {
                 let ident = format_ident!("{}", name);
                 quote!(&#ident)
             }
@@ -119,25 +97,12 @@ impl Param {
                 let ident = format_ident!("{}", name);
                 quote!(Vec<tsify::Ts<#ident>>)
             }
-            Param::WrapperSlice(_) => quote!(Vec<JsValue>),
-            Param::DateTime
-            | Param::ChartRange
-            | Param::Color
+            Param::WrapperSlice(_) | Param::ConvertedSlice(_) => quote!(Vec<JsValue>),
+            Param::Converted(_)
             | Param::StrOrWrapper(_)
-            | Param::ChartFormatLike
-            | Param::ShapeFormatLike
-            | Param::ConditionalFormatValue
-            | Param::CellRule
             | Param::DataValidationRule(_)
-            | Param::ErrorBarsType
-            | Param::FilterValue
-            | Param::CustomPropertyValue
-            | Param::PivotTableSource
-            | Param::ConditionalFormat
             | Param::OptionalWrapper(_)
-            | Param::RichString
-            | Param::TableFunction => quote!(JsValue),
-            Param::ColorSlice => quote!(Vec<JsValue>),
+            | Param::RichString => quote!(JsValue),
             Param::ExcelData => quote!(&crate::wrapper::JsExcelData),
             Param::ExcelDataSlice => quote!(&crate::wrapper::JsExcelDataArray),
             Param::ExcelDataMatrix => quote!(&crate::wrapper::JsExcelDataMatrix),
@@ -149,21 +114,9 @@ impl Param {
         match self {
             Param::NumberSlice(_) => Some("number[]".to_string()),
             Param::WrapperSlice(name) => Some(format!("{name}[]")),
-            Param::DateTime => Some("Date | ExcelDateTime".to_string()),
-            Param::ChartRange => Some("ChartRangeLike".to_string()),
-            Param::Color => Some("Color | number | (string & {})".to_string()),
+            Param::Converted(conversion) => Some(conversion.ts_type.to_string()),
+            Param::ConvertedSlice(conversion) => Some(format!("({})[]", conversion.ts_type)),
             Param::StrOrWrapper(name) => Some(format!("string | {name}")),
-            Param::ChartFormatLike => Some(
-                "ChartFormat | ChartLine | ChartSolidFill | ChartPatternFill | ChartGradientFill"
-                    .to_string(),
-            ),
-            Param::ShapeFormatLike => Some(
-                "ShapeFormat | ShapeLine | ShapeSolidFill | ShapePatternFill | ShapeGradientFill"
-                    .to_string(),
-            ),
-            Param::ColorSlice => Some("(Color | number | (string & {}))[]".to_string()),
-            Param::ConditionalFormatValue => Some("ConditionalFormatValue".to_string()),
-            Param::CellRule => Some("ConditionalFormatCellRule".to_string()),
             Param::DataValidationRule(value) => Some(format!(
                 "DataValidationRule<{}>",
                 match value {
@@ -172,18 +125,8 @@ impl Param {
                     RuleValue::DateTime => "Date | ExcelDateTime",
                 }
             )),
-            Param::ErrorBarsType => Some("ChartErrorBarsType".to_string()),
-            Param::FilterValue => Some("string | number".to_string()),
-            Param::CustomPropertyValue => {
-                Some("string | number | boolean | Date | ExcelDateTime".to_string())
-            }
-            Param::PivotTableSource => {
-                Some("string | [string, number, number, number, number]".to_string())
-            }
-            Param::ConditionalFormat => Some("ConditionalFormat".to_string()),
             Param::OptionalWrapper(name) => Some(format!("{name} | undefined")),
             Param::RichString => Some("RichString | [Format, string][]".to_string()),
-            Param::TableFunction => Some("TableFunction".to_string()),
             _ => None,
         }
     }
@@ -197,12 +140,8 @@ impl Param {
                 let ident = format_ident!("{}", enum_name);
                 quote!(xlsx::#ident::from(#name.to_rust()?))
             }
-            Param::Wrapper {
-                pass: Pass::Ref, ..
-            } => quote!(&*#name.lock()?),
-            Param::Wrapper {
-                pass: Pass::Owned, ..
-            } => quote!(#name.lock()?.clone()),
+            Param::Wrapper(_) => quote!(&*#name.lock()?),
+            Param::WrapperClone(_) => quote!(#name.lock()?.clone()),
             Param::NumberSlice(elem) => {
                 let elem = format_ident!("{}", elem);
                 quote!(&#name.iter().map(|v| *v as #elem).collect::<Vec<_>>())
@@ -217,22 +156,25 @@ impl Param {
                         .collect::<WasmResult<Vec<_>>>()?
                 }
             }
-            Param::DateTime => quote!(crate::wrapper::datetime_of_js(&#name)?),
-            Param::ChartRange => quote!(&crate::wrapper::chart_range_of_js(&#name)?),
-            Param::Color => quote!(crate::wrapper::color_of_js(&#name)?),
+            Param::Converted(conversion) => {
+                let function = format_ident!("{}", conversion.function);
+                let value = quote!(crate::wrapper::#function(&#name)?);
+                match conversion.pass {
+                    Pass::Owned => value,
+                    Pass::Ref => quote!(&#value),
+                    Pass::RefMut => quote!(&mut #value),
+                }
+            }
+            Param::ConvertedSlice(conversion) => {
+                let function = format_ident!("{}", conversion.function);
+                quote! {
+                    &#name.iter().map(crate::wrapper::#function).collect::<WasmResult<Vec<_>>>()?
+                }
+            }
             Param::StrOrWrapper(wrapper) => {
                 let ident = format_ident!("{}", wrapper);
                 quote!(crate::wrapper::owned_or_str::<#ident>(&#name, |text| xlsx::#ident::from(text))?)
             }
-            Param::ChartFormatLike => quote!(&mut crate::wrapper::chart_format_of_js(&#name)?),
-            Param::ShapeFormatLike => quote!(&crate::wrapper::shape_format_of_js(&#name)?),
-            Param::ColorSlice => quote! {
-                &#name.iter().map(crate::wrapper::color_of_js).collect::<WasmResult<Vec<_>>>()?
-            },
-            Param::ConditionalFormatValue => {
-                quote!(crate::wrapper::conditional_format_value_of_js(&#name)?)
-            }
-            Param::CellRule => quote!(crate::wrapper::cell_rule_of_js(&#name)?),
             Param::DataValidationRule(value) => {
                 let item = match value {
                     RuleValue::Number(ty) => {
@@ -248,13 +190,6 @@ impl Param {
                 };
                 quote!(crate::wrapper::data_validation_rule_of_js(&#name, #item)?)
             }
-            Param::ErrorBarsType => quote!(crate::wrapper::chart_error_bars_type_of_js(&#name)?),
-            Param::FilterValue => quote!(crate::wrapper::filter_value_of_js(&#name)?),
-            Param::CustomPropertyValue => {
-                quote!(crate::wrapper::custom_property_value_of_js(&#name)?)
-            }
-            Param::PivotTableSource => quote!(crate::wrapper::pivot_table_source_of_js(&#name)?),
-            Param::ConditionalFormat => quote!(&crate::wrapper::conditional_format_of_js(&#name)?),
             Param::Char => quote!(crate::wrapper::char_of_js(#name)?),
             Param::OptionalWrapper(wrapper) => {
                 let ident = format_ident!("{}", wrapper);
@@ -266,7 +201,6 @@ impl Param {
                     .map(|(format, text)| (format, text.as_str()))
                     .collect::<Vec<_>>()
             },
-            Param::TableFunction => quote!(crate::wrapper::table_function_of_js(&#name)?),
             Param::ExcelData => {
                 quote!(TryInto::<crate::wrapper::ExcelData>::try_into(#name)?)
             }
@@ -292,7 +226,8 @@ impl Param {
     pub fn uses(&self) -> Option<&str> {
         match self {
             Param::Enum(name)
-            | Param::Wrapper { name, .. }
+            | Param::Wrapper(name)
+            | Param::WrapperClone(name)
             | Param::EnumSlice(name)
             | Param::WrapperSlice(name) => Some(name),
             Param::StrOrWrapper(name) | Param::OptionalWrapper(name) => Some(name),
@@ -300,14 +235,6 @@ impl Param {
             _ => None,
         }
     }
-}
-
-/// How a wrapped value is passed to the upstream method.
-#[derive(Clone, Copy)]
-pub enum Pass {
-    /// An owned copy.
-    Owned,
-    Ref,
 }
 
 /// What a method returns to JavaScript.
@@ -412,9 +339,6 @@ pub fn param(cx: &Context, method: &MethodDef, ty: &Type) -> Result<Param, Strin
             "RowNum" => Ok(Param::Plain(quote!(xlsx::RowNum))),
             "ColNum" => Ok(Param::Plain(quote!(xlsx::ColNum))),
             "String" => Ok(Param::String),
-            "ConditionalFormatCellRule" => Ok(Param::CellRule),
-            "ChartErrorBarsType" => Ok(Param::ErrorBarsType),
-            "TableFunction" => Ok(Param::TableFunction),
             "Option" => match generic_args(path).as_slice() {
                 [Type::BorrowedRef {
                     is_mutable: false,
@@ -428,7 +352,7 @@ pub fn param(cx: &Context, method: &MethodDef, ty: &Type) -> Result<Param, Strin
                 },
                 _ => Err("parameter type Option".to_string()),
             },
-            "DataValidationRule" => match generic_args(path).first() {
+            DATA_VALIDATION_RULE => match generic_args(path).first() {
                 Some(Type::Primitive(p)) => {
                     Ok(Param::DataValidationRule(RuleValue::Number(plain(p)?)))
                 }
@@ -449,11 +373,8 @@ pub fn param(cx: &Context, method: &MethodDef, ty: &Type) -> Result<Param, Strin
             name if (cx.is_owned)(name) && cx.model.has_from_str(name) => {
                 Ok(Param::StrOrWrapper(name.to_string()))
             }
-            name if (cx.is_owned)(name) => Ok(Param::Wrapper {
-                name: name.to_string(),
-                pass: Pass::Owned,
-            }),
-            name => Err(format!("parameter type {name}")),
+            name if (cx.is_owned)(name) => Ok(Param::WrapperClone(name.to_string())),
+            name => converted(name).ok_or_else(|| format!("parameter type {name}")),
         },
         Type::BorrowedRef {
             is_mutable: false,
@@ -461,19 +382,15 @@ pub fn param(cx: &Context, method: &MethodDef, ty: &Type) -> Result<Param, Strin
             ..
         } => match type_.as_ref() {
             Type::Primitive(p) if p == "str" => Ok(Param::Str),
-            Type::ResolvedPath(path) if (cx.is_owned)(&path.path) => Ok(Param::Wrapper {
-                name: path.path.clone(),
-                pass: Pass::Ref,
-            }),
-            Type::Slice(elem) => slice(cx, method, elem),
-            Type::Generic(name)
-                if method
-                    .bounds
-                    .get(name)
-                    .is_some_and(|b| b.iter().any(|b| b.trait_name == "ConditionalFormat")) =>
-            {
-                Ok(Param::ConditionalFormat)
+            Type::ResolvedPath(path) if (cx.is_owned)(&path.path) => {
+                Ok(Param::Wrapper(path.path.clone()))
             }
+            Type::Slice(elem) => slice(cx, method, elem),
+            Type::Generic(name) => method
+                .bounds
+                .get(name)
+                .and_then(|bounds| bounds.iter().find_map(|b| converted(&b.trait_name)))
+                .ok_or_else(|| "parameter is an unsupported reference".to_string()),
             _ => Err("parameter is an unsupported reference".to_string()),
         },
         Type::ImplTrait(bounds) => {
@@ -506,8 +423,8 @@ fn slice(cx: &Context, method: &MethodDef, elem: &Type) -> Result<Param, String>
     match resolved {
         Param::Str | Param::String => Ok(Param::StrSlice),
         Param::Enum(name) => Ok(Param::EnumSlice(name)),
-        Param::Wrapper { name, .. } => Ok(Param::WrapperSlice(name)),
-        Param::Color => Ok(Param::ColorSlice),
+        Param::Wrapper(name) | Param::WrapperClone(name) => Ok(Param::WrapperSlice(name)),
+        Param::Converted(conversion) => Ok(Param::ConvertedSlice(conversion)),
         _ => Err("unsupported slice element".to_string()),
     }
 }
@@ -555,37 +472,38 @@ fn from_bounds(
         Type::Primitive(p) => Some(p.as_str()),
         _ => None,
     });
-    let wrapper = |name: &str, pass: Pass| {
-        Ok(Param::Wrapper {
-            name: name.to_string(),
-            pass,
-        })
-    };
     match (bound.trait_name.as_str(), target) {
         ("Into", Some("String")) | ("AsRef", Some("str")) => Ok(Param::Str),
         ("Into", Some("f64")) => Ok(Param::Plain(quote!(f64))),
-        ("Into", Some("Color")) => Ok(Param::Color),
-        ("Into", Some("ConditionalFormatValue")) => Ok(Param::ConditionalFormatValue),
-        ("Into", Some(name)) if cx.model.is_enum(name) => Ok(Param::Enum(name.to_string())),
-        ("Into", Some(name)) if (cx.is_owned)(name) && cx.model.has_from_str(name) => {
-            Ok(Param::StrOrWrapper(name.to_string()))
-        }
-        ("Into", Some(name)) if (cx.is_owned)(name) => wrapper(name, Pass::Owned),
-        ("IntoChartFormat", _) => Ok(Param::ChartFormatLike),
-        ("IntoShapeFormat", _) => Ok(Param::ShapeFormatLike),
-        ("IntoChartRange", _) => Ok(Param::ChartRange),
-        ("IntoExcelDateTime", _) | ("IntoCustomDateTime", _) => Ok(Param::DateTime),
-        ("IntoFilterData", _) => Ok(Param::FilterValue),
-        ("IntoCustomProperty", _) => Ok(Param::CustomPropertyValue),
-        ("IntoPivotTableSource", _) => Ok(Param::PivotTableSource),
+        ("Into", Some(name)) => into_param(cx, name),
         ("IntoExcelData", _) => Ok(Param::ExcelData),
         ("IntoIterator", _) => match iterator_item(cx, method, key, bound)? {
             Param::ExcelData => Ok(Param::ExcelDataSlice),
             Param::ExcelDataSlice => Ok(Param::ExcelDataMatrix),
             _ => Err("iterator of unsupported items".to_string()),
         },
-        (trait_name, _) => Err(format!("parameter bound {trait_name}")),
+        (trait_name, _) => {
+            converted(trait_name).ok_or_else(|| format!("parameter bound {trait_name}"))
+        }
     }
+}
+
+fn into_param(cx: &Context, name: &str) -> Result<Param, String> {
+    if let Some(param) = converted(name) {
+        return Ok(param);
+    }
+    match name {
+        name if cx.model.is_enum(name) => Ok(Param::Enum(name.to_string())),
+        name if (cx.is_owned)(name) && cx.model.has_from_str(name) => {
+            Ok(Param::StrOrWrapper(name.to_string()))
+        }
+        name if (cx.is_owned)(name) => Ok(Param::WrapperClone(name.to_string())),
+        name => Err(format!("parameter bound Into<{name}>")),
+    }
+}
+
+fn converted(upstream: &str) -> Option<Param> {
+    conversion(upstream).map(Param::Converted)
 }
 
 /// The last segment of a Rust path such as `crate::worksheet::RowNum`.
