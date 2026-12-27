@@ -6,15 +6,15 @@
     "test": "npx --no-install playwright test"
   },
   "dependencies": {
-    "next": "^16.4.5",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "wasm-xlsxwriter": "file:../.."
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
-    "@types/node": "25.2.2",
-    "@types/react": "19.2.13",
-    "typescript": "5.9.3"
+    "@playwright/test": "^1.66.0",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.3",
+    "typescript": "7.0.2"
   }
 }
