@@ -2525,9 +2525,6 @@ impl Worksheet {
     ///
     /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `ParameterError` - Embedded images can only be added to
-    ///   the current row in "constant memory" mode. They cannot be added to a
-    ///   previously written row.
     ///
     /// # Examples
     ///
@@ -2622,9 +2619,6 @@ impl Worksheet {
     ///
     /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `ParameterError` - Embedded images can only be added to
-    ///   the current row in "constant memory" mode. They cannot be added to a
-    ///   previously written row.
     #[wasm_bindgen(js_name = "embedImageWithFormat")]
     pub fn embed_image_with_format(
         &self,
@@ -3652,9 +3646,6 @@ impl Worksheet {
     /// them into a single group. This is generally to allow a subtotal
     /// row/column.
     ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
-    ///
     /// # Parameters
     ///
     /// - `first_row`: The first row of the range. Zero indexed.
@@ -3736,12 +3727,6 @@ impl Worksheet {
     ///
     /// See {@link Worksheet#groupRows} above for an explanation on how to create
     /// sub-groupings.
-    ///
-    /// Note, in "constant memory" mode this method must be called before the
-    /// first row of the group is written.
-    ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
     ///
     /// # Parameters
     ///
@@ -3840,9 +3825,6 @@ impl Worksheet {
     /// See {@link Worksheet#groupRows} above for an explanation on how to create
     /// sub-groupings.
     ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
-    ///
     /// # Parameters
     ///
     /// - `first_col`: The first column of the range. Zero indexed.
@@ -3915,9 +3897,6 @@ impl Worksheet {
     ///
     /// See {@link Worksheet#groupRows} above for an explanation on how to
     /// create sub-groupings.
-    ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
     ///
     /// # Parameters
     ///
@@ -4007,12 +3986,6 @@ impl Worksheet {
     /// In Excel this is a worksheet wide option and will apply to all row
     /// outlines in the worksheet.
     ///
-    /// Note, in "constant memory" mode this method must be called before
-    /// {@link Worksheet#groupRowsCollapsed}.
-    ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
-    ///
     /// # Parameters
     ///
     /// - `enable`: Turn the property on/off. It is off by default.
@@ -4051,9 +4024,6 @@ impl Worksheet {
     ///
     /// In Excel this is a worksheet wide option and will apply to all column
     /// outlines in the worksheet.
-    ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
     ///
     /// # Parameters
     ///
@@ -4158,9 +4128,6 @@ impl Worksheet {
     /// Note, there is no equivalent method for columns because the file format
     /// already optimizes the storage of a large number of contiguous columns.
     ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
-    ///
     /// # Parameters
     ///
     /// - `height`: The row height in character units. Must be greater than 0.0.
@@ -4195,9 +4162,6 @@ impl Worksheet {
     ///
     /// The height is specified in pixels, where the default height is 20.
     ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
-    ///
     /// # Parameters
     ///
     /// - `height`: The row height in pixels.
@@ -4224,9 +4188,6 @@ impl Worksheet {
     ///
     /// Note, there is no equivalent method for columns because the file format
     /// already optimizes the storage of a large number of contiguous columns.
-    ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
     ///
     /// # Parameters
     ///
@@ -4281,9 +4242,6 @@ impl Worksheet {
     ///
     /// See also the {@link Worksheet#autofit} method.
     ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
-    ///
     /// # Parameters
     ///
     /// - `col`: The zero indexed column number.
@@ -4333,9 +4291,6 @@ impl Worksheet {
     /// {@link Worksheet#setColumnWidth} method.
     ///
     /// See also the {@link Worksheet#autofit} method.
-    ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
     ///
     /// # Parameters
     ///
@@ -4401,9 +4356,6 @@ impl Worksheet {
     /// Excel. However, it is supported for users who wish to implement their
     /// own version of auto-fit.
     ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
-    ///
     /// # Parameters
     ///
     /// - `col`: The zero indexed column number.
@@ -4438,9 +4390,6 @@ impl Worksheet {
     /// A future version of this library may support automatic merging of
     /// explicit cell formatting with the column formatting but that isn't
     /// currently supported.
-    ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
     ///
     /// # Parameters
     ///
@@ -4493,9 +4442,6 @@ impl Worksheet {
     /// used, for example, to hide intermediary steps in a complicated
     /// calculation.
     ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
-    ///
     /// # Parameters
     ///
     /// - `col`: The zero indexed column number.
@@ -4532,9 +4478,6 @@ impl Worksheet {
     /// contiguous cells. See {@link Worksheet#setColumnWidth} for more
     /// details on the single column version.
     ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
-    ///
     /// # Parameters
     ///
     /// - `first_col`: The first column of the range. Zero indexed.
@@ -4569,9 +4512,6 @@ impl Worksheet {
     /// This is a syntactic shortcut for setting the width in pixels for a range of
     /// contiguous cells. See {@link Worksheet#setColumnWidthPixels} for more
     /// details on the single column version.
-    ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
     ///
     /// # Parameters
     ///
@@ -4613,9 +4553,6 @@ impl Worksheet {
     /// example below). This is relatively efficient since it is stored as a
     /// single XML element. This is also how Excel applies a format to an entire
     /// worksheet.
-    ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
     ///
     /// # Parameters
     ///
@@ -4674,9 +4611,6 @@ impl Worksheet {
     /// {@link Worksheet#setColumnHidden} for more details on the single column
     /// version.
     ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
-    ///
     /// # Parameters
     ///
     /// - `first_col`: The first column of the range. Zero indexed.
@@ -4711,9 +4645,6 @@ impl Worksheet {
     /// of a workbook but you still wish to change the default format. The
     /// format must also be changed via {@link Workbook#setDefaultFormat} using
     /// the same format and dimensions in the parent workbook.
-    ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
     ///
     /// # Parameters
     ///
@@ -4846,9 +4777,6 @@ impl Worksheet {
     ///
     /// [Auto-hiding filtered rows]:
     ///     https://rustxlsxwriter.github.io/formulas/autofilters.html#auto-hiding-filtered-rows
-    ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
     ///
     /// # Parameters
     ///
@@ -5736,9 +5664,6 @@ impl Worksheet {
     /// Only one range of cells can be selected. The default cell selection is
     /// (0, 0, 0, 0), "A1".
     ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
-    ///
     /// # Parameters
     ///
     /// - `first_row`: The first row of the range. (All zero indexed.)
@@ -5793,9 +5718,6 @@ impl Worksheet {
     ///
     /// This `setTopLeftCell()` method can be used to set the top leftmost
     /// visible cell in the worksheet.
-    ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
     ///
     /// # Parameters
     ///
@@ -6284,9 +6206,6 @@ impl Worksheet {
     /// {@link Format#setReadingDirection}
     /// method to set the direction of the text within the cells.
     ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
-    ///
     /// # Parameters
     ///
     /// - `enable`: Turn the property on/off. It is off by default.
@@ -6342,14 +6261,6 @@ impl Worksheet {
     /// initially visible in a multi-sheet workbook. If no worksheet is set then
     /// the first worksheet is made the active worksheet, like in Excel.
     ///
-    /// Note, in "streaming" mode this method must be called before any data is
-    /// written to the worksheet. If the first worksheet is a streaming
-    /// worksheet it is active by default and it is written as the active
-    /// worksheet. In that case, to make a later worksheet active, call
-    /// `set_active(false)` on the first worksheet before writing data to it.
-    /// Otherwise `set_active(true)` on the later worksheet is ignored with a
-    /// warning.
-    ///
     /// # Parameters
     ///
     /// - `enable`: Turn the property on/off. It is off by default.
@@ -6380,9 +6291,6 @@ impl Worksheet {
     /// way of grouping them together so that, for example, several worksheets
     /// could be printed in one go. A worksheet that has been activated via the
     /// {@link Worksheet#setActive} method will also appear as selected.
-    ///
-    /// Note, in "streaming" mode this method must be called before any data is
-    /// written to the worksheet.
     ///
     /// # Parameters
     ///
@@ -6503,9 +6411,6 @@ impl Worksheet {
     /// The `setTabColor()` method can be used to change the color of the
     /// worksheet tab. This is useful for highlighting the important tab in a
     /// group of worksheets.
-    ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
     ///
     /// # Parameters
     ///
@@ -6681,9 +6586,6 @@ impl Worksheet {
     ///
     /// This method is used to display the worksheet in “View -> Normal”
     /// mode. This is the default.
-    ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
     #[wasm_bindgen(js_name = "setViewNormal")]
     pub fn set_view_normal(&self) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -6695,9 +6597,6 @@ impl Worksheet {
     ///
     /// This method is used to display the worksheet in “View -> Page Layout”
     /// mode.
-    ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
     #[wasm_bindgen(js_name = "setViewPageLayout")]
     pub fn set_view_page_layout(&self) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -6709,9 +6608,6 @@ impl Worksheet {
     ///
     /// This method is used to display the worksheet in “View -> Page Break
     /// Preview” mode.
-    ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
     #[wasm_bindgen(js_name = "setViewPageBreakPreview")]
     pub fn set_view_page_break_preview(&self) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -6812,9 +6708,6 @@ impl Worksheet {
     /// the scale of the printed page in Excel. For that you should use
     /// {@link Worksheet#setPrintScale}.
     ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
-    ///
     /// # Parameters
     ///
     /// - `zoom`: The worksheet zoom level.
@@ -6872,9 +6765,6 @@ impl Worksheet {
     /// In Excel it is also possible to set "split" panes without freezing them.
     /// That feature isn't currently supported by `wasm-xlsxwriter`.
     ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
-    ///
     /// # Parameters
     ///
     /// - `row`: The zero indexed row number.
@@ -6912,9 +6802,6 @@ impl Worksheet {
     /// cell in the scrolling range. For example you may want to freeze the top
     /// row but have the worksheet pre-scrolled so that cell `A20` is visible in
     /// the scrolled area. See the example below.
-    ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
     ///
     /// # Parameters
     ///
@@ -7378,9 +7265,6 @@ impl Worksheet {
     /// See also the documentation on [Worksheet Page Setup -
     /// Page](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/worksheet/index.html#page-setup---page).
     ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
-    ///
     /// # Parameters
     ///
     /// - `scale`: The print scale factor.
@@ -7433,9 +7317,6 @@ impl Worksheet {
     ///
     /// See also the documentation on [Worksheet Page Setup -
     /// Page](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/worksheet/index.html#page-setup---page).
-    ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
     ///
     /// # Parameters
     ///
@@ -7516,9 +7397,6 @@ impl Worksheet {
     ///
     /// To turn on/off the printed gridlines see the
     /// {@link Worksheet#setPrintGridlines} method below.
-    ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
     ///
     /// # Parameters
     ///
@@ -7833,9 +7711,6 @@ impl Worksheet {
     /// width explicitly after calling `autofit()` will override the autofit
     /// value.
     ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
-    ///
     /// # Examples
     ///
     /// The following example demonstrates auto-fitting the worksheet column
@@ -7965,9 +7840,6 @@ impl Worksheet {
     ///
     /// The name must be also be unique across the worksheets in the workbook.
     ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
-    ///
     /// # Parameters
     ///
     /// - `name`: The vba name. It must follow the Excel rules, shown above.
@@ -8086,9 +7958,6 @@ impl Worksheet {
     /// appear in the cells of the displayed worksheet. This is the equivalent
     /// of turning off the Excel option "Show a zero in cells that have zero
     /// value".
-    ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
     ///
     /// # Parameters
     ///
@@ -8270,9 +8139,6 @@ impl Worksheet {
     /// Add `x14ac:dyDescent` attributes to the worksheet for increased fidelity
     /// with the Excel 2010+ worksheet format. This isn't generally required by
     /// end users.
-    ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
     ///
     /// # Parameters
     ///

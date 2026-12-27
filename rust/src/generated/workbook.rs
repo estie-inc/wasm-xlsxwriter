@@ -449,9 +449,6 @@ impl Workbook {
     /// generate files that exceed the 4GB limit. At least for Excel. Other
     /// applications may have issues if they don't support ZIP64 extensions.
     ///
-    /// Note, in "streaming" mode this method must be called before
-    /// `Workbook.saveToWriterStart()`.
-    ///
     /// [zip.rs]: https://crates.io/crates/zip
     /// [ZIP64]: https://en.wikipedia.org/wiki/ZIP_(file_format)#ZIP64
     /// [`largeFile()`]:
