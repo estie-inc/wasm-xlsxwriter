@@ -138,6 +138,43 @@ function writeExcel(header: string[], rows: (string | number)[][]): Buffer {
 }
 ```
 
+### Streaming large files
+
+`saveToBufferSync()` builds the file from cells that are all kept in wasm memory. For a large worksheet, `startStreaming()` passes the file to a callback in parts while the rows are written:
+
+```ts
+const workbook = new Workbook();
+let worksheet: Worksheet;
+let row = 0;
+
+const stream = new ReadableStream<Uint8Array>({
+  start(controller) {
+    workbook.startStreaming((chunk) => controller.enqueue(chunk));
+    worksheet = workbook.addWorksheetWithStreaming();
+    worksheet.setColumnWidth(0, 22);
+  },
+  pull(controller) {
+    const batch = rows.slice(row, row + 1000);
+    if (batch.length > 0) {
+      worksheet.writeRowMatrix(row, 0, batch);
+      row += batch.length;
+    } else {
+      workbook.finishStreaming();
+      controller.close();
+    }
+  },
+});
+
+return new Response(stream);
+```
+
+A streaming worksheet has to be written from the first row to the last, and settings such as column widths and freeze panes have to come before the first row. Calls that break these rules are ignored with a `console.warn()`. See the documentation of `addWorksheetWithStreaming()` for the details.
+
+Two cases don't warn:
+
+- `setCellFormat()` and `setRangeFormat()` only work on the row that is being written. Use `writeBlank()` to format empty cells.
+- A chart is saved without the cached values of its data if the data is on a streaming worksheet. Use `addWorksheet()` for that worksheet to keep them.
+
 ## Examples
 
 Working examples for different environments are available in the [`examples/`](https://github.com/estie-inc/wasm-xlsxwriter/tree/main/examples/) directory:

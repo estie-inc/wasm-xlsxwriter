@@ -265,6 +265,13 @@ impl<'a> Translator<'a> {
                     } else {
                         out.push(format!("{pad}{}.saveToBufferSync();", self.expr(target)?));
                     }
+                } else if let Some(target) = receiver_of(expr, "save_to_writer_start") {
+                    self.helpers.insert("startStreaming".to_string());
+                    out.push(format!("{pad}startStreaming({});", self.expr(target)?));
+                } else if let Some(target) = receiver_of(expr, "save_to_writer_finish") {
+                    let workbook = self.expr(target)?;
+                    out.push(format!("{pad}{workbook}.finishStreaming();"));
+                    out.push(format!("{pad}return {workbook};"));
                 } else if let Expr::ForLoop(for_loop) = expr {
                     // The loop binding lives in its own scope around the body.
                     self.scopes.push(HashMap::new());
@@ -858,12 +865,17 @@ fn static_name(type_name: &str, name: &str) -> String {
 
 /// The workbook of a `workbook.save(filename)?` statement.
 fn saved_workbook(expr: &Expr) -> Option<&Expr> {
+    receiver_of(expr, "save")
+}
+
+/// The receiver of `expr` when it is a call of `method`.
+fn receiver_of<'a>(expr: &'a Expr, method: &str) -> Option<&'a Expr> {
     let expr = match expr {
         Expr::Try(try_) => try_.expr.as_ref(),
         other => other,
     };
     match expr {
-        Expr::MethodCall(call) if call.method == "save" => Some(call.receiver.as_ref()),
+        Expr::MethodCall(call) if call.method == method => Some(call.receiver.as_ref()),
         _ => None,
     }
 }

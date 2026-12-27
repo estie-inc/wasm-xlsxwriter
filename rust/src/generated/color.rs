@@ -110,11 +110,12 @@ use tsify::Tsify;
 /// # Values
 ///
 /// - `{ RGB: number }`: A user-defined RGB color in the range 0x000000 (black) to 0xFFFFFF
-///   (white). Any values outside this range will be ignored.
+///   (white). Any values outside this range will be ignored with a warning.
 /// - `{ Theme: [number, number] }`: A theme color on the default palette (see the image above). The syntax
 ///   for theme colors is `Theme(color, shade)` where `color` is one of the
 ///   0-9 values on the top row and `shade` is the variant in the associated
-///   column from 0-5. Any values outside these ranges will be ignored.
+///   column from 0-5. Any values outside these ranges will be ignored with a
+///   warning.
 /// - `"Default"`: The default color for an Excel property.
 /// - `"Automatic"`: The Automatic color for an Excel property. This is usually the same as
 ///   the `Default` color but can vary according to system settings.
