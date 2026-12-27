@@ -331,9 +331,20 @@ pub fn bound(b: &GenericBound) -> Option<Bound> {
 }
 
 fn public_items(krate: &Crate) -> impl Iterator<Item = &Item> {
+    // `paths` also lists the methods of the types.
+    let methods: HashSet<_> = krate
+        .index
+        .values()
+        .filter_map(|item| match &item.inner {
+            ItemEnum::Impl(imp) => Some(&imp.items),
+            _ => None,
+        })
+        .flatten()
+        .collect();
     krate.paths.iter().filter_map(move |(id, summary)| {
         if summary.crate_id != 0
             || summary.path.first().map(String::as_str) != Some("rust_xlsxwriter")
+            || methods.contains(id)
         {
             return None;
         }

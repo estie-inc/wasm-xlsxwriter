@@ -12,7 +12,7 @@ prettyplease = "0.3"
 proc-macro2 = "1.0"
 quote = "1.0"
 regex = "1.11"
-rustdoc-types = "=0.57.0"
+rustdoc-types = "=0.61.0"
 serde_json = "1.0"
 syn = { version = "3.0", features = ["full"] }
 toml = "1.1"

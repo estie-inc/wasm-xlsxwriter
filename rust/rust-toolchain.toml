@@ -1,5 +1,5 @@
 [toolchain]
-channel = "nightly-2025-12-25"
+channel = "nightly-2026-12-27"
 components = ["rustc", "cargo", "rust-src"]
 profile = "minimal"
 targets = ["wasm32-unknown-unknown"]
