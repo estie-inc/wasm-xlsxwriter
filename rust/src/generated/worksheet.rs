@@ -1804,4 +1804,11 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
+    #[wasm_bindgen(js_name = "useX14Extensions")]
+    pub fn use_x14_extensions(&self, enable: bool) -> WasmResult<Worksheet> {
+        let mut workbook = lock(&self.workbook)?;
+        let inner = workbook.worksheet_from_index(self.index)?;
+        inner.use_x14_extensions(enable);
+        Ok(self.clone())
+    }
 }

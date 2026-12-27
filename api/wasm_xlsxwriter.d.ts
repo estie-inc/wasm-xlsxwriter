@@ -1496,6 +1496,7 @@ export class Worksheet {
     showAllNotes(enable: boolean): Worksheet;
     unprotectRangeWithOptions(first_row: number, first_col: number, last_row: number, last_col: number, name: string, password: string): Worksheet;
     unprotectRange(first_row: number, first_col: number, last_row: number, last_col: number): Worksheet;
+    useX14Extensions(enable: boolean): Worksheet;
     writeArrayFormulaWithFormat(first_row: number, first_col: number, last_row: number, last_col: number, formula: string | Formula, format: Format): Worksheet;
     writeArrayFormula(first_row: number, first_col: number, last_row: number, last_col: number, formula: string | Formula): Worksheet;
     writeBlank(row: number, col: number, format: Format): Worksheet;
