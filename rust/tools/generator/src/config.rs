@@ -2,7 +2,7 @@
 
 /// Upstream structs that get no wrapper, with the reason.
 pub const NOT_WRAPPED: &[(&str, &str)] = &[
-    ("Comment", "deprecated alias of Note"),
+    ("Comment", "internal type behind Note"),
     (
         "ConditionalFormatValue",
         "conversion target of conditional format rules",
