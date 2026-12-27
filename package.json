@@ -40,8 +40,8 @@
         "build:upstream-tests": "npm run setup && npm run build:wasm -- --features hidden && wasm-bindgen --target web --out-dir test/upstream/pkg rust/target/wasm32-unknown-unknown/release/wasm_xlsxwriter.wasm",
         "test": "vitest",
         "test:upstream": "npm run build:upstream-tests && node scripts/convert-upstream-tests.mjs && tsc -p test/upstream && vitest run test/upstream",
-        "api:update": "cp nodejs/wasm_xlsxwriter.d.ts api/wasm_xlsxwriter.d.ts",
-        "docs:site": "npm ci --prefix docs/typedoc && docs/typedoc/node_modules/.bin/typedoc"
+        "api:update": "cp nodejs/wasm_xlsxwriter.d.ts docs/api/wasm_xlsxwriter.d.ts",
+        "docs:site": "npm ci --prefix tools/typedoc && tools/typedoc/node_modules/.bin/typedoc --options tools/typedoc"
     },
     "devDependencies": {
         "@tsconfig/strictest": "2.0.9",

@@ -1,10 +1,10 @@
 {
   "$schema": "https://typedoc.org/schema.json",
-  "entryPoints": ["api/wasm_xlsxwriter.d.ts"],
-  "tsconfig": "api/tsconfig.json",
+  "entryPoints": ["../../docs/api/wasm_xlsxwriter.d.ts"],
+  "tsconfig": "tsconfig.json",
   "name": "wasm-xlsxwriter",
-  "out": "site",
-  "readme": "README.md",
+  "out": "../../site",
+  "readme": "../../README.md",
   "highlightLanguages": ["typescript", "bash", "xml"],
   "treatWarningsAsErrors": true
 }
