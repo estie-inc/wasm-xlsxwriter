@@ -62,7 +62,7 @@ worksheet.writeWithFormat(4, 0, 3.0, decimalFormat);
 worksheet.writeFormula(5, 0, new Formula("=SIN(PI()/4)"));
 
 // Write a date.
-const date = new Date(2023, 1, 25);
+const date = new Date(Date.UTC(2023, 1, 25));
 worksheet.writeWithFormat(6, 0, date, dateFormat);
 
 // Write some links.
