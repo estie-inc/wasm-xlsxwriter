@@ -54,7 +54,7 @@ async function downloadAndExtract(url, destDir) {
   const file = basename(url);
   const checksum = createHash("sha256").update(buffer).digest("hex");
   if (checksum !== CHECKSUMS[file]) {
-    throw new Error(`Checksum of ${file} is ${checksum}, expected ${CHECKSUMS[file] ?? "an entry in scripts/setup.mjs"}`);
+    throw new Error(`Checksum of ${file} is ${checksum}, expected ${CHECKSUMS[file] ?? "an entry in tools/setup.mjs"}`);
   }
   mkdirSync(destDir, { recursive: true });
   const tmp = join(destDir, "_download.tar.gz");
