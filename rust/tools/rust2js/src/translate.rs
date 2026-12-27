@@ -3,7 +3,7 @@
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 
-use heck::{ToLowerCamelCase, ToUpperCamelCase};
+use heck::ToLowerCamelCase;
 use quote::ToTokens;
 use syn::punctuated::Punctuated;
 use syn::{BinOp, Block, Expr, ExprMethodCall, Lit, Pat, Stmt, Token, UnOp};
@@ -54,8 +54,6 @@ pub struct Translator<'a> {
     renamed: usize,
     /// JavaScript names assigned again after their declaration.
     reassigned: HashSet<String>,
-    /// The `ChartType` variant of each chart binding, by JavaScript name.
-    chart_types: HashMap<String, String>,
     /// The class of each binding that a constructor creates, by JavaScript
     /// name.
     classes: HashMap<String, String>,
@@ -74,7 +72,6 @@ impl<'a> Translator<'a> {
             scopes: Vec::new(),
             renamed: 0,
             reassigned: HashSet::new(),
-            chart_types: HashMap::new(),
             classes: HashMap::new(),
             final_save: None,
         }
@@ -166,9 +163,6 @@ impl<'a> Translator<'a> {
                     Pat::Ident(ident) => self.declare(&ident.ident.to_string(), class.as_ref()),
                     pat => self.binding(pat)?,
                 };
-                if let Some(chart_type) = chart_type(&init.expr) {
-                    self.chart_types.insert(name.clone(), chart_type);
-                }
                 if let Some(class) = class {
                     self.classes.insert(name.clone(), class);
                 }
@@ -541,13 +535,6 @@ impl<'a> Translator<'a> {
             .position(|c| c.method == "add_series" && c.args.is_empty())
         {
             let receiver = self.expr(&links[pos].receiver)?;
-            let resets_marker = self
-                .chart_types
-                .get(&receiver)
-                .is_some_and(|t| MARKER_RESET_CHART_TYPES.contains(&t.as_str()));
-            if resets_marker && links[..pos].iter().any(|c| c.method == "set_marker") {
-                return Err("Chart.pushSeries resets the marker set on the series (jmcnamara/rust_xlsxwriter#247)".to_string());
-            }
             self.imports.insert("ChartSeries".to_string());
             let mut out = format!("{receiver}.pushSeries(new ChartSeries()");
             for link in links[..pos].iter().rev() {
@@ -785,41 +772,6 @@ fn kind(expr: &Expr) -> &'static str {
         Expr::Return(_) => "return",
         Expr::Let(_) => "let expression",
         _ => "other",
-    }
-}
-
-/// Chart types whose `Chart::push_series` replaces the marker of the series
-/// with none.
-const MARKER_RESET_CHART_TYPES: &[&str] = &[
-    "Line",
-    "LineStacked",
-    "LinePercentStacked",
-    "Radar",
-    "ScatterStraight",
-    "ScatterSmooth",
-];
-
-/// The `ChartType` variant of `Chart::new(ChartType::X)` or `Chart::new_x()`.
-fn chart_type(expr: &Expr) -> Option<String> {
-    let Expr::Call(call) = expr else { return None };
-    let Expr::Path(func) = call.func.as_ref() else {
-        return None;
-    };
-    let segments: Vec<String> = func
-        .path
-        .segments
-        .iter()
-        .map(|s| s.ident.to_string())
-        .collect();
-    match segments.as_slice() {
-        [chart, new] if chart == "Chart" && new == "new" => match call.args.first() {
-            Some(Expr::Path(arg)) => arg.path.segments.last().map(|s| s.ident.to_string()),
-            _ => None,
-        },
-        [chart, new] if chart == "Chart" => {
-            new.strip_prefix("new_").map(|t| t.to_upper_camel_case())
-        }
-        _ => None,
     }
 }
 
