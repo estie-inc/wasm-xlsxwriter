@@ -6,7 +6,9 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use syn::{Attribute, FnArg, GenericArgument, ImplItem, Item, PathArguments, Signature, Type};
+use syn::{
+    Attribute, FnArg, GenericArgument, ImplItem, Item, PathArguments, ReceiverKind, Signature, Type,
+};
 
 const SOURCES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../src");
 
@@ -48,7 +50,7 @@ fn violations(owner: &str, sig: &Signature, structs: &HashSet<String>, found: &m
     for input in &sig.inputs {
         let bad = match input {
             FnArg::Receiver(receiver) => {
-                receiver.reference.is_none() || receiver.mutability.is_some()
+                !matches!(receiver.kind, ReceiverKind::Reference(_, _, None))
             }
             FnArg::Typed(arg) => takes_object(&arg.ty, structs),
         };
