@@ -43,8 +43,7 @@ fn main() -> Result<()> {
             .filter(|(name, _)| name != codegen::HIDDEN)
             .map(|(_, source)| source),
     );
-    let coverage = report::render(&version, &model, &exported.outcomes, &undocumented);
-    let api = rust2js::read_api(&sources, &coverage)?;
+    let api = rust2js::read_api(&sources, "")?;
     let handwritten =
         handwritten::Handwritten::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("docs"))?;
     let docs = docs::Docs::new(api, &version, handwritten)?;
