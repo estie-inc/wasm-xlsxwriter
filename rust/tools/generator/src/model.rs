@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
 use rustdoc_types::{
-    AssocItemConstraintKind, Crate, GenericArg, GenericArgs, GenericBound, GenericParamDefKind, Id,
-    Item, ItemEnum, Term, Type, Visibility, WherePredicate,
+    AssocItemConstraintKind, Attribute, Crate, GenericArg, GenericArgs, GenericBound,
+    GenericParamDefKind, Id, Item, ItemEnum, Term, Type, Visibility, WherePredicate,
 };
 
 /// A public enum of `rust_xlsxwriter` and whether it can be generated.
@@ -74,6 +74,8 @@ pub struct StructDef {
 
 pub struct MethodDef {
     pub name: String,
+    /// Hidden from the upstream docs with `#[doc(hidden)]`.
+    pub hidden: bool,
     pub receiver: Receiver,
     pub params: Vec<(String, Type)>,
     pub output: Option<Type>,
@@ -270,6 +272,7 @@ fn method_def(item: &Item, function: &rustdoc_types::Function) -> MethodDef {
 
     MethodDef {
         name: item.name.clone().unwrap_or_default(),
+        hidden: is_hidden(item),
         receiver,
         params,
         output: function.sig.output.clone(),
@@ -313,8 +316,14 @@ fn public_items(krate: &Crate) -> impl Iterator<Item = &Item> {
             return None;
         }
         let item = krate.index.get(id)?;
-        (item.visibility == Visibility::Public).then_some(item)
+        (item.visibility == Visibility::Public && !is_hidden(item)).then_some(item)
     })
+}
+
+fn is_hidden(item: &Item) -> bool {
+    item.attrs
+        .iter()
+        .any(|attr| matches!(attr, Attribute::Other(text) if text.contains("doc(hidden)")))
 }
 
 fn enum_def(krate: &Crate, item: &Item, e: &rustdoc_types::Enum) -> EnumDef {

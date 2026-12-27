@@ -32,6 +32,10 @@ pub enum Outcome {
 pub struct Generated {
     pub tokens: TokenStream,
     pub outcomes: Vec<(String, Outcome)>,
+    /// Methods hidden from the upstream docs.
+    pub hidden: Vec<TokenStream>,
+    /// Generated types that the hidden methods refer to.
+    pub hidden_uses: BTreeSet<String>,
 }
 
 pub fn kinds(model: &Model) -> BTreeMap<String, Kind> {
@@ -156,7 +160,18 @@ pub fn generate(model: &Model, kinds: &BTreeMap<String, Kind>, def: &StructDef) 
         is_owned: &is_owned,
         is_child: &is_child,
     };
+    let mut hidden = Vec::new();
+    let mut hidden_uses = BTreeSet::new();
     for method in &def.methods {
+        if method.hidden {
+            if !method.deprecated {
+                hidden.extend(
+                    types::signature(&cx, &def.name, method)
+                        .and_then(|sig| method_tokens(def, kind, method, &sig, &mut hidden_uses)),
+                );
+            }
+            continue;
+        }
         if let Some(reason) = config::hand_written(&def.name, &method.name) {
             outcomes.push((method.name.clone(), Outcome::HandWritten(reason)));
             continue;
@@ -266,7 +281,12 @@ pub fn generate(model: &Model, kinds: &BTreeMap<String, Kind>, def: &StructDef) 
             #(#methods)*
         }
     };
-    Generated { tokens, outcomes }
+    Generated {
+        tokens,
+        outcomes,
+        hidden,
+        hidden_uses,
+    }
 }
 
 fn method_tokens(

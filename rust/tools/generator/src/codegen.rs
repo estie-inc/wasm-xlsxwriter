@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use anyhow::{Context, Result};
 use heck::ToSnakeCase;
@@ -37,8 +37,17 @@ pub fn generate(model: &Model) -> Result<Output> {
     }
 
     let kinds = structs::kinds(model);
+    let mut hidden = Vec::new();
+    let mut hidden_uses = BTreeSet::new();
     for def in model.structs.iter().filter(|s| config::is_wrapped(&s.name)) {
         let generated = structs::generate(model, &kinds, def);
+        if !generated.hidden.is_empty() {
+            let name = format_ident!("{}", def.name);
+            let methods = generated.hidden;
+            hidden.push(quote!(#[wasm_bindgen] impl #name { #(#methods)* }));
+            hidden_uses.insert(def.name.clone());
+            hidden_uses.extend(generated.hidden_uses);
+        }
         let module = def.name.to_snake_case();
         files.insert(
             format!("{module}.rs"),
@@ -59,6 +68,18 @@ pub fn generate(model: &Model) -> Result<Output> {
         outcomes.insert((functions::KEY.to_string(), function), outcome);
     }
 
+    let hidden_uses = hidden_uses.iter().map(|name| format_ident!("{}", name));
+    files.insert(
+        "hidden.rs".to_string(),
+        render(quote! {
+            use rust_xlsxwriter as xlsx;
+            use wasm_bindgen::prelude::*;
+            use crate::wrapper::{lock, WasmResult};
+            use super::{#(#hidden_uses),*};
+            #(#hidden)*
+        })?,
+    );
+
     modules.sort();
     let mods = modules
         .iter()
@@ -70,7 +91,13 @@ pub fn generate(model: &Model) -> Result<Output> {
     });
     files.insert(
         "mod.rs".to_string(),
-        render(quote! { mod functions; #(mod #mods;)* #(#uses)* })?,
+        render(quote! {
+            mod functions;
+            #[cfg(feature = "hidden")]
+            mod hidden;
+            #(mod #mods;)*
+            #(#uses)*
+        })?,
     );
     Ok(Output { files, outcomes })
 }

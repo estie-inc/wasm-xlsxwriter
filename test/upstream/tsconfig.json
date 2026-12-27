@@ -1,0 +1,12 @@
+{
+    "extends": "../../tsconfig.json",
+    "include": [
+        "*.ts",
+        "../../vitest.d.ts"
+    ],
+    "exclude": [],
+    "compilerOptions": {
+        "noUnusedLocals": false,
+        "noUncheckedIndexedAccess": false
+    }
+}
