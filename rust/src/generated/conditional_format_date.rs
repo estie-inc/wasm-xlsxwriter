@@ -26,7 +26,7 @@ use super::{ConditionalFormatDateRule, Format};
 /// for November 2023. Changes the dates to some range closer to the time you
 /// run the example.
 ///
-/// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/struct.ConditionalFormatDate.html).
+/// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/conditional_format/struct.ConditionalFormatDate.html).
 ///
 /// This creates conditional format rules like this:
 ///

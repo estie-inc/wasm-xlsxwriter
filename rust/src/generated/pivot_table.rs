@@ -614,8 +614,6 @@ impl PivotTable {
     /// # Examples
     ///
     /// Example of creating a pivot table and setting the field names explicitly.
-    /// This is generally only required when the data source is on a worksheet in
-    /// constant or low memory mode.
     ///
     /// ```ts
     /// // Create a pivot table and set the field names explicitly.

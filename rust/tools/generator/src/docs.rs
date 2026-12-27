@@ -1,5 +1,5 @@
 use std::cell::{Cell, RefCell};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use anyhow::{bail, Result};
 use heck::ToLowerCamelCase;
@@ -14,9 +14,9 @@ struct Patterns {
     trait_name: Regex,
     method_link: Regex,
     error_link: Regex,
-    variant_link: Regex,
     type_link: Regex,
     code_link: Regex,
+    method_name: Regex,
     method_code: Regex,
     crate_link: Regex,
     crate_reference: Regex,
@@ -44,9 +44,9 @@ impl Patterns {
                 r"\[`([A-Z][A-Za-z0-9]*)::([a-z_][a-z0-9_]*)(?:\(\))?`\](\()?",
             )?,
             error_link: Regex::new(r"\[`XlsxError::(\w+)`\]")?,
-            variant_link: Regex::new(r"\[`[A-Z][A-Za-z0-9]*::([A-Z][A-Za-z0-9]*)`\]")?,
             type_link: Regex::new(r"\[`([A-Z][A-Za-z0-9]*)`\](\()?")?,
             code_link: Regex::new(r"\[(`[^`\]]+`)\]\([^)\s]*\)")?,
+            method_name: Regex::new(r"`([a-z][a-z0-9]*(?:_[a-z0-9]+)+)`")?,
             method_code: Regex::new(r"`([a-z]+\.)?([a-z][a-z0-9]*(?:_[a-z0-9]+)+)\(([a-z]*)\)`")?,
             crate_link: Regex::new(
                 r"\[((?:[^\[\]]|\[[^\[\]]*\])*)\]\(([A-Za-z_][\w:]*(?:\(\))?(?:#[\w-]+)?)\)",
@@ -111,6 +111,7 @@ pub struct Docs {
     api: rust2js::Api,
     re: Patterns,
     version: String,
+    modules: BTreeMap<String, String>,
     pub handwritten: Handwritten,
     pub translated: Cell<usize>,
     pub linked: Cell<usize>,
@@ -122,12 +123,14 @@ impl Docs {
     pub fn new(
         api: rust2js::Api,
         version: &str,
+        modules: BTreeMap<String, String>,
         handwritten: Handwritten,
     ) -> Result<Docs, regex::Error> {
         Ok(Docs {
             api,
             re: Patterns::new()?,
             version: version.to_string(),
+            modules,
             handwritten,
             translated: Cell::new(0),
             linked: Cell::new(0),
@@ -259,7 +262,6 @@ impl Docs {
                 None => self.method_link(&c[1], &c[2], page),
             });
         let text = re.error_link.replace_all(&text, "`$1`");
-        let text = re.variant_link.replace_all(&text, "`\"$1\"`");
         let text = re.type_link.replace_all(&text, |c: &Captures| {
             if c.get(2).is_some() {
                 c[0].to_string()
@@ -283,7 +285,19 @@ impl Docs {
         let text = re.tuple_code.replace_all(&text, "`[$1]`");
         let text = re.method_code.replace_all(&text, |c: &Captures| {
             let object = c.get(1).map_or("", |m| m.as_str());
-            format!("`{object}{}({})`", c[2].to_lower_camel_case(), &c[3])
+            let name = c[2].to_lower_camel_case();
+            if !self.is_callable(&name) {
+                self.unresolved(page, &name);
+            }
+            format!("`{object}{name}({})`", &c[3])
+        });
+        let text = re.method_name.replace_all(&text, |c: &Captures| {
+            let name = c[1].to_lower_camel_case();
+            if self.is_callable(&name) {
+                format!("`{name}`")
+            } else {
+                c[0].to_string()
+            }
         });
         let text = re.primitive.replace_all(&text, |c: &Captures| match &c[1] {
             "&str" | "&String" | "String" | "str" => "`string`",
@@ -305,6 +319,17 @@ impl Docs {
             }
         });
         text.into_owned()
+    }
+
+    /// Whether JavaScript has a method or a function of this name.
+    fn is_callable(&self, name: &str) -> bool {
+        let api = &self.api;
+        api.methods.contains(name)
+            || api.functions.contains(name)
+            || api
+                .statics
+                .iter()
+                .any(|path| path.ends_with(&format!(".{name}")))
     }
 
     /// The TypeDoc target of a method, which is the class for a constructor,
@@ -377,16 +402,19 @@ impl Docs {
     }
 
     fn url(&self, page: Page) -> String {
-        let path = match page {
-            Page::Struct(name) => format!("struct.{name}.html"),
-            Page::Enum(name) => format!("enum.{name}.html"),
-            Page::Method(ty, name) => format!("struct.{ty}.html#method.{name}"),
-            Page::Field(ty, name) => format!("struct.{ty}.html#structfield.{name}"),
-            Page::Variant(ty, name) => format!("enum.{ty}.html#variant.{name}"),
-            Page::Function(name) => format!("fn.{name}.html"),
-            Page::Alias(name) => format!("type.{name}.html"),
+        let (item, path) = match page {
+            Page::Struct(name) => (name, format!("struct.{name}.html")),
+            Page::Enum(name) => (name, format!("enum.{name}.html")),
+            Page::Method(ty, name) => (ty, format!("struct.{ty}.html#method.{name}")),
+            Page::Field(ty, name) => (ty, format!("struct.{ty}.html#structfield.{name}")),
+            Page::Variant(ty, name) => (ty, format!("enum.{ty}.html#variant.{name}")),
+            Page::Function(name) => (name, format!("fn.{name}.html")),
+            Page::Alias(name) => (name, format!("type.{name}.html")),
         };
-        self.module_url(&path)
+        match self.modules.get(item) {
+            Some(module) => self.module_url(&format!("{module}/{path}")),
+            None => self.module_url(&path),
+        }
     }
 
     /// The JavaScript translation of a Rust code block, or a link to the Rust
@@ -466,6 +494,8 @@ fn squeeze_blank_lines(text: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::BTreeMap;
+
     use super::{Docs, Handwritten, Page};
 
     fn docs() -> Result<Docs, regex::Error> {
@@ -474,9 +504,11 @@ mod tests {
             api.types.insert(name.to_string());
             api.classes.insert(name.to_string());
         }
-        api.enums.insert("Color".to_string());
+        api.enums
+            .extend(["Color", "FormatAlign"].map(str::to_string));
         api.constructors.insert("Workbook".to_string());
-        api.methods.insert("addWorksheet".to_string());
+        api.methods
+            .extend(["addWorksheet", "setAlign", "setBold", "setPageOrder"].map(str::to_string));
         for member in [
             "Format#setBold",
             "Worksheet#addTable",
@@ -484,7 +516,8 @@ mod tests {
         ] {
             api.members.insert(member.to_string());
         }
-        Docs::new(api, "0.105.0", Handwritten::default())
+        let modules = BTreeMap::from([("Worksheet".to_string(), "worksheet".to_string())]);
+        Docs::new(api, "0.105.0", modules, Handwritten::default())
     }
 
     #[test]
@@ -563,10 +596,10 @@ mod tests {
         let docs = docs()?;
         assert_eq!(
             docs.convert(
-                "Use `format.set_bold()` or `set_page_order(false)`.",
+                "Use `format.set_bold()` or `set_page_order(false)`, not `set_align` or `page_order`.",
                 Page::Struct("Format")
             ),
-            "Use `format.setBold()` or `setPageOrder(false)`."
+            "Use `format.setBold()` or `setPageOrder(false)`, not `setAlign` or `page_order`."
         );
         assert!(docs.check_resolved().is_ok());
         Ok(())
@@ -576,13 +609,15 @@ mod tests {
     fn reports_names_that_javascript_does_not_have() -> Result<(), regex::Error> {
         let docs = docs()?;
         docs.convert(
-            "See [`Workbook::save()`].\n\n```text\nworkbook.define_name(\"A\")?;\n```",
+            "See [`Workbook::save()`] and `set_bg_color()`.\n\n```text\nworkbook.define_name(\"A\")?;\n```",
             Page::Method("Workbook", "new"),
         );
         let error = docs
             .check_resolved()
             .map_or_else(|e| e.to_string(), |()| String::new());
-        assert!(error.ends_with("Workbook.new: Workbook.save()\nWorkbook.new: define_name("));
+        assert!(error.ends_with(
+            "Workbook.new: Workbook.save()\nWorkbook.new: define_name(\nWorkbook.new: setBgColor"
+        ));
         Ok(())
     }
 
@@ -604,7 +639,7 @@ mod tests {
         assert_eq!(
             docs()?.convert(text, Page::Method("Worksheet", "new")),
             "See the Rust example in the [rust_xlsxwriter documentation]\
-             (https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/struct.Worksheet.html#method.new)."
+             (https://docs.rs/rust_xlsxwriter/0.105.0/rust_xlsxwriter/worksheet/struct.Worksheet.html#method.new)."
         );
         Ok(())
     }

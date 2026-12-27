@@ -375,7 +375,7 @@ impl TableColumn {
     }
     /// Set the format for the header of the table column.
     ///
-    /// The `set_header_format` method can be used to set the format for the
+    /// The `setHeaderFormat` method can be used to set the format for the
     /// column header in a worksheet table.
     ///
     /// # Parameters

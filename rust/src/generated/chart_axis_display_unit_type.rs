@@ -8,27 +8,30 @@ use tsify::Tsify;
 ///
 /// Define the display unit type for chart axes such as "Thousands" or
 /// "Millions".
+///
+/// # Values
+///
+/// - `"None"`: Don't display any units for the axis values, the default.
+/// - `"Hundreds"`: Display the axis values in units of Hundreds.
+/// - `"Thousands"`: Display the axis values in units of Thousands.
+/// - `"TenThousands"`: Display the axis values in units of Ten Thousands.
+/// - `"HundredThousands"`: Display the axis values in units of Hundred Thousands.
+/// - `"Millions"`: Display the axis values in units of Millions.
+/// - `"TenMillions"`: Display the axis values in units of Ten Millions.
+/// - `"HundredMillions"`: Display the axis values in units of Hundred Millions.
+/// - `"Billions"`: Display the axis values in units of Billions.
+/// - `"Trillions"`: Display the axis values in units of Trillions.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartAxisDisplayUnitType {
-    /// Don't display any units for the axis values, the default.
     None,
-    /// Display the axis values in units of Hundreds.
     Hundreds,
-    /// Display the axis values in units of Thousands.
     Thousands,
-    /// Display the axis values in units of Ten Thousands.
     TenThousands,
-    /// Display the axis values in units of Hundred Thousands.
     HundredThousands,
-    /// Display the axis values in units of Millions.
     Millions,
-    /// Display the axis values in units of Ten Millions.
     TenMillions,
-    /// Display the axis values in units of Hundred Millions.
     HundredMillions,
-    /// Display the axis values in units of Billions.
     Billions,
-    /// Display the axis values in units of Trillions.
     Trillions,
 }
 impl From<ChartAxisDisplayUnitType> for xlsx::ChartAxisDisplayUnitType {

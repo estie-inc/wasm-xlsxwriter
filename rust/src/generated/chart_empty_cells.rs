@@ -9,13 +9,16 @@ use tsify::Tsify;
 /// chart data ranges.
 ///
 /// These options can be set using the {@link Chart#showEmptyCellsAs} method.
+///
+/// # Values
+///
+/// - `"Gaps"`: Show empty cells in the chart as gaps. The default.
+/// - `"Zero"`: Show empty cells in the chart as zeroes.
+/// - `"Connected"`: Show empty cells in the chart connected by a line to the previous point.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartEmptyCells {
-    /// Show empty cells in the chart as gaps. The default.
     Gaps,
-    /// Show empty cells in the chart as zeroes.
     Zero,
-    /// Show empty cells in the chart connected by a line to the previous point.
     Connected,
 }
 impl From<ChartEmptyCells> for xlsx::ChartEmptyCells {

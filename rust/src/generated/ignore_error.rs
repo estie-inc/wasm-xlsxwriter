@@ -16,30 +16,33 @@ use tsify::Tsify;
 ///
 /// The enum values are used with the {@link Worksheet#ignoreError} and
 /// {@link Worksheet#ignoreErrorRange} methods.
+///
+/// # Values
+///
+/// - `"NumberStoredAsText"`: Ignore errors/warnings for numbers stored as text.
+/// - `"FormulaError"`: Ignore errors/warnings for formula evaluation errors (such as divide by
+///   zero).
+/// - `"FormulaDiffers"`: Ignore errors/warnings for formulas that differ from surrounding
+///   formulas.
+/// - `"FormulaRefersToEmptyCells"`: Ignore errors/warnings for formulas that refer to empty cells.
+/// - `"FormulaOmitsCells"`: Ignore errors/warnings for formulas that omit cells in a range.
+/// - `"DataValidationError"`: Ignore errors/warnings for cells in a table that do not comply with
+///   applicable data validation rules.
+/// - `"TwoDigitTextYear"`: Ignore errors/warnings for formulas that contain a two digit text
+///   representation of a year.
+/// - `"UnlockedCellsWithFormula"`: Ignore  errors/warnings for unlocked cells that contain formulas.
+/// - `"InconsistentColumnFormula"`: Ignore errors/warnings for cell formulas that differ from the column
+///   formula.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum IgnoreError {
-    /// Ignore errors/warnings for numbers stored as text.
     NumberStoredAsText,
-    /// Ignore errors/warnings for formula evaluation errors (such as divide by
-    /// zero).
     FormulaError,
-    /// Ignore errors/warnings for formulas that differ from surrounding
-    /// formulas.
     FormulaDiffers,
-    /// Ignore errors/warnings for formulas that refer to empty cells.
     FormulaRefersToEmptyCells,
-    /// Ignore errors/warnings for formulas that omit cells in a range.
     FormulaOmitsCells,
-    /// Ignore errors/warnings for cells in a table that do not comply with
-    /// applicable data validation rules.
     DataValidationError,
-    /// Ignore errors/warnings for formulas that contain a two digit text
-    /// representation of a year.
     TwoDigitTextYear,
-    /// Ignore  errors/warnings for unlocked cells that contain formulas.
     UnlockedCellsWithFormula,
-    /// Ignore errors/warnings for cell formulas that differ from the column
-    /// formula.
     InconsistentColumnFormula,
 }
 impl From<IgnoreError> for xlsx::IgnoreError {

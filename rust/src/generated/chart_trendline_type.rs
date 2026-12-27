@@ -12,24 +12,27 @@ use tsify::Tsify;
 ///
 /// The trendline type is used in conjunction with the
 /// {@link ChartTrendline#setType} method and a {@link ChartSeries}.
+///
+/// # Values
+///
+/// - `"None"`: Don't show any trendline for the data series. The default.
+/// - `"Exponential"`: Display an exponential fit trendline.
+/// - `"Linear"`: Display a linear best fit trendline.
+/// - `"Logarithmic"`: Display a logarithmic best fit trendline.
+/// - `{ Polynomial: number }`: Display a polynomial fit trendline. The order of the polynomial can be
+///   specified in the range 2-6.
+/// - `"Power"`: Display a power fit trendline.
+/// - `{ MovingAverage: number }`: Display a moving average trendline. The period of the moving average can
+///   be specified in the range 2-255, and must be less than the number of
+///   data points in the series.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartTrendlineType {
-    /// Don't show any trendline for the data series. The default.
     None,
-    /// Display an exponential fit trendline.
     Exponential,
-    /// Display a linear best fit trendline.
     Linear,
-    /// Display a logarithmic best fit trendline.
     Logarithmic,
-    /// Display a polynomial fit trendline. The order of the polynomial can be
-    /// specified in the range 2-6.
     Polynomial(u8),
-    /// Display a power fit trendline.
     Power,
-    /// Display a moving average trendline. The period of the moving average can
-    /// be specified in the range 2-255, and must be less than the number of
-    /// data points in the series.
     MovingAverage(u8),
 }
 impl From<ChartTrendlineType> for xlsx::ChartTrendlineType {

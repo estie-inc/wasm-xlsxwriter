@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 use rustdoc_types::{
     AssocItemConstraintKind, Attribute, Crate, GenericArg, GenericArgs, GenericBound,
@@ -39,6 +39,14 @@ impl FieldType {
             FieldType::U32 => "u32",
             FieldType::F64 => "f64",
             FieldType::String => "String",
+        }
+    }
+
+    pub fn ts_name(self) -> &'static str {
+        match self {
+            FieldType::Bool => "boolean",
+            FieldType::U8 | FieldType::U16 | FieldType::U32 | FieldType::F64 => "number",
+            FieldType::String => "string",
         }
     }
 
@@ -123,6 +131,9 @@ pub struct Model {
     /// Public functions outside any type.
     pub functions: Vec<MethodDef>,
     pub aliases: Vec<AliasDef>,
+    /// The module of each item that is in a public module. The other items are
+    /// exported from the crate root.
+    pub modules: BTreeMap<String, String>,
 }
 
 impl Model {
@@ -157,6 +168,7 @@ impl Model {
             structs,
             functions,
             aliases,
+            modules: public_modules(krate),
         }
     }
 
@@ -328,6 +340,25 @@ fn public_items(krate: &Crate) -> impl Iterator<Item = &Item> {
         let item = krate.index.get(id)?;
         (item.visibility == Visibility::Public && !is_hidden(item)).then_some(item)
     })
+}
+
+fn public_modules(krate: &Crate) -> BTreeMap<String, String> {
+    let modules: HashSet<&String> = krate
+        .index
+        .values()
+        .filter(|item| matches!(item.inner, ItemEnum::Module(_)))
+        .filter(|item| item.visibility == Visibility::Public)
+        .filter_map(|item| item.name.as_ref())
+        .collect();
+    krate
+        .paths
+        .values()
+        .filter(|summary| summary.crate_id == 0)
+        .filter_map(|summary| match summary.path.as_slice() {
+            [_, module, name] if modules.contains(module) => Some((name.clone(), module.clone())),
+            _ => None,
+        })
+        .collect()
 }
 
 fn is_hidden(item: &Item) -> bool {

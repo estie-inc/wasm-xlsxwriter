@@ -5,13 +5,16 @@ use serde::{Deserialize, Serialize};
 use tsify::Tsify;
 /// The `FormatScript` enum defines the {@link Format} font superscript and subscript
 /// properties.
+///
+/// # Values
+///
+/// - `"None"`: The default/automatic format for an Excel font.
+/// - `"Superscript"`: The cell text is superscripted.
+/// - `"Subscript"`: The cell text is subscripted.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum FormatScript {
-    /// The default/automatic format for an Excel font.
     None,
-    /// The cell text is superscripted.
     Superscript,
-    /// The cell text is subscripted.
     Subscript,
 }
 impl From<FormatScript> for xlsx::FormatScript {

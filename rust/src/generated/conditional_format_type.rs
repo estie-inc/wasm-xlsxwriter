@@ -33,27 +33,30 @@ use tsify::Tsify;
 ///
 /// <img
 /// src="https://rustxlsxwriter.github.io/images/conditional_format_2color_set_minimum.png">
+///
+/// # Values
+///
+/// - `"Automatic"`: Set the color scale/data bar to use the minimum or maximum value in the range. This is the
+///   default for data bars.
+/// - `"Lowest"`: Set the color scale/data bar to use the minimum value in the range. This is the
+///   default for the minimum value in color scales.
+/// - `"Number"`: Set the color scale/data bar to use a number value other than the
+///   maximum/minimum.
+/// - `"Percent"`: Set the color scale/data bar to use a percentage. This must be in the range
+///   0-100.
+/// - `"Formula"`: Set the color scale/data bar to use a formula value.
+/// - `"Percentile"`: Set the color scale/data bar to use a percentile. This must be in the range
+///   0-100.
+/// - `"Highest"`: Set the color scale/data bar to use the maximum value in the range. This is the
+///   default for the maximum value in value in color scales.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ConditionalFormatType {
-    /// Set the color scale/data bar to use the minimum or maximum value in the range. This is the
-    /// default for data bars.
     Automatic,
-    /// Set the color scale/data bar to use the minimum value in the range. This is the
-    /// default for the minimum value in color scales.
     Lowest,
-    /// Set the color scale/data bar to use a number value other than the
-    /// maximum/minimum.
     Number,
-    /// Set the color scale/data bar to use a percentage. This must be in the range
-    /// 0-100.
     Percent,
-    /// Set the color scale/data bar to use a formula value.
     Formula,
-    /// Set the color scale/data bar to use a percentile. This must be in the range
-    /// 0-100.
     Percentile,
-    /// Set the color scale/data bar to use the maximum value in the range. This is the
-    /// default for the maximum value in value in color scales.
     Highest,
 }
 impl From<ConditionalFormatType> for xlsx::ConditionalFormatType {

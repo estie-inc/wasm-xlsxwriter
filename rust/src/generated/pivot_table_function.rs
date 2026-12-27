@@ -12,29 +12,32 @@ use tsify::Tsify;
 ///
 /// `"Count"` also counts text values, so it can be used
 /// with non-numeric fields.
+///
+/// # Values
+///
+/// - `"Sum"`: The sum of the values. This is the default.
+/// - `"Count"`: The number of values. This includes text values.
+/// - `"Average"`: The average of the values.
+/// - `"Max"`: The largest value.
+/// - `"Min"`: The smallest value.
+/// - `"Product"`: The product of the values.
+/// - `"CountNumbers"`: The number of numeric values.
+/// - `"StdDev"`: The standard deviation of a sample of the values.
+/// - `"StdDevP"`: The standard deviation of the population of the values.
+/// - `"Var"`: The variance of a sample of the values.
+/// - `"VarP"`: The variance of the population of the values.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum PivotTableFunction {
-    /// The sum of the values. This is the default.
     Sum,
-    /// The number of values. This includes text values.
     Count,
-    /// The average of the values.
     Average,
-    /// The largest value.
     Max,
-    /// The smallest value.
     Min,
-    /// The product of the values.
     Product,
-    /// The number of numeric values.
     CountNumbers,
-    /// The standard deviation of a sample of the values.
     StdDev,
-    /// The standard deviation of the population of the values.
     StdDevP,
-    /// The variance of a sample of the values.
     Var,
-    /// The variance of the population of the values.
     VarP,
 }
 impl From<PivotTableFunction> for xlsx::PivotTableFunction {

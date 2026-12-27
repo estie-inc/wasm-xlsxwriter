@@ -45,15 +45,18 @@ use tsify::Tsify;
 ///
 /// <img
 /// src="https://rustxlsxwriter.github.io/images/chart_axis_set_major_tick_type.png">
+///
+/// # Values
+///
+/// - `"None"`: No tick mark for the axis.
+/// - `"Inside"`: The tick mark is inside the axis only.
+/// - `"Outside"`: The tick mark is outside the axis only.
+/// - `"Cross"`: The tick mark crosses inside and outside the axis.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartAxisTickType {
-    /// No tick mark for the axis.
     None,
-    /// The tick mark is inside the axis only.
     Inside,
-    /// The tick mark is outside the axis only.
     Outside,
-    /// The tick mark crosses inside and outside the axis.
     Cross,
 }
 impl From<ChartAxisTickType> for xlsx::ChartAxisTickType {

@@ -142,7 +142,7 @@ impl ChartLegend {
     ///
     /// An example of overlaying the chart legend on the plot area.
     ///
-    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/struct.ChartLegend.html#method.set_overlay).
+    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/chart/struct.ChartLegend.html#method.set_overlay).
     ///
     /// Output file:
     ///
@@ -187,8 +187,6 @@ impl ChartLegend {
     ///   A synonym for {@link ChartLine} depending on context.
     /// - {@link ChartFormat#setNoLine}: Turn off the line for the chart object.
     /// - {@link ChartFormat#setNoBorder}: Turn off the border for the chart object.
-    /// - `set_no_border`: Turn off the border for the chart object.
-    /// - `set_no_border`: Turn off the border for the chart object.
     ///
     /// # Parameters
     ///

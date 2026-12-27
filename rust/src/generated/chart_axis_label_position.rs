@@ -35,17 +35,20 @@ use tsify::Tsify;
 ///
 /// <img
 /// src="https://rustxlsxwriter.github.io/images/chart_axis_set_label_position.png">
+///
+/// # Values
+///
+/// - `"NextTo"`: Position the axis labels next to the axis. The default.
+/// - `"High"`: Position the axis labels at the top of the chart, for horizontal axes,
+///   or to the right for vertical axes.
+/// - `"Low"`: Position the axis labels at the bottom of the chart, for horizontal
+///   axes, or to the left for vertical axes.
+/// - `"None"`: Turn off the the axis labels.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartAxisLabelPosition {
-    /// Position the axis labels next to the axis. The default.
     NextTo,
-    /// Position the axis labels at the top of the chart, for horizontal axes,
-    /// or to the right for vertical axes.
     High,
-    /// Position the axis labels at the bottom of the chart, for horizontal
-    /// axes, or to the left for vertical axes.
     Low,
-    /// Turn off the the axis labels.
     None,
 }
 impl From<ChartAxisLabelPosition> for xlsx::ChartAxisLabelPosition {

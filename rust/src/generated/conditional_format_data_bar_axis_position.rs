@@ -38,15 +38,18 @@ use tsify::Tsify;
 /// Output file:
 ///
 /// <img src="https://rustxlsxwriter.github.io/images/conditional_format_databar_set_axis_position.png">
+///
+/// # Values
+///
+/// - `"Automatic"`: The axis is set automatically depending on whether the data contains
+///   negative values. This is the default.
+/// - `"Midpoint"`: The axis is set at the midpoint. This is the automatic option for ranges
+///   with negative values.
+/// - `"None"`: Turn the axis off.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ConditionalFormatDataBarAxisPosition {
-    /// The axis is set automatically depending on whether the data contains
-    /// negative values. This is the default.
     Automatic,
-    /// The axis is set at the midpoint. This is the automatic option for ranges
-    /// with negative values.
     Midpoint,
-    /// Turn the axis off.
     None,
 }
 impl From<ConditionalFormatDataBarAxisPosition>

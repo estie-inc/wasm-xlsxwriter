@@ -5,15 +5,18 @@ use serde::{Deserialize, Serialize};
 use tsify::Tsify;
 /// The `ConditionalFormatTextRule` enum defines the conditional format
 /// criteria for {@link ConditionalFormatText}.
+///
+/// # Values
+///
+/// - `{ Contains: string }`: Show the conditional format for text that contains to the target string.
+/// - `{ DoesNotContain: string }`: Show the conditional format for text that do not contain to the target string.
+/// - `{ BeginsWith: string }`: Show the conditional format for text that begins with the target string.
+/// - `{ EndsWith: string }`: Show the conditional format for text that ends with the target string.
 #[derive(Debug, Clone, Serialize, Deserialize, Tsify)]
 pub enum ConditionalFormatTextRule {
-    /// Show the conditional format for text that contains to the target string.
     Contains(String),
-    /// Show the conditional format for text that do not contain to the target string.
     DoesNotContain(String),
-    /// Show the conditional format for text that begins with the target string.
     BeginsWith(String),
-    /// Show the conditional format for text that ends with the target string.
     EndsWith(String),
 }
 impl From<ConditionalFormatTextRule> for xlsx::ConditionalFormatTextRule {

@@ -365,7 +365,7 @@ use crate::wrapper::{lock, WasmResult};
 /// // defined name and use that to calculate a value.
 /// //
 /// // Note that the formula name is prefixed with "_xlfn." (this is normally
-/// // converted automatically by write_formula*() but isn't for defined names)
+/// // converted automatically by writeFormula*() but isn't for defined names)
 /// // and note that the lambda function parameters are prefixed with "_xlpm.".
 /// // These prefixes won't show up in Excel.
 /// workbook.defineName("ToCelsius", "=_xlfn.LAMBDA(_xlpm.temp, (5/9) * (_xlpm.temp-32))");

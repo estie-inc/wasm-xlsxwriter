@@ -14,18 +14,21 @@ use tsify::Tsify;
 /// <img src="https://rustxlsxwriter.github.io/images/object_movement.png">
 ///
 /// Used with {@link Image#setObjectMovement}.
+///
+/// # Values
+///
+/// - `"MoveAndSizeWithCells"`: Move and size the worksheet object with the cells. Default for charts.
+/// - `"MoveButDontSizeWithCells"`: Move but don't size the worksheet object with the cells. Default for
+///   images.
+/// - `"DontMoveOrSizeWithCells"`: Don't move or size the worksheet object with the cells.
+/// - `"MoveAndSizeWithCellsAfter"`: Same as `MoveAndSizeWithCells` except hidden cells are applied after the
+///   object is inserted. This allows the insertion of objects into hidden
+///   rows or columns.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ObjectMovement {
-    /// Move and size the worksheet object with the cells. Default for charts.
     MoveAndSizeWithCells,
-    /// Move but don't size the worksheet object with the cells. Default for
-    /// images.
     MoveButDontSizeWithCells,
-    /// Don't move or size the worksheet object with the cells.
     DontMoveOrSizeWithCells,
-    /// Same as `MoveAndSizeWithCells` except hidden cells are applied after the
-    /// object is inserted. This allows the insertion of objects into hidden
-    /// rows or columns.
     MoveAndSizeWithCellsAfter,
 }
 impl From<ObjectMovement> for xlsx::ObjectMovement {

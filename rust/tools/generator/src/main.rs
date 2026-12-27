@@ -32,6 +32,7 @@ fn main() -> Result<()> {
     let undocumented = docs::Docs::new(
         rust2js::Api::default(),
         &version,
+        BTreeMap::new(),
         handwritten::Handwritten::default(),
     )?;
     let exported = codegen::generate(&model, &undocumented)?;
@@ -46,7 +47,7 @@ fn main() -> Result<()> {
     let api = rust2js::read_api(&sources, "")?;
     let handwritten =
         handwritten::Handwritten::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("docs"))?;
-    let docs = docs::Docs::new(api, &version, handwritten)?;
+    let docs = docs::Docs::new(api, &version, model.modules.clone(), handwritten)?;
     let output = codegen::generate(&model, &docs)?;
     docs.handwritten.check_used()?;
     docs.check_resolved()?;

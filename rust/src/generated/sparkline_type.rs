@@ -7,20 +7,17 @@ use tsify::Tsify;
 ///
 /// This is used with the {@link Sparkline#setType}
 /// method.
+///
+/// # Values
+///
+/// - `"Line"`: A line style sparkline. This is the default.
+/// - `"Column"`: A histogram style sparkline.
+/// - `"WinLose"`: A positive/negative style sparkline. It looks similar to a histogram but
+///   all the bars are the same height,
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum SparklineType {
-    /// A line style sparkline. This is the default.
-    ///
-    /// <img src="https://rustxlsxwriter.github.io/images/sparkline_type_line.png">
     Line,
-    /// A histogram style sparkline.
-    ///
-    /// <img src="https://rustxlsxwriter.github.io/images/sparkline_type_column.png">
     Column,
-    /// A positive/negative style sparkline. It looks similar to a histogram but
-    /// all the bars are the same height,
-    ///
-    /// <img src="https://rustxlsxwriter.github.io/images/sparkline_type_winlose.png">
     WinLose,
 }
 impl From<SparklineType> for xlsx::SparklineType {

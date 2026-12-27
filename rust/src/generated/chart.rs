@@ -587,7 +587,7 @@ impl Chart {
     /// An example showing all 48 default chart styles available in Excel 2007
     /// using `wasm-xlsxwriter`.
     ///
-    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/struct.Chart.html#method.set_style).
+    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/chart/struct.Chart.html#method.set_style).
     ///
     /// Output file:
     ///

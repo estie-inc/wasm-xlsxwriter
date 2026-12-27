@@ -5,13 +5,16 @@ use serde::{Deserialize, Serialize};
 use tsify::Tsify;
 /// The `ChartAxisLabelAlignment` enum defines the {@link ChartAxis} crossing point for
 /// the opposite axis.
+///
+/// # Values
+///
+/// - `"Center"`: Center the axis label with the tick mark. This is the default.
+/// - `"Left"`: Set the axis label to the left of the tick mark.
+/// - `"Right"`: Set the axis label to the right of the tick mark.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartAxisLabelAlignment {
-    /// Center the axis label with the tick mark. This is the default.
     Center,
-    /// Set the axis label to the left of the tick mark.
     Left,
-    /// Set the axis label to the right of the tick mark.
     Right,
 }
 impl From<ChartAxisLabelAlignment> for xlsx::ChartAxisLabelAlignment {

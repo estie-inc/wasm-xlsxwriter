@@ -9,13 +9,16 @@ use tsify::Tsify;
 /// {@link Worksheet#setHeaderImage} and
 /// {@link Worksheet#setFooterImage}
 /// methods.
+///
+/// # Values
+///
+/// - `"Left"`: The image is positioned in the left section of the header/footer.
+/// - `"Center"`: The image is positioned in the center section of the header/footer.
+/// - `"Right"`: The image is positioned in the right section of the header/footer.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum HeaderImagePosition {
-    /// The image is positioned in the left section of the header/footer.
     Left,
-    /// The image is positioned in the center section of the header/footer.
     Center,
-    /// The image is positioned in the right section of the header/footer.
     Right,
 }
 impl From<HeaderImagePosition> for xlsx::HeaderImagePosition {

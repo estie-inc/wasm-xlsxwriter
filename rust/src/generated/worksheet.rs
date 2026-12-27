@@ -999,7 +999,7 @@ impl Worksheet {
     /// The following example demonstrates writing a "rich" string with multiple
     /// formats.
     ///
-    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/struct.Worksheet.html#method.write_rich_string).
+    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/worksheet/struct.Worksheet.html#method.write_rich_string).
     ///
     /// Output file:
     ///
@@ -1246,7 +1246,7 @@ impl Worksheet {
     /// range/"array" of values.
     ///
     /// An array formula is displayed with a pair of curly brackets around the
-    /// formula like this: `{=SUM(A1:B1*A2:B2)}`. The `writeArray()`
+    /// formula like this: `{=SUM(A1:B1*A2:B2)}`. The `writeArrayFormula()`
     /// method doesn't require actually require these so you can omit them in
     /// the formula, and the equal sign, if you wish like this:
     /// `SUM(A1:B1*A2:B2)`.
@@ -1316,13 +1316,13 @@ impl Worksheet {
     /// is set via a {@link Format} class which can control the font or color or
     /// properties such as bold and italic.
     ///
-    /// The `writeArray()` method writes an array formula to a cell
+    /// The `writeArrayFormula()` method writes an array formula to a cell
     /// range. In Excel an array formula is a formula that performs a
     /// calculation on a range of values. It can return a single value or a
     /// range/"array" of values.
     ///
     /// An array formula is displayed with a pair of curly brackets around the
-    /// formula like this: `{=SUM(A1:B1*A2:B2)}`. The `writeArray()`
+    /// formula like this: `{=SUM(A1:B1*A2:B2)}`. The `writeArrayFormula()`
     /// method doesn't require actually require these so you can omit them in
     /// the formula, and the equal sign, if you wish like this:
     /// `SUM(A1:B1*A2:B2)`.
@@ -2312,7 +2312,7 @@ impl Worksheet {
     /// The `mergeRange()` method writes a string to the merged cells. In order
     /// to write other data types, such as a number or a formula, you can
     /// overwrite the first cell with a call to one of the other
-    /// `worksheet.write_*()` functions. The same {@link Format} instance should be
+    /// `worksheet.write*()` functions. The same {@link Format} instance should be
     /// used as was used in the merged range, see the example below.
     ///
     /// # Parameters
@@ -2708,8 +2708,7 @@ impl Worksheet {
     /// building up a spreadsheet of products with a column of images for each
     /// product.
     ///
-    /// See also the `app_embedded_image.rs` example that shows a better approach
-    /// for newer versions of Excel.
+    /// See also {@link Worksheet#embedImage}, which is a better approach for newer versions of Excel.
     ///
     /// ```ts
     /// // Widen the first column to make the text clearer.
@@ -3263,7 +3262,7 @@ impl Worksheet {
     /// An example of adding macros to an `wasm-xlsxwriter` file using a VBA
     /// macros file extracted from an existing Excel xlsm file.
     ///
-    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/struct.Worksheet.html#method.insert_button).
+    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/worksheet/struct.Worksheet.html#method.insert_button).
     ///
     /// Output file:
     ///
@@ -5871,8 +5870,7 @@ impl Worksheet {
     ///
     /// # Warnings
     ///
-    /// You will get a warning if you try to set a formula result for a cell
-    /// that doesn't have a formula.
+    /// The result is ignored for a cell that doesn't have a formula.
     ///
     /// # Examples
     ///
@@ -6381,7 +6379,7 @@ impl Worksheet {
     /// The following example demonstrates setting a worksheet as the visible
     /// worksheet when a file is opened.
     ///
-    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/struct.Worksheet.html#method.set_active).
+    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/worksheet/struct.Worksheet.html#method.set_active).
     ///
     /// Output file:
     ///
@@ -6413,7 +6411,7 @@ impl Worksheet {
     /// The active worksheet is selected by default so in this example the first
     /// two worksheets are selected.
     ///
-    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/struct.Worksheet.html#method.set_selected).
+    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/worksheet/struct.Worksheet.html#method.set_selected).
     ///
     /// Output file:
     ///
@@ -6446,7 +6444,7 @@ impl Worksheet {
     ///
     /// The following example demonstrates hiding a worksheet.
     ///
-    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/struct.Worksheet.html#method.set_hidden).
+    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/worksheet/struct.Worksheet.html#method.set_hidden).
     ///
     /// Output file:
     ///
@@ -6532,7 +6530,7 @@ impl Worksheet {
     ///
     /// The following example demonstrates set the tab color of worksheets.
     ///
-    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/struct.Worksheet.html#method.set_tab_color).
+    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/worksheet/struct.Worksheet.html#method.set_tab_color).
     ///
     /// Output file:
     ///
@@ -6890,7 +6888,7 @@ impl Worksheet {
     ///
     /// The following example demonstrates setting the worksheet panes.
     ///
-    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/struct.Worksheet.html#method.set_freeze_panes).
+    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/worksheet/struct.Worksheet.html#method.set_freeze_panes).
     ///
     /// Output file:
     ///
@@ -7108,7 +7106,7 @@ impl Worksheet {
     ///
     /// Note: Excel requires that the header or footer string be less than 256
     /// characters, including the control characters. Strings longer than this
-    /// will not be written, and a warning will be output.
+    /// will not be written.
     ///
     /// # Parameters
     ///
@@ -8025,7 +8023,7 @@ impl Worksheet {
     ///
     /// In order to deal with `Infinity` in a reasonable way
     /// `wasm-xlsxwriter` writes it as the string "INF". The
-    /// `setInfiniteValue()` method allows you to override this default value.
+    /// `setInfinityValue()` method allows you to override this default value.
     ///
     /// See the example for {@link Worksheet#setNanValue} above.
     ///
@@ -8048,7 +8046,7 @@ impl Worksheet {
     ///
     /// In order to deal with `-Infinity` in a reasonable way
     /// `wasm-xlsxwriter` writes it as the string "-INF". The
-    /// `setInfiniteValue()` method method allows you to override this default
+    /// `setNegInfinityValue()` method allows you to override this default
     /// value.
     ///
     /// See the example for {@link Worksheet#setNanValue} above.

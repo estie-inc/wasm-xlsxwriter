@@ -5,16 +5,19 @@ use serde::{Deserialize, Serialize};
 use tsify::Tsify;
 /// The `FontScheme` enum defines the font scheme properties of a {@link Format}.
 /// These relate to whether the font is part of the theme or is a custom font.
+///
+/// # Values
+///
+/// - `"Body"`: This is used to indicate a theme font that is used for body text.
+/// - `"Headings"`: This is used to indicate a theme font that is used for headings. Note,
+///   this is rarely, if ever, required when using Excel.
+/// - `"None"`: This is used to indicate a custom font that is not part of the theme.
+///   For example, this can also be used to create a Calibri 11 font that is
+///   not part of the default theme.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum FontScheme {
-    /// This is used to indicate a theme font that is used for body text.
     Body,
-    /// This is used to indicate a theme font that is used for headings. Note,
-    /// this is rarely, if ever, required when using Excel.
     Headings,
-    /// This is used to indicate a custom font that is not part of the theme.
-    /// For example, this can also be used to create a Calibri 11 font that is
-    /// not part of the default theme.
     None,
 }
 impl From<FontScheme> for xlsx::FontScheme {

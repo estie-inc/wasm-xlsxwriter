@@ -131,7 +131,7 @@ impl ExcelDateTime {
     ///    ignored.
     /// 3. Timezones aren't handled by Excel and are ignored in the input
     ///    string.
-    /// 4. The `parseToStr()` method is deliberately simple and limited. It
+    /// 4. The `parseFromStr()` method is deliberately simple and limited. It
     ///    doesn't implement anything like a `strftime()` method.
     ///
     /// # Parameters

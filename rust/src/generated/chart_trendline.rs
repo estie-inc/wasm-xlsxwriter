@@ -163,7 +163,6 @@ impl ChartTrendline {
     ///   A synonym for {@link ChartLine} depending on context.
     /// - {@link ChartFormat#setNoLine}: Turn off the line for the chart object.
     /// - {@link ChartFormat#setNoBorder}: Turn off the border for the chart object.
-    /// - `set_no_border`: Turn off the border for the chart object.
     ///
     /// # Parameters
     ///

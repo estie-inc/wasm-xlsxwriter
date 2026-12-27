@@ -82,7 +82,7 @@ use super::{
 /// Formats are created by calling the {@link Format | `new Format()`} method and properties as
 /// set using the various methods shown is this section of the document. Once
 /// the Format has been created it can be passed to one of the worksheet
-/// `write_*()` methods. Multiple properties can be set by chaining them
+/// `write*()` methods. Multiple properties can be set by chaining them
 /// together:
 ///
 /// ```ts
@@ -691,7 +691,7 @@ impl Format {
     /// Set the color property for the Format font.
     ///
     /// The `setFontColor()` method is used to set the font color in a cell.
-    /// To set the color of a cell background use the `setBgColor()` and
+    /// To set the color of a cell background use the `setBackgroundColor()` and
     /// `setPattern()` methods.
     ///
     /// # Parameters
@@ -1185,7 +1185,7 @@ impl Format {
     }
     /// Set the Format pattern background color property.
     ///
-    /// The `set_background_color` method can be used to set the background
+    /// The `setBackgroundColor` method can be used to set the background
     /// color of a pattern. Patterns are defined via the {@link Format#setPattern}
     /// method. If a pattern hasn't been defined then a solid fill pattern is
     /// used as the default.
@@ -1223,7 +1223,7 @@ impl Format {
     }
     /// Set the Format pattern foreground color property.
     ///
-    /// The `set_foreground_color` method can be used to set the
+    /// The `setForegroundColor` method can be used to set the
     /// foreground/pattern color of a pattern. Patterns are defined via the
     /// {@link Format#setPattern} method.
     ///

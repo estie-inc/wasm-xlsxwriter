@@ -31,17 +31,20 @@ use tsify::Tsify;
 /// Output file:
 ///
 /// <img src="https://rustxlsxwriter.github.io/images/format_set_underline.png">
+///
+/// # Values
+///
+/// - `"None"`: The default/automatic underline for an Excel font.
+/// - `"Single"`: A single underline under the text/number in a cell.
+/// - `"Double"`: A double underline under the text/number in a cell.
+/// - `"SingleAccounting"`: A single accounting style underline under the entire cell.
+/// - `"DoubleAccounting"`: A double accounting style underline under the entire cell.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum FormatUnderline {
-    /// The default/automatic underline for an Excel font.
     None,
-    /// A single underline under the text/number in a cell.
     Single,
-    /// A double underline under the text/number in a cell.
     Double,
-    /// A single accounting style underline under the entire cell.
     SingleAccounting,
-    /// A double accounting style underline under the entire cell.
     DoubleAccounting,
 }
 impl From<FormatUnderline> for xlsx::FormatUnderline {

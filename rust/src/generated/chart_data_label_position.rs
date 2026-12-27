@@ -19,27 +19,30 @@ use tsify::Tsify;
 /// | `InsideEnd`   |               | Yes           | Yes           |               |
 /// | `OutsideEnd`  |               | Yes (default) | Yes           |               |
 /// | `BestFit`     |               |               | Yes (default) |               |
+///
+/// # Values
+///
+/// - `"Default"`: Series data label position: Default position.
+/// - `"Center"`: Series data label position: Center.
+/// - `"Right"`: Series data label position: Right.
+/// - `"Left"`: Series data label position: Left.
+/// - `"Above"`: Series data label position: Above.
+/// - `"Below"`: Series data label position: Below.
+/// - `"InsideBase"`: Series data label position: Inside base.
+/// - `"InsideEnd"`: Series data label position: Inside end.
+/// - `"OutsideEnd"`: Series data label position: Outside end.
+/// - `"BestFit"`: Series data label position: Best fit.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartDataLabelPosition {
-    /// Series data label position: Default position.
     Default,
-    /// Series data label position: Center.
     Center,
-    /// Series data label position: Right.
     Right,
-    /// Series data label position: Left.
     Left,
-    /// Series data label position: Above.
     Above,
-    /// Series data label position: Below.
     Below,
-    /// Series data label position: Inside base.
     InsideBase,
-    /// Series data label position: Inside end.
     InsideEnd,
-    /// Series data label position: Outside end.
     OutsideEnd,
-    /// Series data label position: Best fit.
     BestFit,
 }
 impl From<ChartDataLabelPosition> for xlsx::ChartDataLabelPosition {

@@ -99,7 +99,7 @@ impl ChartDataLabel {
     ///
     /// This method turns on the option to display the value of the data point.
     ///
-    /// If no other display options is set, such as `showCategory()`, then this
+    /// If no other display options is set, such as `showCategoryName()`, then this
     /// value will default to on, like in Excel.
     ///
     /// # Examples
@@ -294,7 +294,6 @@ impl ChartDataLabel {
     ///   A synonym for {@link ChartLine} depending on context.
     /// - {@link ChartFormat#setNoLine}: Turn off the line for the chart object.
     /// - {@link ChartFormat#setNoBorder}: Turn off the border for the chart object.
-    /// - `set_no_border`: Turn off the border for the chart object.
     ///
     /// # Parameters
     ///

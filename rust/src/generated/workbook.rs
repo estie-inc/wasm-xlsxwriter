@@ -189,7 +189,7 @@ impl Workbook {
     /// This functionality is used to define user friendly variable names to
     /// represent a value, a single cell,  or a range of cells in a workbook.
     ///
-    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/struct.Workbook.html#method.define_name).
+    /// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/workbook/struct.Workbook.html#method.define_name).
     ///
     /// Output file:
     ///
@@ -449,11 +449,9 @@ impl Workbook {
     /// [ZIP64] support. In practice this would apply to worksheets with
     /// approximately 150 million cells, or more.
     ///
-    /// The `useZipLargeFile()` option enables ZIP64/large file support by
-    /// enabling the `zip.rs` [`largeFile()`] option. Here is what the `zip.rs`
-    /// library says about the `largeFile()` option:
+    /// The `useZipLargeFile()` option enables ZIP64/large file support with an option of the [zip.rs] library. Here is what the library says about the option:
     ///
-    /// > If `largeFile()` is set to false and the file exceeds the limit, an
+    /// > If it is set to false and the file exceeds the limit, an
     /// > I/O error is thrown and the file is aborted. If set to true, readers
     /// > will require ZIP64 support and if the file does not exceed the limit,
     /// > 20 B are wasted. The default is false.
@@ -465,8 +463,6 @@ impl Workbook {
     ///
     /// [zip.rs]: https://crates.io/crates/zip
     /// [ZIP64]: https://en.wikipedia.org/wiki/ZIP_(file_format)#ZIP64
-    /// [`largeFile()`]:
-    ///     https://docs.rs/zip/latest/zip/write/struct.FileOptions.html#method.large_file
     ///
     /// # Parameters
     ///
@@ -491,7 +487,7 @@ impl Workbook {
     /// # Parameters
     ///
     /// - `level`: The compression level in the range 1 to 9. The default is 6.
-    ///   Values outside the range are ignored with a warning.
+    ///   Values outside the range are ignored.
     ///
     /// # Examples
     ///

@@ -7,13 +7,16 @@ use tsify::Tsify;
 /// chart series {@link ChartErrorBars}.
 ///
 /// <img src="https://rustxlsxwriter.github.io/images/chart_error_bars_directions.png">
+///
+/// # Values
+///
+/// - `"Both"`: The error bars extend in both directions. This is the default.
+/// - `"Minus"`: The error bars extend in the negative direction only.
+/// - `"Plus"`: The error bars extend in the positive direction only.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartErrorBarsDirection {
-    /// The error bars extend in both directions. This is the default.
     Both,
-    /// The error bars extend in the negative direction only.
     Minus,
-    /// The error bars extend in the positive direction only.
     Plus,
 }
 impl From<ChartErrorBarsDirection> for xlsx::ChartErrorBarsDirection {

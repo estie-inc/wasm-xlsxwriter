@@ -36,8 +36,6 @@ pub fn example(api: &Api, code: &str) -> Result<String, String> {
         let shown = if trimmed == "#" || trimmed.starts_with("# ") {
             layout.hidden.insert(number);
             trimmed.get(2..).unwrap_or_default().to_string()
-        } else if trimmed.starts_with("##") {
-            line.replacen("##", "#", 1)
         } else {
             line.to_string()
         };
@@ -92,9 +90,6 @@ pub fn example(api: &Api, code: &str) -> Result<String, String> {
         if translator.reads_files {
             lines.insert(0, "import { readFileSync } from \"node:fs\";".to_string());
         }
-    }
-    while lines.first().is_some_and(|l| l.is_empty()) {
-        lines.remove(0);
     }
     while lines.last().is_some_and(|l| l.is_empty()) {
         lines.pop();

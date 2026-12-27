@@ -6,13 +6,16 @@ use tsify::Tsify;
 /// The `ChartAxisDateUnitType` enum defines the {@link Chart} axis date unit types.
 ///
 /// Define the unit type for the major or minor unit in a Chart Date axis.
+///
+/// # Values
+///
+/// - `"Days"`: The major or minor unit is expressed in days.
+/// - `"Months"`: The major or minor unit is expressed in months.
+/// - `"Years"`: The major or minor unit is expressed in years.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartAxisDateUnitType {
-    /// The major or minor unit is expressed in days.
     Days,
-    /// The major or minor unit is expressed in months.
     Months,
-    /// The major or minor unit is expressed in years.
     Years,
 }
 impl From<ChartAxisDateUnitType> for xlsx::ChartAxisDateUnitType {

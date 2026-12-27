@@ -48,33 +48,36 @@ use tsify::Tsify;
 /// For reference here is the default chart without default crossings:
 ///
 /// <img src="https://rustxlsxwriter.github.io/images/chart_axis_set_crossing2.png">
+///
+/// # Values
+///
+/// - `"Automatic"`: The axis crossing is at the default value which is generally zero. This
+///   is the default.
+/// - `"Min"`: The axis crossing is at the minimum value for the axis.
+/// - `"Max"`: The axis crossing is at the maximum value for the axis.
+/// - `{ CategoryNumber: number }`: The axis crossing is at a category index number.
+///
+///   This is for Category style axes only. For example say you are plotting 4
+///   categories on the X-axis ("North", "South", "East", "West"). By setting
+///   the category number as `CategoryNumber(3)` the Y-axis will cross at
+///   "East".
+///
+///   See [Chart Value and Category
+///   Axes](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/chart/index.html#chart-value-and-category-axes) for an
+///   explanation of the difference between Value and Category axes in Excel.
+/// - `{ AxisValue: number }`: The axis crossing is at a value.
+///
+///   This is for Value and Date style axes only.
+///
+///   See [Chart Value and Category
+///   Axes](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/chart/index.html#chart-value-and-category-axes) for an
+///   explanation of the difference between Value and Category axes in Excel.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartAxisCrossing {
-    /// The axis crossing is at the default value which is generally zero. This
-    /// is the default.
     Automatic,
-    /// The axis crossing is at the minimum value for the axis.
     Min,
-    /// The axis crossing is at the maximum value for the axis.
     Max,
-    /// The axis crossing is at a category index number.
-    ///
-    /// This is for Category style axes only. For example say you are plotting 4
-    /// categories on the X-axis ("North", "South", "East", "West"). By setting
-    /// the category number as `CategoryNumber(3)` the Y-axis will cross at
-    /// "East".
-    ///
-    /// See [Chart Value and Category
-    /// Axes](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/chart/index.html#chart-value-and-category-axes) for an
-    /// explanation of the difference between Value and Category axes in Excel.
     CategoryNumber(u32),
-    /// The axis crossing is at a value.
-    ///
-    /// This is for Value and Date style axes only.
-    ///
-    /// See [Chart Value and Category
-    /// Axes](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/chart/index.html#chart-value-and-category-axes) for an
-    /// explanation of the difference between Value and Category axes in Excel.
     AxisValue(f64),
 }
 impl From<ChartAxisCrossing> for xlsx::ChartAxisCrossing {

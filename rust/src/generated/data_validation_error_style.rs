@@ -5,13 +5,16 @@ use serde::{Deserialize, Serialize};
 use tsify::Tsify;
 /// The `DataValidationErrorStyle` enum defines the type of error dialog that is
 /// shown when there is and error in a data validation.
+///
+/// # Values
+///
+/// - `"Stop"`: Show a "Stop" dialog. This is the default.
+/// - `"Warning"`: Show a "Warning" dialog.
+/// - `"Information"`: Show an "Information" dialog.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum DataValidationErrorStyle {
-    /// Show a "Stop" dialog. This is the default.
     Stop,
-    /// Show a "Warning" dialog.
     Warning,
-    /// Show an "Information" dialog.
     Information,
 }
 impl From<DataValidationErrorStyle> for xlsx::DataValidationErrorStyle {

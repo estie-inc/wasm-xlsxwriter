@@ -46,7 +46,7 @@ const TS_ALIASES: &'static str = "/**\n * A type to represent a Chart border. It
 /// in Excel based on the maximum string width. See also the
 /// {@link Worksheet#autofit} command.
 ///
-/// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/fn.cell_autofit_width.html).
+/// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/utility/fn.cell_autofit_width.html).
 ///
 /// Output file:
 ///
@@ -188,7 +188,7 @@ pub fn cell_range_absolute(
 ///
 /// # Examples:
 ///
-/// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/fn.check_name.html).
+/// See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/utility/fn.check_name.html).
 #[wasm_bindgen(js_name = "checkName")]
 pub fn check_name(name: &str) -> WasmResult<()> {
     xlsx::check_name(name)?;

@@ -106,53 +106,55 @@ use tsify::Tsify;
 /// Output file:
 ///
 /// <img src="https://rustxlsxwriter.github.io/images/into_color.png">
+///
+/// # Values
+///
+/// - `{ RGB: number }`: A user-defined RGB color in the range 0x000000 (black) to 0xFFFFFF
+///   (white). Any values outside this range will be ignored.
+/// - `{ Theme: [number, number] }`: A theme color on the default palette (see the image above). The syntax
+///   for theme colors is `Theme(color, shade)` where `color` is one of the
+///   0-9 values on the top row and `shade` is the variant in the associated
+///   column from 0-5. Any values outside these ranges will be ignored.
+/// - `"Default"`: The default color for an Excel property.
+/// - `"Automatic"`: The Automatic color for an Excel property. This is usually the same as
+///   the `Default` color but can vary according to system settings.
+/// - `"Black"`: The color Black with an RGB value of 0x000000.
+/// - `"Blue"`: The color Blue with an RGB value of 0x0000FF.
+/// - `"Brown"`: The color Brown with an RGB value of 0x800000.
+/// - `"Cyan"`: The color Cyan with an RGB value of 0x00FFFF.
+/// - `"Gray"`: The color Gray with an RGB value of 0x808080.
+/// - `"Green"`: The color Green with an RGB value of 0x008000.
+/// - `"Lime"`: The color Lime with an RGB value of 0x00FF00.
+/// - `"Magenta"`: The color Magenta with an RGB value of 0xFF00FF.
+/// - `"Navy"`: The color Navy with an RGB value of 0x000080.
+/// - `"Orange"`: The color Orange with an RGB value of 0xFF6600.
+/// - `"Pink"`: The color Pink with an RGB value of 0xFFC0CB.
+/// - `"Purple"`: The color Purple with an RGB value of 0x800080.
+/// - `"Red"`: The color Red with an RGB value of 0xFF0000.
+/// - `"Silver"`: The color Silver with an RGB value of 0xC0C0C0.
+/// - `"White"`: The color White with an RGB value of 0xFFFFFF.
+/// - `"Yellow"`: The color Yellow with an RGB value of 0xFFFF00.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum Color {
-    /// A user-defined RGB color in the range 0x000000 (black) to 0xFFFFFF
-    /// (white). Any values outside this range will be ignored with a warning.
     RGB(u32),
-    /// A theme color on the default palette (see the image above). The syntax
-    /// for theme colors is `Theme(color, shade)` where `color` is one of the
-    /// 0-9 values on the top row and `shade` is the variant in the associated
-    /// column from 0-5. Any values outside these ranges will be ignored with a
-    /// warning.
     Theme(u8, u8),
-    /// The default color for an Excel property.
     Default,
-    /// The Automatic color for an Excel property. This is usually the same as
-    /// the `Default` color but can vary according to system settings.
     Automatic,
-    /// The color Black with an RGB value of 0x000000.
     Black,
-    /// The color Blue with an RGB value of 0x0000FF.
     Blue,
-    /// The color Brown with an RGB value of 0x800000.
     Brown,
-    /// The color Cyan with an RGB value of 0x00FFFF.
     Cyan,
-    /// The color Gray with an RGB value of 0x808080.
     Gray,
-    /// The color Green with an RGB value of 0x008000.
     Green,
-    /// The color Lime with an RGB value of 0x00FF00.
     Lime,
-    /// The color Magenta with an RGB value of 0xFF00FF.
     Magenta,
-    /// The color Navy with an RGB value of 0x000080.
     Navy,
-    /// The color Orange with an RGB value of 0xFF6600.
     Orange,
-    /// The color Pink with an RGB value of 0xFFC0CB.
     Pink,
-    /// The color Purple with an RGB value of 0x800080.
     Purple,
-    /// The color Red with an RGB value of 0xFF0000.
     Red,
-    /// The color Silver with an RGB value of 0xC0C0C0.
     Silver,
-    /// The color White with an RGB value of 0xFFFFFF.
     White,
-    /// The color Yellow with an RGB value of 0xFFFF00.
     Yellow,
 }
 impl From<Color> for xlsx::Color {

@@ -3,13 +3,14 @@ use quote::{format_ident, quote};
 
 use crate::codegen::doc_attrs;
 use crate::docs::{Docs, Page};
-use crate::model::EnumDef;
+use crate::model::{EnumDef, VariantDef};
 
 /// Generate a Tsify enum that crosses the wasm boundary as a plain JS value
 /// (`"Center"`, `{ RGB: 0xFF0000 }`) and converts into the upstream enum.
 pub fn generate(e: &EnumDef, docs: &Docs) -> TokenStream {
     let name = format_ident!("{}", e.name);
     let enum_docs = doc_attrs(docs, &e.docs, Page::Enum(&e.name));
+    let value_docs = value_docs(e, docs);
     let is_copy = e
         .variants
         .iter()
@@ -22,12 +23,11 @@ pub fn generate(e: &EnumDef, docs: &Docs) -> TokenStream {
 
     let variants = e.variants.iter().map(|v| {
         let ident = format_ident!("{}", v.name);
-        let variant_docs = doc_attrs(docs, &v.docs, Page::Variant(&e.name, &v.name));
         if v.fields.is_empty() {
-            quote! { #variant_docs #ident }
+            quote! { #ident }
         } else {
             let types = v.fields.iter().map(|f| format_ident!("{}", f.rust_name()));
-            quote! { #variant_docs #ident(#(#types),*) }
+            quote! { #ident(#(#types),*) }
         }
     });
 
@@ -49,6 +49,7 @@ pub fn generate(e: &EnumDef, docs: &Docs) -> TokenStream {
         use tsify::Tsify;
 
         #enum_docs
+        #value_docs
         #derives
         pub enum #name {
             #(#variants,)*
@@ -61,5 +62,31 @@ pub fn generate(e: &EnumDef, docs: &Docs) -> TokenStream {
                 }
             }
         }
+    }
+}
+
+/// The values with their descriptions, which TypeScript can only show on the
+/// union type. The images are left out to keep the list readable.
+fn value_docs(e: &EnumDef, docs: &Docs) -> TokenStream {
+    let mut lines = vec![String::new(), " # Values".to_string(), String::new()];
+    for v in &e.variants {
+        let text = docs.convert(&v.docs, Page::Variant(&e.name, &v.name));
+        let text: Vec<&str> = text
+            .split("\n\n")
+            .filter(|paragraph| !paragraph.starts_with("<img"))
+            .collect();
+        let text = text.join("\n\n").replace('\n', "\n   ");
+        let item = format!(" - `{}`: {text}", ts_value(v));
+        lines.extend(item.lines().map(|line| line.trim_end().to_string()));
+    }
+    quote!(#(#[doc = #lines])*)
+}
+
+fn ts_value(v: &VariantDef) -> String {
+    let types: Vec<&str> = v.fields.iter().map(|f| f.ts_name()).collect();
+    match types.as_slice() {
+        [] => format!("\"{}\"", v.name),
+        [ty] => format!("{{ {}: {ty} }}", v.name),
+        types => format!("{{ {}: [{}] }}", v.name, types.join(", ")),
     }
 }

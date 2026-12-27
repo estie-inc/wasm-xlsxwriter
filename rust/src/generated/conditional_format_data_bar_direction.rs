@@ -35,14 +35,17 @@ use tsify::Tsify;
 ///
 /// <img
 /// src="https://rustxlsxwriter.github.io/images/conditional_format_databar_set_direction.png">
+///
+/// # Values
+///
+/// - `"Context"`: The bars go "Right to left" or "Left to right" depending on the context.
+///   This is the default.
+/// - `"LeftToRight"`: The bars go "Left to right".
+/// - `"RightToLeft"`: The bars go "Right to left".
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ConditionalFormatDataBarDirection {
-    /// The bars go "Right to left" or "Left to right" depending on the context.
-    /// This is the default.
     Context,
-    /// The bars go "Left to right".
     LeftToRight,
-    /// The bars go "Right to left".
     RightToLeft,
 }
 impl From<ConditionalFormatDataBarDirection>

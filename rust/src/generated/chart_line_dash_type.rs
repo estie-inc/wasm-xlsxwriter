@@ -4,39 +4,26 @@ use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
 /// The `ChartLineDashType` enum defines the {@link Chart} line dash types.
+///
+/// # Values
+///
+/// - `"Solid"`: Solid - chart line/border dash type.
+/// - `"RoundDot"`: Round dot - chart line/border dash type.
+/// - `"SquareDot"`: Square dot - chart line/border dash type.
+/// - `"Dash"`: Dash - chart line/border dash type.
+/// - `"DashDot"`: Dash dot - chart line/border dash type.
+/// - `"LongDash"`: Long dash - chart line/border dash type.
+/// - `"LongDashDot"`: Long dash dot - chart line/border dash type.
+/// - `"LongDashDotDot"`: Long dash dot dot - chart line/border dash type.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartLineDashType {
-    /// Solid - chart line/border dash type.
-    ///
-    /// <img src="https://rustxlsxwriter.github.io/images/chart_line_dash_solid.png">
     Solid,
-    /// Round dot - chart line/border dash type.
-    ///
-    /// <img src="https://rustxlsxwriter.github.io/images/chart_line_dash_round_dot.png">
     RoundDot,
-    /// Square dot - chart line/border dash type.
-    ///
-    /// <img src="https://rustxlsxwriter.github.io/images/chart_line_dash_square_dot.png">
     SquareDot,
-    /// Dash - chart line/border dash type.
-    ///
-    /// <img src="https://rustxlsxwriter.github.io/images/chart_line_dash_dash.png">
     Dash,
-    /// Dash dot - chart line/border dash type.
-    ///
-    /// <img src="https://rustxlsxwriter.github.io/images/chart_line_dash_dash_dot.png">
     DashDot,
-    /// Long dash - chart line/border dash type.
-    ///
-    /// <img src="https://rustxlsxwriter.github.io/images/chart_line_dash_longdash.png">
     LongDash,
-    /// Long dash dot - chart line/border dash type.
-    ///
-    /// <img src="https://rustxlsxwriter.github.io/images/chart_line_dash_longdash_dot.png">
     LongDashDot,
-    /// Long dash dot dot - chart line/border dash type.
-    ///
-    /// <img src="https://rustxlsxwriter.github.io/images/chart_line_dash_longdash_dot_dot.png">
     LongDashDotDot,
 }
 impl From<ChartLineDashType> for xlsx::ChartLineDashType {

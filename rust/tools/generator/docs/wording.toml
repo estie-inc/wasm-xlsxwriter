@@ -125,7 +125,32 @@ const segments = [
 "workbook.define_name('Sheet2!Sales', '=Sheet2!$G$1:$G$10')?;" = "workbook.defineName(\"Sheet2!Sales\", \"=Sheet2!$G$1:$G$10\");"
 "workbook.define_name(\"'New Data'!Sales\", \"\"=Sheet2!$G$1:$G$10\")?;" = "workbook.defineName(\"'New Data'!Sales\", \"=Sheet2!$G$1:$G$10\");"
 
+# Names that the methods do not have
+"`write_array()`" = "`write_array_formula()`"
+"`set_bg_color()`" = "`set_background_color()`"
+"`parse_to_str()`" = "`parse_from_str()`"
+"`show_category()`" = "`show_category_name()`"
+"`set_infinite_value()` method allows" = "`set_infinity_value()` method allows"
+"`set_infinite_value()` method method allows" = "`set_neg_infinity_value()` method allows"
+"`write_*()` methods" = "`write*()` methods"
+"`worksheet.write_*()` functions" = "`worksheet.write*()` functions"
+"automatically by write_formula*()" = "automatically by writeFormula*()"
+"- `set_no_border`: Turn off the border for the chart object." = ""
+"See also the `app_embedded_image.rs` example that shows a better approach for newer versions of Excel." = "See also [`Worksheet::embed_image()`], which is a better approach for newer versions of Excel."
+"by enabling the `zip.rs` [`large_file()`] option. Here is what the `zip.rs` library says about the `large_file()` option: > If `large_file()` is set to false" = """
+with an option of the [zip.rs] library. Here is what the library says about the option:
+
+> If it is set to false"""
+"[`large_file()`]: https://docs.rs/zip/latest/zip/write/struct.FileOptions.html#method.large_file" = ""
+
+# Warnings that are not shown in JavaScript
+"will be ignored with a warning." = "will be ignored."
+"Values outside the range are ignored with a warning." = "Values outside the range are ignored."
+"You will get a warning if you try to set a formula result for a cell that doesn't have a formula." = "The result is ignored for a cell that doesn't have a formula."
+"will not be written, and a warning will be output." = "will not be written."
+
 # Modes that the package does not have
+"This is generally only required when the data source is on a worksheet in constant or low memory mode." = ""
 "However, if the data source is on a worksheet in [constant or low memory mode](crate::performance#constant-memory-mode) the header row isn't retained in memory, and the field names must be set explicitly with this method." = "They can also be set explicitly with this method."
 'Note, in "streaming" mode this method must be called before any data is written to the worksheet.' = ""
 'Note, in "streaming" mode this method must be called before any data is written to the worksheet. If the first worksheet is a streaming worksheet it is active by default and it is written as the active worksheet. In that case, to make a later worksheet active, call `set_active(false)` on the first worksheet before writing data to it. Otherwise `set_active(true)` on the later worksheet is ignored with a warning.' = ""
