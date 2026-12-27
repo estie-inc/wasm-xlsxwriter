@@ -39,7 +39,7 @@ jobs:
         if: github.event_name == 'push'
         run: |
           VERSION=$(node -p "require('./package.json').version")
-          TAG="${{ github.ref_name }}"
+          TAG="$GITHUB_REF_NAME"
           if [ "$TAG" != "v$VERSION" ]; then
             echo "::error::Tag $TAG does not match package.json version (expected $VERSION)"
             exit 1

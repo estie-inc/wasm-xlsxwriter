@@ -11,7 +11,10 @@ updates:
         patterns:
           - "*"
   - package-ecosystem: "npm"
-    directory: "/"
+    directories:
+      - "/"
+      - "/examples/*"
+      - "/docs/typedoc"
     schedule:
       interval: "weekly"
     cooldown:
@@ -21,11 +24,16 @@ updates:
         patterns:
           - "*"
   - package-ecosystem: "cargo"
-    directory: "/rust"
+    directories:
+      - "/rust"
+      - "/rust/tools/*"
     schedule:
       interval: "weekly"
     cooldown:
       default-days: 14
+    # Its version has to match the nightly in rust/rust-toolchain.toml.
+    ignore:
+      - dependency-name: "rustdoc-types"
     groups:
       dependencies:
         patterns:

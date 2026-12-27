@@ -1,7 +1,6 @@
 {
     "extends": "@tsconfig/strictest/tsconfig.json",
     "include": [
-        "src",
         "test",
         "vitest.d.ts"
     ],
