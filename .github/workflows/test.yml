@@ -42,6 +42,7 @@ jobs:
       - name: Test the generator
         working-directory: rust/tools/generator
         run: cargo test --release
+      - run: npm run docs:site
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wasm-build
