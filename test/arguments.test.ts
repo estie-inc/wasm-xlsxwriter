@@ -5,6 +5,7 @@ import {
   ExcelDateTime,
   Format,
   Formula,
+  RichString,
   Workbook,
 } from "wasm-xlsxwriter/web";
 import { describe, test, beforeAll, expect } from "vitest";
@@ -115,5 +116,20 @@ describe("dates in data validations", () => {
       "<formula1>0.5",
       "<formula1>B2",
     ]);
+  });
+});
+
+describe("rich strings", () => {
+  test("a copy does not share its parts", async () => {
+    const workbook = new Workbook();
+    const worksheet = workbook.addWorksheet();
+    const original = new RichString().append(new Format(), "a").append(new Format().setBold(), "b");
+    original.clone().append(new Format(), "c");
+    worksheet.write(0, 0, original);
+
+    const { files } = await readXlsx(workbook.saveToBufferSync());
+
+    const strings = files.get("xl/sharedStrings.xml") ?? "";
+    expect(strings.match(/<t>[^<]*/g)).toEqual(["<t>a", "<t>b"]);
   });
 });

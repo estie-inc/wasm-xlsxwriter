@@ -72,6 +72,14 @@ impl RichString {
         Ok(self.clone())
     }
 
+    /// Create a copy that does not share state with this object.
+    #[wasm_bindgen(js_name = "clone")]
+    pub fn deep_clone(&self) -> WasmResult<RichString> {
+        Ok(RichString {
+            inner: Arc::new(Mutex::new(self.lock()?.clone())),
+        })
+    }
+
     #[doc(hidden)]
     #[wasm_bindgen(js_name = "__handle_RichString", skip_typescript)]
     pub fn __handle(&self) -> RichString {

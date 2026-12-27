@@ -1097,6 +1097,10 @@ export class RichString {
      */
     append(format: Format, string: string): RichString;
     /**
+     * Create a copy that does not share state with this object.
+     */
+    clone(): RichString;
+    /**
      * Create a new RichString struct.
      */
     constructor();
