@@ -15,7 +15,6 @@ import initWasmBindgen, { Image, type Workbook } from "./pkg/wasm_xlsxwriter";
 export interface CompareOptions {
   ignoreFiles?: string[];
   ignoreElements?: Record<string, string>;
-  ignoreSpans?: boolean;
 }
 
 export async function initWasModule() {
@@ -127,7 +126,6 @@ async function readZip(data: Uint8Array, options: CompareOptions): Promise<Map<s
 
 function normalize(filename: string, exp: string, got: string, options: CompareOptions): [string[], string[]] {
   const utcDate = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z/g;
-  const spans = / spans="\d+:\d+"/g;
   if (filename === "docProps/core.xml") {
     exp = exp.replaceAll("John", "").replace(utcDate, "");
     got = got.replace(utcDate, "");
@@ -140,10 +138,6 @@ function normalize(filename: string, exp: string, got: string, options: CompareO
   }
   if (filename.startsWith("xl/charts/chart")) {
     exp = exp.replace(/000000000000\d+/g, "");
-  }
-  if (options.ignoreSpans && filename.startsWith("xl/worksheets/sheet")) {
-    exp = exp.replace(spans, "");
-    got = got.replace(spans, "");
   }
 
   let expElements = filename.endsWith(".vml") ? vmlToVec(exp) : xmlToVec(exp);

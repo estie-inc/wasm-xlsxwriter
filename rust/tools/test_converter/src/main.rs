@@ -31,7 +31,6 @@ struct Case {
     function: String,
     ignore_files: Vec<String>,
     ignore_elements: Vec<(String, String)>,
-    ignore_spans: bool,
 }
 
 impl Case {
@@ -48,9 +47,6 @@ impl Case {
                 .map(|(f, p)| format!("{}: {}", json(f), json(p)))
                 .collect();
             options.push(format!("ignoreElements: {{ {} }}", elements.join(", ")));
-        }
-        if self.ignore_spans {
-            options.push("ignoreSpans: true".to_string());
         }
         if options.is_empty() {
             String::new()
@@ -330,7 +326,6 @@ fn test_cases(source: &str) -> Result<Vec<Case>> {
             function: String::new(),
             ignore_files: Vec::new(),
             ignore_elements: Vec::new(),
-            ignore_spans: false,
         };
         for op in call.captures_iter(&found[1]) {
             let args: Vec<String> = string
@@ -354,8 +349,7 @@ fn test_cases(source: &str) -> Result<Vec<Case>> {
                     [file, pattern] => case.ignore_elements.push((file.clone(), pattern.clone())),
                     _ => bail!("ignore_elements takes a file and a pattern"),
                 },
-                "ignore_worksheet_spans" => case.ignore_spans = true,
-                "has_macros" => {}
+                "ignore_worksheet_spans" | "has_macros" => {}
                 other => bail!("unknown TestRunner option {other}"),
             }
         }

@@ -193,17 +193,10 @@ impl<'a> Translator<'a> {
                     let cond = self.expr(&if_expr.cond)?;
                     out.push(format!("{pad}if ({cond}) {{"));
                     out.extend(self.block(&if_expr.then_branch, indent + 1)?);
-                    match &if_expr.else_branch {
-                        Some((_, else_expr)) => match else_expr.as_ref() {
-                            Expr::Block(block) => {
-                                out.push(format!("{pad}}} else {{"));
-                                out.extend(self.block(&block.block, indent + 1)?);
-                                out.push(format!("{pad}}}"));
-                            }
-                            _ => return Err("else if".to_string()),
-                        },
-                        None => out.push(format!("{pad}}}")),
+                    if if_expr.else_branch.is_some() {
+                        return Err("else".to_string());
                     }
+                    out.push(format!("{pad}}}"));
                 } else {
                     out.push(format!("{pad}{};", self.expr(expr)?));
                 }
@@ -258,7 +251,6 @@ impl<'a> Translator<'a> {
         match pat {
             Pat::Ident(ident) => Ok(self.declare(&ident.ident.to_string(), None)),
             Pat::Type(typed) => self.binding(&typed.pat),
-            Pat::Reference(reference) => self.binding(&reference.pat),
             Pat::Tuple(tuple) => {
                 let mut items = Vec::new();
                 for p in &tuple.elems {
@@ -281,7 +273,6 @@ impl<'a> Translator<'a> {
         match expr {
             Expr::MethodCall(call) => self.class_of(&call.receiver),
             Expr::Try(try_) => self.class_of(&try_.expr),
-            Expr::Reference(reference) => self.class_of(&reference.expr),
             Expr::Call(call) => match call.func.as_ref() {
                 Expr::Path(func) => match self.segments(&func.path).as_slice() {
                     [class, _] if self.api.classes.contains(class) => Some(class.clone()),
@@ -352,27 +343,21 @@ impl<'a> Translator<'a> {
                 }
             }
             Expr::Paren(paren) => Ok(format!("({})", self.expr(&paren.expr)?)),
-            Expr::Group(group) => self.expr(&group.expr),
             Expr::Unary(unary) => match unary.op {
                 UnOp::Deref(_) => self.expr(&unary.expr),
                 UnOp::Neg(_) => Ok(format!("-{}", self.expr(&unary.expr)?)),
-                UnOp::Not(_) => Ok(format!("!{}", self.expr(&unary.expr)?)),
                 _ => Err("unary operator".to_string()),
             },
             Expr::Binary(binary) => {
+                if matches!(binary.op, BinOp::Div(_))
+                    && !is_float(&binary.left)
+                    && !is_float(&binary.right)
+                {
+                    return Err("integer division".to_string());
+                }
                 let left = self.expr(&binary.left)?;
                 let right = self.expr(&binary.right)?;
-                match binary.op {
-                    BinOp::Div(_) if !is_float(&binary.left) && !is_float(&binary.right) => {
-                        Ok(format!("Math.trunc({left} / {right})"))
-                    }
-                    op => {
-                        if is_assign(&op) {
-                            self.reassigned.insert(left.clone());
-                        }
-                        Ok(format!("{left} {} {right}", op.to_token_stream()))
-                    }
-                }
+                Ok(format!("{left} {} {right}", binary.op.to_token_stream()))
             }
             Expr::Array(array) => Ok(format!("[{}]", self.list(array.elems.iter())?)),
             Expr::Repeat(repeat) => Ok(format!(
@@ -410,7 +395,7 @@ impl<'a> Translator<'a> {
             Expr::Macro(mac) => self.macro_expr(&mac.mac),
             Expr::Call(call) => self.call(call),
             Expr::MethodCall(call) => self.method_call(call),
-            other => Err(format!("expression {}", kind(other))),
+            _ => Err("unsupported expression".to_string()),
         }
     }
 
@@ -449,12 +434,6 @@ impl<'a> Translator<'a> {
             [type_name, variant] if self.api.enums.contains(type_name) => {
                 Ok(format!("\"{variant}\""))
             }
-            [type_name, constant]
-                if self.api.statics.contains(&static_name(type_name, constant)) =>
-            {
-                self.imports.insert(type_name.clone());
-                Ok(format!("{}()", static_name(type_name, constant)))
-            }
             _ => Err(format!("path {}", segments.join("::"))),
         }
     }
@@ -464,17 +443,9 @@ impl<'a> Translator<'a> {
             return Err("call of a non-path".to_string());
         };
         let segments = self.segments(&func.path);
-        let mut parts: Vec<String> = call.args.iter().map(|a| self.expr(a)).collect::<R<_>>()?;
-        let args = parts.join(", ");
+        let args = self.list(call.args.iter())?;
         match segments.as_slice() {
             [name] if name == "Some" => Ok(args),
-            [.., module, name] if module == "civil" && (name == "date" || name == "datetime") => {
-                parts[1] = format!("{} - 1", parts[1]);
-                if let Some(nanos) = parts.get_mut(6) {
-                    *nanos = format!("{nanos} / 1e6");
-                }
-                Ok(format!("new Date(Date.UTC({}))", parts.join(", ")))
-            }
             // Rust string types are all plain strings in JavaScript.
             [.., ty, name] if (ty == "String" || ty == "Cow") && name == "from" => Ok(args),
             [name] if self.api.functions.contains(&name.to_lower_camel_case()) => {
@@ -710,10 +681,9 @@ fn iterable(expr: &Expr) -> R<(&Expr, bool)> {
         Expr::MethodCall(call) if call.method == "iter" || call.method == "into_iter" => {
             Ok((&call.receiver, false))
         }
-        Expr::Reference(reference) => Ok((&reference.expr, false)),
         Expr::Path(_) | Expr::Array(_) | Expr::Call(_) | Expr::Field(_) => Ok((expr, false)),
         Expr::MethodCall(call) => Err(format!("loop over .{}()", call.method)),
-        other => Err(format!("loop over {}", kind(other))),
+        _ => Err("loop over an expression".to_string()),
     }
 }
 
@@ -758,37 +728,6 @@ fn js_ident(name: &str) -> String {
     } else {
         camel
     }
-}
-
-fn kind(expr: &Expr) -> &'static str {
-    match expr {
-        Expr::Closure(_) => "closure",
-        Expr::Match(_) => "match",
-        Expr::If(_) => "if",
-        Expr::Block(_) => "block",
-        Expr::While(_) => "while",
-        Expr::Loop(_) => "loop",
-        Expr::Struct(_) => "struct literal",
-        Expr::Return(_) => "return",
-        Expr::Let(_) => "let expression",
-        _ => "other",
-    }
-}
-
-fn is_assign(op: &BinOp) -> bool {
-    matches!(
-        op,
-        BinOp::AddAssign(_)
-            | BinOp::SubAssign(_)
-            | BinOp::MulAssign(_)
-            | BinOp::DivAssign(_)
-            | BinOp::RemAssign(_)
-            | BinOp::BitXorAssign(_)
-            | BinOp::BitAndAssign(_)
-            | BinOp::BitOrAssign(_)
-            | BinOp::ShlAssign(_)
-            | BinOp::ShrAssign(_)
-    )
 }
 
 /// Declare a binding with `const` when nothing assigns to it again.
