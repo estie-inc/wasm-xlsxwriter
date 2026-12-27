@@ -9,7 +9,8 @@ use crate::error::XlsxError;
 use super::{borrow, naive_datetime, rich_string::RichString};
 use crate::generated::{ExcelDateTime, Formula, Url};
 
-// We only export the ExcelData type since ExcelDataArray and ExcelDataMatrix are used for
+// Only ExcelData is exported. ExcelDataArray and ExcelDataMatrix are names for the parameter types
+// of the methods that write arrays.
 #[wasm_bindgen(typescript_custom_section)]
 const EXCEL_DATA: &'static str = r#"
 /**
@@ -169,39 +170,37 @@ impl TryInto<ExcelData> for JsValue {
     type Error = XlsxError;
 
     fn try_into(self) -> Result<ExcelData, Self::Error> {
-        let js_type = self.js_typeof().as_string().unwrap();
-
-        // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/typeof#description
-        match js_type.as_str() {
-            "undefined" => Ok(ExcelData::None),
-            "string" => Ok(ExcelData::String(self.as_string().unwrap())),
-            "number" => Ok(ExcelData::Number(self.as_f64().unwrap())),
-            "boolean" => Ok(ExcelData::Bool(self.as_bool().unwrap())),
-            "object" => {
-                if self.is_null() {
-                    Ok(ExcelData::None)
-                } else if let Some(date) = self.dyn_ref::<js_sys::Date>() {
-                    Ok(ExcelData::DateTime(naive_datetime(date)?))
-                } else if let Some(datetime) = borrow::<ExcelDateTime>(&self)? {
-                    Ok(ExcelData::ExcelDateTime(datetime.lock()?.clone()))
-                } else if let Some(formula) = borrow::<Formula>(&self)? {
-                    Ok(ExcelData::Formula(formula.lock()?.clone()))
-                } else if let Some(url) = borrow::<Url>(&self)? {
-                    Ok(ExcelData::Url(url.lock()?.clone()))
-                } else if let Some(rich_string) = borrow::<RichString>(&self)? {
-                    Ok(ExcelData::RichString(rich_string.lock()?.clone()))
-                } else {
-                    let ctor = js_sys::Object::get_prototype_of(&self).constructor().name();
-                    Err(XlsxError::Type(format!(
-                        "Cannot write {} (instance of {}) to a cell",
-                        js_type, ctor
-                    )))
-                }
-            }
-            "bigint" | "function" | "symbol" => {
-                Err(XlsxError::Type(format!("Cannot write {js_type} to a cell")))
-            }
-            _ => unreachable!(),
+        if self.is_undefined() || self.is_null() {
+            Ok(ExcelData::None)
+        } else if let Some(text) = self.as_string() {
+            Ok(ExcelData::String(text))
+        } else if let Some(number) = self.as_f64() {
+            Ok(ExcelData::Number(number))
+        } else if let Some(boolean) = self.as_bool() {
+            Ok(ExcelData::Bool(boolean))
+        } else if !self.is_object() {
+            let js_type = self.js_typeof().as_string().unwrap_or_default();
+            Err(XlsxError::Type(format!("Cannot write {js_type} to a cell")))
+        } else if let Some(date) = self.dyn_ref::<js_sys::Date>() {
+            Ok(ExcelData::DateTime(naive_datetime(date)?))
+        } else if let Some(datetime) = borrow::<ExcelDateTime>(&self)? {
+            Ok(ExcelData::ExcelDateTime(datetime.lock()?.clone()))
+        } else if let Some(formula) = borrow::<Formula>(&self)? {
+            Ok(ExcelData::Formula(formula.lock()?.clone()))
+        } else if let Some(url) = borrow::<Url>(&self)? {
+            Ok(ExcelData::Url(url.lock()?.clone()))
+        } else if let Some(rich_string) = borrow::<RichString>(&self)? {
+            Ok(ExcelData::RichString(rich_string.lock()?.clone()))
+        } else {
+            let prototype = js_sys::Object::get_prototype_of(&self);
+            let class = if prototype.is_null() {
+                "no class".into()
+            } else {
+                prototype.constructor().name()
+            };
+            Err(XlsxError::Type(format!(
+                "Cannot write object (instance of {class}) to a cell"
+            )))
         }
     }
 }

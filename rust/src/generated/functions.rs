@@ -11,21 +11,35 @@ pub fn cell_autofit_width(string: &str) -> WasmResult<u32> {
 }
 #[wasm_bindgen(js_name = "cellRange")]
 pub fn cell_range(
-    first_row: xlsx::RowNum,
-    first_col: xlsx::ColNum,
-    last_row: xlsx::RowNum,
-    last_col: xlsx::ColNum,
+    first_row: f64,
+    first_col: f64,
+    last_row: f64,
+    last_col: f64,
 ) -> WasmResult<String> {
-    Ok(xlsx::cell_range(first_row, first_col, last_row, last_col))
+    Ok(
+        xlsx::cell_range(
+            crate::wrapper::integer::<xlsx::RowNum>(first_row)?,
+            crate::wrapper::integer::<xlsx::ColNum>(first_col)?,
+            crate::wrapper::integer::<xlsx::RowNum>(last_row)?,
+            crate::wrapper::integer::<xlsx::ColNum>(last_col)?,
+        ),
+    )
 }
 #[wasm_bindgen(js_name = "cellRangeAbsolute")]
 pub fn cell_range_absolute(
-    first_row: xlsx::RowNum,
-    first_col: xlsx::ColNum,
-    last_row: xlsx::RowNum,
-    last_col: xlsx::ColNum,
+    first_row: f64,
+    first_col: f64,
+    last_row: f64,
+    last_col: f64,
 ) -> WasmResult<String> {
-    Ok(xlsx::cell_range_absolute(first_row, first_col, last_row, last_col))
+    Ok(
+        xlsx::cell_range_absolute(
+            crate::wrapper::integer::<xlsx::RowNum>(first_row)?,
+            crate::wrapper::integer::<xlsx::ColNum>(first_col)?,
+            crate::wrapper::integer::<xlsx::RowNum>(last_row)?,
+            crate::wrapper::integer::<xlsx::ColNum>(last_col)?,
+        ),
+    )
 }
 #[wasm_bindgen(js_name = "checkName")]
 pub fn check_name(name: &str) -> WasmResult<()> {
@@ -42,49 +56,64 @@ pub fn column_name_to_number(column: &str) -> WasmResult<xlsx::ColNum> {
     Ok(xlsx::column_name_to_number(column))
 }
 #[wasm_bindgen(js_name = "columnNumberToName")]
-pub fn column_number_to_name(col_num: xlsx::ColNum) -> WasmResult<String> {
-    Ok(xlsx::column_number_to_name(col_num))
+pub fn column_number_to_name(col_num: f64) -> WasmResult<String> {
+    Ok(xlsx::column_number_to_name(crate::wrapper::integer::<xlsx::ColNum>(col_num)?))
 }
 #[wasm_bindgen(js_name = "quoteSheetName")]
 pub fn quote_sheet_name(sheetname: &str) -> WasmResult<String> {
     Ok(xlsx::quote_sheet_name(sheetname))
 }
 #[wasm_bindgen(js_name = "rowColToCell")]
-pub fn row_col_to_cell(row: xlsx::RowNum, col: xlsx::ColNum) -> WasmResult<String> {
-    Ok(xlsx::row_col_to_cell(row, col))
+pub fn row_col_to_cell(row: f64, col: f64) -> WasmResult<String> {
+    Ok(
+        xlsx::row_col_to_cell(
+            crate::wrapper::integer::<xlsx::RowNum>(row)?,
+            crate::wrapper::integer::<xlsx::ColNum>(col)?,
+        ),
+    )
 }
 #[wasm_bindgen(js_name = "rowColToCellAbsolute")]
-pub fn row_col_to_cell_absolute(
-    row: xlsx::RowNum,
-    col: xlsx::ColNum,
-) -> WasmResult<String> {
-    Ok(xlsx::row_col_to_cell_absolute(row, col))
+pub fn row_col_to_cell_absolute(row: f64, col: f64) -> WasmResult<String> {
+    Ok(
+        xlsx::row_col_to_cell_absolute(
+            crate::wrapper::integer::<xlsx::RowNum>(row)?,
+            crate::wrapper::integer::<xlsx::ColNum>(col)?,
+        ),
+    )
 }
 #[wasm_bindgen(js_name = "worksheetRange")]
 pub fn worksheet_range(
     sheet_name: &str,
-    first_row: xlsx::RowNum,
-    first_col: xlsx::ColNum,
-    last_row: xlsx::RowNum,
-    last_col: xlsx::ColNum,
+    first_row: f64,
+    first_col: f64,
+    last_row: f64,
+    last_col: f64,
 ) -> WasmResult<String> {
-    Ok(xlsx::worksheet_range(sheet_name, first_row, first_col, last_row, last_col))
+    Ok(
+        xlsx::worksheet_range(
+            sheet_name,
+            crate::wrapper::integer::<xlsx::RowNum>(first_row)?,
+            crate::wrapper::integer::<xlsx::ColNum>(first_col)?,
+            crate::wrapper::integer::<xlsx::RowNum>(last_row)?,
+            crate::wrapper::integer::<xlsx::ColNum>(last_col)?,
+        ),
+    )
 }
 #[wasm_bindgen(js_name = "worksheetRangeAbsolute")]
 pub fn worksheet_range_absolute(
     sheet_name: &str,
-    first_row: xlsx::RowNum,
-    first_col: xlsx::ColNum,
-    last_row: xlsx::RowNum,
-    last_col: xlsx::ColNum,
+    first_row: f64,
+    first_col: f64,
+    last_row: f64,
+    last_col: f64,
 ) -> WasmResult<String> {
     Ok(
         xlsx::worksheet_range_absolute(
             sheet_name,
-            first_row,
-            first_col,
-            last_row,
-            last_col,
+            crate::wrapper::integer::<xlsx::RowNum>(first_row)?,
+            crate::wrapper::integer::<xlsx::ColNum>(first_col)?,
+            crate::wrapper::integer::<xlsx::RowNum>(last_row)?,
+            crate::wrapper::integer::<xlsx::ColNum>(last_col)?,
         ),
     )
 }

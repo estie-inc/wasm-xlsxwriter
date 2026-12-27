@@ -53,9 +53,11 @@ impl ShapeSolidFill {
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setTransparency")]
-    pub fn set_transparency(&self, transparency: u8) -> WasmResult<ShapeSolidFill> {
+    pub fn set_transparency(&self, transparency: f64) -> WasmResult<ShapeSolidFill> {
         let mut inner = self.lock()?;
-        *inner = inner.clone().set_transparency(transparency);
+        *inner = inner
+            .clone()
+            .set_transparency(crate::wrapper::integer::<u8>(transparency)?);
         Ok(self.clone())
     }
 }

@@ -41,19 +41,19 @@ impl ChartRange {
     #[wasm_bindgen(js_name = "newFromRange")]
     pub fn new_from_range(
         sheet_name: &str,
-        first_row: xlsx::RowNum,
-        first_col: xlsx::ColNum,
-        last_row: xlsx::RowNum,
-        last_col: xlsx::ColNum,
+        first_row: f64,
+        first_col: f64,
+        last_row: f64,
+        last_col: f64,
     ) -> WasmResult<ChartRange> {
         Ok(
             ChartRange::from_inner(
                 xlsx::ChartRange::new_from_range(
                     sheet_name,
-                    first_row,
-                    first_col,
-                    last_row,
-                    last_col,
+                    crate::wrapper::integer::<xlsx::RowNum>(first_row)?,
+                    crate::wrapper::integer::<xlsx::ColNum>(first_col)?,
+                    crate::wrapper::integer::<xlsx::RowNum>(last_row)?,
+                    crate::wrapper::integer::<xlsx::ColNum>(last_col)?,
                 ),
             ),
         )

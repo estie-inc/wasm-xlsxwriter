@@ -54,11 +54,16 @@ impl Workbook {
     pub fn set_default_format(
         &self,
         format: &Format,
-        row_height: u32,
-        col_width: u32,
+        row_height: f64,
+        col_width: f64,
     ) -> WasmResult<Workbook> {
         let mut inner = self.lock()?;
-        inner.set_default_format(&*format.lock()?, row_height, col_width)?;
+        inner
+            .set_default_format(
+                &*format.lock()?,
+                crate::wrapper::integer::<u32>(row_height)?,
+                crate::wrapper::integer::<u32>(col_width)?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "useExcel2023Theme")]
@@ -74,9 +79,9 @@ impl Workbook {
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setZipCompressionLevel")]
-    pub fn set_zip_compression_level(&self, level: u8) -> WasmResult<Workbook> {
+    pub fn set_zip_compression_level(&self, level: f64) -> WasmResult<Workbook> {
         let mut inner = self.lock()?;
-        inner.set_zip_compression_level(level);
+        inner.set_zip_compression_level(crate::wrapper::integer::<u8>(level)?);
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setVbaName")]
@@ -101,9 +106,9 @@ impl Workbook {
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setTabRatio")]
-    pub fn set_tab_ratio(&self, ratio: u8) -> WasmResult<Workbook> {
+    pub fn set_tab_ratio(&self, ratio: f64) -> WasmResult<Workbook> {
         let mut inner = self.lock()?;
-        inner.set_tab_ratio(ratio);
+        inner.set_tab_ratio(crate::wrapper::integer::<u8>(ratio)?);
         Ok(self.clone())
     }
 }

@@ -42,13 +42,13 @@ impl ShapeGradientStop {
     pub fn new(
         #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
         color: JsValue,
-        position: u8,
+        position: f64,
     ) -> WasmResult<ShapeGradientStop> {
         Ok(
             ShapeGradientStop::from_inner(
                 xlsx::ShapeGradientStop::new(
                     crate::wrapper::color_of_js(&color)?,
-                    position,
+                    crate::wrapper::integer::<u8>(position)?,
                 ),
             ),
         )

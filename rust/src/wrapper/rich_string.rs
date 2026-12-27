@@ -2,6 +2,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 
 use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
+use wasm_bindgen::JsCast;
 
 use super::{borrow, lock, Handle, WasmResult};
 use crate::error::XlsxError;
@@ -28,7 +29,7 @@ pub(crate) fn rich_string_of_js(value: &JsValue) -> WasmResult<Vec<(xlsx::Format
         return js_sys::Array::from(value)
             .iter()
             .map(|pair| {
-                let pair = js_sys::Array::from(&pair);
+                let pair = pair.dyn_ref::<js_sys::Array>().ok_or_else(invalid)?;
                 let format = borrow::<Format>(&pair.get(0))?.ok_or_else(invalid)?;
                 let text = pair.get(1).as_string().ok_or_else(invalid)?;
                 let format = format.lock()?.clone();

@@ -72,7 +72,13 @@ impl ChartLegend {
     ) -> WasmResult<ChartLegend> {
         let mut parent = lock(&self.parent)?;
         let inner = (self.get)(&mut parent);
-        inner.delete_entries(&entries.iter().map(|v| *v as usize).collect::<Vec<_>>());
+        inner
+            .delete_entries(
+                &entries
+                    .iter()
+                    .map(|value| crate::wrapper::integer::<usize>(*value))
+                    .collect::<WasmResult<Vec<_>>>()?,
+            );
         Ok(self.clone())
     }
 }

@@ -101,15 +101,17 @@ impl ShapeFont {
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setPitchFamily")]
-    pub fn set_pitch_family(&self, family: u8) -> WasmResult<ShapeFont> {
+    pub fn set_pitch_family(&self, family: f64) -> WasmResult<ShapeFont> {
         let mut inner = self.lock()?;
-        *inner = inner.clone().set_pitch_family(family);
+        *inner = inner.clone().set_pitch_family(crate::wrapper::integer::<u8>(family)?);
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setCharacterSet")]
-    pub fn set_character_set(&self, character_set: u8) -> WasmResult<ShapeFont> {
+    pub fn set_character_set(&self, character_set: f64) -> WasmResult<ShapeFont> {
         let mut inner = self.lock()?;
-        *inner = inner.clone().set_character_set(character_set);
+        *inner = inner
+            .clone()
+            .set_character_set(crate::wrapper::integer::<u8>(character_set)?);
         Ok(self.clone())
     }
 }

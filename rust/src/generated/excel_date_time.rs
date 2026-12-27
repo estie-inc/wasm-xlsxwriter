@@ -43,43 +43,81 @@ impl ExcelDateTime {
         Ok(ExcelDateTime::from_inner(xlsx::ExcelDateTime::parse_from_str(datetime)?))
     }
     #[wasm_bindgen(js_name = "fromYmd")]
-    pub fn from_ymd(year: u16, month: u8, day: u8) -> WasmResult<ExcelDateTime> {
-        Ok(ExcelDateTime::from_inner(xlsx::ExcelDateTime::from_ymd(year, month, day)?))
+    pub fn from_ymd(year: f64, month: f64, day: f64) -> WasmResult<ExcelDateTime> {
+        Ok(
+            ExcelDateTime::from_inner(
+                xlsx::ExcelDateTime::from_ymd(
+                    crate::wrapper::integer::<u16>(year)?,
+                    crate::wrapper::integer::<u8>(month)?,
+                    crate::wrapper::integer::<u8>(day)?,
+                )?,
+            ),
+        )
     }
     #[wasm_bindgen(js_name = "fromHms")]
-    pub fn from_hms(hour: u16, min: u8, sec: f64) -> WasmResult<ExcelDateTime> {
-        Ok(ExcelDateTime::from_inner(xlsx::ExcelDateTime::from_hms(hour, min, sec)?))
+    pub fn from_hms(hour: f64, min: f64, sec: f64) -> WasmResult<ExcelDateTime> {
+        Ok(
+            ExcelDateTime::from_inner(
+                xlsx::ExcelDateTime::from_hms(
+                    crate::wrapper::integer::<u16>(hour)?,
+                    crate::wrapper::integer::<u8>(min)?,
+                    sec,
+                )?,
+            ),
+        )
     }
     #[wasm_bindgen(js_name = "fromHmsMilli")]
     pub fn from_hms_milli(
-        hour: u16,
-        min: u8,
-        sec: u8,
-        milli: u16,
+        hour: f64,
+        min: f64,
+        sec: f64,
+        milli: f64,
     ) -> WasmResult<ExcelDateTime> {
         Ok(
             ExcelDateTime::from_inner(
-                xlsx::ExcelDateTime::from_hms_milli(hour, min, sec, milli)?,
+                xlsx::ExcelDateTime::from_hms_milli(
+                    crate::wrapper::integer::<u16>(hour)?,
+                    crate::wrapper::integer::<u8>(min)?,
+                    crate::wrapper::integer::<u8>(sec)?,
+                    crate::wrapper::integer::<u16>(milli)?,
+                )?,
             ),
         )
     }
     #[wasm_bindgen(js_name = "andHms")]
-    pub fn and_hms(&self, hour: u16, min: u8, sec: f64) -> WasmResult<ExcelDateTime> {
+    pub fn and_hms(&self, hour: f64, min: f64, sec: f64) -> WasmResult<ExcelDateTime> {
         let inner = self.lock()?;
-        Ok(ExcelDateTime::from_inner(inner.clone().and_hms(hour, min, sec)?))
+        Ok(
+            ExcelDateTime::from_inner(
+                inner
+                    .clone()
+                    .and_hms(
+                        crate::wrapper::integer::<u16>(hour)?,
+                        crate::wrapper::integer::<u8>(min)?,
+                        sec,
+                    )?,
+            ),
+        )
     }
     #[wasm_bindgen(js_name = "andHmsMilli")]
     pub fn and_hms_milli(
         &self,
-        hour: u16,
-        min: u8,
-        sec: u8,
-        milli: u16,
+        hour: f64,
+        min: f64,
+        sec: f64,
+        milli: f64,
     ) -> WasmResult<ExcelDateTime> {
         let inner = self.lock()?;
         Ok(
             ExcelDateTime::from_inner(
-                inner.clone().and_hms_milli(hour, min, sec, milli)?,
+                inner
+                    .clone()
+                    .and_hms_milli(
+                        crate::wrapper::integer::<u16>(hour)?,
+                        crate::wrapper::integer::<u8>(min)?,
+                        crate::wrapper::integer::<u8>(sec)?,
+                        crate::wrapper::integer::<u16>(milli)?,
+                    )?,
             ),
         )
     }
@@ -91,7 +129,9 @@ impl ExcelDateTime {
     pub fn from_timestamp(timestamp: f64) -> WasmResult<ExcelDateTime> {
         Ok(
             ExcelDateTime::from_inner(
-                xlsx::ExcelDateTime::from_timestamp(timestamp as i64)?,
+                xlsx::ExcelDateTime::from_timestamp(
+                    crate::wrapper::integer::<i64>(timestamp)?,
+                )?,
             ),
         )
     }

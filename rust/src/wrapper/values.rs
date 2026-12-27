@@ -4,8 +4,8 @@ use wasm_bindgen::prelude::*;
 use wasm_bindgen::JsCast;
 
 use super::{
-    borrow, chart_range_of_js, datetime_of_js, js_error, naive_datetime, owned_or_str, DateTimeArg,
-    WasmResult,
+    borrow, chart_range_of_js, datetime_of_js, integer, js_error, naive_datetime, owned_or_str,
+    DateTimeArg, WasmResult,
 };
 use crate::error::XlsxError;
 use crate::generated::{
@@ -108,6 +108,12 @@ pub(crate) fn number_of_js(value: &JsValue) -> WasmResult<f64> {
         .ok_or_else(|| XlsxError::Type("expected a number".to_string()))
 }
 
+fn array_of_js(value: &JsValue) -> WasmResult<&Array> {
+    value
+        .dyn_ref::<Array>()
+        .ok_or_else(|| XlsxError::Type("expected an array".to_string()))
+}
+
 /// Read a value written as `"Name"` or `{ Name: payload }`.
 fn tagged(value: &JsValue) -> WasmResult<(String, JsValue)> {
     if let Some(name) = value.as_string() {
@@ -129,7 +135,7 @@ macro_rules! rule_of_js {
     ($rule:ident, $value:expr, $item:expr) => {{
         let (name, payload) = tagged($value)?;
         let pair = || -> WasmResult<_> {
-            let items = Array::from(&payload);
+            let items = array_of_js(&payload)?;
             Ok((($item)(&items.get(0))?, ($item)(&items.get(1))?))
         };
         Ok(match name.as_str() {
@@ -236,7 +242,7 @@ pub(crate) fn chart_error_bars_type_of_js(value: &JsValue) -> WasmResult<xlsx::C
         "Percentage" => xlsx::ChartErrorBarsType::Percentage(number_of_js(&payload)?),
         "StandardDeviation" => xlsx::ChartErrorBarsType::StandardDeviation(number_of_js(&payload)?),
         "Custom" => {
-            let ranges = Array::from(&payload);
+            let ranges = array_of_js(&payload)?;
             xlsx::ChartErrorBarsType::Custom(
                 chart_range_of_js(&ranges.get(0))?,
                 chart_range_of_js(&ranges.get(1))?,
@@ -369,10 +375,10 @@ pub(crate) fn pivot_table_source_of_js(value: &JsValue) -> WasmResult<PivotTable
     let number = |i: u32| items.get(i).as_f64().ok_or_else(invalid);
     Ok(PivotTableSource::Range(
         items.get(0).as_string().ok_or_else(invalid)?,
-        number(1)? as xlsx::RowNum,
-        number(2)? as xlsx::ColNum,
-        number(3)? as xlsx::RowNum,
-        number(4)? as xlsx::ColNum,
+        integer(number(1)?)?,
+        integer(number(2)?)?,
+        integer(number(3)?)?,
+        integer(number(4)?)?,
     ))
 }
 

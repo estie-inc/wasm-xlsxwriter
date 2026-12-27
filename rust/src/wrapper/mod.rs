@@ -117,6 +117,19 @@ pub(crate) fn datetime_of_js(value: &JsValue) -> WasmResult<DateTimeArg> {
     }
 }
 
+/// Convert a JS number to an integer type, without wrapping around or
+/// rounding.
+pub(crate) fn integer<T: TryFrom<i64>>(value: f64) -> WasmResult<T> {
+    T::try_from(value as i64)
+        .ok()
+        .filter(|_| value.fract() == 0.0)
+        .ok_or_else(|| {
+            XlsxError::Type(format!(
+                "expected a whole number in the supported range, got {value}"
+            ))
+        })
+}
+
 /// Read a chart range given in any form upstream accepts as `IntoChartRange`:
 /// a string, a `ChartRange`, or a `[sheet, row, col]` or
 /// `[sheet, first_row, first_col, last_row, last_col]` array. A string that is
@@ -137,15 +150,15 @@ pub(crate) fn chart_range_of_js(value: &JsValue) -> WasmResult<xlsx::ChartRange>
         let number = |i: u32| items.get(i).as_f64().ok_or_else(invalid);
         return match items.length() {
             3 => {
-                let (row, col) = (number(1)? as xlsx::RowNum, number(2)? as xlsx::ColNum);
+                let (row, col) = (integer(number(1)?)?, integer(number(2)?)?);
                 Ok(xlsx::ChartRange::new_from_range(&sheet, row, col, row, col))
             }
             5 => Ok(xlsx::ChartRange::new_from_range(
                 &sheet,
-                number(1)? as xlsx::RowNum,
-                number(2)? as xlsx::ColNum,
-                number(3)? as xlsx::RowNum,
-                number(4)? as xlsx::ColNum,
+                integer(number(1)?)?,
+                integer(number(2)?)?,
+                integer(number(3)?)?,
+                integer(number(4)?)?,
             )),
             _ => Err(invalid()),
         };
@@ -230,14 +243,18 @@ pub(crate) fn shape_format_of_js(value: &JsValue) -> WasmResult<xlsx::ShapeForma
 /// or an HTML color string such as `"#FF9966"`.
 pub(crate) fn color_of_js(value: &JsValue) -> WasmResult<xlsx::Color> {
     if let Some(rgb) = value.as_f64() {
-        return Ok(xlsx::Color::RGB(rgb as u32));
+        return Ok(xlsx::Color::RGB(integer(rgb)?));
     }
     match <Color as tsify::Tsify>::from_js(value.clone()) {
         Ok(color) => Ok(color.into()),
         Err(error) => match value.as_string() {
-            Some(text) => u32::from_str_radix(text.strip_prefix('#').unwrap_or(&text), 16)
-                .map(xlsx::Color::RGB)
-                .map_err(|_| XlsxError::Type(format!("unknown color {text:?}"))),
+            Some(text) => {
+                let digits = text.strip_prefix('#').unwrap_or(&text);
+                match u32::from_str_radix(digits, 16) {
+                    Ok(rgb) if digits.len() == 6 => Ok(xlsx::Color::RGB(rgb)),
+                    _ => Err(XlsxError::Type(format!("unknown color {text:?}"))),
+                }
+            }
             None => Err(XlsxError::Type(error.to_string())),
         },
     }

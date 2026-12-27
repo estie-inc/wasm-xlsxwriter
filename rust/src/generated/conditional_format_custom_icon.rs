@@ -73,14 +73,14 @@ impl ConditionalFormatCustomIcon {
     pub fn set_icon_type(
         &self,
         icon_type: tsify::Ts<ConditionalFormatIconType>,
-        index: u8,
+        index: f64,
     ) -> WasmResult<ConditionalFormatCustomIcon> {
         let mut inner = self.lock()?;
         *inner = inner
             .clone()
             .set_icon_type(
                 xlsx::ConditionalFormatIconType::from(icon_type.to_rust()?),
-                index,
+                crate::wrapper::integer::<u8>(index)?,
             );
         Ok(self.clone())
     }

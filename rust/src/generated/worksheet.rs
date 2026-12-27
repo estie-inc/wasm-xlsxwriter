@@ -32,20 +32,25 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "write")]
     pub fn write(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         data: &crate::wrapper::JsExcelData,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.write(row, col, TryInto::<crate::wrapper::ExcelData>::try_into(data)?)?;
+        inner
+            .write(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                TryInto::<crate::wrapper::ExcelData>::try_into(data)?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "writeWithFormat")]
     pub fn write_with_format(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         data: &crate::wrapper::JsExcelData,
         format: &Format,
     ) -> WasmResult<Worksheet> {
@@ -53,8 +58,8 @@ impl Worksheet {
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
             .write_with_format(
-                row,
-                col,
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
                 TryInto::<crate::wrapper::ExcelData>::try_into(data)?,
                 &*format.lock()?,
             )?;
@@ -63,16 +68,16 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeRow")]
     pub fn write_row(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         data: &crate::wrapper::JsExcelDataArray,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
             .write_row(
-                row,
-                col,
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
                 TryInto::<Vec<crate::wrapper::ExcelData>>::try_into(data)?,
             )?;
         Ok(self.clone())
@@ -80,8 +85,8 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeRowWithFormat")]
     pub fn write_row_with_format(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         data: &crate::wrapper::JsExcelDataArray,
         format: &Format,
     ) -> WasmResult<Worksheet> {
@@ -89,8 +94,8 @@ impl Worksheet {
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
             .write_row_with_format(
-                row,
-                col,
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
                 TryInto::<Vec<crate::wrapper::ExcelData>>::try_into(data)?,
                 &*format.lock()?,
             )?;
@@ -99,16 +104,16 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeColumn")]
     pub fn write_column(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         data: &crate::wrapper::JsExcelDataArray,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
             .write_column(
-                row,
-                col,
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
                 TryInto::<Vec<crate::wrapper::ExcelData>>::try_into(data)?,
             )?;
         Ok(self.clone())
@@ -116,8 +121,8 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeColumnWithFormat")]
     pub fn write_column_with_format(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         data: &crate::wrapper::JsExcelDataArray,
         format: &Format,
     ) -> WasmResult<Worksheet> {
@@ -125,8 +130,8 @@ impl Worksheet {
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
             .write_column_with_format(
-                row,
-                col,
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
                 TryInto::<Vec<crate::wrapper::ExcelData>>::try_into(data)?,
                 &*format.lock()?,
             )?;
@@ -135,16 +140,16 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeRowMatrix")]
     pub fn write_row_matrix(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         data: &crate::wrapper::JsExcelDataMatrix,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
             .write_row_matrix(
-                row,
-                col,
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
                 TryInto::<Vec<Vec<crate::wrapper::ExcelData>>>::try_into(data)?,
             )?;
         Ok(self.clone())
@@ -152,16 +157,16 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeColumnMatrix")]
     pub fn write_column_matrix(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         data: &crate::wrapper::JsExcelDataMatrix,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
             .write_column_matrix(
-                row,
-                col,
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
                 TryInto::<Vec<Vec<crate::wrapper::ExcelData>>>::try_into(data)?,
             )?;
         Ok(self.clone())
@@ -169,58 +174,80 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeNumber")]
     pub fn write_number(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         number: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.write_number(row, col, number)?;
+        inner
+            .write_number(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                number,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "writeNumberWithFormat")]
     pub fn write_number_with_format(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         number: f64,
         format: &Format,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.write_number_with_format(row, col, number, &*format.lock()?)?;
+        inner
+            .write_number_with_format(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                number,
+                &*format.lock()?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "writeString")]
     pub fn write_string(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         string: &str,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.write_string(row, col, string)?;
+        inner
+            .write_string(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                string,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "writeStringWithFormat")]
     pub fn write_string_with_format(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         string: &str,
         format: &Format,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.write_string_with_format(row, col, string, &*format.lock()?)?;
+        inner
+            .write_string_with_format(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                string,
+                &*format.lock()?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "writeRichString")]
     pub fn write_rich_string(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         #[wasm_bindgen(unchecked_param_type = "RichString | [Format, string][]")]
         rich_string: JsValue,
     ) -> WasmResult<Worksheet> {
@@ -228,8 +255,8 @@ impl Worksheet {
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
             .write_rich_string(
-                row,
-                col,
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
                 &crate::wrapper::rich_string_of_js(&rich_string)?
                     .iter()
                     .map(|(format, text)| (format, text.as_str()))
@@ -240,8 +267,8 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeRichStringWithFormat")]
     pub fn write_rich_string_with_format(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         #[wasm_bindgen(unchecked_param_type = "RichString | [Format, string][]")]
         rich_string: JsValue,
         format: &Format,
@@ -250,8 +277,8 @@ impl Worksheet {
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
             .write_rich_string_with_format(
-                row,
-                col,
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
                 &crate::wrapper::rich_string_of_js(&rich_string)?
                     .iter()
                     .map(|(format, text)| (format, text.as_str()))
@@ -263,8 +290,8 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeFormula")]
     pub fn write_formula(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         #[wasm_bindgen(unchecked_param_type = "string | Formula")]
         formula: JsValue,
     ) -> WasmResult<Worksheet> {
@@ -272,8 +299,8 @@ impl Worksheet {
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
             .write_formula(
-                row,
-                col,
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
                 crate::wrapper::owned_or_str::<
                     Formula,
                 >(&formula, |text| xlsx::Formula::from(text))?,
@@ -283,8 +310,8 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeFormulaWithFormat")]
     pub fn write_formula_with_format(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         #[wasm_bindgen(unchecked_param_type = "string | Formula")]
         formula: JsValue,
         format: &Format,
@@ -293,8 +320,8 @@ impl Worksheet {
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
             .write_formula_with_format(
-                row,
-                col,
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
                 crate::wrapper::owned_or_str::<
                     Formula,
                 >(&formula, |text| xlsx::Formula::from(text))?,
@@ -305,10 +332,10 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeArrayFormula")]
     pub fn write_array_formula(
         &self,
-        first_row: xlsx::RowNum,
-        first_col: xlsx::ColNum,
-        last_row: xlsx::RowNum,
-        last_col: xlsx::ColNum,
+        first_row: f64,
+        first_col: f64,
+        last_row: f64,
+        last_col: f64,
         #[wasm_bindgen(unchecked_param_type = "string | Formula")]
         formula: JsValue,
     ) -> WasmResult<Worksheet> {
@@ -316,10 +343,10 @@ impl Worksheet {
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
             .write_array_formula(
-                first_row,
-                first_col,
-                last_row,
-                last_col,
+                crate::wrapper::integer::<xlsx::RowNum>(first_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(first_col)?,
+                crate::wrapper::integer::<xlsx::RowNum>(last_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(last_col)?,
                 crate::wrapper::owned_or_str::<
                     Formula,
                 >(&formula, |text| xlsx::Formula::from(text))?,
@@ -329,10 +356,10 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeArrayFormulaWithFormat")]
     pub fn write_array_formula_with_format(
         &self,
-        first_row: xlsx::RowNum,
-        first_col: xlsx::ColNum,
-        last_row: xlsx::RowNum,
-        last_col: xlsx::ColNum,
+        first_row: f64,
+        first_col: f64,
+        last_row: f64,
+        last_col: f64,
         #[wasm_bindgen(unchecked_param_type = "string | Formula")]
         formula: JsValue,
         format: &Format,
@@ -341,10 +368,10 @@ impl Worksheet {
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
             .write_array_formula_with_format(
-                first_row,
-                first_col,
-                last_row,
-                last_col,
+                crate::wrapper::integer::<xlsx::RowNum>(first_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(first_col)?,
+                crate::wrapper::integer::<xlsx::RowNum>(last_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(last_col)?,
                 crate::wrapper::owned_or_str::<
                     Formula,
                 >(&formula, |text| xlsx::Formula::from(text))?,
@@ -355,10 +382,10 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeDynamicArrayFormula")]
     pub fn write_dynamic_array_formula(
         &self,
-        first_row: xlsx::RowNum,
-        first_col: xlsx::ColNum,
-        last_row: xlsx::RowNum,
-        last_col: xlsx::ColNum,
+        first_row: f64,
+        first_col: f64,
+        last_row: f64,
+        last_col: f64,
         #[wasm_bindgen(unchecked_param_type = "string | Formula")]
         formula: JsValue,
     ) -> WasmResult<Worksheet> {
@@ -366,10 +393,10 @@ impl Worksheet {
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
             .write_dynamic_array_formula(
-                first_row,
-                first_col,
-                last_row,
-                last_col,
+                crate::wrapper::integer::<xlsx::RowNum>(first_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(first_col)?,
+                crate::wrapper::integer::<xlsx::RowNum>(last_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(last_col)?,
                 crate::wrapper::owned_or_str::<
                     Formula,
                 >(&formula, |text| xlsx::Formula::from(text))?,
@@ -379,10 +406,10 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeDynamicArrayFormulaWithFormat")]
     pub fn write_dynamic_array_formula_with_format(
         &self,
-        first_row: xlsx::RowNum,
-        first_col: xlsx::ColNum,
-        last_row: xlsx::RowNum,
-        last_col: xlsx::ColNum,
+        first_row: f64,
+        first_col: f64,
+        last_row: f64,
+        last_col: f64,
         #[wasm_bindgen(unchecked_param_type = "string | Formula")]
         formula: JsValue,
         format: &Format,
@@ -391,10 +418,10 @@ impl Worksheet {
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
             .write_dynamic_array_formula_with_format(
-                first_row,
-                first_col,
-                last_row,
-                last_col,
+                crate::wrapper::integer::<xlsx::RowNum>(first_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(first_col)?,
+                crate::wrapper::integer::<xlsx::RowNum>(last_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(last_col)?,
                 crate::wrapper::owned_or_str::<
                     Formula,
                 >(&formula, |text| xlsx::Formula::from(text))?,
@@ -405,8 +432,8 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeDynamicFormula")]
     pub fn write_dynamic_formula(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         #[wasm_bindgen(unchecked_param_type = "string | Formula")]
         formula: JsValue,
     ) -> WasmResult<Worksheet> {
@@ -414,8 +441,8 @@ impl Worksheet {
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
             .write_dynamic_formula(
-                row,
-                col,
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
                 crate::wrapper::owned_or_str::<
                     Formula,
                 >(&formula, |text| xlsx::Formula::from(text))?,
@@ -425,8 +452,8 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeDynamicFormulaWithFormat")]
     pub fn write_dynamic_formula_with_format(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         #[wasm_bindgen(unchecked_param_type = "string | Formula")]
         formula: JsValue,
         format: &Format,
@@ -435,8 +462,8 @@ impl Worksheet {
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
             .write_dynamic_formula_with_format(
-                row,
-                col,
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
                 crate::wrapper::owned_or_str::<
                     Formula,
                 >(&formula, |text| xlsx::Formula::from(text))?,
@@ -447,20 +474,25 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeBlank")]
     pub fn write_blank(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         format: &Format,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.write_blank(row, col, &*format.lock()?)?;
+        inner
+            .write_blank(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                &*format.lock()?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "writeUrl")]
     pub fn write_url(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         #[wasm_bindgen(unchecked_param_type = "string | Url")]
         link: JsValue,
     ) -> WasmResult<Worksheet> {
@@ -468,8 +500,8 @@ impl Worksheet {
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
             .write_url(
-                row,
-                col,
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
                 crate::wrapper::owned_or_str::<Url>(&link, |text| xlsx::Url::from(text))?,
             )?;
         Ok(self.clone())
@@ -477,8 +509,8 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeUrlWithText")]
     pub fn write_url_with_text(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         #[wasm_bindgen(unchecked_param_type = "string | Url")]
         link: JsValue,
         text: &str,
@@ -487,8 +519,8 @@ impl Worksheet {
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
             .write_url_with_text(
-                row,
-                col,
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
                 crate::wrapper::owned_or_str::<
                     Url,
                 >(&link, |text| xlsx::Url::from(text))?,
@@ -499,8 +531,8 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeUrlWithFormat")]
     pub fn write_url_with_format(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         #[wasm_bindgen(unchecked_param_type = "string | Url")]
         link: JsValue,
         format: &Format,
@@ -509,8 +541,8 @@ impl Worksheet {
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
             .write_url_with_format(
-                row,
-                col,
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
                 crate::wrapper::owned_or_str::<
                     Url,
                 >(&link, |text| xlsx::Url::from(text))?,
@@ -521,8 +553,8 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeDatetimeWithFormat")]
     pub fn write_datetime_with_format(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         #[wasm_bindgen(unchecked_param_type = "Date | ExcelDateTime")]
         datetime: JsValue,
         format: &Format,
@@ -531,8 +563,8 @@ impl Worksheet {
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
             .write_datetime_with_format(
-                row,
-                col,
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
                 crate::wrapper::datetime_of_js(&datetime)?,
                 &*format.lock()?,
             )?;
@@ -541,48 +573,64 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeDatetime")]
     pub fn write_datetime(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         #[wasm_bindgen(unchecked_param_type = "Date | ExcelDateTime")]
         datetime: JsValue,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.write_datetime(row, col, crate::wrapper::datetime_of_js(&datetime)?)?;
+        inner
+            .write_datetime(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                crate::wrapper::datetime_of_js(&datetime)?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "writeBoolean")]
     pub fn write_boolean(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         boolean: bool,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.write_boolean(row, col, boolean)?;
+        inner
+            .write_boolean(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                boolean,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "writeBooleanWithFormat")]
     pub fn write_boolean_with_format(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         boolean: bool,
         format: &Format,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.write_boolean_with_format(row, col, boolean, &*format.lock()?)?;
+        inner
+            .write_boolean_with_format(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                boolean,
+                &*format.lock()?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "mergeRange")]
     pub fn merge_range(
         &self,
-        first_row: xlsx::RowNum,
-        first_col: xlsx::ColNum,
-        last_row: xlsx::RowNum,
-        last_col: xlsx::ColNum,
+        first_row: f64,
+        first_col: f64,
+        last_row: f64,
+        last_col: f64,
         string: &str,
         format: &Format,
     ) -> WasmResult<Worksheet> {
@@ -590,10 +638,10 @@ impl Worksheet {
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
             .merge_range(
-                first_row,
-                first_col,
-                last_row,
-                last_col,
+                crate::wrapper::integer::<xlsx::RowNum>(first_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(first_col)?,
+                crate::wrapper::integer::<xlsx::RowNum>(last_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(last_col)?,
                 string,
                 &*format.lock()?,
             )?;
@@ -602,77 +650,111 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "insertImage")]
     pub fn insert_image(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         image: &Image,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.insert_image(row, col, &*image.lock()?)?;
+        inner
+            .insert_image(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                &*image.lock()?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "insertImageWithOffset")]
     pub fn insert_image_with_offset(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         image: &Image,
-        x_offset: u32,
-        y_offset: u32,
+        x_offset: f64,
+        y_offset: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.insert_image_with_offset(row, col, &*image.lock()?, x_offset, y_offset)?;
+        inner
+            .insert_image_with_offset(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                &*image.lock()?,
+                crate::wrapper::integer::<u32>(x_offset)?,
+                crate::wrapper::integer::<u32>(y_offset)?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "embedImage")]
     pub fn embed_image(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         image: &Image,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.embed_image(row, col, &*image.lock()?)?;
+        inner
+            .embed_image(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                &*image.lock()?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "embedImageWithFormat")]
     pub fn embed_image_with_format(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         image: &Image,
         format: &Format,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.embed_image_with_format(row, col, &*image.lock()?, &*format.lock()?)?;
+        inner
+            .embed_image_with_format(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                &*image.lock()?,
+                &*format.lock()?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "insertImageFitToCell")]
     pub fn insert_image_fit_to_cell(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         image: &Image,
         keep_aspect_ratio: bool,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.insert_image_fit_to_cell(row, col, &*image.lock()?, keep_aspect_ratio)?;
+        inner
+            .insert_image_fit_to_cell(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                &*image.lock()?,
+                keep_aspect_ratio,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "insertImageFitToCellCentered")]
     pub fn insert_image_fit_to_cell_centered(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         image: &Image,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.insert_image_fit_to_cell_centered(row, col, &*image.lock()?)?;
+        inner
+            .insert_image_fit_to_cell_centered(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                &*image.lock()?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "insertBackgroundImage")]
@@ -685,65 +767,89 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "insertChart")]
     pub fn insert_chart(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         chart: &Chart,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.insert_chart(row, col, &*chart.lock()?)?;
+        inner
+            .insert_chart(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                &*chart.lock()?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "insertChartWithOffset")]
     pub fn insert_chart_with_offset(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         chart: &Chart,
-        x_offset: u32,
-        y_offset: u32,
+        x_offset: f64,
+        y_offset: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.insert_chart_with_offset(row, col, &*chart.lock()?, x_offset, y_offset)?;
+        inner
+            .insert_chart_with_offset(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                &*chart.lock()?,
+                crate::wrapper::integer::<u32>(x_offset)?,
+                crate::wrapper::integer::<u32>(y_offset)?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "insertNote")]
-    pub fn insert_note(
-        &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
-        note: &Note,
-    ) -> WasmResult<Worksheet> {
+    pub fn insert_note(&self, row: f64, col: f64, note: &Note) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.insert_note(row, col, &*note.lock()?)?;
+        inner
+            .insert_note(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                &*note.lock()?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "insertShape")]
     pub fn insert_shape(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         shape: &Shape,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.insert_shape(row, col, &*shape.lock()?)?;
+        inner
+            .insert_shape(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                &*shape.lock()?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "insertShapeWithOffset")]
     pub fn insert_shape_with_offset(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         shape: &Shape,
-        x_offset: u32,
-        y_offset: u32,
+        x_offset: f64,
+        y_offset: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.insert_shape_with_offset(row, col, &*shape.lock()?, x_offset, y_offset)?;
+        inner
+            .insert_shape_with_offset(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                &*shape.lock()?,
+                crate::wrapper::integer::<u32>(x_offset)?,
+                crate::wrapper::integer::<u32>(y_offset)?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "showAllNotes")]
@@ -763,129 +869,156 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "insertButton")]
     pub fn insert_button(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         button: &Button,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.insert_button(row, col, &*button.lock()?)?;
+        inner
+            .insert_button(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                &*button.lock()?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "insertButtonWithOffset")]
     pub fn insert_button_with_offset(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         button: &Button,
-        x_offset: u32,
-        y_offset: u32,
+        x_offset: f64,
+        y_offset: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.insert_button_with_offset(row, col, &*button.lock()?, x_offset, y_offset)?;
+        inner
+            .insert_button_with_offset(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                &*button.lock()?,
+                crate::wrapper::integer::<u32>(x_offset)?,
+                crate::wrapper::integer::<u32>(y_offset)?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "insertCheckbox")]
     pub fn insert_checkbox(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         boolean: bool,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.insert_checkbox(row, col, boolean)?;
+        inner
+            .insert_checkbox(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                boolean,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "insertCheckboxWithFormat")]
     pub fn insert_checkbox_with_format(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         boolean: bool,
         format: &Format,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.insert_checkbox_with_format(row, col, boolean, &*format.lock()?)?;
+        inner
+            .insert_checkbox_with_format(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                boolean,
+                &*format.lock()?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setRowHeight")]
-    pub fn set_row_height(
-        &self,
-        row: xlsx::RowNum,
-        height: f64,
-    ) -> WasmResult<Worksheet> {
+    pub fn set_row_height(&self, row: f64, height: f64) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_row_height(row, height)?;
+        inner.set_row_height(crate::wrapper::integer::<xlsx::RowNum>(row)?, height)?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setRowHeightPixels")]
-    pub fn set_row_height_pixels(
-        &self,
-        row: xlsx::RowNum,
-        height: u32,
-    ) -> WasmResult<Worksheet> {
+    pub fn set_row_height_pixels(&self, row: f64, height: f64) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_row_height_pixels(row, height)?;
+        inner
+            .set_row_height_pixels(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<u32>(height)?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setRowFormat")]
-    pub fn set_row_format(
-        &self,
-        row: xlsx::RowNum,
-        format: &Format,
-    ) -> WasmResult<Worksheet> {
+    pub fn set_row_format(&self, row: f64, format: &Format) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_row_format(row, &*format.lock()?)?;
+        inner
+            .set_row_format(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                &*format.lock()?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "groupRows")]
-    pub fn group_rows(
-        &self,
-        first_row: xlsx::RowNum,
-        last_row: xlsx::RowNum,
-    ) -> WasmResult<Worksheet> {
+    pub fn group_rows(&self, first_row: f64, last_row: f64) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.group_rows(first_row, last_row)?;
+        inner
+            .group_rows(
+                crate::wrapper::integer::<xlsx::RowNum>(first_row)?,
+                crate::wrapper::integer::<xlsx::RowNum>(last_row)?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "groupRowsCollapsed")]
     pub fn group_rows_collapsed(
         &self,
-        first_row: xlsx::RowNum,
-        last_row: xlsx::RowNum,
+        first_row: f64,
+        last_row: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.group_rows_collapsed(first_row, last_row)?;
+        inner
+            .group_rows_collapsed(
+                crate::wrapper::integer::<xlsx::RowNum>(first_row)?,
+                crate::wrapper::integer::<xlsx::RowNum>(last_row)?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "groupColumns")]
-    pub fn group_columns(
-        &self,
-        first_col: xlsx::ColNum,
-        last_col: xlsx::ColNum,
-    ) -> WasmResult<Worksheet> {
+    pub fn group_columns(&self, first_col: f64, last_col: f64) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.group_columns(first_col, last_col)?;
+        inner
+            .group_columns(
+                crate::wrapper::integer::<xlsx::ColNum>(first_col)?,
+                crate::wrapper::integer::<xlsx::ColNum>(last_col)?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "groupColumnsCollapsed")]
     pub fn group_columns_collapsed(
         &self,
-        first_col: xlsx::ColNum,
-        last_col: xlsx::ColNum,
+        first_col: f64,
+        last_col: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.group_columns_collapsed(first_col, last_col)?;
+        inner
+            .group_columns_collapsed(
+                crate::wrapper::integer::<xlsx::ColNum>(first_col)?,
+                crate::wrapper::integer::<xlsx::ColNum>(last_col)?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "groupSymbolsAbove")]
@@ -903,17 +1036,17 @@ impl Worksheet {
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setRowHidden")]
-    pub fn set_row_hidden(&self, row: xlsx::RowNum) -> WasmResult<Worksheet> {
+    pub fn set_row_hidden(&self, row: f64) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_row_hidden(row)?;
+        inner.set_row_hidden(crate::wrapper::integer::<xlsx::RowNum>(row)?)?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setRowUnhidden")]
-    pub fn set_row_unhidden(&self, row: xlsx::RowNum) -> WasmResult<Worksheet> {
+    pub fn set_row_unhidden(&self, row: f64) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_row_unhidden(row)?;
+        inner.set_row_unhidden(crate::wrapper::integer::<xlsx::RowNum>(row)?)?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setDefaultRowHeight")]
@@ -924,10 +1057,10 @@ impl Worksheet {
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setDefaultRowHeightPixels")]
-    pub fn set_default_row_height_pixels(&self, height: u32) -> WasmResult<Worksheet> {
+    pub fn set_default_row_height_pixels(&self, height: f64) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_default_row_height_pixels(height);
+        inner.set_default_row_height_pixels(crate::wrapper::integer::<u32>(height)?);
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "hideUnusedRows")]
@@ -938,137 +1071,175 @@ impl Worksheet {
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setColumnWidth")]
-    pub fn set_column_width(
-        &self,
-        col: xlsx::ColNum,
-        width: f64,
-    ) -> WasmResult<Worksheet> {
+    pub fn set_column_width(&self, col: f64, width: f64) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_column_width(col, width)?;
+        inner.set_column_width(crate::wrapper::integer::<xlsx::ColNum>(col)?, width)?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setColumnWidthPixels")]
     pub fn set_column_width_pixels(
         &self,
-        col: xlsx::ColNum,
-        width: u32,
+        col: f64,
+        width: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_column_width_pixels(col, width)?;
+        inner
+            .set_column_width_pixels(
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                crate::wrapper::integer::<u32>(width)?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setColumnAutofitWidth")]
     pub fn set_column_autofit_width(
         &self,
-        col: xlsx::ColNum,
-        width: u32,
+        col: f64,
+        width: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_column_autofit_width(col, width)?;
+        inner
+            .set_column_autofit_width(
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                crate::wrapper::integer::<u32>(width)?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setColumnFormat")]
-    pub fn set_column_format(
-        &self,
-        col: xlsx::ColNum,
-        format: &Format,
-    ) -> WasmResult<Worksheet> {
+    pub fn set_column_format(&self, col: f64, format: &Format) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_column_format(col, &*format.lock()?)?;
+        inner
+            .set_column_format(
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                &*format.lock()?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setColumnHidden")]
-    pub fn set_column_hidden(&self, col: xlsx::ColNum) -> WasmResult<Worksheet> {
+    pub fn set_column_hidden(&self, col: f64) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_column_hidden(col)?;
+        inner.set_column_hidden(crate::wrapper::integer::<xlsx::ColNum>(col)?)?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setColumnRangeWidth")]
     pub fn set_column_range_width(
         &self,
-        first_col: xlsx::ColNum,
-        last_col: xlsx::ColNum,
+        first_col: f64,
+        last_col: f64,
         width: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_column_range_width(first_col, last_col, width)?;
+        inner
+            .set_column_range_width(
+                crate::wrapper::integer::<xlsx::ColNum>(first_col)?,
+                crate::wrapper::integer::<xlsx::ColNum>(last_col)?,
+                width,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setColumnRangeWidthPixels")]
     pub fn set_column_range_width_pixels(
         &self,
-        first_col: xlsx::ColNum,
-        last_col: xlsx::ColNum,
-        width: u32,
+        first_col: f64,
+        last_col: f64,
+        width: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_column_range_width_pixels(first_col, last_col, width)?;
+        inner
+            .set_column_range_width_pixels(
+                crate::wrapper::integer::<xlsx::ColNum>(first_col)?,
+                crate::wrapper::integer::<xlsx::ColNum>(last_col)?,
+                crate::wrapper::integer::<u32>(width)?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setColumnRangeFormat")]
     pub fn set_column_range_format(
         &self,
-        first_col: xlsx::ColNum,
-        last_col: xlsx::ColNum,
+        first_col: f64,
+        last_col: f64,
         format: &Format,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_column_range_format(first_col, last_col, &*format.lock()?)?;
+        inner
+            .set_column_range_format(
+                crate::wrapper::integer::<xlsx::ColNum>(first_col)?,
+                crate::wrapper::integer::<xlsx::ColNum>(last_col)?,
+                &*format.lock()?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setColumnRangeHidden")]
     pub fn set_column_range_hidden(
         &self,
-        first_col: xlsx::ColNum,
-        last_col: xlsx::ColNum,
+        first_col: f64,
+        last_col: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_column_range_hidden(first_col, last_col)?;
+        inner
+            .set_column_range_hidden(
+                crate::wrapper::integer::<xlsx::ColNum>(first_col)?,
+                crate::wrapper::integer::<xlsx::ColNum>(last_col)?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setDefaultFormat")]
     pub fn set_default_format(
         &self,
         format: &Format,
-        row_height: u32,
-        col_width: u32,
+        row_height: f64,
+        col_width: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_default_format(&*format.lock()?, row_height, col_width)?;
+        inner
+            .set_default_format(
+                &*format.lock()?,
+                crate::wrapper::integer::<u32>(row_height)?,
+                crate::wrapper::integer::<u32>(col_width)?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "autofilter")]
     pub fn autofilter(
         &self,
-        first_row: xlsx::RowNum,
-        first_col: xlsx::ColNum,
-        last_row: xlsx::RowNum,
-        last_col: xlsx::ColNum,
+        first_row: f64,
+        first_col: f64,
+        last_row: f64,
+        last_col: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.autofilter(first_row, first_col, last_row, last_col)?;
+        inner
+            .autofilter(
+                crate::wrapper::integer::<xlsx::RowNum>(first_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(first_col)?,
+                crate::wrapper::integer::<xlsx::RowNum>(last_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(last_col)?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "filterColumn")]
     pub fn filter_column(
         &self,
-        col: xlsx::ColNum,
+        col: f64,
         filter_condition: &FilterCondition,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.filter_column(col, &*filter_condition.lock()?)?;
+        inner
+            .filter_column(
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                &*filter_condition.lock()?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "filterAutomaticOff")]
@@ -1081,36 +1252,48 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "addTable")]
     pub fn add_table(
         &self,
-        first_row: xlsx::RowNum,
-        first_col: xlsx::ColNum,
-        last_row: xlsx::RowNum,
-        last_col: xlsx::ColNum,
+        first_row: f64,
+        first_col: f64,
+        last_row: f64,
+        last_col: f64,
         table: &Table,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.add_table(first_row, first_col, last_row, last_col, &*table.lock()?)?;
+        inner
+            .add_table(
+                crate::wrapper::integer::<xlsx::RowNum>(first_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(first_col)?,
+                crate::wrapper::integer::<xlsx::RowNum>(last_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(last_col)?,
+                &*table.lock()?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "addPivotTable")]
     pub fn add_pivot_table(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         pivot_table: &PivotTable,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.add_pivot_table(row, col, &*pivot_table.lock()?)?;
+        inner
+            .add_pivot_table(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                &*pivot_table.lock()?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "addConditionalFormat")]
     pub fn add_conditional_format(
         &self,
-        first_row: xlsx::RowNum,
-        first_col: xlsx::ColNum,
-        last_row: xlsx::RowNum,
-        last_col: xlsx::ColNum,
+        first_row: f64,
+        first_col: f64,
+        last_row: f64,
+        last_col: f64,
         #[wasm_bindgen(unchecked_param_type = "ConditionalFormat")]
         conditional_format: JsValue,
     ) -> WasmResult<Worksheet> {
@@ -1118,10 +1301,10 @@ impl Worksheet {
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
             .add_conditional_format(
-                first_row,
-                first_col,
-                last_row,
-                last_col,
+                crate::wrapper::integer::<xlsx::RowNum>(first_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(first_col)?,
+                crate::wrapper::integer::<xlsx::RowNum>(last_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(last_col)?,
                 &crate::wrapper::conditional_format_of_js(&conditional_format)?,
             )?;
         Ok(self.clone())
@@ -1129,20 +1312,20 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "addDataValidation")]
     pub fn add_data_validation(
         &self,
-        first_row: xlsx::RowNum,
-        first_col: xlsx::ColNum,
-        last_row: xlsx::RowNum,
-        last_col: xlsx::ColNum,
+        first_row: f64,
+        first_col: f64,
+        last_row: f64,
+        last_col: f64,
         data_validation: &DataValidation,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
             .add_data_validation(
-                first_row,
-                first_col,
-                last_row,
-                last_col,
+                crate::wrapper::integer::<xlsx::RowNum>(first_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(first_col)?,
+                crate::wrapper::integer::<xlsx::RowNum>(last_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(last_col)?,
                 &*data_validation.lock()?,
             )?;
         Ok(self.clone())
@@ -1150,32 +1333,37 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "addSparkline")]
     pub fn add_sparkline(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         sparkline: &Sparkline,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.add_sparkline(row, col, &*sparkline.lock()?)?;
+        inner
+            .add_sparkline(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                &*sparkline.lock()?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "addSparklineGroup")]
     pub fn add_sparkline_group(
         &self,
-        first_row: xlsx::RowNum,
-        first_col: xlsx::ColNum,
-        last_row: xlsx::RowNum,
-        last_col: xlsx::ColNum,
+        first_row: f64,
+        first_col: f64,
+        last_row: f64,
+        last_col: f64,
         sparkline: &Sparkline,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
             .add_sparkline_group(
-                first_row,
-                first_col,
-                last_row,
-                last_col,
+                crate::wrapper::integer::<xlsx::RowNum>(first_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(first_col)?,
+                crate::wrapper::integer::<xlsx::RowNum>(last_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(last_col)?,
                 &*sparkline.lock()?,
             )?;
         Ok(self.clone())
@@ -1207,23 +1395,29 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "unprotectRange")]
     pub fn unprotect_range(
         &self,
-        first_row: xlsx::RowNum,
-        first_col: xlsx::ColNum,
-        last_row: xlsx::RowNum,
-        last_col: xlsx::ColNum,
+        first_row: f64,
+        first_col: f64,
+        last_row: f64,
+        last_col: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.unprotect_range(first_row, first_col, last_row, last_col)?;
+        inner
+            .unprotect_range(
+                crate::wrapper::integer::<xlsx::RowNum>(first_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(first_col)?,
+                crate::wrapper::integer::<xlsx::RowNum>(last_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(last_col)?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "unprotectRangeWithOptions")]
     pub fn unprotect_range_with_options(
         &self,
-        first_row: xlsx::RowNum,
-        first_col: xlsx::ColNum,
-        last_row: xlsx::RowNum,
-        last_col: xlsx::ColNum,
+        first_row: f64,
+        first_col: f64,
+        last_row: f64,
+        last_col: f64,
         name: &str,
         password: &str,
     ) -> WasmResult<Worksheet> {
@@ -1231,10 +1425,10 @@ impl Worksheet {
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
             .unprotect_range_with_options(
-                first_row,
-                first_col,
-                last_row,
-                last_col,
+                crate::wrapper::integer::<xlsx::RowNum>(first_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(first_col)?,
+                crate::wrapper::integer::<xlsx::RowNum>(last_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(last_col)?,
                 name,
                 password,
             )?;
@@ -1243,37 +1437,48 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "setSelection")]
     pub fn set_selection(
         &self,
-        first_row: xlsx::RowNum,
-        first_col: xlsx::ColNum,
-        last_row: xlsx::RowNum,
-        last_col: xlsx::ColNum,
+        first_row: f64,
+        first_col: f64,
+        last_row: f64,
+        last_col: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_selection(first_row, first_col, last_row, last_col)?;
+        inner
+            .set_selection(
+                crate::wrapper::integer::<xlsx::RowNum>(first_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(first_col)?,
+                crate::wrapper::integer::<xlsx::RowNum>(last_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(last_col)?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setTopLeftCell")]
-    pub fn set_top_left_cell(
-        &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
-    ) -> WasmResult<Worksheet> {
+    pub fn set_top_left_cell(&self, row: f64, col: f64) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_top_left_cell(row, col)?;
+        inner
+            .set_top_left_cell(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setFormulaResult")]
     pub fn set_formula_result(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         result: &str,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_formula_result(row, col, result);
+        inner
+            .set_formula_result(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                result,
+            );
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setFormulaResultDefault")]
@@ -1286,32 +1491,37 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "setCellFormat")]
     pub fn set_cell_format(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         format: &Format,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_cell_format(row, col, &*format.lock()?)?;
+        inner
+            .set_cell_format(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                &*format.lock()?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setRangeFormat")]
     pub fn set_range_format(
         &self,
-        first_row: xlsx::RowNum,
-        first_col: xlsx::ColNum,
-        last_row: xlsx::RowNum,
-        last_col: xlsx::ColNum,
+        first_row: f64,
+        first_col: f64,
+        last_row: f64,
+        last_col: f64,
         format: &Format,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
             .set_range_format(
-                first_row,
-                first_col,
-                last_row,
-                last_col,
+                crate::wrapper::integer::<xlsx::RowNum>(first_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(first_col)?,
+                crate::wrapper::integer::<xlsx::RowNum>(last_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(last_col)?,
                 &*format.lock()?,
             )?;
         Ok(self.clone())
@@ -1319,10 +1529,10 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "setRangeFormatWithBorder")]
     pub fn set_range_format_with_border(
         &self,
-        first_row: xlsx::RowNum,
-        first_col: xlsx::ColNum,
-        last_row: xlsx::RowNum,
-        last_col: xlsx::ColNum,
+        first_row: f64,
+        first_col: f64,
+        last_row: f64,
+        last_col: f64,
         cell_format: &Format,
         border_format: &Format,
     ) -> WasmResult<Worksheet> {
@@ -1330,35 +1540,35 @@ impl Worksheet {
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
             .set_range_format_with_border(
-                first_row,
-                first_col,
-                last_row,
-                last_col,
+                crate::wrapper::integer::<xlsx::RowNum>(first_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(first_col)?,
+                crate::wrapper::integer::<xlsx::RowNum>(last_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(last_col)?,
                 &*cell_format.lock()?,
                 &*border_format.lock()?,
             )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "clearCell")]
-    pub fn clear_cell(
-        &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
-    ) -> WasmResult<Worksheet> {
+    pub fn clear_cell(&self, row: f64, col: f64) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.clear_cell(row, col);
+        inner
+            .clear_cell(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+            );
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "clearCellFormat")]
-    pub fn clear_cell_format(
-        &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
-    ) -> WasmResult<Worksheet> {
+    pub fn clear_cell_format(&self, row: f64, col: f64) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.clear_cell_format(row, col);
+        inner
+            .clear_cell_format(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+            );
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setRightToLeft")]
@@ -1415,10 +1625,10 @@ impl Worksheet {
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setPaperSize")]
-    pub fn set_paper_size(&self, paper_size: u8) -> WasmResult<Worksheet> {
+    pub fn set_paper_size(&self, paper_size: f64) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_paper_size(paper_size);
+        inner.set_paper_size(crate::wrapper::integer::<u8>(paper_size)?);
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setPageOrder")]
@@ -1471,7 +1681,13 @@ impl Worksheet {
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_page_breaks(&breaks.iter().map(|v| *v as u32).collect::<Vec<_>>())?;
+        inner
+            .set_page_breaks(
+                &breaks
+                    .iter()
+                    .map(|value| crate::wrapper::integer::<u32>(*value))
+                    .collect::<WasmResult<Vec<_>>>()?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setVerticalPageBreaks")]
@@ -1484,15 +1700,18 @@ impl Worksheet {
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
             .set_vertical_page_breaks(
-                &breaks.iter().map(|v| *v as u32).collect::<Vec<_>>(),
+                &breaks
+                    .iter()
+                    .map(|value| crate::wrapper::integer::<u32>(*value))
+                    .collect::<WasmResult<Vec<_>>>()?,
             )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setZoom")]
-    pub fn set_zoom(&self, zoom: u16) -> WasmResult<Worksheet> {
+    pub fn set_zoom(&self, zoom: f64) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_zoom(zoom);
+        inner.set_zoom(crate::wrapper::integer::<u16>(zoom)?);
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setZoomToFit")]
@@ -1503,25 +1722,29 @@ impl Worksheet {
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setFreezePanes")]
-    pub fn set_freeze_panes(
-        &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
-    ) -> WasmResult<Worksheet> {
+    pub fn set_freeze_panes(&self, row: f64, col: f64) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_freeze_panes(row, col)?;
+        inner
+            .set_freeze_panes(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setFreezePanesTopCell")]
     pub fn set_freeze_panes_top_cell(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_freeze_panes_top_cell(row, col)?;
+        inner
+            .set_freeze_panes_top_cell(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setHeader")]
@@ -1606,29 +1829,33 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "setPrintFirstPageNumber")]
     pub fn set_print_first_page_number(
         &self,
-        page_number: u16,
+        page_number: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_print_first_page_number(page_number);
+        inner.set_print_first_page_number(crate::wrapper::integer::<u16>(page_number)?);
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setPrintScale")]
-    pub fn set_print_scale(&self, scale: u16) -> WasmResult<Worksheet> {
+    pub fn set_print_scale(&self, scale: f64) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_print_scale(scale);
+        inner.set_print_scale(crate::wrapper::integer::<u16>(scale)?);
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setPrintFitToPages")]
     pub fn set_print_fit_to_pages(
         &self,
-        width: u16,
-        height: u16,
+        width: f64,
+        height: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_print_fit_to_pages(width, height);
+        inner
+            .set_print_fit_to_pages(
+                crate::wrapper::integer::<u16>(width)?,
+                crate::wrapper::integer::<u16>(height)?,
+            );
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setPrintCenterHorizontally")]
@@ -1683,36 +1910,50 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "setPrintArea")]
     pub fn set_print_area(
         &self,
-        first_row: xlsx::RowNum,
-        first_col: xlsx::ColNum,
-        last_row: xlsx::RowNum,
-        last_col: xlsx::ColNum,
+        first_row: f64,
+        first_col: f64,
+        last_row: f64,
+        last_col: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_print_area(first_row, first_col, last_row, last_col)?;
+        inner
+            .set_print_area(
+                crate::wrapper::integer::<xlsx::RowNum>(first_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(first_col)?,
+                crate::wrapper::integer::<xlsx::RowNum>(last_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(last_col)?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setRepeatRows")]
     pub fn set_repeat_rows(
         &self,
-        first_row: xlsx::RowNum,
-        last_row: xlsx::RowNum,
+        first_row: f64,
+        last_row: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_repeat_rows(first_row, last_row)?;
+        inner
+            .set_repeat_rows(
+                crate::wrapper::integer::<xlsx::RowNum>(first_row)?,
+                crate::wrapper::integer::<xlsx::RowNum>(last_row)?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setRepeatColumns")]
     pub fn set_repeat_columns(
         &self,
-        first_col: xlsx::ColNum,
-        last_col: xlsx::ColNum,
+        first_col: f64,
+        last_col: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_repeat_columns(first_col, last_col)?;
+        inner
+            .set_repeat_columns(
+                crate::wrapper::integer::<xlsx::ColNum>(first_col)?,
+                crate::wrapper::integer::<xlsx::ColNum>(last_col)?,
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "autofit")]
@@ -1723,17 +1964,17 @@ impl Worksheet {
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setAutofitMaxRow")]
-    pub fn set_autofit_max_row(&self, max_row: xlsx::RowNum) -> WasmResult<Worksheet> {
+    pub fn set_autofit_max_row(&self, max_row: f64) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_autofit_max_row(max_row);
+        inner.set_autofit_max_row(crate::wrapper::integer::<xlsx::RowNum>(max_row)?);
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setAutofitMaxWidth")]
-    pub fn set_autofit_max_width(&self, max_width: u32) -> WasmResult<Worksheet> {
+    pub fn set_autofit_max_width(&self, max_width: f64) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.set_autofit_max_width(max_width);
+        inner.set_autofit_max_width(crate::wrapper::integer::<u32>(max_width)?);
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setVbaName")]
@@ -1774,32 +2015,37 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "ignoreError")]
     pub fn ignore_error(
         &self,
-        row: xlsx::RowNum,
-        col: xlsx::ColNum,
+        row: f64,
+        col: f64,
         error_type: tsify::Ts<IgnoreError>,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
-        inner.ignore_error(row, col, xlsx::IgnoreError::from(error_type.to_rust()?))?;
+        inner
+            .ignore_error(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                xlsx::IgnoreError::from(error_type.to_rust()?),
+            )?;
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "ignoreErrorRange")]
     pub fn ignore_error_range(
         &self,
-        first_row: xlsx::RowNum,
-        first_col: xlsx::ColNum,
-        last_row: xlsx::RowNum,
-        last_col: xlsx::ColNum,
+        first_row: f64,
+        first_col: f64,
+        last_row: f64,
+        last_col: f64,
         error_type: tsify::Ts<IgnoreError>,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
             .ignore_error_range(
-                first_row,
-                first_col,
-                last_row,
-                last_col,
+                crate::wrapper::integer::<xlsx::RowNum>(first_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(first_col)?,
+                crate::wrapper::integer::<xlsx::RowNum>(last_row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(last_col)?,
                 xlsx::IgnoreError::from(error_type.to_rust()?),
             )?;
         Ok(self.clone())

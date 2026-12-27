@@ -77,9 +77,9 @@ impl ChartFont {
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setRotation")]
-    pub fn set_rotation(&self, rotation: i16) -> WasmResult<ChartFont> {
+    pub fn set_rotation(&self, rotation: f64) -> WasmResult<ChartFont> {
         let mut inner = self.lock()?;
-        inner.set_rotation(rotation);
+        inner.set_rotation(crate::wrapper::integer::<i16>(rotation)?);
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setUnderline")]
@@ -107,15 +107,15 @@ impl ChartFont {
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setPitchFamily")]
-    pub fn set_pitch_family(&self, family: u8) -> WasmResult<ChartFont> {
+    pub fn set_pitch_family(&self, family: f64) -> WasmResult<ChartFont> {
         let mut inner = self.lock()?;
-        inner.set_pitch_family(family);
+        inner.set_pitch_family(crate::wrapper::integer::<u8>(family)?);
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setCharacterSet")]
-    pub fn set_character_set(&self, character_set: u8) -> WasmResult<ChartFont> {
+    pub fn set_character_set(&self, character_set: f64) -> WasmResult<ChartFont> {
         let mut inner = self.lock()?;
-        inner.set_character_set(character_set);
+        inner.set_character_set(crate::wrapper::integer::<u8>(character_set)?);
         Ok(self.clone())
     }
 }

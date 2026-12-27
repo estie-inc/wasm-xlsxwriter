@@ -69,9 +69,9 @@ impl ChartGradientFill {
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setAngle")]
-    pub fn set_angle(&self, angle: u16) -> WasmResult<ChartGradientFill> {
+    pub fn set_angle(&self, angle: f64) -> WasmResult<ChartGradientFill> {
         let mut inner = self.lock()?;
-        inner.set_angle(angle);
+        inner.set_angle(crate::wrapper::integer::<u16>(angle)?);
         Ok(self.clone())
     }
 }

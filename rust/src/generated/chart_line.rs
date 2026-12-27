@@ -69,9 +69,9 @@ impl ChartLine {
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setTransparency")]
-    pub fn set_transparency(&self, transparency: u8) -> WasmResult<ChartLine> {
+    pub fn set_transparency(&self, transparency: f64) -> WasmResult<ChartLine> {
         let mut inner = self.lock()?;
-        inner.set_transparency(transparency);
+        inner.set_transparency(crate::wrapper::integer::<u8>(transparency)?);
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setHidden")]

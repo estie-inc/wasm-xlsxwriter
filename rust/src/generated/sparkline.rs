@@ -256,9 +256,9 @@ impl Sparkline {
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setStyle")]
-    pub fn set_style(&self, style: u8) -> WasmResult<Sparkline> {
+    pub fn set_style(&self, style: f64) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
-        *inner = inner.clone().set_style(style);
+        *inner = inner.clone().set_style(crate::wrapper::integer::<u8>(style)?);
         Ok(self.clone())
     }
 }

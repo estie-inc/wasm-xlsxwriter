@@ -58,9 +58,11 @@ impl Format {
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setNumFormatIndex")]
-    pub fn set_num_format_index(&self, num_format_index: u8) -> WasmResult<Format> {
+    pub fn set_num_format_index(&self, num_format_index: f64) -> WasmResult<Format> {
         let mut inner = self.lock()?;
-        *inner = inner.clone().set_num_format_index(num_format_index);
+        *inner = inner
+            .clone()
+            .set_num_format_index(crate::wrapper::integer::<u8>(num_format_index)?);
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setBold")]
@@ -106,15 +108,19 @@ impl Format {
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setFontFamily")]
-    pub fn set_font_family(&self, font_family: u8) -> WasmResult<Format> {
+    pub fn set_font_family(&self, font_family: f64) -> WasmResult<Format> {
         let mut inner = self.lock()?;
-        *inner = inner.clone().set_font_family(font_family);
+        *inner = inner
+            .clone()
+            .set_font_family(crate::wrapper::integer::<u8>(font_family)?);
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setFontCharset")]
-    pub fn set_font_charset(&self, font_charset: u8) -> WasmResult<Format> {
+    pub fn set_font_charset(&self, font_charset: f64) -> WasmResult<Format> {
         let mut inner = self.lock()?;
-        *inner = inner.clone().set_font_charset(font_charset);
+        *inner = inner
+            .clone()
+            .set_font_charset(crate::wrapper::integer::<u8>(font_charset)?);
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setUnderline")]
@@ -158,21 +164,23 @@ impl Format {
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setIndent")]
-    pub fn set_indent(&self, indent: u8) -> WasmResult<Format> {
+    pub fn set_indent(&self, indent: f64) -> WasmResult<Format> {
         let mut inner = self.lock()?;
-        *inner = inner.clone().set_indent(indent);
+        *inner = inner.clone().set_indent(crate::wrapper::integer::<u8>(indent)?);
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setRotation")]
-    pub fn set_rotation(&self, rotation: i16) -> WasmResult<Format> {
+    pub fn set_rotation(&self, rotation: f64) -> WasmResult<Format> {
         let mut inner = self.lock()?;
-        *inner = inner.clone().set_rotation(rotation);
+        *inner = inner.clone().set_rotation(crate::wrapper::integer::<i16>(rotation)?);
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setReadingDirection")]
-    pub fn set_reading_direction(&self, reading_direction: u8) -> WasmResult<Format> {
+    pub fn set_reading_direction(&self, reading_direction: f64) -> WasmResult<Format> {
         let mut inner = self.lock()?;
-        *inner = inner.clone().set_reading_direction(reading_direction);
+        *inner = inner
+            .clone()
+            .set_reading_direction(crate::wrapper::integer::<u8>(reading_direction)?);
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setShrink")]

@@ -155,21 +155,21 @@ impl Chart {
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setStyle")]
-    pub fn set_style(&self, style: u8) -> WasmResult<Chart> {
+    pub fn set_style(&self, style: f64) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
-        inner.set_style(style);
+        inner.set_style(crate::wrapper::integer::<u8>(style)?);
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setRotation")]
-    pub fn set_rotation(&self, rotation: u16) -> WasmResult<Chart> {
+    pub fn set_rotation(&self, rotation: f64) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
-        inner.set_rotation(rotation);
+        inner.set_rotation(crate::wrapper::integer::<u16>(rotation)?);
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setHoleSize")]
-    pub fn set_hole_size(&self, hole_size: u8) -> WasmResult<Chart> {
+    pub fn set_hole_size(&self, hole_size: f64) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
-        inner.set_hole_size(hole_size);
+        inner.set_hole_size(crate::wrapper::integer::<u8>(hole_size)?);
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setUpDownBars")]
@@ -248,15 +248,15 @@ impl Chart {
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setWidth")]
-    pub fn set_width(&self, width: u32) -> WasmResult<Chart> {
+    pub fn set_width(&self, width: f64) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
-        inner.set_width(width);
+        inner.set_width(crate::wrapper::integer::<u32>(width)?);
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setHeight")]
-    pub fn set_height(&self, height: u32) -> WasmResult<Chart> {
+    pub fn set_height(&self, height: f64) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
-        inner.set_height(height);
+        inner.set_height(crate::wrapper::integer::<u32>(height)?);
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setScaleHeight")]

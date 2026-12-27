@@ -12,9 +12,9 @@ use crate::model::{Bound, MethodDef, Model, Receiver};
 pub enum Param {
     /// A number or bool passed through as is. Holds the Rust type.
     Plain(TokenStream),
-    /// An `i64` read from a JS number, which holds integers exactly up to
-    /// 2^53.
-    I64,
+    /// An integer that must be whole and in the range of the Rust type, which
+    /// it holds. wasm-bindgen would wrap other numbers around.
+    Integer(TokenStream),
     /// A JS string borrowed as `&str`; upstream takes `&str`,
     /// `impl Into<String>` or `impl AsRef<str>`.
     Str,
@@ -66,8 +66,9 @@ pub fn is_converted(name: &str) -> bool {
 /// The values of a `DataValidationRule`.
 #[derive(Clone)]
 pub enum RuleValue {
-    /// A number. Holds the upstream type.
-    Number(TokenStream),
+    /// An integer. Holds the upstream type.
+    Integer(TokenStream),
+    Number,
     Formula,
     DateTime,
 }
@@ -76,7 +77,7 @@ impl Param {
     pub fn wasm_type(&self) -> TokenStream {
         match self {
             Param::Plain(ty) => ty.clone(),
-            Param::I64 => quote!(f64),
+            Param::Integer(_) => quote!(f64),
             Param::Str | Param::Char => quote!(&str),
             Param::Bytes => quote!(&[u8]),
             Param::Enum(name) => {
@@ -111,7 +112,7 @@ impl Param {
             Param::DataValidationRule(value) => Some(format!(
                 "DataValidationRule<{}>",
                 match value {
-                    RuleValue::Number(_) => "number",
+                    RuleValue::Integer(_) | RuleValue::Number => "number",
                     RuleValue::Formula => "string | Formula",
                     RuleValue::DateTime => "Date | ExcelDateTime",
                 }
@@ -124,7 +125,7 @@ impl Param {
     pub fn argument(&self, name: &syn::Ident) -> TokenStream {
         match self {
             Param::Plain(_) | Param::Str | Param::Bytes => quote!(#name),
-            Param::I64 => quote!(#name as i64),
+            Param::Integer(ty) => quote!(crate::wrapper::integer::<#ty>(#name)?),
             Param::Enum(enum_name) => {
                 let ident = format_ident!("{}", enum_name);
                 quote!(xlsx::#ident::from(#name.to_rust()?))
@@ -133,7 +134,12 @@ impl Param {
             Param::WrapperClone(_) => quote!(#name.lock()?.clone()),
             Param::NumberSlice(elem) => {
                 let elem = format_ident!("{}", elem);
-                quote!(&#name.iter().map(|v| *v as #elem).collect::<Vec<_>>())
+                quote! {
+                    &#name
+                        .iter()
+                        .map(|value| crate::wrapper::integer::<#elem>(*value))
+                        .collect::<WasmResult<Vec<_>>>()?
+                }
             }
             Param::StrSlice => quote!(&#name),
             Param::Converted(conversion) => {
@@ -157,9 +163,11 @@ impl Param {
             }
             Param::DataValidationRule(value) => {
                 let item = match value {
-                    RuleValue::Number(ty) => {
-                        quote!(|item: &JsValue| crate::wrapper::number_of_js(item).map(|n| n as #ty))
+                    RuleValue::Integer(ty) => {
+                        quote!(|item: &JsValue| crate::wrapper::number_of_js(item)
+                            .and_then(crate::wrapper::integer::<#ty>))
                     }
+                    RuleValue::Number => quote!(crate::wrapper::number_of_js),
                     RuleValue::Formula => {
                         quote!(|item: &JsValue| crate::wrapper::owned_or_str::<Formula>(
                             item,
@@ -331,15 +339,18 @@ pub fn signature(cx: &Context, type_name: &str, method: &MethodDef) -> Result<Si
 
 pub fn param(cx: &Context, method: &MethodDef, ty: &Type) -> Result<Param, String> {
     match ty {
-        Type::Primitive(p) if p == "i64" => Ok(Param::I64),
         Type::Primitive(p) if p == "char" => Ok(Param::Char),
+        Type::Primitive(p) if is_integer(p) => Ok(Param::Integer(plain(p)?)),
         Type::Primitive(p) => Ok(Param::Plain(plain(p)?)),
         Type::ResolvedPath(path) => match last_segment(&path.path) {
-            "RowNum" => Ok(Param::Plain(quote!(xlsx::RowNum))),
-            "ColNum" => Ok(Param::Plain(quote!(xlsx::ColNum))),
+            "RowNum" => Ok(Param::Integer(quote!(xlsx::RowNum))),
+            "ColNum" => Ok(Param::Integer(quote!(xlsx::ColNum))),
             DATA_VALIDATION_RULE => match generic_args(path).first() {
-                Some(Type::Primitive(p)) => {
-                    Ok(Param::DataValidationRule(RuleValue::Number(plain(p)?)))
+                Some(Type::Primitive(p)) if is_integer(p) => {
+                    Ok(Param::DataValidationRule(RuleValue::Integer(plain(p)?)))
+                }
+                Some(Type::Primitive(p)) if p == "f64" => {
+                    Ok(Param::DataValidationRule(RuleValue::Number))
                 }
                 Some(Type::ResolvedPath(arg)) if arg.path == "Formula" => {
                     Ok(Param::DataValidationRule(RuleValue::Formula))
@@ -393,9 +404,7 @@ pub fn param(cx: &Context, method: &MethodDef, ty: &Type) -> Result<Param, Strin
 fn slice(cx: &Context, method: &MethodDef, elem: &Type) -> Result<Param, String> {
     let resolved = match elem {
         Type::Primitive(p) if p == "u8" => return Ok(Param::Bytes),
-        Type::Primitive(p) if matches!(p.as_str(), "u16" | "u32" | "usize" | "f64") => {
-            return Ok(Param::NumberSlice(p.clone()))
-        }
+        Type::Primitive(p) if is_integer(p) => return Ok(Param::NumberSlice(p.clone())),
         Type::ResolvedPath(path) if path.path == "RowNum" => {
             return Ok(Param::NumberSlice("u32".to_string()))
         }
@@ -490,9 +499,13 @@ pub fn last_segment(path: &str) -> &str {
     path.rsplit_once("::").map_or(path, |(_, last)| last)
 }
 
+fn is_integer(primitive: &str) -> bool {
+    primitive.starts_with(['i', 'u'])
+}
+
 pub fn plain(primitive: &str) -> Result<TokenStream, String> {
     match primitive {
-        "bool" | "u8" | "u16" | "u32" | "i8" | "i16" | "i32" | "f64" => {
+        "bool" | "u8" | "u16" | "u32" | "i8" | "i16" | "i32" | "i64" | "f64" => {
             let ident = format_ident!("{}", primitive);
             Ok(quote!(#ident))
         }

@@ -269,17 +269,17 @@ impl ChartAxis {
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setLabelInterval")]
-    pub fn set_label_interval(&self, interval: u16) -> WasmResult<ChartAxis> {
+    pub fn set_label_interval(&self, interval: f64) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
         let inner = (self.get)(&mut parent);
-        inner.set_label_interval(interval);
+        inner.set_label_interval(crate::wrapper::integer::<u16>(interval)?);
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setTickInterval")]
-    pub fn set_tick_interval(&self, interval: u16) -> WasmResult<ChartAxis> {
+    pub fn set_tick_interval(&self, interval: f64) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
         let inner = (self.get)(&mut parent);
-        inner.set_tick_interval(interval);
+        inner.set_tick_interval(crate::wrapper::integer::<u16>(interval)?);
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setMajorTickType")]
@@ -303,10 +303,10 @@ impl ChartAxis {
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setLogBase")]
-    pub fn set_log_base(&self, base: u16) -> WasmResult<ChartAxis> {
+    pub fn set_log_base(&self, base: f64) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
         let inner = (self.get)(&mut parent);
-        inner.set_log_base(base);
+        inner.set_log_base(crate::wrapper::integer::<u16>(base)?);
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setHidden")]

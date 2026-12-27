@@ -179,15 +179,15 @@ impl ChartSeries {
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setOverlap")]
-    pub fn set_overlap(&self, overlap: i8) -> WasmResult<ChartSeries> {
+    pub fn set_overlap(&self, overlap: f64) -> WasmResult<ChartSeries> {
         let mut inner = self.lock()?;
-        inner.set_overlap(overlap);
+        inner.set_overlap(crate::wrapper::integer::<i8>(overlap)?);
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setGap")]
-    pub fn set_gap(&self, gap: u16) -> WasmResult<ChartSeries> {
+    pub fn set_gap(&self, gap: f64) -> WasmResult<ChartSeries> {
         let mut inner = self.lock()?;
-        inner.set_gap(gap);
+        inner.set_gap(crate::wrapper::integer::<u16>(gap)?);
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setSmooth")]

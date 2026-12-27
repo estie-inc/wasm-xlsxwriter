@@ -3,7 +3,7 @@ use std::sync::Arc;
 use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 
-use super::WasmResult;
+use super::{integer, WasmResult};
 use crate::generated::{Workbook, Worksheet};
 
 impl Workbook {
@@ -52,7 +52,8 @@ impl Workbook {
 
     /// Get a worksheet by its index in the order the worksheets were added.
     #[wasm_bindgen(js_name = "worksheetFromIndex")]
-    pub fn worksheet_from_index(&self, index: usize) -> WasmResult<Worksheet> {
+    pub fn worksheet_from_index(&self, index: f64) -> WasmResult<Worksheet> {
+        let index = integer(index)?;
         self.lock()?.worksheet_from_index(index)?;
         Ok(self.worksheet_at(index))
     }

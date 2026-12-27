@@ -55,7 +55,10 @@ impl DataValidation {
             .allow_whole_number(
                 crate::wrapper::data_validation_rule_of_js(
                     &rule,
-                    |item: &JsValue| crate::wrapper::number_of_js(item).map(|n| n as i32),
+                    |item: &JsValue| {
+                        crate::wrapper::number_of_js(item)
+                            .and_then(crate::wrapper::integer::<i32>)
+                    },
                 )?,
             );
         Ok(self.clone())
@@ -91,7 +94,7 @@ impl DataValidation {
             .allow_decimal_number(
                 crate::wrapper::data_validation_rule_of_js(
                     &rule,
-                    |item: &JsValue| crate::wrapper::number_of_js(item).map(|n| n as f64),
+                    crate::wrapper::number_of_js,
                 )?,
             );
         Ok(self.clone())
@@ -225,7 +228,10 @@ impl DataValidation {
             .allow_text_length(
                 crate::wrapper::data_validation_rule_of_js(
                     &rule,
-                    |item: &JsValue| crate::wrapper::number_of_js(item).map(|n| n as u32),
+                    |item: &JsValue| {
+                        crate::wrapper::number_of_js(item)
+                            .and_then(crate::wrapper::integer::<u32>)
+                    },
                 )?,
             );
         Ok(self.clone())

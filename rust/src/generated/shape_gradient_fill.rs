@@ -72,9 +72,9 @@ impl ShapeGradientFill {
         Ok(self.clone())
     }
     #[wasm_bindgen(js_name = "setAngle")]
-    pub fn set_angle(&self, angle: u16) -> WasmResult<ShapeGradientFill> {
+    pub fn set_angle(&self, angle: f64) -> WasmResult<ShapeGradientFill> {
         let mut inner = self.lock()?;
-        *inner = inner.clone().set_angle(angle);
+        *inner = inner.clone().set_angle(crate::wrapper::integer::<u16>(angle)?);
         Ok(self.clone())
     }
 }
