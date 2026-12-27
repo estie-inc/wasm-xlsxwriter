@@ -19,8 +19,6 @@ Here’s an example of how to use `wasm-xlsxwriter` to create an Excel file (see
 ```typescript
 import xlsxInit, {
   Format,
-  FormatAlign,
-  FormatBorder,
   Formula,
   Workbook,
   Image,
@@ -38,8 +36,8 @@ const boldFormat = new Format().setBold();
 const decimalFormat = new Format().setNumFormat("0.000");
 const dateFormat = new Format().setNumFormat("yyyy-mm-dd");
 const mergeFormat = new Format()
-  .setBorder(FormatBorder.Thin)
-  .setAlign(FormatAlign.Center);
+  .setBorder("Thin")
+  .setAlign("Center");
 
 // Add a worksheet to the workbook.
 const worksheet = workbook.addWorksheet();
@@ -88,10 +86,8 @@ See [`examples/nodejs`](examples/nodejs/) for a full working example.
 
 ```ts
 import {
-  Color,
   DocProperties,
   Format,
-  FormatAlign,
   Workbook,
 } from "wasm-xlsxwriter";
 
@@ -117,9 +113,9 @@ function writeExcel(header: string[], rows: (string | number)[][]): Buffer {
   // Create some formats to use in the worksheet.
   const headerStyle = new Format();
   headerStyle
-    .setAlign(FormatAlign.Top)
+    .setAlign("Top")
     .setTextWrap()
-    .setBackgroundColor(Color.red());
+    .setBackgroundColor("Red");
 
   // Write sheet header
   worksheet.writeRowWithFormat(0, 0, header, headerStyle);
