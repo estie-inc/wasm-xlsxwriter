@@ -14,7 +14,7 @@ updates:
     directories:
       - "/"
       - "/examples/*"
-      - "/docs/typedoc"
+      - "/tools/typedoc"
     schedule:
       interval: "weekly"
     cooldown:
