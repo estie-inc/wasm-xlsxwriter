@@ -174,17 +174,49 @@ impl Docs {
         converted
     }
 
+    /// Convert the prose, and translate the code blocks between it.
     fn translate(&self, docs: &str, page: Page) -> String {
+        let mut out = String::new();
+        let mut prose = String::new();
+        let mut block: Option<(String, Vec<&str>)> = None;
+        for line in docs.lines() {
+            let Some(fence) = line.trim_start().strip_prefix("```") else {
+                if let Some((_, lines)) = block.as_mut() {
+                    lines.push(line);
+                } else {
+                    prose.push_str(line);
+                    prose.push('\n');
+                }
+                continue;
+            };
+            match block.take() {
+                None => {
+                    out.push_str(&self.prose(&prose, page));
+                    prose.clear();
+                    block = Some((fence.trim().to_string(), Vec::new()));
+                }
+                Some((lang, lines)) => {
+                    for line in self.code_block(&lang, &lines, page) {
+                        out.push_str(&line);
+                        out.push('\n');
+                    }
+                }
+            }
+        }
+        out.push_str(&self.prose(&prose, page));
+        squeeze_blank_lines(&out)
+    }
+
+    fn prose(&self, docs: &str, page: Page) -> String {
         let re = &self.re;
-        let with_examples = self.examples(docs, page);
-        let with_examples = re.rust_date_item.replace_all(&with_examples, "");
-        let with_examples = re.code_definition.replace_all(&with_examples, "");
-        let text =
-            re.trait_bound
-                .replace_all(&with_examples, |c: &Captures| match type_code(&c[1]) {
-                    Some(code) => format!("of type {code}"),
-                    None => c[0].to_string(),
-                });
+        let text = re.rust_date_item.replace_all(docs, "");
+        let text = re.code_definition.replace_all(&text, "");
+        let text = re
+            .trait_bound
+            .replace_all(&text, |c: &Captures| match type_code(&c[1]) {
+                Some(code) => format!("of type {code}"),
+                None => c[0].to_string(),
+            });
         let text = re.trait_name.replace_all(&text, |c: &Captures| {
             type_code(&c[1]).unwrap_or_else(|| c[0].to_string())
         });
@@ -272,7 +304,7 @@ impl Docs {
                 "`wasm-xlsxwriter`".to_string()
             }
         });
-        squeeze_blank_lines(&text)
+        text.into_owned()
     }
 
     /// The TypeDoc target of a method, which is the class for a constructor,
@@ -357,31 +389,10 @@ impl Docs {
         self.module_url(&path)
     }
 
-    /// Replace each Rust code block with its JavaScript translation, or with a
-    /// link to the Rust example when it cannot be translated. Shell commands
-    /// are dropped, and in blocks of other languages only the lines that are
-    /// Rust statements are translated.
-    fn examples(&self, docs: &str, page: Page) -> String {
-        let mut out: Vec<String> = Vec::new();
-        let mut block: Option<(String, Vec<&str>)> = None;
-        for line in docs.lines() {
-            let trimmed = line.trim_start();
-            let Some(fence) = trimmed.strip_prefix("```") else {
-                if let Some((_, lines)) = block.as_mut() {
-                    lines.push(line);
-                } else {
-                    out.push(line.to_string());
-                }
-                continue;
-            };
-            match block.take() {
-                None => block = Some((fence.trim().to_string(), Vec::new())),
-                Some((lang, lines)) => out.extend(self.code_block(&lang, &lines, page)),
-            }
-        }
-        out.join("\n")
-    }
-
+    /// The JavaScript translation of a Rust code block, or a link to the Rust
+    /// example when it cannot be translated. Shell commands are dropped, and in
+    /// blocks of other languages only the lines that are Rust statements are
+    /// translated.
     fn code_block(&self, lang: &str, lines: &[&str], page: Page) -> Vec<String> {
         if lang == "bash" {
             return Vec::new();
@@ -404,7 +415,13 @@ impl Docs {
             Ok(code) => {
                 self.translated.set(self.translated.get() + 1);
                 let mut kept = vec!["```ts".to_string()];
-                kept.extend(code.lines().map(str::to_string));
+                kept.extend(code.lines().map(|line| {
+                    if line.trim_start().starts_with("//") {
+                        self.prose(line, page)
+                    } else {
+                        line.to_string()
+                    }
+                }));
                 kept.push("```".to_string());
                 kept
             }
