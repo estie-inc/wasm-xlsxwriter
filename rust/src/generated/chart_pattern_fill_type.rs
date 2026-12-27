@@ -3,6 +3,58 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `ChartPatternFillType` enum defines the {@link Chart} pattern fill types.
+///
+/// # Values
+///
+/// - `"Dotted5Percent"`: Dotted 5 percent - chart fill pattern.
+/// - `"Dotted10Percent"`: Dotted 10 percent - chart fill pattern.
+/// - `"Dotted20Percent"`: Dotted 20 percent - chart fill pattern.
+/// - `"Dotted25Percent"`: Dotted 25 percent - chart fill pattern.
+/// - `"Dotted30Percent"`: Dotted 30 percent - chart fill pattern.
+/// - `"Dotted40Percent"`: Dotted 40 percent - chart fill pattern.
+/// - `"Dotted50Percent"`: Dotted 50 percent - chart fill pattern.
+/// - `"Dotted60Percent"`: Dotted 60 percent - chart fill pattern.
+/// - `"Dotted70Percent"`: Dotted 70 percent - chart fill pattern.
+/// - `"Dotted75Percent"`: Dotted 75 percent - chart fill pattern.
+/// - `"Dotted80Percent"`: Dotted 80 percent - chart fill pattern.
+/// - `"Dotted90Percent"`: Dotted 90 percent - chart fill pattern.
+/// - `"DiagonalStripesLightDownwards"`: Diagonal stripes light downwards - chart fill pattern.
+/// - `"DiagonalStripesLightUpwards"`: Diagonal stripes light upwards - chart fill pattern.
+/// - `"DiagonalStripesDarkDownwards"`: Diagonal stripes dark downwards - chart fill pattern.
+/// - `"DiagonalStripesDarkUpwards"`: Diagonal stripes dark upwards - chart fill pattern.
+/// - `"DiagonalStripesWideDownwards"`: Diagonal stripes wide downwards - chart fill pattern.
+/// - `"DiagonalStripesWideUpwards"`: Diagonal stripes wide upwards - chart fill pattern.
+/// - `"VerticalStripesLight"`: Vertical stripes light - chart fill pattern.
+/// - `"HorizontalStripesLight"`: Horizontal stripes light - chart fill pattern.
+/// - `"VerticalStripesNarrow"`: Vertical stripes narrow - chart fill pattern.
+/// - `"HorizontalStripesNarrow"`: Horizontal stripes narrow - chart fill pattern.
+/// - `"VerticalStripesDark"`: Vertical stripes dark - chart fill pattern.
+/// - `"HorizontalStripesDark"`: Horizontal stripes dark - chart fill pattern.
+/// - `"StripesBackslashes"`: Stripes backslashes - chart fill pattern.
+/// - `"StripesForwardSlashes"`: Stripes forward slashes - chart fill pattern.
+/// - `"HorizontalStripesAlternating"`: Horizontal stripes alternating - chart fill pattern.
+/// - `"VerticalStripesAlternating"`: Vertical stripes alternating - chart fill pattern.
+/// - `"SmallConfetti"`: Small confetti - chart fill pattern.
+/// - `"LargeConfetti"`: Large confetti - chart fill pattern.
+/// - `"Zigzag"`: Zigzag - chart fill pattern.
+/// - `"Wave"`: Wave - chart fill pattern.
+/// - `"DiagonalBrick"`: Diagonal brick - chart fill pattern.
+/// - `"HorizontalBrick"`: Horizontal brick - chart fill pattern.
+/// - `"Weave"`: Weave - chart fill pattern.
+/// - `"Plaid"`: Plaid - chart fill pattern.
+/// - `"Divot"`: Divot - chart fill pattern.
+/// - `"DottedGrid"`: Dotted grid - chart fill pattern.
+/// - `"DottedDiamond"`: Dotted diamond - chart fill pattern.
+/// - `"Shingle"`: Shingle - chart fill pattern.
+/// - `"Trellis"`: Trellis - chart fill pattern.
+/// - `"Sphere"`: Sphere - chart fill pattern.
+/// - `"SmallGrid"`: Small grid - chart fill pattern.
+/// - `"LargeGrid"`: Large grid - chart fill pattern.
+/// - `"SmallCheckerboard"`: Small checkerboard - chart fill pattern.
+/// - `"LargeCheckerboard"`: Large checkerboard - chart fill pattern.
+/// - `"OutlinedDiamondGrid"`: Outlined diamond grid - chart fill pattern.
+/// - `"SolidDiamondGrid"`: Solid diamond grid - chart fill pattern.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartPatternFillType {
     Dotted5Percent,

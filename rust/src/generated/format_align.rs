@@ -3,6 +3,28 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `FormatAlign` enum defines the vertical and horizontal alignment properties
+/// of a {@link Format}.
+///
+/// # Values
+///
+/// - `"General"`: General/default alignment. The cell will use Excel's default for the
+///   data type, for example Left for text and Right for numbers.
+/// - `"Left"`: Align text to the left.
+/// - `"Center"`: Center text horizontally.
+/// - `"Right"`: Align text to the right.
+/// - `"Fill"`: Fill (repeat) the text horizontally across the cell.
+/// - `"Justify"`: Aligns the text to the left and right of the cell, if the text exceeds
+///   the width of the cell.
+/// - `"CenterAcross"`: Center the text across the cell or cells that have this alignment. This
+///   is an older form of merged cells.
+/// - `"Distributed"`: Distribute the words in the text evenly across the cell.
+/// - `"Top"`: Align text to the top.
+/// - `"Bottom"`: Align text to the bottom.
+/// - `"VerticalCenter"`: Center text vertically.
+/// - `"VerticalJustify"`: Aligns the text to the top and bottom of the cell, if the text exceeds
+///   the height of the cell.
+/// - `"VerticalDistributed"`: Distribute the words in the text evenly from top to bottom in the cell.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum FormatAlign {
     General,

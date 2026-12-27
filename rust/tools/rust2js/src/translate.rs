@@ -1,11 +1,13 @@
 //! Translate Rust code that uses rust_xlsxwriter into JavaScript that uses
 //! this package.
 
-use std::collections::{BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 use heck::ToLowerCamelCase;
+use proc_macro2::extra::DelimSpan;
 use quote::ToTokens;
 use syn::punctuated::Punctuated;
+use syn::spanned::Spanned;
 use syn::{BinOp, Block, Expr, ExprMethodCall, Lit, Pat, Stmt, Token, UnOp};
 
 type R<T> = Result<T, String>;
@@ -19,9 +21,15 @@ pub struct Api {
     pub methods: HashSet<String>,
     /// `Class.method` for static methods.
     pub statics: HashSet<String>,
+    /// `Class#method` for instance methods.
+    pub members: HashSet<String>,
     pub constructors: HashSet<String>,
+    /// Instance property names of all classes.
+    pub properties: HashSet<String>,
     /// Top-level functions.
     pub functions: HashSet<String>,
+    /// Every exported class, type and interface name.
+    pub types: HashSet<String>,
     /// Type aliases such as `ChartBorder` mapped to the class they name.
     pub aliases: HashMap<String, String>,
     /// Why a JavaScript method name is missing.
@@ -44,16 +52,31 @@ const JS_RESERVED: &[&str] = &[
 /// Upstream functions exposed as the JavaScript constructor, besides `new`.
 pub const CONSTRUCTORS: &[(&str, &str)] = &[("Image", "new_from_buffer")];
 
+/// Where the source lines of a documentation example are hidden, blank or
+/// comments, by line number.
+pub(crate) struct Layout {
+    pub hidden: HashSet<usize>,
+    pub blanks: HashSet<usize>,
+    pub comments: BTreeMap<usize, String>,
+    /// Comments after the code of a line.
+    pub trailing: BTreeMap<usize, String>,
+}
+
 pub struct Translator<'a> {
     api: &'a Api,
+    layout: Option<&'a Layout>,
     pub imports: BTreeSet<String>,
     pub helpers: BTreeSet<String>,
     pub inputs: BTreeSet<String>,
+    pub(crate) reads_files: bool,
     /// Rust names declared in each block, mapped to their JavaScript names.
     scopes: Vec<HashMap<String, String>>,
     renamed: usize,
     /// JavaScript names assigned again after their declaration.
     reassigned: HashSet<String>,
+    hiding: bool,
+    /// JavaScript names declared only by hidden statements so far.
+    hidden_names: HashSet<String>,
     /// The class of each binding that a constructor creates, by JavaScript
     /// name.
     classes: HashMap<String, String>,
@@ -66,12 +89,16 @@ impl<'a> Translator<'a> {
     pub fn new(api: &'a Api) -> Self {
         Translator {
             api,
+            layout: None,
             imports: BTreeSet::new(),
             helpers: BTreeSet::new(),
             inputs: BTreeSet::new(),
+            reads_files: false,
             scopes: Vec::new(),
             renamed: 0,
             reassigned: HashSet::new(),
+            hiding: false,
+            hidden_names: HashSet::new(),
             classes: HashMap::new(),
             final_save: None,
         }
@@ -81,7 +108,9 @@ impl<'a> Translator<'a> {
     /// shadow one of the same name, even in its own initializer, which
     /// JavaScript does not, so a binding that shadows one of an outer block
     /// gets a new name, and one that shadows a binding of the same block
-    /// assigns to it, unless it holds an object of another class.
+    /// assigns to it, unless it holds an object of another class. A binding
+    /// that only hidden lines of an example declared is declared again where
+    /// the example shows it.
     fn declare(&mut self, name: &str, class: Option<&String>) -> (String, bool) {
         if let Some(existing) = self
             .scopes
@@ -89,13 +118,14 @@ impl<'a> Translator<'a> {
             .and_then(|scope| scope.get(name))
             .cloned()
         {
+            let redeclared = !self.hiding && self.hidden_names.remove(&existing);
             let other_class = class.is_some()
                 && self
                     .classes
                     .get(&existing)
                     .is_some_and(|c| Some(c) != class);
-            if !other_class {
-                return (existing, true);
+            if redeclared || !other_class {
+                return (existing, !redeclared);
             }
         }
         let visible = self.scopes.iter().any(|scope| scope.contains_key(name));
@@ -108,6 +138,9 @@ impl<'a> Translator<'a> {
         if let Some(scope) = self.scopes.last_mut() {
             scope.insert(name.to_string(), js_name.clone());
         }
+        if self.hiding {
+            self.hidden_names.insert(js_name.clone());
+        }
         (js_name, false)
     }
 
@@ -119,12 +152,23 @@ impl<'a> Translator<'a> {
             .unwrap_or_else(|| js_ident(name))
     }
 
-    /// Translate the body of `fn create_new_xlsx_file(filename: &str)`.
+    pub(crate) fn for_example(api: &'a Api, layout: &'a Layout) -> Self {
+        Translator {
+            layout: Some(layout),
+            ..Translator::new(api)
+        }
+    }
+
+    /// Translate the body of `fn create_new_xlsx_file(filename: &str)`, or
+    /// of `fn main()` of a documentation example.
     pub fn function_body(&mut self, block: &Block) -> R<Vec<String>> {
-        self.final_save = block.stmts.iter().rev().find_map(|stmt| match stmt {
-            Stmt::Expr(expr, _) if saved_workbook(expr).is_some() => Some(expr as *const Expr),
-            _ => None,
-        });
+        self.final_save = match self.layout {
+            Some(_) => None,
+            None => block.stmts.iter().rev().find_map(|stmt| match stmt {
+                Stmt::Expr(expr, _) if saved_workbook(expr).is_some() => Some(expr as *const Expr),
+                _ => None,
+            }),
+        };
         let mut lines = self.block(block, 1)?;
         prefer_const(&mut lines, &self.reassigned);
         Ok(lines)
@@ -133,8 +177,48 @@ impl<'a> Translator<'a> {
     fn block(&mut self, block: &Block, indent: usize) -> R<Vec<String>> {
         self.scopes.push(HashMap::new());
         let mut lines = Vec::new();
+        let layout = self.layout;
+        let mut last = block.brace_token.span.open().start().line;
         for stmt in &block.stmts {
+            let start = stmt.span().start().line;
+            if let Some(layout) = layout {
+                if indent == 1 && layout.hidden.contains(&start) {
+                    self.hiding = true;
+                    let hidden = self.stmt(stmt, indent, &mut Vec::new());
+                    self.hiding = false;
+                    hidden?;
+                    last = stmt.span().end().line;
+                    continue;
+                }
+                let pad = "  ".repeat(indent);
+                for line in last + 1..start {
+                    if layout.hidden.contains(&line) {
+                        continue;
+                    }
+                    if layout.blanks.contains(&line) {
+                        if lines.last().is_some_and(|l: &String| !l.is_empty()) {
+                            lines.push(String::new());
+                        }
+                    } else if let Some(comment) = layout.comments.get(&line) {
+                        lines.push(format!("{pad}{comment}"));
+                    }
+                }
+            }
+            let first = lines.len();
             self.stmt(stmt, indent, &mut lines)?;
+            last = stmt.span().end().line;
+            if let Some(layout) = layout {
+                for line in lines.split_off(first) {
+                    let pad = &line[..line.len() - line.trim_start().len()];
+                    let (head, rest) = line.split_once('\n').unwrap_or((&line, ""));
+                    lines.push(head.to_string());
+                    lines.extend(rest.lines().map(|line| format!("{pad}{line}")));
+                }
+                if let (Some(line), Some(comment)) = (lines.last_mut(), layout.trailing.get(&last))
+                {
+                    line.push_str(&format!(" {comment}"));
+                }
+            }
         }
         self.scopes.pop();
         Ok(lines)
@@ -200,6 +284,22 @@ impl<'a> Translator<'a> {
                 } else {
                     out.push(format!("{pad}{};", self.expr(expr)?));
                 }
+            }
+            Stmt::Macro(mac)
+                if mac.mac.path.is_ident("assert_eq") || mac.mac.path.is_ident("assert") =>
+            {
+                let args = mac
+                    .mac
+                    .parse_body_with(Punctuated::<Expr, Token![,]>::parse_terminated)
+                    .map_err(|e| format!("assert body: {e}"))?;
+                let condition = match args.iter().collect::<Vec<_>>().as_slice() {
+                    [left, right, ..] if mac.mac.path.is_ident("assert_eq") => {
+                        format!("{} === {}", self.expr(left)?, self.expr(right)?)
+                    }
+                    [condition, ..] => self.expr(condition)?,
+                    [] => return Err("assert without arguments".to_string()),
+                };
+                out.push(format!("{pad}console.assert({condition});"));
             }
             Stmt::Macro(mac) => {
                 return Err(format!(
@@ -328,7 +428,7 @@ impl<'a> Translator<'a> {
         }
     }
 
-    fn expr(&mut self, expr: &Expr) -> R<String> {
+    pub(crate) fn expr(&mut self, expr: &Expr) -> R<String> {
         match expr {
             Expr::Lit(lit) => literal(&lit.lit),
             Expr::Path(path) => self.path(&path.path),
@@ -359,7 +459,7 @@ impl<'a> Translator<'a> {
                 let right = self.expr(&binary.right)?;
                 Ok(format!("{left} {} {right}", binary.op.to_token_stream()))
             }
-            Expr::Array(array) => Ok(format!("[{}]", self.list(array.elems.iter())?)),
+            Expr::Array(array) => self.array(&array.elems, array.bracket_token.span),
             Expr::Repeat(repeat) => Ok(format!(
                 "Array({}).fill({})",
                 self.expr(&repeat.len)?,
@@ -386,6 +486,7 @@ impl<'a> Translator<'a> {
                     Ok(format!("range({start}, {end})"))
                 }
             }
+            Expr::Struct(literal) => self.struct_literal(literal),
             Expr::Field(field) => match &field.member {
                 syn::Member::Unnamed(index) => {
                     Ok(format!("{}[{}]", self.expr(&field.base)?, index.index))
@@ -401,7 +502,44 @@ impl<'a> Translator<'a> {
 
     fn list<'e>(&mut self, items: impl Iterator<Item = &'e Expr>) -> R<String> {
         let items: R<Vec<String>> = items.map(|e| self.expr(e)).collect();
-        Ok(items?.join(", "))
+        Ok(arguments(&items?))
+    }
+
+    /// An array of an example keeps its line breaks and the comments between
+    /// its elements.
+    fn array(&mut self, elems: &Punctuated<Expr, Token![,]>, brackets: DelimSpan) -> R<String> {
+        let open = brackets.open().start().line;
+        let close = brackets.close().start().line;
+        let Some(layout) = self.layout.filter(|_| open != close) else {
+            return Ok(format!("[{}]", self.list(elems.iter())?));
+        };
+        let comments = |from: usize, to: usize| {
+            let lines = layout.comments.range(from + 1..to.max(from + 1));
+            lines.map(|(_, comment)| comment.clone())
+        };
+        let mut lines = Vec::new();
+        let mut last = open;
+        for elem in elems {
+            lines.extend(comments(last, elem.span().start().line));
+            lines.push(format!("{},", self.expr(elem)?));
+            last = elem.span().end().line;
+        }
+        lines.extend(comments(last, close));
+        Ok(format!("[\n{}\n]", indented(&lines.join("\n"))))
+    }
+
+    /// Append a method call to its receiver, on a line of its own when the
+    /// example has it there.
+    fn append(&self, receiver: &mut String, call: &ExprMethodCall, link: &str) {
+        let breaks = self.layout.is_some()
+            && !link.is_empty()
+            && call.receiver.span().end().line != call.method.span().start().line;
+        if breaks {
+            receiver.push('\n');
+            receiver.push_str(&indented(link));
+        } else {
+            receiver.push_str(link);
+        }
     }
 
     fn tuple(&mut self, elems: &Punctuated<Expr, Token![,]>) -> R<String> {
@@ -466,6 +604,14 @@ impl<'a> Translator<'a> {
                 }
             }
             [type_name, name] if self.api.classes.contains(type_name) => {
+                if type_name == "Image" && name == "new" && self.layout.is_some() {
+                    self.imports.insert(type_name.clone());
+                    self.reads_files = true;
+                    return Ok(format!(
+                        "new Image(readFileSync({}))",
+                        self.expr(call.args.first().ok_or("Image::new without a path")?)?
+                    ));
+                }
                 if type_name == "Image" && name == "new" {
                     let path = image_path(call.args.first())?;
                     self.helpers.insert("readImage".to_string());
@@ -507,18 +653,20 @@ impl<'a> Translator<'a> {
         {
             let receiver = self.expr(&links[pos].receiver)?;
             self.imports.insert("ChartSeries".to_string());
-            let mut out = format!("{receiver}.pushSeries(new ChartSeries()");
-            for link in links[..pos].iter().rev() {
-                out.push_str(&self.link(link)?);
+            let mut series = "new ChartSeries()".to_string();
+            for call in links[..pos].iter().rev() {
+                let link = self.link(call)?;
+                self.append(&mut series, call, &link);
             }
-            out.push(')');
-            return Ok(out);
+            return Ok(format!("{receiver}.pushSeries({})", arguments(&[series])));
         }
         if let Some(date) = self.chrono_date(&links)? {
             return Ok(date);
         }
-        let receiver = self.expr(&call.receiver)?;
-        Ok(format!("{receiver}{}", self.link(call)?))
+        let mut out = self.expr(&call.receiver)?;
+        let link = self.link(call)?;
+        self.append(&mut out, call, &link);
+        Ok(out)
     }
 
     /// `NaiveDate::from_ymd_opt(y, m, d).unwrap().and_hms_opt(h, mi, s).unwrap()`
@@ -549,6 +697,39 @@ impl<'a> Translator<'a> {
             }
         }
         Ok(Some(format!("new Date(Date.UTC({}))", parts.join(", "))))
+    }
+
+    fn struct_literal(&mut self, literal: &syn::ExprStruct) -> R<String> {
+        let segments = self.segments(&literal.path);
+        let [type_name] = segments.as_slice() else {
+            return Err(format!("struct literal {}", segments.join("::")));
+        };
+        if !self.api.constructors.contains(type_name) {
+            return Err(self.api.unavailable(&format!("new {type_name}()")));
+        }
+        if let Some(rest) = &literal.rest {
+            let is_default = matches!(rest.as_ref(), Expr::Call(call)
+                if matches!(call.func.as_ref(), Expr::Path(p) if p.path.segments.last().is_some_and(|s| s.ident == "default")));
+            if !is_default {
+                return Err("struct literal with a non-default base".to_string());
+            }
+        }
+        let mut fields = Vec::new();
+        for field in &literal.fields {
+            let syn::Member::Named(name) = &field.member else {
+                return Err("struct literal with unnamed fields".to_string());
+            };
+            let js_name = name.to_string().to_lower_camel_case();
+            if !self.api.properties.contains(&js_name) {
+                return Err(self.api.unavailable(&js_name));
+            }
+            fields.push(format!("{js_name}: {}", self.expr(&field.expr)?));
+        }
+        self.imports.insert(type_name.clone());
+        Ok(format!(
+            "Object.assign(new {type_name}(), {{ {} }})",
+            fields.join(", ")
+        ))
     }
 
     fn link(&mut self, call: &ExprMethodCall) -> R<String> {
@@ -593,7 +774,11 @@ impl<'a> Translator<'a> {
             let items = mac
                 .parse_body_with(Punctuated::<Expr, Token![,]>::parse_terminated)
                 .map_err(|e| format!("vec! body: {e}"))?;
-            return Ok(format!("[{}]", self.list(items.iter())?));
+            let brackets = match &mac.delimiter {
+                syn::MacroDelimiter::Bracket(brackets) => brackets.span,
+                _ => return Err("vec! without brackets".to_string()),
+            };
+            return self.array(&items, brackets);
         }
         if name == "format" {
             return self.format_macro(mac);
@@ -650,6 +835,21 @@ impl<'a> Translator<'a> {
         out.push('`');
         Ok(out)
     }
+}
+
+/// The arguments of a call, on lines of their own when one of them has line
+/// breaks. An array that is the only argument stays next to the parentheses.
+fn arguments(items: &[String]) -> String {
+    let is_array = matches!(items, [item] if item.starts_with('['));
+    if is_array || items.iter().all(|item| !item.contains('\n')) {
+        return items.join(", ");
+    }
+    format!("\n{},\n", indented(&items.join(",\n")))
+}
+
+fn indented(text: &str) -> String {
+    let lines: Vec<String> = text.lines().map(|line| format!("  {line}")).collect();
+    lines.join("\n")
 }
 
 fn static_name(type_name: &str, name: &str) -> String {

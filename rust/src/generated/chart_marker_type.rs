@@ -3,6 +3,19 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `ChartMarkerType` enum defines the {@link Chart} marker types.
+///
+/// # Values
+///
+/// - `"Square"`: Square marker type.
+/// - `"Diamond"`: Diamond marker type.
+/// - `"Triangle"`: Triangle marker type.
+/// - `"X"`: X shape marker type.
+/// - `"Star"`: Star (X overlaid on vertical dash) marker type.
+/// - `"ShortDash"`: Short dash marker type. This is also called `dot` in some Excel versions.
+/// - `"LongDash"`: Long dash marker type. This is also called `dash` in some Excel versions.
+/// - `"Circle"`: Circle marker type.
+/// - `"PlusSign"`: Plus sign marker type.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartMarkerType {
     Square,

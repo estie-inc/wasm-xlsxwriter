@@ -3,6 +3,16 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `ChartErrorBarsDirection` enum defines the error bar direction for a
+/// chart series {@link ChartErrorBars}.
+///
+/// <img src="https://rustxlsxwriter.github.io/images/chart_error_bars_directions.png">
+///
+/// # Values
+///
+/// - `"Both"`: The error bars extend in both directions. This is the default.
+/// - `"Minus"`: The error bars extend in the negative direction only.
+/// - `"Plus"`: The error bars extend in the positive direction only.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartErrorBarsDirection {
     Both,

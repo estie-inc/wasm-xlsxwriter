@@ -181,11 +181,8 @@ pub const EXCLUDED: &[(&str, &str)] = &[
     ),
 ];
 
-/// Upstream functions exposed as the JavaScript constructor, besides `new`.
-const CONSTRUCTORS: &[(&str, &str)] = &[("Image", "new_from_buffer")];
-
 pub fn is_constructor(type_name: &str, method: &str) -> bool {
-    CONSTRUCTORS.contains(&(type_name, method))
+    rust2js::CONSTRUCTORS.contains(&(type_name, method))
 }
 
 /// Types whose methods return a new object instead of changing the receiver.

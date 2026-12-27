@@ -3,6 +3,96 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `TableStyle` enum defines the worksheet table styles.
+///
+/// Excel supports 61 different styles for tables divided into Light, Medium and
+/// Dark categories. You can set one of these styles using a `TableStyle` enum
+/// value.
+///
+/// <img src="https://rustxlsxwriter.github.io/images/table_styles.png">
+///
+/// The style is set via the {@link Table#setStyle} method. The default table
+/// style in Excel is equivalent to `"Medium9"`.
+///
+/// # Examples
+///
+/// Example of setting the style of a worksheet table.
+///
+/// ```ts
+/// // Create a new table and set the style.
+/// const table = new Table().setStyle("Medium10");
+///
+/// // Add the table to the worksheet.
+/// worksheet.addTable(2, 1, 6, 5, table);
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/table_set_style.png">
+///
+/// # Values
+///
+/// - `"None"`: No table style.
+/// - `"Light1"`: Table Style Light 1, White.
+/// - `"Light2"`: Table Style Light 2, Light Blue.
+/// - `"Light3"`: Table Style Light 3, Light Orange.
+/// - `"Light4"`: Table Style Light 4, White.
+/// - `"Light5"`: Table Style Light 5, Light Yellow.
+/// - `"Light6"`: Table Style Light 6, Light Blue.
+/// - `"Light7"`: Table Style Light 7, Light Green.
+/// - `"Light8"`: Table Style Light 8, White.
+/// - `"Light9"`: Table Style Light 9, Blue.
+/// - `"Light10"`: Table Style Light 10, Orange.
+/// - `"Light11"`: Table Style Light 11, White.
+/// - `"Light12"`: Table Style Light 12, Gold.
+/// - `"Light13"`: Table Style Light 13, Blue.
+/// - `"Light14"`: Table Style Light 14, Green.
+/// - `"Light15"`: Table Style Light 15, White.
+/// - `"Light16"`: Table Style Light 16, Light Blue.
+/// - `"Light17"`: Table Style Light 17, Light Orange.
+/// - `"Light18"`: Table Style Light 18, White.
+/// - `"Light19"`: Table Style Light 19, Light Yellow.
+/// - `"Light20"`: Table Style Light 20, Light Blue.
+/// - `"Light21"`: Table Style Light 21, Light Green.
+/// - `"Medium1"`: Table Style Medium 1, White.
+/// - `"Medium2"`: Table Style Medium 2, Blue.
+/// - `"Medium3"`: Table Style Medium 3, Orange.
+/// - `"Medium4"`: Table Style Medium 4, White.
+/// - `"Medium5"`: Table Style Medium 5, Gold.
+/// - `"Medium6"`: Table Style Medium 6, Blue.
+/// - `"Medium7"`: Table Style Medium 7, Green.
+/// - `"Medium8"`: Table Style Medium 8, Light Grey.
+/// - `"Medium9"`: Table Style Medium 9, Blue.
+/// - `"Medium10"`: Table Style Medium 10, Orange.
+/// - `"Medium11"`: Table Style Medium 11, Light Grey.
+/// - `"Medium12"`: Table Style Medium 12, Gold.
+/// - `"Medium13"`: Table Style Medium 13, Blue.
+/// - `"Medium14"`: Table Style Medium 14, Green.
+/// - `"Medium15"`: Table Style Medium 15, White.
+/// - `"Medium16"`: Table Style Medium 16, Blue.
+/// - `"Medium17"`: Table Style Medium 17, Orange.
+/// - `"Medium18"`: Table Style Medium 18, White.
+/// - `"Medium19"`: Table Style Medium 19, Gold.
+/// - `"Medium20"`: Table Style Medium 20, Blue.
+/// - `"Medium21"`: Table Style Medium 21, Green.
+/// - `"Medium22"`: Table Style Medium 22, Light Grey.
+/// - `"Medium23"`: Table Style Medium 23, Light Blue.
+/// - `"Medium24"`: Table Style Medium 24, Light Orange.
+/// - `"Medium25"`: Table Style Medium 25, Light Grey.
+/// - `"Medium26"`: Table Style Medium 26, Light Yellow.
+/// - `"Medium27"`: Table Style Medium 27, Light Blue.
+/// - `"Medium28"`: Table Style Medium 28, Light Green.
+/// - `"Dark1"`: Table Style Dark 1, Dark Grey.
+/// - `"Dark2"`: Table Style Dark 2, Dark Blue.
+/// - `"Dark3"`: Table Style Dark 3, Brown.
+/// - `"Dark4"`: Table Style Dark 4, Grey.
+/// - `"Dark5"`: Table Style Dark 5, Dark Yellow.
+/// - `"Dark6"`: Table Style Dark 6, Blue.
+/// - `"Dark7"`: Table Style Dark 7, Dark Green.
+/// - `"Dark8"`: Table Style Dark 8, Light Grey.
+/// - `"Dark9"`: Table Style Dark 9, Light Orange.
+/// - `"Dark10"`: Table Style Dark 10, Gold.
+/// - `"Dark11"`: Table Style Dark 11, Green.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum TableStyle {
     None,

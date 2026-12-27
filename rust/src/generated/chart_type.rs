@@ -3,6 +3,49 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `ChartType` enum define the type of a {@link Chart} object.
+///
+/// The main original chart types are supported, see below.
+///
+/// Support for newer Excel chart types such as Treemap, Sunburst, Box and
+/// Whisker, Statistical Histogram, Waterfall, Funnel and Maps is not currently
+/// planned since the underlying structure is substantially different from the
+/// implemented chart types.
+///
+/// # Values
+///
+/// - `"Area"`: An Area chart type.
+/// - `"AreaStacked"`: A stacked Area chart type.
+/// - `"AreaPercentStacked"`: A percent stacked Area chart type.
+/// - `"Bar"`: A Bar (horizontal histogram) chart type.
+/// - `"BarStacked"`: A stacked Bar chart type.
+/// - `"BarPercentStacked"`: A percent stacked Bar chart type.
+/// - `"Column"`: A Column (vertical histogram) chart type.
+/// - `"ColumnStacked"`: A stacked Column chart type.
+/// - `"ColumnPercentStacked"`: A percent stacked Column chart type.
+/// - `"Doughnut"`: A Doughnut chart type.
+/// - `"Line"`: An Line chart type.
+/// - `"LineStacked"`: A stacked Line chart type.
+/// - `"LinePercentStacked"`: A percent stacked Line chart type.
+/// - `"Pie"`: A Pie chart type.
+/// - `"Radar"`: A Radar chart type.
+/// - `"RadarWithMarkers"`: A Radar with markers chart type.
+/// - `"RadarFilled"`: A filled Radar chart type.
+/// - `"Scatter"`: A Scatter chart type. Scatter charts, and their variant, are the only
+///   type that have values (as opposed to categories) for their X-Axis. The
+///   default scatter chart in Excel has markers for each point but no
+///   connecting lines.
+/// - `"ScatterStraight"`: A Scatter chart type where the points are connected by straight lines.
+/// - `"ScatterStraightWithMarkers"`: A Scatter chart type where the points have markers and are connected by
+///   straight lines.
+/// - `"ScatterSmooth"`: A Scatter chart type where the points are connected by smoothed lines.
+/// - `"ScatterSmoothWithMarkers"`: A Scatter chart type where the points have markers and are connected by
+///   smoothed lines.
+/// - `"Stock"`: A Stock chart showing Open-High-Low-Close data. It is also possible to
+///   show High-Low-Close data.
+///
+///   Note, Volume variants of the Excel stock charts aren't currently
+///   supported but will be in a future release.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartType {
     Area,

@@ -3,6 +3,14 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `DataValidationErrorStyle` enum defines the type of error dialog that is
+/// shown when there is and error in a data validation.
+///
+/// # Values
+///
+/// - `"Stop"`: Show a "Stop" dialog. This is the default.
+/// - `"Warning"`: Show a "Warning" dialog.
+/// - `"Information"`: Show an "Information" dialog.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum DataValidationErrorStyle {
     Stop,

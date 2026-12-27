@@ -3,6 +3,58 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `ShapePatternFillType` enum defines the {@link Shape} pattern fill types.
+///
+/// # Values
+///
+/// - `"Dotted5Percent"`: Dotted 5 percent - shape fill pattern.
+/// - `"Dotted10Percent"`: Dotted 10 percent - shape fill pattern.
+/// - `"Dotted20Percent"`: Dotted 20 percent - shape fill pattern.
+/// - `"Dotted25Percent"`: Dotted 25 percent - shape fill pattern.
+/// - `"Dotted30Percent"`: Dotted 30 percent - shape fill pattern.
+/// - `"Dotted40Percent"`: Dotted 40 percent - shape fill pattern.
+/// - `"Dotted50Percent"`: Dotted 50 percent - shape fill pattern.
+/// - `"Dotted60Percent"`: Dotted 60 percent - shape fill pattern.
+/// - `"Dotted70Percent"`: Dotted 70 percent - shape fill pattern.
+/// - `"Dotted75Percent"`: Dotted 75 percent - shape fill pattern.
+/// - `"Dotted80Percent"`: Dotted 80 percent - shape fill pattern.
+/// - `"Dotted90Percent"`: Dotted 90 percent - shape fill pattern.
+/// - `"DiagonalStripesLightDownwards"`: Diagonal stripes light downwards - shape fill pattern.
+/// - `"DiagonalStripesLightUpwards"`: Diagonal stripes light upwards - shape fill pattern.
+/// - `"DiagonalStripesDarkDownwards"`: Diagonal stripes dark downwards - shape fill pattern.
+/// - `"DiagonalStripesDarkUpwards"`: Diagonal stripes dark upwards - shape fill pattern.
+/// - `"DiagonalStripesWideDownwards"`: Diagonal stripes wide downwards - shape fill pattern.
+/// - `"DiagonalStripesWideUpwards"`: Diagonal stripes wide upwards - shape fill pattern.
+/// - `"VerticalStripesLight"`: Vertical stripes light - shape fill pattern.
+/// - `"HorizontalStripesLight"`: Horizontal stripes light - shape fill pattern.
+/// - `"VerticalStripesNarrow"`: Vertical stripes narrow - shape fill pattern.
+/// - `"HorizontalStripesNarrow"`: Horizontal stripes narrow - shape fill pattern.
+/// - `"VerticalStripesDark"`: Vertical stripes dark - shape fill pattern.
+/// - `"HorizontalStripesDark"`: Horizontal stripes dark - shape fill pattern.
+/// - `"StripesBackslashes"`: Stripes backslashes - shape fill pattern.
+/// - `"StripesForwardSlashes"`: Stripes forward slashes - shape fill pattern.
+/// - `"HorizontalStripesAlternating"`: Horizontal stripes alternating - shape fill pattern.
+/// - `"VerticalStripesAlternating"`: Vertical stripes alternating - shape fill pattern.
+/// - `"SmallConfetti"`: Small confetti - shape fill pattern.
+/// - `"LargeConfetti"`: Large confetti - shape fill pattern.
+/// - `"Zigzag"`: Zigzag - shape fill pattern.
+/// - `"Wave"`: Wave - shape fill pattern.
+/// - `"DiagonalBrick"`: Diagonal brick - shape fill pattern.
+/// - `"HorizontalBrick"`: Horizontal brick - shape fill pattern.
+/// - `"Weave"`: Weave - shape fill pattern.
+/// - `"Plaid"`: Plaid - shape fill pattern.
+/// - `"Divot"`: Divot - shape fill pattern.
+/// - `"DottedGrid"`: Dotted grid - shape fill pattern.
+/// - `"DottedDiamond"`: Dotted diamond - shape fill pattern.
+/// - `"Shingle"`: Shingle - shape fill pattern.
+/// - `"Trellis"`: Trellis - shape fill pattern.
+/// - `"Sphere"`: Sphere - shape fill pattern.
+/// - `"SmallGrid"`: Small grid - shape fill pattern.
+/// - `"LargeGrid"`: Large grid - shape fill pattern.
+/// - `"SmallCheckerboard"`: Small checkerboard - shape fill pattern.
+/// - `"LargeCheckerboard"`: Large checkerboard - shape fill pattern.
+/// - `"OutlinedDiamondGrid"`: Outlined diamond grid - shape fill pattern.
+/// - `"SolidDiamondGrid"`: Solid diamond grid - shape fill pattern.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ShapePatternFillType {
     Dotted5Percent,

@@ -3,6 +3,29 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `PivotTableFunction` enum defines the functions used to summarize
+/// pivot table value fields.
+///
+/// These are the functions in the Excel "Summarize value field by" list. They
+/// are used by the {@link PivotTableValueField#setFunction} method. The
+/// default function is `"Sum"`.
+///
+/// `"Count"` also counts text values, so it can be used
+/// with non-numeric fields.
+///
+/// # Values
+///
+/// - `"Sum"`: The sum of the values. This is the default.
+/// - `"Count"`: The number of values. This includes text values.
+/// - `"Average"`: The average of the values.
+/// - `"Max"`: The largest value.
+/// - `"Min"`: The smallest value.
+/// - `"Product"`: The product of the values.
+/// - `"CountNumbers"`: The number of numeric values.
+/// - `"StdDev"`: The standard deviation of a sample of the values.
+/// - `"StdDevP"`: The standard deviation of the population of the values.
+/// - `"Var"`: The variance of a sample of the values.
+/// - `"VarP"`: The variance of the population of the values.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum PivotTableFunction {
     Sum,

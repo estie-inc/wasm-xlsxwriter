@@ -2,7 +2,9 @@
 //! wasm-xlsxwriter.
 
 mod api;
+mod example;
 mod translate;
 
 pub use api::{read_api, read_sources};
+pub use example::{example, expression};
 pub use translate::{Api, Translator, CONSTRUCTORS};

@@ -3,6 +3,15 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `ConditionalFormatTopRule` enum defines the conditional format rule for
+/// {@link ConditionalFormatCell}.
+///
+/// # Values
+///
+/// - `{ Top: number }`: Show the conditional format for cells that are in the top X.
+/// - `{ Bottom: number }`: Show the conditional format for cells that are in the bottom X.
+/// - `{ TopPercent: number }`: Show the conditional format for cells that are in the top X%.
+/// - `{ BottomPercent: number }`: Show the conditional format for cells that are in the bottom X%.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ConditionalFormatTopRule {
     Top(u16),

@@ -3,6 +3,18 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `ChartLineDashType` enum defines the {@link Chart} line dash types.
+///
+/// # Values
+///
+/// - `"Solid"`: Solid - chart line/border dash type.
+/// - `"RoundDot"`: Round dot - chart line/border dash type.
+/// - `"SquareDot"`: Square dot - chart line/border dash type.
+/// - `"Dash"`: Dash - chart line/border dash type.
+/// - `"DashDot"`: Dash dot - chart line/border dash type.
+/// - `"LongDash"`: Long dash - chart line/border dash type.
+/// - `"LongDashDot"`: Long dash dot - chart line/border dash type.
+/// - `"LongDashDotDot"`: Long dash dot dot - chart line/border dash type.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartLineDashType {
     Solid,

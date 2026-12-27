@@ -3,6 +3,36 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `IgnoreError` enum defines the Excel cell error types that can be
+/// ignored.
+///
+/// The equivalent options in Excel are:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/ignore_errors_dialog.png">
+///
+/// Note, some of the items shown in the above dialog such as "Misleading Number
+/// Formats" aren't saved in the output file by Excel and can't be turned off
+/// permanently.
+///
+/// The enum values are used with the {@link Worksheet#ignoreError} and
+/// {@link Worksheet#ignoreErrorRange} methods.
+///
+/// # Values
+///
+/// - `"NumberStoredAsText"`: Ignore errors/warnings for numbers stored as text.
+/// - `"FormulaError"`: Ignore errors/warnings for formula evaluation errors (such as divide by
+///   zero).
+/// - `"FormulaDiffers"`: Ignore errors/warnings for formulas that differ from surrounding
+///   formulas.
+/// - `"FormulaRefersToEmptyCells"`: Ignore errors/warnings for formulas that refer to empty cells.
+/// - `"FormulaOmitsCells"`: Ignore errors/warnings for formulas that omit cells in a range.
+/// - `"DataValidationError"`: Ignore errors/warnings for cells in a table that do not comply with
+///   applicable data validation rules.
+/// - `"TwoDigitTextYear"`: Ignore errors/warnings for formulas that contain a two digit text
+///   representation of a year.
+/// - `"UnlockedCellsWithFormula"`: Ignore  errors/warnings for unlocked cells that contain formulas.
+/// - `"InconsistentColumnFormula"`: Ignore errors/warnings for cell formulas that differ from the column
+///   formula.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum IgnoreError {
     NumberStoredAsText,

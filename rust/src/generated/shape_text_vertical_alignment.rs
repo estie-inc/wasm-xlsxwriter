@@ -3,6 +3,19 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `ShapeTextVerticalAlignment` enum defines the vertical alignment for
+/// {@link Shape} text.
+///
+/// See {@link ShapeText#setHorizontalAlignment}.
+///
+/// # Values
+///
+/// - `"Top"`: Vertically align text to the top of the shape. This is the default.
+/// - `"Middle"`: Vertically align text to the middle of the shape.
+/// - `"Bottom"`: Vertically align text to the bottom of the shape.
+/// - `"TopCentered"`: Vertically align text to the top center of the shape.
+/// - `"MiddleCentered"`: Vertically align text to the middle center of the shape.
+/// - `"BottomCentered"`: Vertically align text to the bottom center of the shape.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ShapeTextVerticalAlignment {
     Top,

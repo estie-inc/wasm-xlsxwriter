@@ -3,6 +3,31 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `ConditionalFormatIconTypes` enum defines the conditional
+/// format icon types for {@link ConditionalFormatIconSet}.
+///
+/// # Values
+///
+/// - `"ThreeArrows"`: Three arrows showing up, sideways and down.
+/// - `"ThreeArrowsGray"`: Three gray arrows showing up, sideways and down.
+/// - `"ThreeFlags"`: Three flags in red, yellow and green.
+/// - `"ThreeTrafficLights"`: Three traffic lights - rounded.
+/// - `"ThreeTrafficLightsWithRim"`: Three traffic lights with a square rim.
+/// - `"ThreeSigns"`: Three shapes like traffic signs - a circle, triangle and diamond.
+/// - `"ThreeSymbolsCircled"`: Three circled symbols with tick mark, exclamation mark and cross.
+/// - `"ThreeSymbols"`: Three symbols with tick mark, exclamation mark and cross.
+/// - `"ThreeStars"`: Three stars showing different levels of rating.
+/// - `"ThreeTriangles"`: Three triangles.
+/// - `"FourArrows"`: Four arrows showing up, diagonal up, diagonal down and down.
+/// - `"FourArrowsGray"`: Four gray arrows showing up, diagonal up, diagonal down and down.
+/// - `"FourRedToBlack"`: Four circles in colors going from red to black.
+/// - `"FourHistograms"`: Four histogram ratings.
+/// - `"FourTrafficLights"`: Four traffic lights.
+/// - `"FiveArrows"`: Five arrows showing up, diagonal up, sideways, diagonal down and down.
+/// - `"FiveArrowsGray"`: Five gray arrows showing up, diagonal up, sideways, diagonal down and down.
+/// - `"FiveHistograms"`: Five histogram ratings.
+/// - `"FiveQuadrants"`: Five quarters, from 0 to 4 quadrants filled.
+/// - `"FiveBoxes"`: Five boxes rating
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ConditionalFormatIconType {
     ThreeArrows,

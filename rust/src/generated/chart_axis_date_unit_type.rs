@@ -3,6 +3,15 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `ChartAxisDateUnitType` enum defines the {@link Chart} axis date unit types.
+///
+/// Define the unit type for the major or minor unit in a Chart Date axis.
+///
+/// # Values
+///
+/// - `"Days"`: The major or minor unit is expressed in days.
+/// - `"Months"`: The major or minor unit is expressed in months.
+/// - `"Years"`: The major or minor unit is expressed in years.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartAxisDateUnitType {
     Days,

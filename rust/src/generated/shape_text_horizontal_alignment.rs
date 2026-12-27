@@ -3,6 +3,17 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `ShapeTextHorizontalAlignment` enum defines the horizontal alignment for
+/// {@link Shape} text.
+///
+/// See {@link ShapeText#setHorizontalAlignment}.
+///
+/// # Values
+///
+/// - `"Default"`: Horizontally align text in the default position (usually to the left).
+/// - `"Left"`: Horizontally align text to the left of the shape.
+/// - `"Center"`: Horizontally align text to the center of the shape.
+/// - `"Right"`: Horizontally align text to the right of the shape.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ShapeTextHorizontalAlignment {
     Default,

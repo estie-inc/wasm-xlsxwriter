@@ -1,0 +1,160 @@
+# Wording of the rust_xlsxwriter documentation on the left, and its replacement
+# for JavaScript on the right. It applies to every item, wherever the lines
+# break. An empty replacement drops the wording.
+
+# Examples
+"Save the file to disk." = "Save the file to a buffer."
+"alternative tuple syntax" = "alternative array syntax"
+"using the Color::RGB() enum method" = "with the RGB variant"
+"with the optional u32 variant" = "with the optional number variant"
+"some different Rust number types" = "some different numbers"
+"An example of creating a chart series via [`Chart::add_series()`]." = "An example of creating a chart series and adding it to a chart."
+
+# Methods that JavaScript does not have
+"data series via [`Chart::add_series()`]" = "data series via [`Chart::push_series()`]"
+"A chart series is usually created via the [`Chart::add_series()`] method, see above. However, if required you can create a standalone `ChartSeries` object and add it to a chart via this `chart.push_series()` method." = "Create a `ChartSeries` object and add it to a chart via this method."
+"A chart series is usually created via the [`Chart::add_series()`] method, see the first example below. However, if required you can create a standalone `ChartSeries` object and add it to a chart via the [`Chart::push_series()`] method, see the second example below." = "Create a `ChartSeries` object and add it to a chart via the [`Chart::push_series()`] method, see the examples below."
+"saving everything to an xlsx file with [`Workbook::save()`], or [`Workbook::save_to_buffer()`]." = "saving everything to an xlsx file with {@link Workbook#saveToBufferSync}."
+"a VBA macro included via [`Workbook::add_vba_project()`] makes" = "a VBA macro makes"
+"a VBA macro included via [`Workbook::add_vba_project()`](crate::Workbook::add_vba_project()) makes" = "a VBA macro makes"
+"See also [`Workbook::use_custom_theme()`](crate::Workbook::use_custom_theme) and" = "See also"
+"shortcut versions of `new()`" = "shortcut versions of the constructor"
+"with an explicit `default()` data label" = "with an explicit `new ChartDataLabel()`"
+"`TableColumn.set_format()`" = "[`TableColumn::set_format()`]"
+"`allow_TYPE()`" = "`allowTYPE()`"
+"`allow_TYPE_formula()`" = "`allowTYPEFormula()`"
+
+# Types
+"struct reference" = "object"
+"or a sub struct that implements [`IntoChartFormat`]" = "or one of its parts such as [`ChartLine`]"
+"or a sub struct that will convert into a `ChartFormat` instance. See the docs for [`IntoChartFormat`] for details." = "or one of its parts such as [`ChartLine`]."
+"or a sub-struct that implements [`IntoShapeFormat`]" = "or one of its parts such as [`ShapeLine`]"
+"or a sub-struct that will convert into a `ShapeFormat` instance. See the docs for [`IntoShapeFormat`] for details." = "or one of its parts such as [`ShapeLine`]."
+"or array-like data structures that implement [`IntoIterator`] and that contain a data type that implements [`IntoExcelData`]" = "of [`ExcelData`] values"
+"An type that implements the [`IntoExcelData`] trait." = "The [`ExcelData`] value to write."
+"A type that implements [`IntoCustomDateTime`]." = "A `Date` or an [`ExcelDateTime`]."
+"A conditional format instance that implements the [`ConditionalFormat`] trait." = "The [`ConditionalFormat`] to add."
+"The value can be a `&str`,`f64` or `i32` type for which the [`IntoFilterData`] trait is implemented." = "A string or a number."
+"enum value or a type that can convert [`Into`] a [`Color`]" = "value, an RGB number or an HTML color string"
+"enum value or a type that can convert [`Into`] a [`Color`] such as a html string" = "value, an RGB number or an HTML color string"
+"enum value or a type that can convert [`Into`] a [`Color`] such as html like string" = "value, an RGB number or an HTML color string"
+"enum value or a type that can convert [`Into`] a [`Color`]. Only the `Color::Name` and `Color::RGB()` variants are supported." = "value, an RGB number or an HTML color string. Only named and RGB colors are supported."
+"value or type that converts \"into\" a `Formula` such as a `&str` or `&Formula`" = "or a string"
+"`&ChartDataLabel` reference" = "`ChartDataLabel`"
+"theme colors in `Color` is `Theme(color, shade)`" = "theme colors in `Color` is `{ Theme: [color, shade] }`"
+"is `Theme(0, 0)`" = "is `{ Theme: [0, 0] }`"
+"is `Theme(9, 5)`" = "is `{ Theme: [9, 5] }`"
+
+"chart related structs" = "chart related classes"
+"[`TableColumn`] structs" = "[`TableColumn`] objects"
+
+# Numbers
+"can be an number type that convert [`Into`] [`f64`]" = "is a number"
+"x.5 values (hence the property is a f64 or types that can convert [`Into`] a f64)" = "x.5 values"
+"is a f64 number" = "is a number"
+"f64 values are allowed" = "floating point values are allowed"
+"\"Whole number\" but it equates to any Rust type that can convert [`Into`] a [`i32`] (`i64/u64` values aren't supported by Excel)" = "\"Whole number\""
+"\"Text length\" but it equates to any Rust type that can convert [`Into`] a [`u32`] (`u64` values or strings of that length aren't supported by Excel)" = "\"Text length\""
+"\"Decimal\" but it equates to the Rust type [`f64`]" = "\"Decimal\""
+"Doubles which are the equivalent of rust's [`f64`] type. This method will accept any rust type that will convert [`Into`] a f64. These include i8, u8, i16, u16, i32, u32 and f32 but not i64 or u64, see below." = "Doubles, the same as JavaScript numbers."
+"IEEE 754 Doubles and f64 have" = "IEEE 754 Doubles have"
+"For i64/u64 you can cast the numbers `as f64` which will allow you to store the number with a loss of precision outside Excel's integer range of +/- 999,999,999,999,999 (15 digits)." = ""
+"Any numeric type that will convert [`Into`] f64 can be transferred to Excel." = ""
+
+# Arrays in place of tuples
+"or a tuple with" = "or an array with"
+"or a tuple like" = "or an array like"
+"A tuple that can be used" = "An array that can be used"
+"specified as a tuple" = "specified as an array"
+"using a tuple" = "using an array"
+"5-tuple version of" = "array form of"
+"See [`IntoPivotTableSource`] for details." = ""
+"A slice ref of" = "An array of"
+"A slice of" = "An array of"
+"a slice of" = "an array of"
+"An array reference of `(&Format, &str)` tuples." = "An array of `[Format, string]` pairs."
+"`(&Format, &str)` tuple" = "`[Format, string]` pair"
+"least 2 tuples" = "least 2 pairs"
+"any of the str elements is empty" = "any of the strings is empty"
+
+"This should then be converted to an array of [`Format`] and [`str`] tuples: ```text let segments = [ (&default, \"This is \"), (&red, \"red\"), (&default, \" and this is \"), (&blue, \"blue\"), ]; ```" = '''This should then be converted to an array of `[Format, string]` pairs:
+
+```ts
+const segments = [
+  [defaultFormat, "This is "],
+  [bold, "bold"],
+  [defaultFormat, " and this is "],
+  [italic, "italic"],
+];
+```'''
+
+# Dates
+"This method uses date types that implement [`IntoExcelDateTime`]. The main date type supported is [`ExcelDateTime`]. If the `chrono` or `jiff` features are enabled you can also use [`Chrono`] or [`Jiff`] date types for which [`IntoExcelDateTime`] is implemented." = "The dates are given as `Date` or [`ExcelDateTime`] values."
+"This method uses time types that implement [`IntoExcelDateTime`]. The main date type supported is [`ExcelDateTime`]. If the `chrono` or `jiff` features are enabled you can also use [`Chrono`] or [`Jiff`] time types for which [`IntoExcelDateTime`] is implemented." = "The times are given as `Date` or [`ExcelDateTime`] values."
+"The date/time types supported are: - [`ExcelDateTime`]." = "The date/time types supported are:\n- `Date`, which is written as its UTC date and time.\n- [`ExcelDateTime`]."
+"[`write_datetime_with_format()`][Worksheet::write_datetime_with_format]" = "[`Worksheet::write_datetime_with_format()`]"
+"If the `chrono` feature is enabled you can use the following types:" = ""
+"If the `jiff` feature is enabled you can use the following types:" = ""
+"The main option is the inbuilt [`ExcelDateTime`] type which has a limited but workable set of conversion methods and which only targets" = "The inbuilt [`ExcelDateTime`] type has a limited but workable set of conversion methods and only targets"
+"The second is via the optional external crates [`Chrono`] and [`Jiff`] which have more comprehensive functionality for dealing with dates and times." = "A JavaScript `Date` can also be used wherever a method takes an [`ExcelDateTime`]."
+"For more comprehensive date parsing you should use the [`Chrono`] or [`Jiff`] libraries." = ""
+
+# Features that the package is built without
+"It only takes formatting of numbers or dates into account if the `enhanced_autofit` feature is enabled, which requires the [`ssfmt`] crate." = "It doesn't take the formatting of numbers or dates into account."
+"This requires the `enhanced_autofit` feature to be enabled." = "The widths fit the unformatted numbers."
+"<img src=\"https://rustxlsxwriter.github.io/images/worksheet_autofit_with_format1.png\"> Note, if the `enhanced_autofit` feature is not enabled the output will look like this:" = ""
+"[`ssfmt`]: https://crates.io/crates/ssfmt" = ""
+
+# Rust
+"closure expressions in Rust" = "arrow functions in JavaScript"
+"it is best to use a Rust raw string to avoid issues with the backslashes: `r\"file:///C:\\Temp\\Book1.xlsx\"`." = "the backslashes must be escaped: `\"file:///C:\\\\Temp\\\\Book1.xlsx\"`."
+"you can also use `into()` for `Formula` like this:" = "you can also use a string in place of a `Formula` like this:"
+"doesn't return a [`Result`] or errors" = "doesn't raise errors"
+"(like in Rust)" = "(like in JavaScript)"
+"the the equivalent Rust expression" = "the equivalent expression"
+"Any Rust UTF-8 encoded string" = "Any string"
+"values and that support the `impl Into<Color>` trait" = "values"
+"Array in this context means Rust arrays or arrays like data types that implement [`IntoIterator`]. The array must also contain data types that implement `rust_xlsxwriter`'s [`IntoExcelData`]." = ""
+"via the `Table::*` methods" = "via the methods"
+"This method is similar to [`Image::new`], see above, except the image data can be in a buffer instead of a file path." = ""
+"as a `u8` array or vector" = "as a `Uint8Array`"
+"a u8 buffer" = "a `Uint8Array`"
+"Create a new `ChartRange` from a worksheet 5 tuple." = "Create a new `ChartRange` from a worksheet name and its first and last cells."
+
+# Examples that are not valid Rust
+"workbook.define_name('Sheet2!Sales', '=Sheet2!$G$1:$G$10')?;" = "workbook.defineName(\"Sheet2!Sales\", \"=Sheet2!$G$1:$G$10\");"
+"workbook.define_name(\"'New Data'!Sales\", \"\"=Sheet2!$G$1:$G$10\")?;" = "workbook.defineName(\"'New Data'!Sales\", \"=Sheet2!$G$1:$G$10\");"
+
+# Names that the methods do not have
+"`write_array()`" = "`write_array_formula()`"
+"`set_bg_color()`" = "`set_background_color()`"
+"`parse_to_str()`" = "`parse_from_str()`"
+"`show_category()`" = "`show_category_name()`"
+"`set_infinite_value()` method allows" = "`set_infinity_value()` method allows"
+"`set_infinite_value()` method method allows" = "`set_neg_infinity_value()` method allows"
+"`write_*()` methods" = "`write*()` methods"
+"`worksheet.write_*()` functions" = "`worksheet.write*()` functions"
+"automatically by write_formula*()" = "automatically by writeFormula*()"
+"- `set_no_border`: Turn off the border for the chart object." = ""
+"See also the `app_embedded_image.rs` example that shows a better approach for newer versions of Excel." = "See also [`Worksheet::embed_image()`], which is a better approach for newer versions of Excel."
+"by enabling the `zip.rs` [`large_file()`] option. Here is what the `zip.rs` library says about the `large_file()` option: > If `large_file()` is set to false" = """
+with an option of the [zip.rs] library. Here is what the library says about the option:
+
+> If it is set to false"""
+"[`large_file()`]: https://docs.rs/zip/latest/zip/write/struct.FileOptions.html#method.large_file" = ""
+
+# Warnings that are not shown in JavaScript
+"will be ignored with a warning." = "will be ignored."
+"Values outside the range are ignored with a warning." = "Values outside the range are ignored."
+"You will get a warning if you try to set a formula result for a cell that doesn't have a formula." = "The result is ignored for a cell that doesn't have a formula."
+"will not be written, and a warning will be output." = "will not be written."
+
+# Modes that the package does not have
+"This is generally only required when the data source is on a worksheet in constant or low memory mode." = ""
+"However, if the data source is on a worksheet in [constant or low memory mode](crate::performance#constant-memory-mode) the header row isn't retained in memory, and the field names must be set explicitly with this method." = "They can also be set explicitly with this method."
+'Note, in "streaming" mode this method must be called before any data is written to the worksheet.' = ""
+'Note, in "streaming" mode this method must be called before any data is written to the worksheet. If the first worksheet is a streaming worksheet it is active by default and it is written as the active worksheet. In that case, to make a later worksheet active, call `set_active(false)` on the first worksheet before writing data to it. Otherwise `set_active(true)` on the later worksheet is ignored with a warning.' = ""
+'Note, in "streaming" mode this method must be called before `Workbook::save_to_writer_start()`.' = ""
+'Note, in "constant memory" mode this method must be called before the first row of the group is written.' = ""
+'Note, in "constant memory" mode this method must be called before [`Worksheet::group_rows_collapsed()`].' = ""
+'- [`XlsxError::ParameterError`] - Embedded images can only be added to the current row in "constant memory" mode. They cannot be added to a previously written row.' = ""

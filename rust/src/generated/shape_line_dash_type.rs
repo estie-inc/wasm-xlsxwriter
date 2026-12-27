@@ -3,6 +3,18 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `ShapeLineDashType` enum defines the {@link Shape} line dash types.
+///
+/// # Values
+///
+/// - `"Solid"`: Solid - shape line/border dash type.
+/// - `"RoundDot"`: Round dot - shape line/border dash type.
+/// - `"SquareDot"`: Square dot - shape line/border dash type.
+/// - `"Dash"`: Dash - shape line/border dash type.
+/// - `"DashDot"`: Dash dot - shape line/border dash type.
+/// - `"LongDash"`: Long dash - shape line/border dash type.
+/// - `"LongDashDot"`: Long dash dot - shape line/border dash type.
+/// - `"LongDashDotDot"`: Long dash dot dot - shape line/border dash type.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ShapeLineDashType {
     Solid,

@@ -3,6 +3,23 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `ChartGradientFillType` enum defines the gradient types of a
+/// {@link ChartGradientFill}.
+///
+/// The four gradient types supported by Excel are:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/chart_gradient_fill_types.png">
+///
+/// # Values
+///
+/// - `"Linear"`: The gradient runs linearly from the top of the area vertically to the
+///   bottom. This is the default.
+/// - `"Radial"`: The gradient runs radially from the bottom right of the area vertically
+///   to the top left.
+/// - `"Rectangular"`: The gradient runs in a rectangular pattern from the bottom right of the
+///   area vertically to the top left.
+/// - `"Path"`: The gradient runs in a rectangular pattern from the center of the area
+///   to the outer vertices.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartGradientFillType {
     Linear,

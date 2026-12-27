@@ -3,6 +3,17 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `ShapeTextDirection` enum defines the text direction for {@link Shape} text.
+///
+/// See {@link ShapeText#setDirection}.
+///
+/// # Values
+///
+/// - `"Horizontal"`: Text is horizontal. This is the Excel default.
+/// - `"Rotate270"`: Text is rotated 270 degrees.
+/// - `"Rotate90"`: Text is rotated 90 degrees.
+/// - `"Rotate90EastAsian"`: Text direction is rotated 90 degrees but the characters aren't rotated. Suitable for East Asian text.
+/// - `"Stacked"`: Text is stacked vertically.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ShapeTextDirection {
     Horizontal,

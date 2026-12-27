@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 use rustdoc_types::{
     AssocItemConstraintKind, Attribute, Crate, GenericArg, GenericArgs, GenericBound,
@@ -8,12 +8,14 @@ use rustdoc_types::{
 /// A public enum of `rust_xlsxwriter` and whether it can be generated.
 pub struct EnumDef {
     pub name: String,
+    pub docs: String,
     pub variants: Vec<VariantDef>,
     pub unsupported: Option<String>,
 }
 
 pub struct VariantDef {
     pub name: String,
+    pub docs: String,
     pub fields: Vec<FieldType>,
 }
 
@@ -37,6 +39,14 @@ impl FieldType {
             FieldType::U32 => "u32",
             FieldType::F64 => "f64",
             FieldType::String => "String",
+        }
+    }
+
+    pub fn ts_name(self) -> &'static str {
+        match self {
+            FieldType::Bool => "boolean",
+            FieldType::U8 | FieldType::U16 | FieldType::U32 | FieldType::F64 => "number",
+            FieldType::String => "string",
         }
     }
 
@@ -65,6 +75,7 @@ impl FieldType {
 /// A public struct of `rust_xlsxwriter` with its inherent public methods.
 pub struct StructDef {
     pub name: String,
+    pub docs: String,
     pub is_clone: bool,
     /// Upstream implements `From<&str>` for the struct.
     pub from_str: bool,
@@ -76,6 +87,7 @@ pub struct MethodDef {
     pub name: String,
     /// Hidden from the upstream docs with `#[doc(hidden)]`.
     pub hidden: bool,
+    pub docs: String,
     pub receiver: Receiver,
     pub params: Vec<(String, Type)>,
     pub output: Option<Type>,
@@ -102,6 +114,7 @@ pub struct Bound {
 /// A public field of a struct with a plain JS value.
 pub struct FieldDef {
     pub name: String,
+    pub docs: String,
     pub ty: FieldType,
 }
 
@@ -109,6 +122,7 @@ pub struct FieldDef {
 pub struct AliasDef {
     pub name: String,
     pub target: String,
+    pub docs: String,
 }
 
 pub struct Model {
@@ -117,6 +131,9 @@ pub struct Model {
     /// Public functions outside any type.
     pub functions: Vec<MethodDef>,
     pub aliases: Vec<AliasDef>,
+    /// The module of each item that is in a public module. The other items are
+    /// exported from the crate root.
+    pub modules: BTreeMap<String, String>,
 }
 
 impl Model {
@@ -135,6 +152,7 @@ impl Model {
                         aliases.push(AliasDef {
                             name: item.name.clone().unwrap_or_default(),
                             target: path.path.clone(),
+                            docs: item.docs.clone().unwrap_or_default(),
                         });
                     }
                 }
@@ -150,6 +168,7 @@ impl Model {
             structs,
             functions,
             aliases,
+            modules: public_modules(krate),
         }
     }
 
@@ -203,6 +222,7 @@ fn struct_def(krate: &Crate, item: &Item, s: &rustdoc_types::Struct) -> StructDe
                 if let Some(ty) = FieldType::from_type(ty) {
                     fields.push(FieldDef {
                         name: field.name.clone().unwrap_or_default(),
+                        docs: field.docs.clone().unwrap_or_default(),
                         ty,
                     });
                 }
@@ -211,6 +231,7 @@ fn struct_def(krate: &Crate, item: &Item, s: &rustdoc_types::Struct) -> StructDe
     }
     StructDef {
         name: item.name.clone().unwrap_or_default(),
+        docs: item.docs.clone().unwrap_or_default(),
         is_clone,
         from_str,
         methods,
@@ -273,6 +294,7 @@ fn method_def(item: &Item, function: &rustdoc_types::Function) -> MethodDef {
     MethodDef {
         name: item.name.clone().unwrap_or_default(),
         hidden: is_hidden(item),
+        docs: item.docs.clone().unwrap_or_default(),
         receiver,
         params,
         output: function.sig.output.clone(),
@@ -318,6 +340,25 @@ fn public_items(krate: &Crate) -> impl Iterator<Item = &Item> {
         let item = krate.index.get(id)?;
         (item.visibility == Visibility::Public && !is_hidden(item)).then_some(item)
     })
+}
+
+fn public_modules(krate: &Crate) -> BTreeMap<String, String> {
+    let modules: HashSet<&String> = krate
+        .index
+        .values()
+        .filter(|item| matches!(item.inner, ItemEnum::Module(_)))
+        .filter(|item| item.visibility == Visibility::Public)
+        .filter_map(|item| item.name.as_ref())
+        .collect();
+    krate
+        .paths
+        .values()
+        .filter(|summary| summary.crate_id == 0)
+        .filter_map(|summary| match summary.path.as_slice() {
+            [_, module, name] if modules.contains(module) => Some((name.clone(), module.clone())),
+            _ => None,
+        })
+        .collect()
 }
 
 fn is_hidden(item: &Item) -> bool {
@@ -366,12 +407,14 @@ fn enum_def(krate: &Crate, item: &Item, e: &rustdoc_types::Enum) -> EnumDef {
         }
         variants.push(VariantDef {
             name: variant_item.name.clone().unwrap_or_default(),
+            docs: variant_item.docs.clone().unwrap_or_default(),
             fields,
         });
     }
 
     EnumDef {
         name,
+        docs: item.docs.clone().unwrap_or_default(),
         variants,
         unsupported,
     }

@@ -3,6 +3,137 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `Color` enum defines Excel colors that can be used throughout the
+/// `wasm-xlsxwriter` APIs.
+///
+/// There are 3 types of colors within the enum:
+///
+/// 1. Predefined named colors like `"Green"`.
+/// 2. User defined RGB colors such as `{ RGB: 0x4F026A }` using a format
+///    similar to html colors like `#RRGGBB`, except as an integer.
+/// 3. Theme colors from the standard palette of 60 colors like `{ Theme: [9, 4] }`. The theme colors are shown in the image below.
+///
+///    <img
+///    src="https://rustxlsxwriter.github.io/images/theme_color_palette.png">
+///
+///    The syntax for theme colors in `Color` is `{ Theme: [color, shade] }` where
+///    `color` is one of the 0-9 values on the top row and `shade` is the
+///    variant in the associated column from 0-5. For example "White, background
+///    1" in the top left is `{ Theme: [0, 0] }` and "Orange, Accent 6, Darker 50%" in
+///    the bottom right is `{ Theme: [9, 5] }`.
+///
+/// Note, there are no plans to support anything other than the default Excel
+/// "Office" theme.
+///
+/// # Examples
+///
+/// The following example demonstrates using different `Color` enum values to
+/// set the color of some text in a worksheet.
+///
+/// ```ts
+/// const format1 = new Format().setFontColor("Red");
+/// const format2 = new Format().setFontColor("Green");
+/// const format3 = new Format().setFontColor({ RGB: 0x4F026A });
+/// const format4 = new Format().setFontColor({ RGB: 0x73CC5F });
+/// const format5 = new Format().setFontColor({ Theme: [4, 0] });
+/// const format6 = new Format().setFontColor({ Theme: [9, 4] });
+///
+/// worksheet.writeStringWithFormat(0, 0, "Red", format1);
+/// worksheet.writeStringWithFormat(1, 0, "Green", format2);
+/// worksheet.writeStringWithFormat(2, 0, "#4F026A", format3);
+/// worksheet.writeStringWithFormat(3, 0, "#73CC5F", format4);
+/// worksheet.writeStringWithFormat(4, 0, "Theme (4, 0)", format5);
+/// worksheet.writeStringWithFormat(5, 0, "Theme (9, 4)", format6);
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/enum_xlsxcolor.png">
+///
+/// An example of the different types of color syntax that is supported by the
+/// APIs that accept {@link Color} values.
+///
+/// ```ts
+/// import { Format, Workbook } from "wasm-xlsxwriter";
+///
+/// // Create a new Excel file object.
+/// const workbook = new Workbook();
+///
+/// // Add a worksheet.
+/// const worksheet = workbook.addWorksheet();
+///
+/// // Widen the column for clarity.
+/// worksheet.setColumnWidthPixels(0, 80);
+///
+/// // Some examples with named color enum values.
+/// let colorFormat = new Format().setBackgroundColor("Green");
+/// worksheet.writeString(0, 0, "Green");
+/// worksheet.writeBlank(0, 1, colorFormat);
+///
+/// colorFormat = new Format().setBackgroundColor("Red");
+/// worksheet.writeString(1, 0, "Red");
+/// worksheet.writeBlank(1, 1, colorFormat);
+///
+/// // Write a RGB color with the RGB variant.
+/// colorFormat = new Format().setBackgroundColor({ RGB: 0xFF7F50 });
+/// worksheet.writeString(2, 0, "#FF7F50");
+/// worksheet.writeBlank(2, 1, colorFormat);
+///
+/// // Write a RGB color with the shorter Html string variant.
+/// colorFormat = new Format().setBackgroundColor("#6495ED");
+/// worksheet.writeString(3, 0, "#6495ED");
+/// worksheet.writeBlank(3, 1, colorFormat);
+///
+/// // Write a RGB color with a Html string (but without the `#`).
+/// colorFormat = new Format().setBackgroundColor("DCDCDC");
+/// worksheet.writeString(4, 0, "#DCDCDC");
+/// worksheet.writeBlank(4, 1, colorFormat);
+///
+/// // Write a RGB color with the optional number variant.
+/// colorFormat = new Format().setBackgroundColor(0xDAA520);
+/// worksheet.writeString(5, 0, "#DAA520");
+/// worksheet.writeBlank(5, 1, colorFormat);
+///
+/// // Add a Theme color.
+/// colorFormat = new Format().setBackgroundColor({ Theme: [4, 3] });
+/// worksheet.writeString(6, 0, "Theme(4, 3)");
+/// worksheet.writeBlank(6, 1, colorFormat);
+///
+/// // Save the file to a buffer.
+/// workbook.saveToBufferSync();
+/// ```
+///
+/// Output file:
+///
+/// <img src="https://rustxlsxwriter.github.io/images/into_color.png">
+///
+/// # Values
+///
+/// - `{ RGB: number }`: A user-defined RGB color in the range 0x000000 (black) to 0xFFFFFF
+///   (white). Any values outside this range will be ignored.
+/// - `{ Theme: [number, number] }`: A theme color on the default palette (see the image above). The syntax
+///   for theme colors is `Theme(color, shade)` where `color` is one of the
+///   0-9 values on the top row and `shade` is the variant in the associated
+///   column from 0-5. Any values outside these ranges will be ignored.
+/// - `"Default"`: The default color for an Excel property.
+/// - `"Automatic"`: The Automatic color for an Excel property. This is usually the same as
+///   the `Default` color but can vary according to system settings.
+/// - `"Black"`: The color Black with an RGB value of 0x000000.
+/// - `"Blue"`: The color Blue with an RGB value of 0x0000FF.
+/// - `"Brown"`: The color Brown with an RGB value of 0x800000.
+/// - `"Cyan"`: The color Cyan with an RGB value of 0x00FFFF.
+/// - `"Gray"`: The color Gray with an RGB value of 0x808080.
+/// - `"Green"`: The color Green with an RGB value of 0x008000.
+/// - `"Lime"`: The color Lime with an RGB value of 0x00FF00.
+/// - `"Magenta"`: The color Magenta with an RGB value of 0xFF00FF.
+/// - `"Navy"`: The color Navy with an RGB value of 0x000080.
+/// - `"Orange"`: The color Orange with an RGB value of 0xFF6600.
+/// - `"Pink"`: The color Pink with an RGB value of 0xFFC0CB.
+/// - `"Purple"`: The color Purple with an RGB value of 0x800080.
+/// - `"Red"`: The color Red with an RGB value of 0xFF0000.
+/// - `"Silver"`: The color Silver with an RGB value of 0xC0C0C0.
+/// - `"White"`: The color White with an RGB value of 0xFFFFFF.
+/// - `"Yellow"`: The color Yellow with an RGB value of 0xFFFF00.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum Color {
     RGB(u32),

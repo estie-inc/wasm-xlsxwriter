@@ -3,6 +3,18 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `ChartEmptyCells` enum defines the {@link Chart} empty cell options.
+///
+/// This enum defines the Excel chart options for handling empty cell in the
+/// chart data ranges.
+///
+/// These options can be set using the {@link Chart#showEmptyCellsAs} method.
+///
+/// # Values
+///
+/// - `"Gaps"`: Show empty cells in the chart as gaps. The default.
+/// - `"Zero"`: Show empty cells in the chart as zeroes.
+/// - `"Connected"`: Show empty cells in the chart connected by a line to the previous point.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ChartEmptyCells {
     Gaps,

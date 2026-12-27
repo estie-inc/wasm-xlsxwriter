@@ -3,6 +3,25 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `FormatBorder` enum defines the Excel border types that can be added to
+/// a {@link Format} pattern.
+///
+/// # Values
+///
+/// - `"None"`: No border.
+/// - `"Thin"`: Thin border style.
+/// - `"Medium"`: Medium border style.
+/// - `"Dashed"`: Dashed border style.
+/// - `"Dotted"`: Dotted border style.
+/// - `"Thick"`: Thick border style.
+/// - `"Double"`: Double border style.
+/// - `"Hair"`: Hair border style.
+/// - `"MediumDashed"`: Medium dashed border style.
+/// - `"DashDot"`: Dash-dot border style.
+/// - `"MediumDashDot"`: Medium dash-dot border style.
+/// - `"DashDotDot"`: Dash-dot-dot border style.
+/// - `"MediumDashDotDot"`: Medium dash-dot-dot border style.
+/// - `"SlantDashDot"`: Slant dash-dot border style.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum FormatBorder {
     None,

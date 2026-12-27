@@ -3,6 +3,17 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `SparklineType` enum defines {@link Sparkline} types.
+///
+/// This is used with the {@link Sparkline#setType}
+/// method.
+///
+/// # Values
+///
+/// - `"Line"`: A line style sparkline. This is the default.
+/// - `"Column"`: A histogram style sparkline.
+/// - `"WinLose"`: A positive/negative style sparkline. It looks similar to a histogram but
+///   all the bars are the same height,
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum SparklineType {
     Line,

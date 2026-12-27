@@ -3,6 +3,16 @@
 use rust_xlsxwriter as xlsx;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
+/// The `FormatDiagonalBorder` enum defines {@link Format} diagonal border types.
+///
+/// This is used with the {@link Format#setBorderDiagonal} method.
+///
+/// # Values
+///
+/// - `"None"`: The default/automatic format for an Excel font.
+/// - `"BorderUp"`: Cell diagonal border from bottom left to top right.
+/// - `"BorderDown"`: Cell diagonal border from top left to bottom right.
+/// - `"BorderUpDown"`: Cell diagonal border in both directions.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum FormatDiagonalBorder {
     None,

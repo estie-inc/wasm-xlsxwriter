@@ -1,7 +1,9 @@
 mod codegen;
 mod config;
+mod docs;
 mod enums;
 mod functions;
+mod handwritten;
 mod model;
 mod report;
 mod rustdoc;
@@ -27,9 +29,30 @@ fn main() -> Result<()> {
         .crate_version
         .clone()
         .context("rustdoc JSON has no crate version")?;
-    let output = codegen::generate(&model)?;
+    let undocumented = docs::Docs::new(
+        rust2js::Api::default(),
+        &version,
+        BTreeMap::new(),
+        handwritten::Handwritten::default(),
+    )?;
+    let exported = codegen::generate(&model, &undocumented)?;
+    let mut sources = rust2js::read_sources(&rust_dir.join("src/wrapper"))?;
+    sources.extend(
+        exported
+            .files
+            .into_iter()
+            .filter(|(name, _)| name != codegen::HIDDEN)
+            .map(|(_, source)| source),
+    );
+    let api = rust2js::read_api(&sources, "")?;
+    let handwritten =
+        handwritten::Handwritten::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("docs"))?;
+    let docs = docs::Docs::new(api, &version, model.modules.clone(), handwritten)?;
+    let output = codegen::generate(&model, &docs)?;
+    docs.handwritten.check_used()?;
+    docs.check_resolved()?;
     let files = output.files;
-    let report = report::render(&version, &model, &output.outcomes);
+    let report = report::render(&version, &model, &output.outcomes, &docs);
 
     write_files(&out_dir, &files)?;
     write_if_changed(&report_path, &report)?;
