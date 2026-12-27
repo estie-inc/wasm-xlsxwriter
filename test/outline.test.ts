@@ -91,12 +91,8 @@ describe("xlsx-wasm test", () => {
     // Assert
     const actual = await readXlsx(workbook.saveToBufferSync());
     const sheet = actual.files.get("xl/worksheets/sheet1.xml");
-    // rust_xlsxwriter writes collapsed on last_row + 1 (r="5" and r="9")
-    // even when the symbols are above, while Excel writes it on the heading
-    // rows (r="1" and r="5"). If this fails after a rust_xlsxwriter update,
-    // revisit the note in the groupRowsCollapsed doc comment.
-    expect(sheet).not.toMatch(/<row r="1" [^>]*collapsed="1"/);
+    expect(sheet).toMatch(/<row r="1" [^>]*collapsed="1">/);
     expect(sheet).toMatch(/<row r="5" [^>]*collapsed="1">/);
-    expect(sheet).toMatch(/<row r="9" [^>]*collapsed="1"\/>/);
+    expect(sheet).not.toContain('<row r="9"');
   });
 });
