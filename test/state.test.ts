@@ -3,6 +3,7 @@ import {
   ChartFont,
   ChartPoint,
   ChartSeries,
+  ExcelDateTime,
   Format,
   Table,
   TableColumn,
@@ -91,6 +92,16 @@ describe("setters change the object they are called on", () => {
     const { files } = await readXlsx(workbook.saveToBufferSync());
 
     expect(files.get("xl/charts/chart1.xml")).toContain("Months");
+  });
+});
+
+describe("dates", () => {
+  test("adding a time to a date returns a new object", () => {
+    const day = ExcelDateTime.fromYmd(2024, 1, 1);
+    const start = day.andHms(9, 0, 0);
+    const end = day.andHmsMilli(18, 0, 0, 0);
+
+    expect([day, start, end].map((date) => date.toExcel())).toEqual([45292, 45292.375, 45292.75]);
   });
 });
 

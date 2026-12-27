@@ -2,7 +2,7 @@ use proc_macro2::TokenStream;
 use quote::{format_ident, quote};
 use rustdoc_types::Type;
 
-use crate::config::{conversion, Conversion, Pass};
+use crate::config::{conversion, returns_new_object, Conversion, Pass};
 use crate::model::{Bound, MethodDef, Model, Receiver};
 
 /// How a parameter crosses the wasm boundary and becomes the upstream
@@ -281,7 +281,11 @@ pub fn signature(cx: &Context, type_name: &str, method: &MethodDef) -> Result<Si
     let ret = match (&output, method.receiver) {
         (None, _) => Return::Unit,
         (Some(Type::Tuple(items)), _) if items.is_empty() => Return::Unit,
-        (Some(ty), Receiver::Value) if is_self(ty) => Return::SelfHandle,
+        (Some(ty), Receiver::Value)
+            if is_self(ty) && !returns_new_object(type_name, &method.name) =>
+        {
+            Return::SelfHandle
+        }
         (Some(ty), _) if is_self(ty) => Return::NewSelf,
         (Some(Type::BorrowedRef { type_, .. }), Receiver::RefMut) if is_self(type_) => {
             Return::SelfHandle
@@ -311,7 +315,7 @@ pub fn signature(cx: &Context, type_name: &str, method: &MethodDef) -> Result<Si
         _ => return Err("unsupported return type".to_string()),
     };
 
-    if method.receiver == Receiver::Value && !matches!(ret, Return::SelfHandle) {
+    if method.receiver == Receiver::Value && !matches!(ret, Return::SelfHandle | Return::NewSelf) {
         return Err("consumes self without returning it".to_string());
     }
 

@@ -65,9 +65,8 @@ impl ExcelDateTime {
     }
     #[wasm_bindgen(js_name = "andHms")]
     pub fn and_hms(&self, hour: u16, min: u8, sec: f64) -> WasmResult<ExcelDateTime> {
-        let mut inner = self.lock()?;
-        *inner = inner.clone().and_hms(hour, min, sec)?;
-        Ok(self.clone())
+        let inner = self.lock()?;
+        Ok(ExcelDateTime::from_inner(inner.clone().and_hms(hour, min, sec)?))
     }
     #[wasm_bindgen(js_name = "andHmsMilli")]
     pub fn and_hms_milli(
@@ -77,9 +76,12 @@ impl ExcelDateTime {
         sec: u8,
         milli: u16,
     ) -> WasmResult<ExcelDateTime> {
-        let mut inner = self.lock()?;
-        *inner = inner.clone().and_hms_milli(hour, min, sec, milli)?;
-        Ok(self.clone())
+        let inner = self.lock()?;
+        Ok(
+            ExcelDateTime::from_inner(
+                inner.clone().and_hms_milli(hour, min, sec, milli)?,
+            ),
+        )
     }
     #[wasm_bindgen(js_name = "fromSerialDatetime")]
     pub fn from_serial_datetime(number: f64) -> WasmResult<ExcelDateTime> {

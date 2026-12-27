@@ -188,6 +188,17 @@ pub fn is_constructor(type_name: &str, method: &str) -> bool {
     CONSTRUCTORS.contains(&(type_name, method))
 }
 
+/// Methods that take `self` by value to make another object from it, unlike
+/// the setters.
+const NEW_OBJECT: &[(&str, &str)] = &[
+    ("ExcelDateTime", "and_hms"),
+    ("ExcelDateTime", "and_hms_milli"),
+];
+
+pub fn returns_new_object(type_name: &str, method: &str) -> bool {
+    NEW_OBJECT.contains(&(type_name, method))
+}
+
 pub fn hand_written(type_name: &str, method: &str) -> Option<&'static str> {
     lookup(HAND_WRITTEN, type_name, method)
 }

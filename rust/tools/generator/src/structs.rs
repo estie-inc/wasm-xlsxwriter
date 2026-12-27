@@ -333,6 +333,13 @@ fn method_tokens(
                 quote! { #access Ok(#type_name::from_inner(inner.#call #try_)) },
             )
         }
+        (Return::NewSelf, Receiver::Value) if *kind == Kind::Owned => {
+            let access = access(false);
+            (
+                quote!(#type_name),
+                quote! { #access Ok(#type_name::from_inner(inner.clone().#call #try_)) },
+            )
+        }
         (Return::SelfHandle, Receiver::Value) if *kind == Kind::Owned => (
             quote!(#type_name),
             quote! {
