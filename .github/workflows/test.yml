@@ -37,8 +37,8 @@ jobs:
           done
       - name: Check that generated files are committed
         run: |
-          if [ -n "$(git status --porcelain -- rust/src/generated api docs/coverage.md)" ]; then
-            git status --short -- rust/src/generated api docs/coverage.md
+          if [ -n "$(git status --porcelain -- rust/src/generated docs)" ]; then
+            git status --short -- rust/src/generated docs
             echo "::error::Generated files are out of date. Run 'npm run build' and commit the result."
             exit 1
           fi

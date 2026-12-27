@@ -4,5 +4,5 @@
     "lib": ["ESNext"],
     "noEmit": true
   },
-  "files": ["wasm_xlsxwriter.d.ts"]
+  "files": ["../../docs/api/wasm_xlsxwriter.d.ts"]
 }
