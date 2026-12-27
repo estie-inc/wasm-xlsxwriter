@@ -200,6 +200,16 @@ describe("xlsx-wasm test", () => {
 });
 
 describe("xlsx-wasm test", () => {
+  test("write an invalid date throws an Error", () => {
+    const worksheet = new Workbook().addWorksheet();
+    const date = new Date("not a date");
+
+    expect(() => worksheet.write(0, 0, date)).toThrow("InvalidDateError");
+    expect(() => worksheet.writeDatetime(0, 0, date)).toThrow("InvalidDateError");
+  });
+});
+
+describe("xlsx-wasm test", () => {
   test("write outside the worksheet limits throws an Error", () => {
     const worksheet = new Workbook().addWorksheet();
 

@@ -245,7 +245,11 @@ pub(crate) fn color_of_js(value: &JsValue) -> WasmResult<xlsx::Color> {
 
 /// Convert a JS `Date` to the UTC date and time it represents.
 pub(crate) fn naive_datetime(date: &Date) -> WasmResult<chrono::NaiveDateTime> {
-    chrono::DateTime::from_timestamp_millis(date.get_time() as i64)
+    let millis = date.get_time();
+    if millis.is_nan() {
+        return Err(XlsxError::InvalidDate);
+    }
+    chrono::DateTime::from_timestamp_millis(millis as i64)
         .map(|datetime| datetime.naive_utc())
         .ok_or(XlsxError::InvalidDate)
 }
