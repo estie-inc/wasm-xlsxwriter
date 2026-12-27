@@ -1,3 +1,5 @@
+use std::collections::BTreeSet;
+
 use proc_macro2::TokenStream;
 use quote::{format_ident, quote};
 use rustdoc_types::Type;
@@ -16,8 +18,6 @@ pub enum Param {
     /// A JS string borrowed as `&str`; upstream takes `&str`,
     /// `impl Into<String>` or `impl AsRef<str>`.
     Str,
-    /// A JS string that upstream takes as an owned `String`.
-    String,
     /// A `Uint8Array` borrowed as `&[u8]`.
     Bytes,
     /// A generated Tsify enum converted with `From`.
@@ -30,8 +30,6 @@ pub enum Param {
     NumberSlice(String),
     /// A JS array of strings.
     StrSlice,
-    /// A JS array of Tsify enum values.
-    EnumSlice(String),
     /// A JS array of wrapper objects, borrowed without consuming them.
     WrapperSlice(String),
     /// A value read by a function written by hand.
@@ -79,7 +77,7 @@ impl Param {
         match self {
             Param::Plain(ty) => ty.clone(),
             Param::I64 => quote!(f64),
-            Param::Str | Param::String | Param::Char => quote!(&str),
+            Param::Str | Param::Char => quote!(&str),
             Param::Bytes => quote!(&[u8]),
             Param::Enum(name) => {
                 let ident = format_ident!("{}", name);
@@ -91,10 +89,6 @@ impl Param {
             }
             Param::NumberSlice(_) => quote!(Vec<f64>),
             Param::StrSlice => quote!(Vec<String>),
-            Param::EnumSlice(name) => {
-                let ident = format_ident!("{}", name);
-                quote!(Vec<tsify::Ts<#ident>>)
-            }
             Param::WrapperSlice(_) | Param::ConvertedSlice(_) => quote!(Vec<JsValue>),
             Param::Converted(_)
             | Param::StrOrWrapper(_)
@@ -131,7 +125,6 @@ impl Param {
         match self {
             Param::Plain(_) | Param::Str | Param::Bytes => quote!(#name),
             Param::I64 => quote!(#name as i64),
-            Param::String => quote!(#name.to_string()),
             Param::Enum(enum_name) => {
                 let ident = format_ident!("{}", enum_name);
                 quote!(xlsx::#ident::from(#name.to_rust()?))
@@ -143,15 +136,6 @@ impl Param {
                 quote!(&#name.iter().map(|v| *v as #elem).collect::<Vec<_>>())
             }
             Param::StrSlice => quote!(&#name),
-            Param::EnumSlice(enum_name) => {
-                let ident = format_ident!("{}", enum_name);
-                quote! {
-                    &#name
-                        .iter()
-                        .map(|value| Ok(xlsx::#ident::from(value.to_rust()?)))
-                        .collect::<WasmResult<Vec<_>>>()?
-                }
-            }
             Param::Converted(conversion) => {
                 let function = format_ident!("{}", conversion.function);
                 let value = quote!(crate::wrapper::#function(&#name)?);
@@ -220,7 +204,6 @@ impl Param {
             Param::Enum(name)
             | Param::Wrapper(name)
             | Param::WrapperClone(name)
-            | Param::EnumSlice(name)
             | Param::WrapperSlice(name)
             | Param::StrOrWrapper(name) => Some(name),
             Param::DataValidationRule(RuleValue::Formula) => Some("Formula"),
@@ -250,6 +233,29 @@ pub struct Signature {
     pub fallible: bool,
 }
 
+impl Signature {
+    /// The parameters of the exported function and the upstream arguments, with
+    /// the generated types they refer to added to `uses`.
+    pub fn params(&self, uses: &mut BTreeSet<String>) -> (Vec<TokenStream>, Vec<TokenStream>) {
+        uses.extend(
+            self.params
+                .iter()
+                .filter_map(|(_, param)| param.uses().map(str::to_string)),
+        );
+        self.params
+            .iter()
+            .map(|(name, param)| {
+                let ident = format_ident!("{}", name);
+                let ty = param.wasm_type();
+                let ts = param
+                    .ts_type()
+                    .map(|ts| quote!(#[wasm_bindgen(unchecked_param_type = #ts)]));
+                (quote!(#ts #ident: #ty), param.argument(&ident))
+            })
+            .unzip()
+    }
+}
+
 /// What the generator knows about other types while classifying a method.
 pub struct Context<'a> {
     pub model: &'a Model,
@@ -273,7 +279,6 @@ pub fn signature(cx: &Context, type_name: &str, method: &MethodDef) -> Result<Si
     };
 
     let is_self = |ty: &Type| match ty {
-        Type::Generic(name) => name == "Self",
         Type::ResolvedPath(path) => path.path == type_name,
         _ => false,
     };
@@ -301,15 +306,15 @@ pub fn signature(cx: &Context, type_name: &str, method: &MethodDef) -> Result<Si
             }
             _ => return Err("returns a mutable reference to another object".to_string()),
         },
-        (Some(Type::Primitive(p)), Receiver::Ref | Receiver::RefMut) => Return::Plain(plain(p)?),
-        (Some(Type::BorrowedRef { type_, .. }), Receiver::Ref | Receiver::RefMut) if matches!(type_.as_ref(), Type::Primitive(p) if p == "str") => {
-            Return::String
-        }
-        (Some(Type::ResolvedPath(path)), Receiver::Ref | Receiver::RefMut)
-            if path.path == "String" =>
-        {
-            Return::String
-        }
+        (Some(Type::Primitive(p)), _) => Return::Plain(plain(p)?),
+        (Some(Type::ResolvedPath(path)), _) => match last_segment(&path.path) {
+            "String" => Return::String,
+            name @ ("RowNum" | "ColNum") => {
+                let ident = format_ident!("{}", name);
+                Return::Plain(quote!(xlsx::#ident))
+            }
+            _ => return Err("unsupported return type".to_string()),
+        },
         _ => return Err("unsupported return type".to_string()),
     };
 
@@ -332,7 +337,6 @@ pub fn param(cx: &Context, method: &MethodDef, ty: &Type) -> Result<Param, Strin
         Type::ResolvedPath(path) => match last_segment(&path.path) {
             "RowNum" => Ok(Param::Plain(quote!(xlsx::RowNum))),
             "ColNum" => Ok(Param::Plain(quote!(xlsx::ColNum))),
-            "String" => Ok(Param::String),
             DATA_VALIDATION_RULE => match generic_args(path).first() {
                 Some(Type::Primitive(p)) => {
                     Ok(Param::DataValidationRule(RuleValue::Number(plain(p)?)))
@@ -395,15 +399,11 @@ fn slice(cx: &Context, method: &MethodDef, elem: &Type) -> Result<Param, String>
         Type::ResolvedPath(path) if path.path == "RowNum" => {
             return Ok(Param::NumberSlice("u32".to_string()))
         }
-        Type::ResolvedPath(path) if path.path == "ColNum" => {
-            return Ok(Param::NumberSlice("u16".to_string()))
-        }
         Type::Tuple(items) if is_rich_string_part(items) => return Ok(Param::RichString),
         other => param(cx, method, other)?,
     };
     match resolved {
-        Param::Str | Param::String => Ok(Param::StrSlice),
-        Param::Enum(name) => Ok(Param::EnumSlice(name)),
+        Param::Str => Ok(Param::StrSlice),
         Param::Wrapper(name) | Param::WrapperClone(name) => Ok(Param::WrapperSlice(name)),
         Param::Converted(conversion) => Ok(Param::ConvertedSlice(conversion)),
         _ => Err("unsupported slice element".to_string()),
@@ -474,11 +474,9 @@ fn into_param(cx: &Context, name: &str) -> Result<Param, String> {
         return Ok(param);
     }
     match name {
-        name if cx.model.is_enum(name) => Ok(Param::Enum(name.to_string())),
         name if (cx.is_owned)(name) && cx.model.has_from_str(name) => {
             Ok(Param::StrOrWrapper(name.to_string()))
         }
-        name if (cx.is_owned)(name) => Ok(Param::WrapperClone(name.to_string())),
         name => Err(format!("parameter bound Into<{name}>")),
     }
 }
@@ -494,7 +492,7 @@ pub fn last_segment(path: &str) -> &str {
 
 pub fn plain(primitive: &str) -> Result<TokenStream, String> {
     match primitive {
-        "bool" | "u8" | "u16" | "u32" | "i8" | "i16" | "i32" | "i64" | "f64" | "usize" => {
+        "bool" | "u8" | "u16" | "u32" | "i8" | "i16" | "i32" | "f64" => {
             let ident = format_ident!("{}", primitive);
             Ok(quote!(#ident))
         }

@@ -126,15 +126,10 @@ pub fn generate(model: &Model, kinds: &BTreeMap<String, Kind>, def: &StructDef) 
             let setter = format_ident!("set_field_{}", field.name);
             let js_name = field.name.to_lower_camel_case();
             let ty = format_ident!("{}", field.ty.rust_name());
-            let value = if field.ty.is_copy() {
-                quote!(self.lock()?.#ident)
-            } else {
-                quote!(self.lock()?.#ident.clone())
-            };
             methods.push(quote! {
                 #[wasm_bindgen(getter = #js_name)]
                 pub fn #getter(&self) -> WasmResult<#ty> {
-                    Ok(#value)
+                    Ok(self.lock()?.#ident)
                 }
                 #[wasm_bindgen(setter = #js_name)]
                 pub fn #setter(&self, value: #ty) -> WasmResult<()> {
@@ -283,22 +278,7 @@ fn method_tokens(
 ) -> Result<TokenStream, String> {
     let type_name = format_ident!("{}", def.name);
     let rust_name = format_ident!("{}", method.name);
-    let mut wasm_params = Vec::new();
-    let mut args = Vec::new();
-    for (param_name, param) in &sig.params {
-        let ident = format_ident!("{}", param_name);
-        let ty = param.wasm_type();
-        match param.ts_type() {
-            Some(ts) => {
-                wasm_params.push(quote!(#[wasm_bindgen(unchecked_param_type = #ts)] #ident: #ty))
-            }
-            None => wasm_params.push(quote!(#ident: #ty)),
-        }
-        args.push(param.argument(&ident));
-        if let Some(name) = param.uses() {
-            uses.insert(name.to_string());
-        }
-    }
+    let (wasm_params, args) = sig.params(uses);
     let try_ = if sig.fallible { quote!(?) } else { quote!() };
     let call = quote!(#rust_name(#(#args),*));
 

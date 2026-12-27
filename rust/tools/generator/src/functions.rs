@@ -3,12 +3,11 @@ use std::collections::{BTreeMap, BTreeSet};
 use heck::ToLowerCamelCase;
 use proc_macro2::TokenStream;
 use quote::{format_ident, quote};
-use rustdoc_types::Type;
 
 use crate::config;
 use crate::model::{MethodDef, Model};
 use crate::structs::{Kind, Outcome};
-use crate::types;
+use crate::types::{self, Return};
 
 /// Outcomes of functions are keyed as `functions::name`.
 pub const KEY: &str = "functions";
@@ -33,10 +32,6 @@ pub fn generate(model: &Model, kinds: &BTreeMap<String, Kind>) -> Generated {
     let mut functions = Vec::new();
     let mut outcomes = Vec::new();
     for function in &model.functions {
-        if let Some(reason) = config::excluded(KEY, &function.name) {
-            outcomes.push((function.name.clone(), Outcome::Excluded(reason)));
-            continue;
-        }
         match function_tokens(&cx, function, &mut uses) {
             Ok(tokens) => {
                 functions.push(tokens);
@@ -78,45 +73,15 @@ fn function_tokens(
     function: &MethodDef,
     uses: &mut BTreeSet<String>,
 ) -> Result<TokenStream, String> {
-    let mut wasm_params = Vec::new();
-    let mut args = Vec::new();
-    for (name, ty) in &function.params {
-        let param = types::param(cx, function, ty)?;
-        let ident = format_ident!("{}", name);
-        let wasm_type = param.wasm_type();
-        match param.ts_type() {
-            Some(ts) => wasm_params
-                .push(quote!(#[wasm_bindgen(unchecked_param_type = #ts)] #ident: #wasm_type)),
-            None => wasm_params.push(quote!(#ident: #wasm_type)),
-        }
-        args.push(param.argument(&ident));
-        if let Some(used) = param.uses() {
-            uses.insert(used.to_string());
-        }
-    }
-
-    let (output, fallible) = match &function.output {
-        Some(Type::ResolvedPath(path)) if path.path == "Result" => {
-            (types::generic_args(path).into_iter().next(), true)
-        }
-        other => (other.clone(), false),
-    };
-    let try_ = if fallible { quote!(?) } else { quote!() };
+    let sig = types::signature(cx, KEY, function)?;
+    let (wasm_params, args) = sig.params(uses);
+    let try_ = if sig.fallible { quote!(?) } else { quote!() };
     let rust_name = format_ident!("{}", function.name);
     let call = quote!(xlsx::#rust_name(#(#args),*) #try_);
-    let (ret_type, body) = match &output {
-        None => (quote!(()), quote! { #call; Ok(()) }),
-        Some(Type::Tuple(items)) if items.is_empty() => (quote!(()), quote! { #call; Ok(()) }),
-        Some(Type::Primitive(p)) => (types::plain(p)?, quote!(Ok(#call))),
-        Some(Type::ResolvedPath(path)) if path.path == "String" => {
-            (quote!(String), quote!(Ok(#call)))
-        }
-        Some(Type::ResolvedPath(path))
-            if path.path.ends_with("RowNum") || path.path.ends_with("ColNum") =>
-        {
-            let ident = format_ident!("{}", types::last_segment(&path.path));
-            (quote!(xlsx::#ident), quote!(Ok(#call)))
-        }
+    let (ret_type, body) = match &sig.ret {
+        Return::Unit => (quote!(()), quote! { #call; Ok(()) }),
+        Return::Plain(ty) => (ty.clone(), quote!(Ok(#call))),
+        Return::String => (quote!(String), quote!(Ok(#call))),
         _ => return Err("unsupported return type".to_string()),
     };
 
