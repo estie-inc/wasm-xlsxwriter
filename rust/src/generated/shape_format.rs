@@ -37,7 +37,19 @@ use super::{ShapeGradientFill, ShapeLine, ShapePatternFill, ShapeSolidFill};
 ///
 /// ```ts
 /// // Create a textbox shape with formatting.
-/// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeFormat().setSolidFill(new ShapeSolidFill().setColor("#8ED154").setTransparency(50)).setLine(new ShapeLine().setColor("#FF0000").setDashType("DashDot")));
+/// const textbox = Shape.textbox().setText("This is some text").setFormat(
+///   new ShapeFormat()
+///     .setSolidFill(
+///       new ShapeSolidFill()
+///         .setColor("#8ED154")
+///         .setTransparency(50),
+///     )
+///     .setLine(
+///       new ShapeLine()
+///         .setColor("#FF0000")
+///         .setDashType("DashDot"),
+///     ),
+/// );
 ///
 /// // Insert a textbox in a cell.
 /// worksheet.insertShape(1, 1, textbox);
@@ -101,7 +113,13 @@ impl ShapeFormat {
     ///
     /// ```ts
     /// // Create a textbox shape with formatting.
-    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeFormat().setLine(new ShapeLine().setColor("#FF0000").setDashType("DashDot")));
+    /// const textbox = Shape.textbox().setText("This is some text").setFormat(
+    ///   new ShapeFormat().setLine(
+    ///     new ShapeLine()
+    ///       .setColor("#FF0000")
+    ///       .setDashType("DashDot"),
+    ///   ),
+    /// );
     ///
     /// // Insert a textbox in a cell.
     /// worksheet.insertShape(1, 1, textbox);
@@ -128,7 +146,9 @@ impl ShapeFormat {
     ///
     /// ```ts
     /// // Create a textbox shape with formatting.
-    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeFormat().setNoLine());
+    /// const textbox = Shape.textbox()
+    ///   .setText("This is some text")
+    ///   .setFormat(new ShapeFormat().setNoLine());
     ///
     /// // Insert a textbox in a cell.
     /// worksheet.insertShape(1, 1, textbox);
@@ -159,7 +179,11 @@ impl ShapeFormat {
     ///
     /// ```ts
     /// // Create a textbox shape with formatting.
-    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeSolidFill().setColor("#8ED154").setTransparency(50));
+    /// const textbox = Shape.textbox().setText("This is some text").setFormat(
+    ///   new ShapeSolidFill()
+    ///     .setColor("#8ED154")
+    ///     .setTransparency(50),
+    /// );
     ///
     /// // Insert a textbox in a cell.
     /// worksheet.insertShape(1, 1, textbox);
@@ -186,7 +210,9 @@ impl ShapeFormat {
     ///
     /// ```ts
     /// // Create a textbox shape with formatting.
-    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeFormat().setNoFill());
+    /// const textbox = Shape.textbox()
+    ///   .setText("This is some text")
+    ///   .setFormat(new ShapeFormat().setNoFill());
     ///
     /// // Insert a textbox in a cell.
     /// worksheet.insertShape(1, 1, textbox);
@@ -217,7 +243,12 @@ impl ShapeFormat {
     ///
     /// ```ts
     /// // Create a textbox shape with formatting.
-    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapePatternFill().setPattern("Dotted20Percent").setBackgroundColor("Yellow").setForegroundColor("Red"));
+    /// const textbox = Shape.textbox().setText("This is some text").setFormat(
+    ///   new ShapePatternFill()
+    ///     .setPattern("Dotted20Percent")
+    ///     .setBackgroundColor("Yellow")
+    ///     .setForegroundColor("Red"),
+    /// );
     ///
     /// // Insert a textbox in a cell.
     /// worksheet.insertShape(1, 1, textbox);
@@ -248,7 +279,14 @@ impl ShapeFormat {
     ///
     /// ```ts
     /// // Create a textbox shape with formatting.
-    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeFormat().setGradientFill(new ShapeGradientFill().setGradientStops([new ShapeGradientStop("#F1DCDB", 0), new ShapeGradientStop("#963735", 100)])));
+    /// const textbox = Shape.textbox().setText("This is some text").setFormat(
+    ///   new ShapeFormat().setGradientFill(
+    ///     new ShapeGradientFill().setGradientStops([
+    ///       new ShapeGradientStop("#F1DCDB", 0),
+    ///       new ShapeGradientStop("#963735", 100),
+    ///     ]),
+    ///   ),
+    /// );
     ///
     /// // Insert a textbox in a cell.
     /// worksheet.insertShape(1, 1, textbox);

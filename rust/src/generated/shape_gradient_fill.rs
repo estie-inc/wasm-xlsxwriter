@@ -35,7 +35,12 @@ use super::{ShapeGradientFillType, ShapeGradientStop};
 /// const worksheet = workbook.addWorksheet();
 ///
 /// // Create a textbox shape with formatting.
-/// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeGradientFill().setGradientStops([new ShapeGradientStop("#F1DCDB", 0), new ShapeGradientStop("#963735", 100)]));
+/// const textbox = Shape.textbox().setText("This is some text").setFormat(
+///   new ShapeGradientFill().setGradientStops([
+///     new ShapeGradientStop("#F1DCDB", 0),
+///     new ShapeGradientStop("#963735", 100),
+///   ]),
+/// );
 ///
 /// // Insert a textbox in a cell.
 /// worksheet.insertShape(1, 1, textbox);
@@ -106,7 +111,14 @@ impl ShapeGradientFill {
     ///
     /// ```ts
     /// // Create a textbox shape with formatting.
-    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeGradientFill().setType("Rectangular").setGradientStops([new ShapeGradientStop("#963735", 0), new ShapeGradientStop("#F1DCDB", 100)]));
+    /// const textbox = Shape.textbox().setText("This is some text").setFormat(
+    ///   new ShapeGradientFill()
+    ///     .setType("Rectangular")
+    ///     .setGradientStops([
+    ///       new ShapeGradientStop("#963735", 0),
+    ///       new ShapeGradientStop("#F1DCDB", 100),
+    ///     ]),
+    /// );
     ///
     /// // Insert a textbox in a cell.
     /// worksheet.insertShape(1, 1, textbox);
@@ -151,10 +163,16 @@ impl ShapeGradientFill {
     ///
     /// ```ts
     /// // Set the properties of the gradient stops.
-    /// const gradientStops = [new ShapeGradientStop("#DDEBCF", 0), new ShapeGradientStop("#9CB86E", 50), new ShapeGradientStop("#156B13", 100)];
+    /// const gradientStops = [
+    ///   new ShapeGradientStop("#DDEBCF", 0),
+    ///   new ShapeGradientStop("#9CB86E", 50),
+    ///   new ShapeGradientStop("#156B13", 100),
+    /// ];
     ///
     /// // Create a textbox shape with formatting.
-    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeGradientFill().setGradientStops(gradientStops));
+    /// const textbox = Shape.textbox()
+    ///   .setText("This is some text")
+    ///   .setFormat(new ShapeGradientFill().setGradientStops(gradientStops));
     ///
     /// // Insert a textbox in a cell.
     /// worksheet.insertShape(1, 1, textbox);

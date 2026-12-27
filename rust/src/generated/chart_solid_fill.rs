@@ -23,7 +23,17 @@ use crate::wrapper::{lock, WasmResult};
 /// const chart = new Chart("Column");
 ///
 /// // Add a data series with formatting.
-/// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FF9900").setTransparency(60))));
+/// chart.pushSeries(
+///   new ChartSeries()
+///     .setValues("Sheet1!$A$1:$A$6")
+///     .setFormat(
+///       new ChartFormat().setSolidFill(
+///         new ChartSolidFill()
+///           .setColor("#FF9900")
+///           .setTransparency(60),
+///       ),
+///     ),
+/// );
 ///
 /// // Add the chart to the worksheet.
 /// worksheet.insertChart(0, 2, chart);
@@ -85,7 +95,11 @@ impl ChartSolidFill {
     /// const chart = new Chart("Column");
     ///
     /// // Add a data series with formatting.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#B5A401"))));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$6")
+    ///     .setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#B5A401"))),
+    /// );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);
@@ -122,7 +136,17 @@ impl ChartSolidFill {
     /// const chart = new Chart("Column");
     ///
     /// // Add a data series with formatting.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FF9900").setTransparency(60))));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$6")
+    ///     .setFormat(
+    ///       new ChartFormat().setSolidFill(
+    ///         new ChartSolidFill()
+    ///           .setColor("#FF9900")
+    ///           .setTransparency(60),
+    ///       ),
+    ///     ),
+    /// );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);

@@ -42,7 +42,16 @@ use super::{ChartGradientFillType, ChartGradientStop};
 /// const chart = new Chart("Column");
 ///
 /// // Add a data series with formatting.
-/// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartGradientFill().setGradientStops([new ChartGradientStop("#963735", 0), new ChartGradientStop("#F1DCDB", 100)])));
+/// chart.pushSeries(
+///   new ChartSeries()
+///     .setValues("Sheet1!$A$1:$A$6")
+///     .setFormat(
+///       new ChartGradientFill().setGradientStops([
+///         new ChartGradientStop("#963735", 0),
+///         new ChartGradientStop("#F1DCDB", 100),
+///       ]),
+///     ),
+/// );
 ///
 /// // Add the chart to the worksheet.
 /// worksheet.insertChart(0, 2, chart);
@@ -115,7 +124,18 @@ impl ChartGradientFill {
     /// const chart = new Chart("Column");
     ///
     /// // Add a data series with formatting.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartGradientFill().setType("Rectangular").setGradientStops([new ChartGradientStop("#963735", 0), new ChartGradientStop("#F1DCDB", 100)])));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$6")
+    ///     .setFormat(
+    ///       new ChartGradientFill()
+    ///         .setType("Rectangular")
+    ///         .setGradientStops([
+    ///           new ChartGradientStop("#963735", 0),
+    ///           new ChartGradientStop("#F1DCDB", 100),
+    ///         ]),
+    ///     ),
+    /// );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);
@@ -159,10 +179,18 @@ impl ChartGradientFill {
     /// const chart = new Chart("Column");
     ///
     /// // Set the properties of the gradient stops.
-    /// const gradientStops = [new ChartGradientStop("#156B13", 0), new ChartGradientStop("#9CB86E", 50), new ChartGradientStop("#DDEBCF", 100)];
+    /// const gradientStops = [
+    ///   new ChartGradientStop("#156B13", 0),
+    ///   new ChartGradientStop("#9CB86E", 50),
+    ///   new ChartGradientStop("#DDEBCF", 100),
+    /// ];
     ///
     /// // Add a data series with formatting.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartGradientFill().setGradientStops(gradientStops)));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$6")
+    ///     .setFormat(new ChartGradientFill().setGradientStops(gradientStops)),
+    /// );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);

@@ -24,62 +24,76 @@ use super::{ConditionalFormatCustomIcon, ConditionalFormatIconType};
 ///
 /// ```ts
 /// // Three Traffic lights - Green is highest.
-/// let conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights");
+/// let conditionalFormat = new ConditionalFormatIconSet()
+///   .setIconType("ThreeTrafficLights");
 ///
 /// worksheet.addConditionalFormat(1, 1, 1, 3, conditionalFormat);
 ///
 /// // Reversed - Red is highest.
-/// conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights").reverseIcons(true);
+/// conditionalFormat = new ConditionalFormatIconSet()
+///   .setIconType("ThreeTrafficLights")
+///   .reverseIcons(true);
 ///
 /// worksheet.addConditionalFormat(2, 1, 2, 3, conditionalFormat);
 ///
 /// // Icons only - The number data is hidden.
-/// conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights").showIconsOnly(true);
+/// conditionalFormat = new ConditionalFormatIconSet()
+///   .setIconType("ThreeTrafficLights")
+///   .showIconsOnly(true);
 ///
 /// worksheet.addConditionalFormat(3, 1, 3, 3, conditionalFormat);
 ///
 /// // Three arrows.
-/// conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeArrows");
+/// conditionalFormat = new ConditionalFormatIconSet()
+///   .setIconType("ThreeArrows");
 ///
 /// worksheet.addConditionalFormat(5, 1, 5, 3, conditionalFormat);
 ///
 /// // Three symbols.
-/// conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeSymbolsCircled");
+/// conditionalFormat = new ConditionalFormatIconSet()
+///   .setIconType("ThreeSymbolsCircled");
 ///
 /// worksheet.addConditionalFormat(6, 1, 6, 3, conditionalFormat);
 ///
 /// // Three stars.
-/// conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeStars");
+/// conditionalFormat = new ConditionalFormatIconSet()
+///   .setIconType("ThreeStars");
 ///
 /// worksheet.addConditionalFormat(7, 1, 7, 3, conditionalFormat);
 ///
 /// // Four Arrows.
-/// conditionalFormat = new ConditionalFormatIconSet().setIconType("FourArrows");
+/// conditionalFormat = new ConditionalFormatIconSet()
+///   .setIconType("FourArrows");
 ///
 /// worksheet.addConditionalFormat(8, 1, 8, 4, conditionalFormat);
 ///
 /// // Four circles - Red (highest) to Black (lowest).
-/// conditionalFormat = new ConditionalFormatIconSet().setIconType("FourRedToBlack");
+/// conditionalFormat = new ConditionalFormatIconSet()
+///   .setIconType("FourRedToBlack");
 ///
 /// worksheet.addConditionalFormat(9, 1, 9, 4, conditionalFormat);
 ///
 /// // Four rating histograms.
-/// conditionalFormat = new ConditionalFormatIconSet().setIconType("FourHistograms");
+/// conditionalFormat = new ConditionalFormatIconSet()
+///   .setIconType("FourHistograms");
 ///
 /// worksheet.addConditionalFormat(10, 1, 10, 4, conditionalFormat);
 ///
 /// // Four Arrows.
-/// conditionalFormat = new ConditionalFormatIconSet().setIconType("FiveArrows");
+/// conditionalFormat = new ConditionalFormatIconSet()
+///   .setIconType("FiveArrows");
 ///
 /// worksheet.addConditionalFormat(11, 1, 11, 5, conditionalFormat);
 ///
 /// // Four rating histograms.
-/// conditionalFormat = new ConditionalFormatIconSet().setIconType("FiveHistograms");
+/// conditionalFormat = new ConditionalFormatIconSet()
+///   .setIconType("FiveHistograms");
 ///
 /// worksheet.addConditionalFormat(12, 1, 12, 5, conditionalFormat);
 ///
 /// // Four rating quadrants.
-/// conditionalFormat = new ConditionalFormatIconSet().setIconType("FiveQuadrants");
+/// conditionalFormat = new ConditionalFormatIconSet()
+///   .setIconType("FiveQuadrants");
 ///
 /// worksheet.addConditionalFormat(13, 1, 13, 5, conditionalFormat);
 /// ```
@@ -165,12 +179,15 @@ impl ConditionalFormatIconSet {
     ///
     /// ```ts
     /// // Three Traffic lights - Green is highest.
-    /// let conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights");
+    /// let conditionalFormat = new ConditionalFormatIconSet()
+    ///   .setIconType("ThreeTrafficLights");
     ///
     /// worksheet.addConditionalFormat(1, 1, 1, 3, conditionalFormat);
     ///
     /// // Reversed - Red is highest.
-    /// conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights").reverseIcons(true);
+    /// conditionalFormat = new ConditionalFormatIconSet()
+    ///   .setIconType("ThreeTrafficLights")
+    ///   .reverseIcons(true);
     ///
     /// worksheet.addConditionalFormat(2, 1, 2, 3, conditionalFormat);
     /// ```
@@ -197,12 +214,15 @@ impl ConditionalFormatIconSet {
     ///
     /// ```ts
     /// // Three Traffic lights - Green is highest.
-    /// let conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights");
+    /// let conditionalFormat = new ConditionalFormatIconSet()
+    ///   .setIconType("ThreeTrafficLights");
     ///
     /// worksheet.addConditionalFormat(1, 1, 1, 3, conditionalFormat);
     ///
     /// // Icons only - The number data is hidden.
-    /// conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights").showIconsOnly(true);
+    /// conditionalFormat = new ConditionalFormatIconSet()
+    ///   .setIconType("ThreeTrafficLights")
+    ///   .showIconsOnly(true);
     ///
     /// worksheet.addConditionalFormat(2, 1, 2, 3, conditionalFormat);
     /// ```
@@ -225,13 +245,28 @@ impl ConditionalFormatIconSet {
     ///
     /// ```ts
     /// // Default rules for three symbol icon sets.
-    /// const icons3 = [new ConditionalFormatCustomIcon().setRule("Percent", 0), new ConditionalFormatCustomIcon().setRule("Percent", 33), new ConditionalFormatCustomIcon().setRule("Percent", 67)];
+    /// const icons3 = [
+    ///   new ConditionalFormatCustomIcon().setRule("Percent", 0),
+    ///   new ConditionalFormatCustomIcon().setRule("Percent", 33),
+    ///   new ConditionalFormatCustomIcon().setRule("Percent", 67),
+    /// ];
     ///
     /// // Default rules for four symbol icon sets.
-    /// const icons4 = [new ConditionalFormatCustomIcon().setRule("Percent", 0), new ConditionalFormatCustomIcon().setRule("Percent", 25), new ConditionalFormatCustomIcon().setRule("Percent", 50), new ConditionalFormatCustomIcon().setRule("Percent", 75)];
+    /// const icons4 = [
+    ///   new ConditionalFormatCustomIcon().setRule("Percent", 0),
+    ///   new ConditionalFormatCustomIcon().setRule("Percent", 25),
+    ///   new ConditionalFormatCustomIcon().setRule("Percent", 50),
+    ///   new ConditionalFormatCustomIcon().setRule("Percent", 75),
+    /// ];
     ///
     /// // Default rules for five symbol icon sets.
-    /// const icons5 = [new ConditionalFormatCustomIcon().setRule("Percent", 0), new ConditionalFormatCustomIcon().setRule("Percent", 20), new ConditionalFormatCustomIcon().setRule("Percent", 40), new ConditionalFormatCustomIcon().setRule("Percent", 60), new ConditionalFormatCustomIcon().setRule("Percent", 80)];
+    /// const icons5 = [
+    ///   new ConditionalFormatCustomIcon().setRule("Percent", 0),
+    ///   new ConditionalFormatCustomIcon().setRule("Percent", 20),
+    ///   new ConditionalFormatCustomIcon().setRule("Percent", 40),
+    ///   new ConditionalFormatCustomIcon().setRule("Percent", 60),
+    ///   new ConditionalFormatCustomIcon().setRule("Percent", 80),
+    /// ];
     /// ```
     ///
     /// # Parameters
@@ -245,17 +280,24 @@ impl ConditionalFormatIconSet {
     ///
     /// ```ts
     /// // Three Traffic lights with default rules.
-    /// let conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights");
+    /// let conditionalFormat = new ConditionalFormatIconSet()
+    ///   .setIconType("ThreeTrafficLights");
     ///
     /// worksheet.addConditionalFormat(1, 1, 1, 3, conditionalFormat);
     ///
     /// // Create some user defined rules. The number of rules (3-5) must match the
     /// // number of symbols in the icon type and the first rule should always be
     /// // "0%" (this is the default in Excel).
-    /// const icons = [new ConditionalFormatCustomIcon().setRule("Percent", 0), new ConditionalFormatCustomIcon().setRule("Percentile", 50), new ConditionalFormatCustomIcon().setRule("Percentile", 90)];
+    /// const icons = [
+    ///   new ConditionalFormatCustomIcon().setRule("Percent", 0),
+    ///   new ConditionalFormatCustomIcon().setRule("Percentile", 50),
+    ///   new ConditionalFormatCustomIcon().setRule("Percentile", 90),
+    /// ];
     ///
     /// // Three Traffic lights with user defined rules.
-    /// conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights").setIcons(icons);
+    /// conditionalFormat = new ConditionalFormatIconSet()
+    ///   .setIconType("ThreeTrafficLights")
+    ///   .setIcons(icons);
     ///
     /// worksheet.addConditionalFormat(2, 1, 2, 3, conditionalFormat);
     /// ```

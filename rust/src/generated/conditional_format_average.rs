@@ -29,7 +29,9 @@ use super::{ConditionalFormatAverageRule, Format};
 /// worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
 ///
 /// // Write another conditional format over the same range.
-/// conditionalFormat = new ConditionalFormatAverage().setRule("BelowAverage").setFormat(format2);
+/// conditionalFormat = new ConditionalFormatAverage()
+///   .setRule("BelowAverage")
+///   .setFormat(format2);
 ///
 /// worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
 /// ```

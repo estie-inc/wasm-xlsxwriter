@@ -409,7 +409,8 @@ impl Chart {
     /// chart. In Excel the chart area is the background area behind the chart.
     ///
     /// ```ts
-    /// chart.chartArea().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFFFB3")));
+    /// chart.chartArea()
+    ///   .setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFFFB3")));
     /// ```
     ///
     /// Output file:
@@ -435,7 +436,13 @@ impl Chart {
     /// of a chart.
     ///
     /// ```ts
-    /// chart.plotArea().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFFFB3")));
+    /// chart.plotArea()
+    ///   .setFormat(
+    ///     new ChartFormat().setSolidFill(
+    ///       new ChartSolidFill()
+    ///         .setColor("#FFFFB3"),
+    ///     ),
+    ///   );
     /// ```
     ///
     /// Output file:
@@ -479,13 +486,21 @@ impl Chart {
     /// const columnChart = new Chart("Column");
     ///
     /// // Configure the data series for the primary chart.
-    /// columnChart.pushSeries(new ChartSeries().setCategories("Sheet1!$A$1:$A$6").setValues("Sheet1!$B$1:$B$6"));
+    /// columnChart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setCategories("Sheet1!$A$1:$A$6")
+    ///     .setValues("Sheet1!$B$1:$B$6"),
+    /// );
     ///
     /// // Create a new line chart. This will use this as the secondary chart.
     /// const lineChart = new Chart("Line");
     ///
     /// // Configure the data series for the secondary chart.
-    /// lineChart.pushSeries(new ChartSeries().setCategories("Sheet1!$A$1:$A$6").setValues("Sheet1!$C$1:$C$6"));
+    /// lineChart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setCategories("Sheet1!$A$1:$A$6")
+    ///     .setValues("Sheet1!$C$1:$C$6"),
+    /// );
     ///
     /// // Combine the charts.
     /// columnChart.combine(lineChart);
@@ -510,14 +525,23 @@ impl Chart {
     /// const columnChart = new Chart("Column");
     ///
     /// // Configure the data series for the primary chart.
-    /// columnChart.pushSeries(new ChartSeries().setCategories("Sheet1!$A$1:$A$6").setValues("Sheet1!$B$1:$B$6"));
+    /// columnChart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setCategories("Sheet1!$A$1:$A$6")
+    ///     .setValues("Sheet1!$B$1:$B$6"),
+    /// );
     ///
     /// // Create a new line chart. This will use this as the secondary chart.
     /// const lineChart = new Chart("Line");
     ///
     /// // Configure the data series for the secondary chart. This series is also
     /// // assigned to the secondary Y2 axis.
-    /// lineChart.pushSeries(new ChartSeries().setCategories("Sheet1!$A$1:$A$6").setValues("Sheet1!$C$1:$C$6").setSecondaryAxis(true));
+    /// lineChart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setCategories("Sheet1!$A$1:$A$6")
+    ///     .setValues("Sheet1!$C$1:$C$6")
+    ///     .setSecondaryAxis(true),
+    /// );
     ///
     /// // Combine the charts.
     /// columnChart.combine(lineChart);
@@ -663,9 +687,17 @@ impl Chart {
     ///
     /// ```ts
     /// const chart = new Chart("Line");
-    /// chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 1, 4, 1]));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setCategories(["Sheet1", 0, 0, 4, 0])
+    ///     .setValues(["Sheet1", 0, 1, 4, 1]),
+    /// );
     ///
-    /// chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 2, 4, 2]));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setCategories(["Sheet1", 0, 0, 4, 0])
+    ///     .setValues(["Sheet1", 0, 2, 4, 2]),
+    /// );
     ///
     /// // Set the up-down bars.
     /// chart.setUpDownBars(true);
@@ -700,12 +732,23 @@ impl Chart {
     ///
     /// ```ts
     /// const chart = new Chart("Line");
-    /// chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 1, 4, 1]));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setCategories(["Sheet1", 0, 0, 4, 0])
+    ///     .setValues(["Sheet1", 0, 1, 4, 1]),
+    /// );
     ///
-    /// chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 2, 4, 2]));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setCategories(["Sheet1", 0, 0, 4, 0])
+    ///     .setValues(["Sheet1", 0, 2, 4, 2]),
+    /// );
     ///
     /// // Set the up-down bars.
-    /// chart.setUpDownBars(true).setUpBarFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#00B050"))).setDownBarFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FF0000")));
+    /// chart
+    ///   .setUpDownBars(true)
+    ///   .setUpBarFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#00B050")))
+    ///   .setDownBarFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FF0000")));
     ///
     /// worksheet.insertChart(0, 4, chart);
     /// ```
@@ -762,9 +805,17 @@ impl Chart {
     ///
     /// ```ts
     /// const chart = new Chart("Line");
-    /// chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 1, 4, 1]));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setCategories(["Sheet1", 0, 0, 4, 0])
+    ///     .setValues(["Sheet1", 0, 1, 4, 1]),
+    /// );
     ///
-    /// chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 2, 4, 2]));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setCategories(["Sheet1", 0, 0, 4, 0])
+    ///     .setValues(["Sheet1", 0, 2, 4, 2]),
+    /// );
     ///
     /// // Set the high_low lines.
     /// chart.setHighLowLines(true);
@@ -798,12 +849,22 @@ impl Chart {
     ///
     /// ```ts
     /// const chart = new Chart("Line");
-    /// chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 1, 4, 1]));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setCategories(["Sheet1", 0, 0, 4, 0])
+    ///     .setValues(["Sheet1", 0, 1, 4, 1]),
+    /// );
     ///
-    /// chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 2, 4, 2]));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setCategories(["Sheet1", 0, 0, 4, 0])
+    ///     .setValues(["Sheet1", 0, 2, 4, 2]),
+    /// );
     ///
     /// // Set the high_low lines.
-    /// chart.setHighLowLines(true).setHighLowLinesFormat(new ChartLine().setColor("#FF0000"));
+    /// chart
+    ///   .setHighLowLines(true)
+    ///   .setHighLowLinesFormat(new ChartLine().setColor("#FF0000"));
     ///
     /// worksheet.insertChart(0, 4, chart);
     /// ```
@@ -843,9 +904,17 @@ impl Chart {
     ///
     /// ```ts
     /// const chart = new Chart("Line");
-    /// chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 1, 4, 1]));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setCategories(["Sheet1", 0, 0, 4, 0])
+    ///     .setValues(["Sheet1", 0, 1, 4, 1]),
+    /// );
     ///
-    /// chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 2, 4, 2]));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setCategories(["Sheet1", 0, 0, 4, 0])
+    ///     .setValues(["Sheet1", 0, 2, 4, 2]),
+    /// );
     ///
     /// // Set the drop lines.
     /// chart.setDropLines(true);
@@ -879,12 +948,22 @@ impl Chart {
     ///
     /// ```ts
     /// const chart = new Chart("Line");
-    /// chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 1, 4, 1]));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setCategories(["Sheet1", 0, 0, 4, 0])
+    ///     .setValues(["Sheet1", 0, 1, 4, 1]),
+    /// );
     ///
-    /// chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 2, 4, 2]));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setCategories(["Sheet1", 0, 0, 4, 0])
+    ///     .setValues(["Sheet1", 0, 2, 4, 2]),
+    /// );
     ///
     /// // Set the drop lines.
-    /// chart.setDropLines(true).setDropLinesFormat(new ChartLine().setColor("#FF0000"));
+    /// chart
+    ///   .setDropLines(true)
+    ///   .setDropLinesFormat(new ChartLine().setColor("#FF0000"));
     ///
     /// worksheet.insertChart(0, 4, chart);
     /// ```

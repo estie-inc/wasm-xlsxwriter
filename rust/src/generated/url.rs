@@ -90,7 +90,9 @@ use crate::wrapper::{lock, WasmResult};
 /// const workbook = new Workbook();
 ///
 /// // Create a format to use in the worksheet.
-/// const linkFormat = new Format().setFontColor("Red").setUnderline("Single");
+/// const linkFormat = new Format()
+///   .setFontColor("Red")
+///   .setUnderline("Single");
 ///
 /// // Add a worksheet to the workbook.
 /// const worksheet1 = workbook.addWorksheet();

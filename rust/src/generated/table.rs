@@ -34,7 +34,12 @@ use super::{TableColumn, TableStyle};
 ///
 /// // Some sample data for the table.
 /// const items = ["Apples", "Pears", "Bananas", "Oranges"];
-/// const data = [[10000, 5000, 8000, 6000], [2000, 3000, 4000, 5000], [6000, 6000, 6500, 6000], [500, 300, 200, 700]];
+/// const data = [
+///   [10000, 5000, 8000, 6000],
+///   [2000, 3000, 4000, 5000],
+///   [6000, 6000, 6500, 6000],
+///   [500, 300, 200, 700],
+/// ];
 ///
 /// // Write the table data.
 /// worksheet.writeColumn(3, 1, items);
@@ -44,7 +49,27 @@ use super::{TableColumn, TableStyle};
 /// worksheet.setColumnRangeWidth(1, 6, 12);
 ///
 /// // Create a new table and configure it.
-/// const columns = [new TableColumn().setHeader("Product").setTotalLabel("Totals"), new TableColumn().setHeader("Quarter 1").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 2").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 3").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 4").setTotalFunction("Sum"), new TableColumn().setHeader("Year").setTotalFunction("Sum").setFormula("SUM(Table1[@[Quarter 1]:[Quarter 4]])")];
+/// const columns = [
+///   new TableColumn()
+///     .setHeader("Product")
+///     .setTotalLabel("Totals"),
+///   new TableColumn()
+///     .setHeader("Quarter 1")
+///     .setTotalFunction("Sum"),
+///   new TableColumn()
+///     .setHeader("Quarter 2")
+///     .setTotalFunction("Sum"),
+///   new TableColumn()
+///     .setHeader("Quarter 3")
+///     .setTotalFunction("Sum"),
+///   new TableColumn()
+///     .setHeader("Quarter 4")
+///     .setTotalFunction("Sum"),
+///   new TableColumn()
+///     .setHeader("Year")
+///     .setTotalFunction("Sum")
+///     .setFormula("SUM(Table1[@[Quarter 1]:[Quarter 4]])"),
+/// ];
 ///
 /// const table = new Table().setColumns(columns).setTotalRow(true);
 ///
@@ -120,7 +145,12 @@ impl Table {
     ///
     /// // Some sample data for the table.
     /// const items = ["Apples", "Pears", "Bananas", "Oranges"];
-    /// const data = [[10000, 5000, 8000, 6000], [2000, 3000, 4000, 5000], [6000, 6000, 6500, 6000], [500, 300, 200, 700]];
+    /// const data = [
+    ///   [10000, 5000, 8000, 6000],
+    ///   [2000, 3000, 4000, 5000],
+    ///   [6000, 6000, 6500, 6000],
+    ///   [500, 300, 200, 700],
+    /// ];
     ///
     /// // Write the table data.
     /// worksheet.writeColumn(3, 1, items);
@@ -202,7 +232,13 @@ impl Table {
     ///
     /// ```ts
     /// // Set the captions for the header row.
-    /// const columns = [new TableColumn().setHeader("Product"), new TableColumn().setHeader("Quarter 1"), new TableColumn().setHeader("Quarter 2"), new TableColumn().setHeader("Quarter 3"), new TableColumn().setHeader("Quarter 4")];
+    /// const columns = [
+    ///   new TableColumn().setHeader("Product"),
+    ///   new TableColumn().setHeader("Quarter 1"),
+    ///   new TableColumn().setHeader("Quarter 2"),
+    ///   new TableColumn().setHeader("Quarter 3"),
+    ///   new TableColumn().setHeader("Quarter 4"),
+    /// ];
     ///
     /// // Create a new table and configure the column headers.
     /// const table = new Table().setColumns(columns);
@@ -259,7 +295,15 @@ impl Table {
     ///
     /// ```ts
     /// // Set the caption and subtotal in the total row.
-    /// const columns = [new TableColumn().setTotalLabel("Totals"), new TableColumn().setTotalFunction("Sum"), new TableColumn().setTotalFunction("Sum"), new TableColumn().setTotalFunction("Sum"), new TableColumn().setTotalFunction({ Custom: new Formula("SUM([Column5])") })];
+    /// const columns = [
+    ///   new TableColumn().setTotalLabel("Totals"),
+    ///   new TableColumn().setTotalFunction("Sum"),
+    ///   new TableColumn().setTotalFunction("Sum"),
+    ///   new TableColumn().setTotalFunction("Sum"),
+    ///   // Use a custom formula to get a similar summation.
+    ///   new TableColumn()
+    ///     .setTotalFunction({ Custom: new Formula("SUM([Column5])") }),
+    /// ];
     ///
     /// // Create a new table and configure the total row.
     /// const table = new Table().setTotalRow(true).setColumns(columns);
@@ -403,7 +447,16 @@ impl Table {
     /// // Add a structured reference formula to the last column and set the header
     /// // caption. The last column in `addTable()` should be extended to account
     /// // for this extra column.
-    /// const columns = [new TableColumn(), new TableColumn(), new TableColumn(), new TableColumn(), new TableColumn(), new TableColumn().setHeader("Totals").setFormula("SUM(Table1[@[Column2]:[Column5]])")];
+    /// const columns = [
+    ///   new TableColumn(),
+    ///   new TableColumn(),
+    ///   new TableColumn(),
+    ///   new TableColumn(),
+    ///   new TableColumn(),
+    ///   new TableColumn()
+    ///     .setHeader("Totals")
+    ///     .setFormula("SUM(Table1[@[Column2]:[Column5]])"),
+    /// ];
     ///
     /// // Create a new table and configure the last column highlighting.
     /// const table = new Table().setLastColumn(true).setColumns(columns);
@@ -474,7 +527,27 @@ impl Table {
     ///
     /// ```ts
     /// // Create a new table and configure it.
-    /// const columns = [new TableColumn().setHeader("Product").setTotalLabel("Totals"), new TableColumn().setHeader("Quarter 1").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 2").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 3").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 4").setTotalFunction("Sum"), new TableColumn().setHeader("Year").setTotalFunction("Sum").setFormula("SUM(Table1[@[Quarter 1]:[Quarter 4]])")];
+    /// const columns = [
+    ///   new TableColumn()
+    ///     .setHeader("Product")
+    ///     .setTotalLabel("Totals"),
+    ///   new TableColumn()
+    ///     .setHeader("Quarter 1")
+    ///     .setTotalFunction("Sum"),
+    ///   new TableColumn()
+    ///     .setHeader("Quarter 2")
+    ///     .setTotalFunction("Sum"),
+    ///   new TableColumn()
+    ///     .setHeader("Quarter 3")
+    ///     .setTotalFunction("Sum"),
+    ///   new TableColumn()
+    ///     .setHeader("Quarter 4")
+    ///     .setTotalFunction("Sum"),
+    ///   new TableColumn()
+    ///     .setHeader("Year")
+    ///     .setTotalFunction("Sum")
+    ///     .setFormula("SUM(Table1[@[Quarter 1]:[Quarter 4]])"),
+    /// ];
     ///
     /// const table = new Table().setColumns(columns).setTotalRow(true);
     ///

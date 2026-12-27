@@ -28,7 +28,13 @@ use crate::wrapper::{lock, WasmResult};
 /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
 ///
 /// // Set the font for an axis.
-/// chart.xAxis().setFont(new ChartFont().setBold().setItalic().setName("Consolas").setColor("#FF0000"));
+/// chart.xAxis().setFont(
+///   new ChartFont()
+///     .setBold()
+///     .setItalic()
+///     .setName("Consolas")
+///     .setColor("#FF0000"),
+/// );
 ///
 /// // Hide legend for clarity.
 /// chart.legend().setHidden();
@@ -200,7 +206,9 @@ impl ChartFont {
     /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
     ///
     /// // Set the font for an axis.
-    /// chart.xAxis().setFont(new ChartFont().setName("American Typewriter"));
+    /// chart
+    ///   .xAxis()
+    ///   .setFont(new ChartFont().setName("American Typewriter"));
     ///
     /// // Hide legend for clarity.
     /// chart.legend().setHidden();

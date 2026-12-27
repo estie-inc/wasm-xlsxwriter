@@ -113,7 +113,12 @@ impl Shape {
     ///
     /// ```ts
     /// // Create a textbox shape and add some text.
-    /// const textbox = Shape.textbox().setText("古池や\n蛙飛び込む\n水の音").setTextOptions(new ShapeText().setDirection("Rotate90EastAsian"));
+    /// const textbox = Shape.textbox()
+    ///   .setText("古池や\n蛙飛び込む\n水の音")
+    ///   .setTextOptions(
+    ///     new ShapeText()
+    ///       .setDirection("Rotate90EastAsian"),
+    ///   );
     ///
     /// // Insert a textbox in a cell.
     /// worksheet.insertShape(1, 1, textbox);
@@ -221,7 +226,10 @@ impl Shape {
     /// This example demonstrates adding a resized Textbox shape to a worksheet.
     ///
     /// ```ts
-    /// const textbox = Shape.textbox().setText("This is some text").setWidth(100).setHeight(100);
+    /// const textbox = Shape.textbox()
+    ///   .setText("This is some text")
+    ///   .setWidth(100)
+    ///   .setHeight(100);
     ///
     /// // Insert a textbox in a cell.
     /// worksheet.insertShape(1, 1, textbox);
@@ -279,7 +287,19 @@ impl Shape {
     ///
     /// ```ts
     /// // Create a textbox shape with formatting.
-    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeFormat().setSolidFill(new ShapeSolidFill().setColor("#8ED154").setTransparency(50)).setLine(new ShapeLine().setColor("#FF0000").setDashType("DashDot")));
+    /// const textbox = Shape.textbox().setText("This is some text").setFormat(
+    ///   new ShapeFormat()
+    ///     .setSolidFill(
+    ///       new ShapeSolidFill()
+    ///         .setColor("#8ED154")
+    ///         .setTransparency(50),
+    ///     )
+    ///     .setLine(
+    ///       new ShapeLine()
+    ///         .setColor("#FF0000")
+    ///         .setDashType("DashDot"),
+    ///     ),
+    /// );
     ///
     /// // Insert a textbox in a cell.
     /// worksheet.insertShape(1, 1, textbox);
@@ -328,7 +348,14 @@ impl Shape {
     ///
     /// ```ts
     /// // Create a textbox shape with formatting.
-    /// const textbox = Shape.textbox().setText("This is some text").setFont(new ShapeFont().setBold().setItalic().setName("American Typewriter").setColor("#0000FF").setSize(15));
+    /// const textbox = Shape.textbox().setText("This is some text").setFont(
+    ///   new ShapeFont()
+    ///     .setBold()
+    ///     .setItalic()
+    ///     .setName("American Typewriter")
+    ///     .setColor("#0000FF")
+    ///     .setSize(15),
+    /// );
     ///
     /// // Insert a textbox in a cell.
     /// worksheet.insertShape(1, 1, textbox);
@@ -356,7 +383,12 @@ impl Shape {
     ///
     /// ```ts
     /// // Create a textbox shape and add some text.
-    /// const textbox = Shape.textbox().setText("古池や\n蛙飛び込む\n水の音").setTextOptions(new ShapeText().setDirection("Rotate90EastAsian"));
+    /// const textbox = Shape.textbox()
+    ///   .setText("古池や\n蛙飛び込む\n水の音")
+    ///   .setTextOptions(
+    ///     new ShapeText()
+    ///       .setDirection("Rotate90EastAsian"),
+    ///   );
     ///
     /// // Insert a textbox in a cell.
     /// worksheet.insertShape(1, 1, textbox);

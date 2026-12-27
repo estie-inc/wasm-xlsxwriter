@@ -49,7 +49,10 @@ use super::FilterCriteria;
 /// ```ts
 /// // Set a filter condition to only show cells matching "East", "West" or
 /// // "South" in the first column.
-/// const filterCondition = new FilterCondition().addListFilter("East").addListFilter("West").addListFilter("South");
+/// const filterCondition = new FilterCondition()
+///   .addListFilter("East")
+///   .addListFilter("West")
+///   .addListFilter("South");
 /// worksheet.filterColumn(0, filterCondition);
 /// ```
 ///
@@ -109,7 +112,9 @@ use super::FilterCriteria;
 ///
 /// ```ts
 /// // Set two custom number filters in a "between" configuration.
-/// const filterCondition = new FilterCondition().addCustomFilter("GreaterThanOrEqualTo", 4000).addCustomFilter("LessThanOrEqualTo", 8000);
+/// const filterCondition = new FilterCondition()
+///   .addCustomFilter("GreaterThanOrEqualTo", 4000)
+///   .addCustomFilter("LessThanOrEqualTo", 8000);
 /// worksheet.filterColumn(1, filterCondition);
 /// ```
 ///
@@ -127,7 +132,11 @@ use super::FilterCriteria;
 /// ```ts
 /// // Filter non-blanks by filtering on all the unique non-blank
 /// // strings/numbers in the column.
-/// let filterCondition = new FilterCondition().addListFilter("East").addListFilter("West").addListFilter("North").addListFilter("South");
+/// let filterCondition = new FilterCondition()
+///   .addListFilter("East")
+///   .addListFilter("West")
+///   .addListFilter("North")
+///   .addListFilter("South");
 /// worksheet.filterColumn(0, filterCondition);
 ///
 /// // Or you can add a simpler custom filter to get the same result.
@@ -204,7 +213,10 @@ impl FilterCondition {
     /// ```ts
     /// // Set a filter condition to only show cells matching "East", "West" or
     /// // "South" in the first column.
-    /// const filterCondition = new FilterCondition().addListFilter("East").addListFilter("West").addListFilter("South");
+    /// const filterCondition = new FilterCondition()
+    ///   .addListFilter("East")
+    ///   .addListFilter("West")
+    ///   .addListFilter("South");
     /// worksheet.filterColumn(0, filterCondition);
     /// ```
     ///
@@ -259,7 +271,11 @@ impl FilterCondition {
     /// ```ts
     /// // Filter non-blanks by filtering on all the unique non-blank
     /// // strings/numbers in the column.
-    /// let filterCondition = new FilterCondition().addListFilter("East").addListFilter("West").addListFilter("North").addListFilter("South");
+    /// let filterCondition = new FilterCondition()
+    ///   .addListFilter("East")
+    ///   .addListFilter("West")
+    ///   .addListFilter("North")
+    ///   .addListFilter("South");
     /// worksheet.filterColumn(0, filterCondition);
     ///
     /// // Or you can add a simpler custom filter to get the same result.
@@ -302,7 +318,9 @@ impl FilterCondition {
     ///
     /// ```ts
     /// // Set two custom number filters in a "between" configuration.
-    /// const filterCondition = new FilterCondition().addCustomFilter("GreaterThanOrEqualTo", 4000).addCustomFilter("LessThanOrEqualTo", 8000);
+    /// const filterCondition = new FilterCondition()
+    ///   .addCustomFilter("GreaterThanOrEqualTo", 4000)
+    ///   .addCustomFilter("LessThanOrEqualTo", 8000);
     /// worksheet.filterColumn(1, filterCondition);
     /// ```
     ///

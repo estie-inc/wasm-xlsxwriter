@@ -26,7 +26,15 @@ use super::ChartErrorBarsDirection;
 /// const chart = new Chart("Line");
 ///
 /// // Add a data series with error bars.
-/// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setYErrorBars(new ChartErrorBars().setType("StandardError").setFormat(new ChartLine().setColor("#FF0000"))));
+/// chart.pushSeries(
+///   new ChartSeries()
+///     .setValues("Sheet1!$A$1:$A$6")
+///     .setYErrorBars(
+///       new ChartErrorBars()
+///         .setType("StandardError")
+///         .setFormat(new ChartLine().setColor("#FF0000")),
+///     ),
+/// );
 ///
 /// // Add the chart to the worksheet.
 /// worksheet.insertChart(0, 2, chart);

@@ -87,7 +87,10 @@ use super::{
 ///
 /// ```ts
 /// // Create a new format and set some properties.
-/// const format = new Format().setBold().setItalic().setFontColor("Red");
+/// const format = new Format()
+///   .setBold()
+///   .setItalic()
+///   .setFontColor("Red");
 ///
 /// worksheet.writeWithFormat(0, 0, "Hello", format);
 /// ```
@@ -97,10 +100,12 @@ use super::{
 /// Formats can be cloned in the usual way:
 ///
 /// ```ts
-/// const format1 = new Format().setBold();
+/// const format1 = new Format()
+///   .setBold();
 ///
 /// // Clone a new format and set some properties.
-/// const format2 = format1.clone().setFontColor("Blue");
+/// const format2 = format1.clone()
+///   .setFontColor("Blue");
 ///
 /// worksheet.writeWithFormat(0, 0, "Hello", format1);
 /// worksheet.writeWithFormat(1, 0, "Hello", format2);
@@ -243,9 +248,9 @@ use super::{
 /// worksheet.setColumnFormat(2, red);
 ///
 /// // Write some strings without explicit formats.
-/// worksheet.write(0, 2, "C1");
-/// worksheet.write(2, 0, "A3");
-/// worksheet.write(2, 2, "C3");
+/// worksheet.write(0, 2, "C1"); // Red.
+/// worksheet.write(2, 0, "A3"); // Bold.
+/// worksheet.write(2, 2, "C3"); // Bold and red.
 /// ```
 ///
 /// <img src="https://rustxlsxwriter.github.io/images/format_merge3.png">
@@ -449,7 +454,9 @@ impl Format {
     ///
     /// ```ts
     /// // Add a format. Green fill with dark green text.
-    /// const format1 = new Format().setFontColor("006100").setBackgroundColor("C6EFCE");
+    /// const format1 = new Format()
+    ///   .setFontColor("006100")
+    ///   .setBackgroundColor("C6EFCE");
     ///
     /// // Add a format. Bold and italic.
     /// const format2 = new Format().setBold().setItalic();
@@ -934,13 +941,20 @@ impl Format {
     /// properties.
     ///
     /// ```ts
-    /// const format1 = new Format().setAlign("Center");
+    /// const format1 = new Format()
+    ///   .setAlign("Center");
     ///
-    /// const format2 = new Format().setAlign("Top").setAlign("Left");
+    /// const format2 = new Format()
+    ///   .setAlign("Top")
+    ///   .setAlign("Left");
     ///
-    /// const format3 = new Format().setAlign("VerticalCenter").setAlign("Center");
+    /// const format3 = new Format()
+    ///   .setAlign("VerticalCenter")
+    ///   .setAlign("Center");
     ///
-    /// const format4 = new Format().setAlign("Bottom").setAlign("Right");
+    /// const format4 = new Format()
+    ///   .setAlign("Bottom")
+    ///   .setAlign("Right");
     ///
     /// worksheet.writeWithFormat(0, 0, "Center", format1);
     /// worksheet.writeWithFormat(1, 0, "Top - Left", format2);
@@ -1144,9 +1158,14 @@ impl Format {
     /// colors).
     ///
     /// ```ts
-    /// const format1 = new Format().setBackgroundColor("Green").setPattern("Solid");
+    /// const format1 = new Format()
+    ///   .setBackgroundColor("Green")
+    ///   .setPattern("Solid");
     ///
-    /// const format2 = new Format().setBackgroundColor("Yellow").setForegroundColor("Red").setPattern("DarkVertical");
+    /// const format2 = new Format()
+    ///   .setBackgroundColor("Yellow")
+    ///   .setForegroundColor("Red")
+    ///   .setPattern("DarkVertical");
     ///
     /// worksheet.writeWithFormat(0, 0, "Rust", format1);
     /// worksheet.writeBlank(1, 0, format2);
@@ -1217,7 +1236,10 @@ impl Format {
     /// The following example demonstrates setting the foreground/pattern color.
     ///
     /// ```ts
-    /// const format1 = new Format().setBackgroundColor("Yellow").setForegroundColor("Red").setPattern("DarkVertical");
+    /// const format1 = new Format()
+    ///   .setBackgroundColor("Yellow")
+    ///   .setForegroundColor("Red")
+    ///   .setPattern("DarkVertical");
     ///
     /// worksheet.writeBlank(0, 0, format1);
     /// ```
@@ -1295,11 +1317,17 @@ impl Format {
     /// The following example demonstrates setting a cell border and color.
     ///
     /// ```ts
-    /// const format1 = new Format().setBorder("Thin").setBorderColor("Blue");
+    /// const format1 = new Format()
+    ///   .setBorder("Thin")
+    ///   .setBorderColor("Blue");
     ///
-    /// const format2 = new Format().setBorder("Dotted").setBorderColor("Red");
+    /// const format2 = new Format()
+    ///   .setBorder("Dotted")
+    ///   .setBorderColor("Red");
     ///
-    /// const format3 = new Format().setBorder("Double").setBorderColor("Green");
+    /// const format3 = new Format()
+    ///   .setBorder("Double")
+    ///   .setBorderColor("Green");
     ///
     /// worksheet.writeBlank(1, 1, format1);
     /// worksheet.writeBlank(3, 1, format2);
@@ -1485,13 +1513,22 @@ impl Format {
     /// The following example demonstrates setting cell diagonal borders.
     ///
     /// ```ts
-    /// const format1 = new Format().setBorderDiagonal("Thin").setBorderDiagonalType("BorderUp");
+    /// const format1 = new Format()
+    ///   .setBorderDiagonal("Thin")
+    ///   .setBorderDiagonalType("BorderUp");
     ///
-    /// const format2 = new Format().setBorderDiagonal("Thin").setBorderDiagonalType("BorderDown");
+    /// const format2 = new Format()
+    ///   .setBorderDiagonal("Thin")
+    ///   .setBorderDiagonalType("BorderDown");
     ///
-    /// const format3 = new Format().setBorderDiagonal("Thin").setBorderDiagonalType("BorderUpDown");
+    /// const format3 = new Format()
+    ///   .setBorderDiagonal("Thin")
+    ///   .setBorderDiagonalType("BorderUpDown");
     ///
-    /// const format4 = new Format().setBorderDiagonal("Thin").setBorderDiagonalType("BorderUpDown").setBorderDiagonalColor("Red");
+    /// const format4 = new Format()
+    ///   .setBorderDiagonal("Thin")
+    ///   .setBorderDiagonalType("BorderUpDown")
+    ///   .setBorderDiagonalColor("Red");
     ///
     /// worksheet.writeBlank(1, 1, format1);
     /// worksheet.writeBlank(3, 1, format2);
@@ -1586,7 +1623,7 @@ impl Format {
     ///
     /// // Examples of cell locking and hiding.
     /// worksheet.write(0, 0, "Cell B1 is locked. It cannot be edited.");
-    /// worksheet.writeFormula(0, 1, "=1+2");
+    /// worksheet.writeFormula(0, 1, "=1+2"); // Locked by default.
     ///
     /// worksheet.write(1, 0, "Cell B2 is unlocked. It can be edited.");
     /// worksheet.writeFormulaWithFormat(1, 1, "=1+2", unlocked);

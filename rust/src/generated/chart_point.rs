@@ -30,7 +30,11 @@ use crate::wrapper::{lock, WasmResult};
 /// const chart = Chart.newPie();
 ///
 /// // Add a data series with formatting.
-/// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3").setPoints(points));
+/// chart.pushSeries(
+///   new ChartSeries()
+///     .setValues("Sheet1!$A$1:$A$3")
+///     .setPoints(points),
+/// );
 ///
 /// // Add the chart to the worksheet.
 /// worksheet.insertChart(0, 2, chart);

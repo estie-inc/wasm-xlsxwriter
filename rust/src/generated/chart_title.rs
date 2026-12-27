@@ -79,7 +79,11 @@ impl ChartTitle {
     /// const chart = new Chart("Column");
     ///
     /// // Add a data series using Excel formula syntax to describe the range.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3").setName("Yearly results"));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$3")
+    ///     .setName("Yearly results"),
+    /// );
     ///
     /// // Hide the default chart title.
     /// chart.title().setHidden();
@@ -163,7 +167,10 @@ impl ChartTitle {
     /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
     ///
     /// // Set the font.
-    /// chart.title().setName("Title").setFont(new ChartFont().setBold().setColor("#FF0000"));
+    /// chart
+    ///   .title()
+    ///   .setName("Title")
+    ///   .setFont(new ChartFont().setBold().setColor("#FF0000"));
     ///
     /// // Hide legend for clarity.
     /// chart.legend().setHidden();

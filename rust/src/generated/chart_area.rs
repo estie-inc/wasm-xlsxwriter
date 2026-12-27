@@ -20,7 +20,8 @@ use crate::wrapper::{lock, WasmResult};
 /// An example of formatting the chart area of a chart.
 ///
 /// ```ts
-/// chart.chartArea().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFFFB3")));
+/// chart.chartArea()
+///   .setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFFFB3")));
 /// ```
 ///
 /// Output file:
@@ -68,7 +69,8 @@ impl ChartArea {
     /// // Add a data series with formatting.
     /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
     ///
-    /// chart.chartArea().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFFFB3")));
+    /// chart.chartArea()
+    ///   .setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFFFB3")));
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);

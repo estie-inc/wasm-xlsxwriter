@@ -51,7 +51,8 @@ use super::{
 /// worksheet.addConditionalFormat(2, 5, 11, 5, conditionalFormat);
 ///
 /// // Write a data bar with the direction changed.
-/// conditionalFormat = new ConditionalFormatDataBar().setDirection("RightToLeft");
+/// conditionalFormat = new ConditionalFormatDataBar()
+///   .setDirection("RightToLeft");
 ///
 /// worksheet.addConditionalFormat(2, 7, 11, 7, conditionalFormat);
 /// ```
@@ -135,7 +136,9 @@ impl ConditionalFormatDataBar {
     ///
     /// // Write a data bar a user defined range. Values <= 3 are shown with zero
     /// // bar width while values >= 7 are shown with the maximum bar width.
-    /// conditionalFormat = new ConditionalFormatDataBar().setMinimum("Number", 3).setMaximum("Number", 7);
+    /// conditionalFormat = new ConditionalFormatDataBar()
+    ///   .setMinimum("Number", 3)
+    ///   .setMaximum("Number", 7);
     ///
     /// worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
     /// ```
@@ -334,7 +337,8 @@ impl ConditionalFormatDataBar {
     /// worksheet.addConditionalFormat(2, 1, 11, 1, conditionalFormat);
     ///
     /// // Write a data bar with a user defined negative border color.
-    /// conditionalFormat = new ConditionalFormatDataBar().setNegativeBorderColor("000000");
+    /// conditionalFormat = new ConditionalFormatDataBar()
+    ///   .setNegativeBorderColor("000000");
     ///
     /// worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
     /// ```
@@ -443,7 +447,8 @@ impl ConditionalFormatDataBar {
     /// worksheet.addConditionalFormat(2, 1, 11, 1, conditionalFormat);
     ///
     /// // Write a data bar with the direction changed.
-    /// conditionalFormat = new ConditionalFormatDataBar().setDirection("RightToLeft");
+    /// conditionalFormat = new ConditionalFormatDataBar()
+    ///   .setDirection("RightToLeft");
     ///
     /// worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
     /// ```
@@ -516,7 +521,8 @@ impl ConditionalFormatDataBar {
     /// worksheet.addConditionalFormat(2, 1, 11, 1, conditionalFormat);
     ///
     /// // Write a data bar with a midpoint axis.
-    /// conditionalFormat = new ConditionalFormatDataBar().setAxisPosition("Midpoint");
+    /// conditionalFormat = new ConditionalFormatDataBar()
+    ///   .setAxisPosition("Midpoint");
     ///
     /// worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
     ///
@@ -526,7 +532,8 @@ impl ConditionalFormatDataBar {
     /// worksheet.addConditionalFormat(2, 5, 11, 5, conditionalFormat);
     ///
     /// // Write a data bar without an axis.
-    /// conditionalFormat = new ConditionalFormatDataBar().setAxisPosition("None");
+    /// conditionalFormat = new ConditionalFormatDataBar()
+    ///   .setAxisPosition("None");
     ///
     /// worksheet.addConditionalFormat(2, 7, 11, 7, conditionalFormat);
     /// ```

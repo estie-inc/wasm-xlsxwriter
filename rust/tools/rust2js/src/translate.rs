@@ -4,6 +4,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 use heck::ToLowerCamelCase;
+use proc_macro2::extra::DelimSpan;
 use quote::ToTokens;
 use syn::punctuated::Punctuated;
 use syn::spanned::Spanned;
@@ -57,6 +58,8 @@ pub(crate) struct Layout {
     pub hidden: HashSet<usize>,
     pub blanks: HashSet<usize>,
     pub comments: BTreeMap<usize, String>,
+    /// Comments after the code of a line.
+    pub trailing: BTreeMap<usize, String>,
 }
 
 pub struct Translator<'a> {
@@ -201,8 +204,21 @@ impl<'a> Translator<'a> {
                     }
                 }
             }
+            let first = lines.len();
             self.stmt(stmt, indent, &mut lines)?;
             last = stmt.span().end().line;
+            if let Some(layout) = layout {
+                for line in lines.split_off(first) {
+                    let pad = &line[..line.len() - line.trim_start().len()];
+                    let (head, rest) = line.split_once('\n').unwrap_or((&line, ""));
+                    lines.push(head.to_string());
+                    lines.extend(rest.lines().map(|line| format!("{pad}{line}")));
+                }
+                if let (Some(line), Some(comment)) = (lines.last_mut(), layout.trailing.get(&last))
+                {
+                    line.push_str(&format!(" {comment}"));
+                }
+            }
         }
         self.scopes.pop();
         Ok(lines)
@@ -443,7 +459,7 @@ impl<'a> Translator<'a> {
                 let right = self.expr(&binary.right)?;
                 Ok(format!("{left} {} {right}", binary.op.to_token_stream()))
             }
-            Expr::Array(array) => Ok(format!("[{}]", self.list(array.elems.iter())?)),
+            Expr::Array(array) => self.array(&array.elems, array.bracket_token.span),
             Expr::Repeat(repeat) => Ok(format!(
                 "Array({}).fill({})",
                 self.expr(&repeat.len)?,
@@ -486,7 +502,44 @@ impl<'a> Translator<'a> {
 
     fn list<'e>(&mut self, items: impl Iterator<Item = &'e Expr>) -> R<String> {
         let items: R<Vec<String>> = items.map(|e| self.expr(e)).collect();
-        Ok(items?.join(", "))
+        Ok(arguments(&items?))
+    }
+
+    /// An array of an example keeps its line breaks and the comments between
+    /// its elements.
+    fn array(&mut self, elems: &Punctuated<Expr, Token![,]>, brackets: DelimSpan) -> R<String> {
+        let open = brackets.open().start().line;
+        let close = brackets.close().start().line;
+        let Some(layout) = self.layout.filter(|_| open != close) else {
+            return Ok(format!("[{}]", self.list(elems.iter())?));
+        };
+        let comments = |from: usize, to: usize| {
+            let lines = layout.comments.range(from + 1..to.max(from + 1));
+            lines.map(|(_, comment)| comment.clone())
+        };
+        let mut lines = Vec::new();
+        let mut last = open;
+        for elem in elems {
+            lines.extend(comments(last, elem.span().start().line));
+            lines.push(format!("{},", self.expr(elem)?));
+            last = elem.span().end().line;
+        }
+        lines.extend(comments(last, close));
+        Ok(format!("[\n{}\n]", indented(&lines.join("\n"))))
+    }
+
+    /// Append a method call to its receiver, on a line of its own when the
+    /// example has it there.
+    fn append(&self, receiver: &mut String, call: &ExprMethodCall, link: &str) {
+        let breaks = self.layout.is_some()
+            && !link.is_empty()
+            && call.receiver.span().end().line != call.method.span().start().line;
+        if breaks {
+            receiver.push('\n');
+            receiver.push_str(&indented(link));
+        } else {
+            receiver.push_str(link);
+        }
     }
 
     fn tuple(&mut self, elems: &Punctuated<Expr, Token![,]>) -> R<String> {
@@ -600,18 +653,20 @@ impl<'a> Translator<'a> {
         {
             let receiver = self.expr(&links[pos].receiver)?;
             self.imports.insert("ChartSeries".to_string());
-            let mut out = format!("{receiver}.pushSeries(new ChartSeries()");
-            for link in links[..pos].iter().rev() {
-                out.push_str(&self.link(link)?);
+            let mut series = "new ChartSeries()".to_string();
+            for call in links[..pos].iter().rev() {
+                let link = self.link(call)?;
+                self.append(&mut series, call, &link);
             }
-            out.push(')');
-            return Ok(out);
+            return Ok(format!("{receiver}.pushSeries({})", arguments(&[series])));
         }
         if let Some(date) = self.chrono_date(&links)? {
             return Ok(date);
         }
-        let receiver = self.expr(&call.receiver)?;
-        Ok(format!("{receiver}{}", self.link(call)?))
+        let mut out = self.expr(&call.receiver)?;
+        let link = self.link(call)?;
+        self.append(&mut out, call, &link);
+        Ok(out)
     }
 
     /// `NaiveDate::from_ymd_opt(y, m, d).unwrap().and_hms_opt(h, mi, s).unwrap()`
@@ -719,7 +774,11 @@ impl<'a> Translator<'a> {
             let items = mac
                 .parse_body_with(Punctuated::<Expr, Token![,]>::parse_terminated)
                 .map_err(|e| format!("vec! body: {e}"))?;
-            return Ok(format!("[{}]", self.list(items.iter())?));
+            let brackets = match &mac.delimiter {
+                syn::MacroDelimiter::Bracket(brackets) => brackets.span,
+                _ => return Err("vec! without brackets".to_string()),
+            };
+            return self.array(&items, brackets);
         }
         if name == "format" {
             return self.format_macro(mac);
@@ -776,6 +835,21 @@ impl<'a> Translator<'a> {
         out.push('`');
         Ok(out)
     }
+}
+
+/// The arguments of a call, on lines of their own when one of them has line
+/// breaks. An array that is the only argument stays next to the parentheses.
+fn arguments(items: &[String]) -> String {
+    let is_array = matches!(items, [item] if item.starts_with('['));
+    if is_array || items.iter().all(|item| !item.contains('\n')) {
+        return items.join(", ");
+    }
+    format!("\n{},\n", indented(&items.join(",\n")))
+}
+
+fn indented(text: &str) -> String {
+    let lines: Vec<String> = text.lines().map(|line| format!("  {line}")).collect();
+    lines.join("\n")
 }
 
 fn static_name(type_name: &str, name: &str) -> String {

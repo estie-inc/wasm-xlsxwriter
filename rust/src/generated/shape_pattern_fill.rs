@@ -32,7 +32,12 @@ use super::ShapePatternFillType;
 /// const worksheet = workbook.addWorksheet();
 ///
 /// // Create a textbox shape with formatting.
-/// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapePatternFill().setPattern("Dotted20Percent").setBackgroundColor("Yellow").setForegroundColor("Red"));
+/// const textbox = Shape.textbox().setText("This is some text").setFormat(
+///   new ShapePatternFill()
+///     .setPattern("Dotted20Percent")
+///     .setBackgroundColor("Yellow")
+///     .setForegroundColor("Red"),
+/// );
 ///
 /// // Insert a textbox in a cell.
 /// worksheet.insertShape(1, 1, textbox);
@@ -98,7 +103,12 @@ impl ShapePatternFill {
     ///
     /// ```ts
     /// // Create a textbox shape with formatting.
-    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapePatternFill().setPattern("Dotted20Percent").setBackgroundColor("Yellow").setForegroundColor("Red"));
+    /// const textbox = Shape.textbox().setText("This is some text").setFormat(
+    ///   new ShapePatternFill()
+    ///     .setPattern("Dotted20Percent")
+    ///     .setBackgroundColor("Yellow")
+    ///     .setForegroundColor("Red"),
+    /// );
     ///
     /// // Insert a textbox in a cell.
     /// worksheet.insertShape(1, 1, textbox);

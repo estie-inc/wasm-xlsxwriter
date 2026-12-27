@@ -28,10 +28,18 @@ use crate::wrapper::{lock, WasmResult};
 /// const chart = new Chart("Column");
 ///
 /// // Set the properties of the gradient stops.
-/// const gradientStops = [new ChartGradientStop("#156B13", 0), new ChartGradientStop("#9CB86E", 50), new ChartGradientStop("#DDEBCF", 100)];
+/// const gradientStops = [
+///   new ChartGradientStop("#156B13", 0),
+///   new ChartGradientStop("#9CB86E", 50),
+///   new ChartGradientStop("#DDEBCF", 100),
+/// ];
 ///
 /// // Add a data series with formatting.
-/// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartGradientFill().setGradientStops(gradientStops)));
+/// chart.pushSeries(
+///   new ChartSeries()
+///     .setValues("Sheet1!$A$1:$A$6")
+///     .setFormat(new ChartGradientFill().setGradientStops(gradientStops)),
+/// );
 ///
 /// // Add the chart to the worksheet.
 /// worksheet.insertChart(0, 2, chart);
@@ -87,7 +95,11 @@ impl ChartGradientStop {
     /// An example of creating gradient stops for a gradient fill for a chart element.
     ///
     /// ```ts
-    /// const gradientStops = [new ChartGradientStop("#156B13", 0), new ChartGradientStop("#9CB86E", 50), new ChartGradientStop("#DDEBCF", 100)];
+    /// const gradientStops = [
+    ///   new ChartGradientStop("#156B13", 0),
+    ///   new ChartGradientStop("#9CB86E", 50),
+    ///   new ChartGradientStop("#DDEBCF", 100),
+    /// ];
     /// ```
     #[wasm_bindgen(constructor)]
     pub fn new(

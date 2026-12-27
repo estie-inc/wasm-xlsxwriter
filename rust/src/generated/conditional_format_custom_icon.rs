@@ -18,17 +18,24 @@ use super::{ConditionalFormatIconType, ConditionalFormatType};
 ///
 /// ```ts
 /// // Three Traffic lights with default rules.
-/// let conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights");
+/// let conditionalFormat = new ConditionalFormatIconSet()
+///   .setIconType("ThreeTrafficLights");
 ///
 /// worksheet.addConditionalFormat(1, 1, 1, 3, conditionalFormat);
 ///
 /// // Create some user defined rules. The number of rules (3-5) must match the
 /// // number of symbols in the icon type and the first rule should always be
 /// // "0%" (this is the default in Excel).
-/// const icons = [new ConditionalFormatCustomIcon().setRule("Percent", 0), new ConditionalFormatCustomIcon().setRule("Percentile", 50), new ConditionalFormatCustomIcon().setRule("Percentile", 90)];
+/// const icons = [
+///   new ConditionalFormatCustomIcon().setRule("Percent", 0),
+///   new ConditionalFormatCustomIcon().setRule("Percentile", 50),
+///   new ConditionalFormatCustomIcon().setRule("Percentile", 90),
+/// ];
 ///
 /// // Three Traffic lights with user defined rules.
-/// conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights").setIcons(icons);
+/// conditionalFormat = new ConditionalFormatIconSet()
+///   .setIconType("ThreeTrafficLights")
+///   .setIcons(icons);
 ///
 /// worksheet.addConditionalFormat(2, 1, 2, 3, conditionalFormat);
 /// ```
@@ -145,15 +152,27 @@ impl ConditionalFormatCustomIcon {
     ///
     /// ```ts
     /// // Three Traffic lights with default icons.
-    /// let conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights");
+    /// let conditionalFormat = new ConditionalFormatIconSet()
+    ///   .setIconType("ThreeTrafficLights");
     ///
     /// worksheet.addConditionalFormat(1, 1, 1, 3, conditionalFormat);
     ///
     /// // Create some custom icons. Note, it is also required to set the default rules.
-    /// const icons = [new ConditionalFormatCustomIcon().setRule("Percent", 0), new ConditionalFormatCustomIcon().setRule("Percent", 33).setIconType("FourHistograms", 0), new ConditionalFormatCustomIcon().setRule("Percent", 67).setIconType("FiveBoxes", 4)];
+    /// const icons = [
+    ///   // We leave the default icon in the first/lowest position.
+    ///   new ConditionalFormatCustomIcon().setRule("Percent", 0),
+    ///   new ConditionalFormatCustomIcon()
+    ///     .setRule("Percent", 33)
+    ///     .setIconType("FourHistograms", 0),
+    ///   new ConditionalFormatCustomIcon()
+    ///     .setRule("Percent", 67)
+    ///     .setIconType("FiveBoxes", 4),
+    /// ];
     ///
     /// // Three Traffic lights with user defined icons.
-    /// conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights").setIcons(icons);
+    /// conditionalFormat = new ConditionalFormatIconSet()
+    ///   .setIconType("ThreeTrafficLights")
+    ///   .setIcons(icons);
     ///
     /// worksheet.addConditionalFormat(2, 1, 2, 3, conditionalFormat);
     /// ```

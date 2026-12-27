@@ -25,7 +25,8 @@ use tsify::Tsify;
 /// worksheet.addConditionalFormat(2, 1, 11, 1, conditionalFormat);
 ///
 /// // Write a data bar without a border.
-/// conditionalFormat = new ConditionalFormatDataBar().setDirection("RightToLeft");
+/// conditionalFormat = new ConditionalFormatDataBar()
+///   .setDirection("RightToLeft");
 ///
 /// worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
 /// ```

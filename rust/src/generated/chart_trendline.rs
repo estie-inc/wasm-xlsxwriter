@@ -33,13 +33,20 @@ use super::{ChartFont, ChartTrendlineType};
 ///
 /// // Create a trendline.
 /// const trendline = new ChartTrendline();
-/// trendline.setType("Linear").displayEquation(true).displayRSquared(true);
+/// trendline
+///   .setType("Linear")
+///   .displayEquation(true)
+///   .displayRSquared(true);
 ///
 /// // Create a new chart.
 /// const chart = new Chart("Line");
 ///
 /// // Add a data series with a trendline.
-/// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setTrendline(trendline));
+/// chart.pushSeries(
+///   new ChartSeries()
+///     .setValues("Sheet1!$A$1:$A$6")
+///     .setTrendline(trendline),
+/// );
 ///
 /// // Add the chart to the worksheet.
 /// worksheet.insertChart(0, 2, chart);
@@ -110,13 +117,19 @@ impl ChartTrendline {
     /// ```ts
     /// // Create a trendline.
     /// const trendline = new ChartTrendline();
-    /// trendline.setType({ Polynomial: 3 }).displayEquation(true);
+    /// trendline
+    ///   .setType({ Polynomial: 3 })
+    ///   .displayEquation(true);
     ///
     /// // Create a new chart.
     /// const chart = new Chart("Line");
     ///
     /// // Add a data series with a trendline.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setTrendline(trendline));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$6")
+    ///     .setTrendline(trendline),
+    /// );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);
@@ -163,13 +176,22 @@ impl ChartTrendline {
     /// ```ts
     /// // Create a trendline.
     /// const trendline = new ChartTrendline();
-    /// trendline.setType("Linear").setFormat(new ChartLine().setColor("Red").setWidth(1).setDashType("LongDash"));
+    /// trendline.setType("Linear").setFormat(
+    ///   new ChartLine()
+    ///     .setColor("Red")
+    ///     .setWidth(1)
+    ///     .setDashType("LongDash"),
+    /// );
     ///
     /// // Create a new chart.
     /// const chart = new Chart("Line");
     ///
     /// // Add a data series with a trendline.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setTrendline(trendline));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$6")
+    ///     .setTrendline(trendline),
+    /// );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);
@@ -221,13 +243,24 @@ impl ChartTrendline {
     /// ```ts
     /// // Create a trendline.
     /// const trendline = new ChartTrendline();
-    /// trendline.setType("Linear").displayEquation(true).setLabelFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("Yellow")).setBorder(new ChartLine().setColor("Red")));
+    /// trendline
+    ///   .setType("Linear")
+    ///   .displayEquation(true)
+    ///   .setLabelFormat(
+    ///     new ChartFormat()
+    ///       .setSolidFill(new ChartSolidFill().setColor("Yellow"))
+    ///       .setBorder(new ChartLine().setColor("Red")),
+    ///   );
     ///
     /// // Create a new chart.
     /// const chart = new Chart("Line");
     ///
     /// // Add a data series with a trendline.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setTrendline(trendline));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$6")
+    ///     .setTrendline(trendline),
+    /// );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);
@@ -292,13 +325,19 @@ impl ChartTrendline {
     /// ```ts
     /// // Create a trendline.
     /// const trendline = new ChartTrendline();
-    /// trendline.setType("Linear").setName("My trend name");
+    /// trendline
+    ///   .setType("Linear")
+    ///   .setName("My trend name");
     ///
     /// // Create a new chart.
     /// const chart = new Chart("Line");
     ///
     /// // Add a data series with a trendline.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setTrendline(trendline));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$6")
+    ///     .setTrendline(trendline),
+    /// );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);
@@ -409,13 +448,19 @@ impl ChartTrendline {
     /// ```ts
     /// // Create a trendline.
     /// const trendline = new ChartTrendline();
-    /// trendline.setType("Linear").deleteFromLegend(true);
+    /// trendline
+    ///   .setType("Linear")
+    ///   .deleteFromLegend(true);
     ///
     /// // Create a new chart.
     /// const chart = new Chart("Line");
     ///
     /// // Add a data series with a trendline.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setTrendline(trendline));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$6")
+    ///     .setTrendline(trendline),
+    /// );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);

@@ -21,7 +21,16 @@ use super::ChartMarkerType;
 /// const chart = new Chart("Line");
 ///
 /// // Add a data series with formatting.
-/// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setMarker(new ChartMarker().setType("Square").setSize(10).setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FF0000")))));
+/// chart.pushSeries(
+///   new ChartSeries()
+///     .setValues("Sheet1!$A$1:$A$6")
+///     .setMarker(
+///       new ChartMarker()
+///         .setType("Square")
+///         .setSize(10)
+///         .setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FF0000"))),
+///     ),
+/// );
 ///
 /// // Add the chart to the worksheet.
 /// worksheet.insertChart(0, 2, chart);
@@ -81,7 +90,11 @@ impl ChartMarker {
     /// const chart = new Chart("Line");
     ///
     /// // Add a data series with formatting.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setMarker(new ChartMarker().setAutomatic()));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$6")
+    ///     .setMarker(new ChartMarker().setAutomatic()),
+    /// );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);
@@ -124,7 +137,11 @@ impl ChartMarker {
     /// const chart = new Chart("Line");
     ///
     /// // Add a data series with formatting.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setMarker(new ChartMarker().setType("Circle")));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$6")
+    ///     .setMarker(new ChartMarker().setType("Circle")),
+    /// );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);

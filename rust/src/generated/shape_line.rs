@@ -30,7 +30,11 @@ use super::ShapeLineDashType;
 /// const worksheet = workbook.addWorksheet();
 ///
 /// // Create a textbox shape with formatting.
-/// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeLine().setColor("#FF0000").setDashType("DashDot"));
+/// const textbox = Shape.textbox().setText("This is some text").setFormat(
+///   new ShapeLine()
+///     .setColor("#FF0000")
+///     .setDashType("DashDot"),
+/// );
 ///
 /// // Insert a textbox in a cell.
 /// worksheet.insertShape(1, 1, textbox);
@@ -94,7 +98,9 @@ impl ShapeLine {
     ///
     /// ```ts
     /// // Create a textbox shape with formatting.
-    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeLine().setColor("#FF0000"));
+    /// const textbox = Shape.textbox()
+    ///   .setText("This is some text")
+    ///   .setFormat(new ShapeLine().setColor("#FF0000"));
     ///
     /// // Insert a textbox in a cell.
     /// worksheet.insertShape(1, 1, textbox);
@@ -128,7 +134,9 @@ impl ShapeLine {
     ///
     /// ```ts
     /// // Create a textbox shape with formatting.
-    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeLine().setWidth(10));
+    /// const textbox = Shape.textbox()
+    ///   .setText("This is some text")
+    ///   .setFormat(new ShapeLine().setWidth(10));
     ///
     /// // Insert a textbox in a cell.
     /// worksheet.insertShape(1, 1, textbox);
@@ -156,7 +164,9 @@ impl ShapeLine {
     ///
     /// ```ts
     /// // Create a textbox shape with formatting.
-    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeLine().setDashType("DashDot"));
+    /// const textbox = Shape.textbox()
+    ///   .setText("This is some text")
+    ///   .setFormat(new ShapeLine().setDashType("DashDot"));
     ///
     /// // Insert a textbox in a cell.
     /// worksheet.insertShape(1, 1, textbox);
@@ -193,7 +203,9 @@ impl ShapeLine {
     ///
     /// ```ts
     /// // Create a textbox shape with formatting.
-    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeLine().setColor("#FF9900").setTransparency(50));
+    /// const textbox = Shape.textbox()
+    ///   .setText("This is some text")
+    ///   .setFormat(new ShapeLine().setColor("#FF9900").setTransparency(50));
     ///
     /// // Insert a textbox in a cell.
     /// worksheet.insertShape(1, 1, textbox);
@@ -228,7 +240,9 @@ impl ShapeLine {
     ///
     /// ```ts
     /// // Create a textbox shape with formatting.
-    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeLine().setHidden(true));
+    /// const textbox = Shape.textbox()
+    ///   .setText("This is some text")
+    ///   .setFormat(new ShapeLine().setHidden(true));
     ///
     /// // Insert a textbox in a cell.
     /// worksheet.insertShape(1, 1, textbox);

@@ -30,7 +30,15 @@ use crate::wrapper::{lock, WasmResult};
 ///
 /// const workbook = new Workbook();
 ///
-/// const properties = new DocProperties().setTitle("This is an example spreadsheet").setSubject("That demonstrates document properties").setAuthor("A. Rust User").setManager("J. Alfred Prufrock").setCompany("Rust Solutions Inc").setCategory("Sample spreadsheets").setKeywords("Sample, Example, DocProperties").setComment("Created with Rust and rust_xlsxwriter");
+/// const properties = new DocProperties()
+///   .setTitle("This is an example spreadsheet")
+///   .setSubject("That demonstrates document properties")
+///   .setAuthor("A. Rust User")
+///   .setManager("J. Alfred Prufrock")
+///   .setCompany("Rust Solutions Inc")
+///   .setCategory("Sample spreadsheets")
+///   .setKeywords("Sample, Example, DocProperties")
+///   .setComment("Created with Rust and rust_xlsxwriter");
 ///
 /// workbook.setProperties(properties);
 ///
@@ -49,7 +57,11 @@ use crate::wrapper::{lock, WasmResult};
 ///
 /// const workbook = new Workbook();
 ///
-/// const properties = new DocProperties().setCustomProperty("Checked by", "Admin").setCustomProperty("Cross check", true).setCustomProperty("Department", "Finance").setCustomProperty("Document number", 55301);
+/// const properties = new DocProperties()
+///   .setCustomProperty("Checked by", "Admin")
+///   .setCustomProperty("Cross check", true)
+///   .setCustomProperty("Department", "Finance")
+///   .setCustomProperty("Document number", 55301);
 ///
 /// workbook.setProperties(properties);
 ///
@@ -154,7 +166,12 @@ use crate::wrapper::{lock, WasmResult};
 /// const companyGuid = "2096f6a2-d2f7-48be-b329-b73aaa526e5d";
 ///
 /// // Add the document properties. Note that these should all be in text format.
-/// const properties = new DocProperties().setCustomProperty(`MSIP_Label_${companyGuid}_Method`, "Privileged").setCustomProperty(`MSIP_Label_${companyGuid}_Name`, "Confidential").setCustomProperty(`MSIP_Label_${companyGuid}_SiteId`, siteId).setCustomProperty(`MSIP_Label_${companyGuid}_ActionId`, actionId).setCustomProperty(`MSIP_Label_${companyGuid}_ContentBits`, "2");
+/// const properties = new DocProperties()
+///   .setCustomProperty(`MSIP_Label_${companyGuid}_Method`, "Privileged")
+///   .setCustomProperty(`MSIP_Label_${companyGuid}_Name`, "Confidential")
+///   .setCustomProperty(`MSIP_Label_${companyGuid}_SiteId`, siteId)
+///   .setCustomProperty(`MSIP_Label_${companyGuid}_ActionId`, actionId)
+///   .setCustomProperty(`MSIP_Label_${companyGuid}_ContentBits`, "2");
 ///
 /// workbook.setProperties(properties);
 ///
@@ -456,7 +473,11 @@ impl DocProperties {
     ///
     /// const workbook = new Workbook();
     ///
-    /// const properties = new DocProperties().setCustomProperty("Checked by", "Admin").setCustomProperty("Cross check", true).setCustomProperty("Department", "Finance").setCustomProperty("Document number", 55301);
+    /// const properties = new DocProperties()
+    ///   .setCustomProperty("Checked by", "Admin")
+    ///   .setCustomProperty("Cross check", true)
+    ///   .setCustomProperty("Department", "Finance")
+    ///   .setCustomProperty("Document number", 55301);
     ///
     /// workbook.setProperties(properties);
     ///

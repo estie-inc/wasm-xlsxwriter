@@ -126,7 +126,10 @@ impl ChartAxis {
     /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
     ///
     /// // Set the font.
-    /// chart.xAxis().setName("X-Axis").setNameFont(new ChartFont().setBold().setColor("#FF0000"));
+    /// chart
+    ///   .xAxis()
+    ///   .setName("X-Axis")
+    ///   .setNameFont(new ChartFont().setBold().setColor("#FF0000"));
     ///
     /// // Hide legend for clarity.
     /// chart.legend().setHidden();
@@ -179,7 +182,14 @@ impl ChartAxis {
     /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3"));
     ///
     /// // Set the chart axis titles.
-    /// chart.xAxis().setName("Formatted axis title").setNameFormat(new ChartFormat().setBorder(new ChartLine().setColor("#FF0000")).setSolidFill(new ChartSolidFill().setColor("#FFFF00")));
+    /// chart
+    ///   .xAxis()
+    ///   .setName("Formatted axis title")
+    ///   .setNameFormat(
+    ///     new ChartFormat()
+    ///       .setBorder(new ChartLine().setColor("#FF0000"))
+    ///       .setSolidFill(new ChartSolidFill().setColor("#FFFF00")),
+    ///   );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);
@@ -267,7 +277,13 @@ impl ChartAxis {
     /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
     ///
     /// // Set the font for an axis.
-    /// chart.xAxis().setFont(new ChartFont().setBold().setItalic().setName("Consolas").setColor("#FF0000"));
+    /// chart.xAxis().setFont(
+    ///   new ChartFont()
+    ///     .setBold()
+    ///     .setItalic()
+    ///     .setName("Consolas")
+    ///     .setColor("#FF0000"),
+    /// );
     ///
     /// // Hide legend for clarity.
     /// chart.legend().setHidden();
@@ -365,7 +381,11 @@ impl ChartAxis {
     /// ```ts
     /// const chart = new Chart("Column");
     ///
-    /// chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 1, 4, 1]));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setCategories(["Sheet1", 0, 0, 4, 0])
+    ///     .setValues(["Sheet1", 0, 1, 4, 1]),
+    /// );
     ///
     /// // Set the axis as a date axis.
     /// chart.xAxis().setDateAxis(true);
@@ -433,13 +453,21 @@ impl ChartAxis {
     /// const chart = new Chart("Column");
     ///
     /// // Add a data series using Excel formula syntax to describe the range.
-    /// chart.pushSeries(new ChartSeries().setCategories("Sheet1!$A$1:$A$5").setValues("Sheet1!$B$1:$B$5"));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setCategories("Sheet1!$A$1:$A$5")
+    ///     .setValues("Sheet1!$B$1:$B$5"),
+    /// );
     ///
     /// // Set the X-axis crossing at a category index.
-    /// chart.xAxis().setCrossing({ CategoryNumber: 3 });
+    /// chart
+    ///   .xAxis()
+    ///   .setCrossing({ CategoryNumber: 3 });
     ///
     /// // Set the Y-axis crossing at a value.
-    /// chart.yAxis().setCrossing({ AxisValue: 20.0 });
+    /// chart
+    ///   .yAxis()
+    ///   .setCrossing({ AxisValue: 20.0 });
     ///
     /// // Hide legend for clarity.
     /// chart.legend().setHidden();
@@ -586,7 +614,11 @@ impl ChartAxis {
     /// ```ts
     /// const chart = new Chart("Column");
     ///
-    /// chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 6, 0]).setValues(["Sheet1", 0, 1, 6, 1]));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setCategories(["Sheet1", 0, 0, 6, 0])
+    ///     .setValues(["Sheet1", 0, 1, 6, 1]),
+    /// );
     ///
     /// // Set the axis as a date axis.
     /// chart.xAxis().setDateAxis(true);
@@ -730,7 +762,9 @@ impl ChartAxis {
     /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
     ///
     /// // Set the units for the axis.
-    /// chart.yAxis().setDisplayUnitType("Millions");
+    /// chart
+    ///   .yAxis()
+    ///   .setDisplayUnitType("Millions");
     ///
     /// // Hide legend for clarity.
     /// chart.legend().setHidden();
@@ -921,7 +955,9 @@ impl ChartAxis {
     /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
     ///
     /// // Format the major gridlines.
-    /// chart.yAxis().setMajorGridlinesLine(new ChartLine().setColor("#FF0000"));
+    /// chart
+    ///   .yAxis()
+    ///   .setMajorGridlinesLine(new ChartLine().setColor("#FF0000"));
     ///
     /// // Hide legend for clarity.
     /// chart.legend().setHidden();
@@ -960,7 +996,9 @@ impl ChartAxis {
     /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
     ///
     /// // Format the minor gridlines.
-    /// chart.yAxis().setMinorGridlinesLine(new ChartLine().setColor("#FF0000"));
+    /// chart
+    ///   .yAxis()
+    ///   .setMinorGridlinesLine(new ChartLine().setColor("#FF0000"));
     ///
     /// // Hide legend for clarity.
     /// chart.legend().setHidden();
@@ -999,7 +1037,9 @@ impl ChartAxis {
     /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
     ///
     /// // Set the axis label position to the bottom of the chart.
-    /// chart.xAxis().setLabelPosition("Low");
+    /// chart
+    ///   .xAxis()
+    ///   .setLabelPosition("Low");
     ///
     /// // Hide legend for clarity.
     /// chart.legend().setHidden();
@@ -1187,8 +1227,13 @@ impl ChartAxis {
     /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
     ///
     /// // Set the tick types for chart axes.
-    /// chart.xAxis().setMajorTickType("None");
-    /// chart.yAxis().setMajorTickType("Outside").setMinorTickType("Cross");
+    /// chart
+    ///   .xAxis()
+    ///   .setMajorTickType("None");
+    /// chart
+    ///   .yAxis()
+    ///   .setMajorTickType("Outside")
+    ///   .setMinorTickType("Cross");
     ///
     /// // Hide legend for clarity.
     /// chart.legend().setHidden();

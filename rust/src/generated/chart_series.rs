@@ -211,12 +211,20 @@ impl ChartSeries {
     /// const chart = new Chart("Column");
     ///
     /// // Add a data series using Excel formula syntax to describe the range.
-    /// chart.pushSeries(new ChartSeries().setCategories("Sheet1!$A$1:$A$3").setValues("Sheet1!$B$1:$B$3"));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setCategories("Sheet1!$A$1:$A$3")
+    ///     .setValues("Sheet1!$B$1:$B$3"),
+    /// );
     ///
     /// // Add another data series to the chart using the alternative array syntax
     /// // to describe the range. This method is better when you need to create the
     /// // ranges programmatically to match the data range in the worksheet.
-    /// chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 1, 2, 1]).setValues(["Sheet1", 0, 2, 2, 2]));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setCategories(["Sheet1", 0, 1, 2, 1])
+    ///     .setValues(["Sheet1", 0, 2, 2, 2]),
+    /// );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 4, chart);
@@ -257,7 +265,11 @@ impl ChartSeries {
     /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
     ///
     /// // Configure another series with a secondary axis.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$B$1:$B$6").setSecondaryAxis(true));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$B$1:$B$6")
+    ///     .setSecondaryAxis(true),
+    /// );
     ///
     /// // Add some axis labels.
     /// chart.yAxis().setName("Y axis");
@@ -309,15 +321,30 @@ impl ChartSeries {
     /// const chart = new Chart("Column");
     ///
     /// // Add a data series with a simple string name.
-    /// chart.pushSeries(new ChartSeries().setName("Year to date").setCategories("Sheet1!$A$2:$A$4").setValues("Sheet1!$B$2:$B$4"));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setName("Year to date")
+    ///     .setCategories("Sheet1!$A$2:$A$4")
+    ///     .setValues("Sheet1!$B$2:$B$4"),
+    /// );
     ///
     /// // Add a data series using Excel formula syntax to describe the range/name.
-    /// chart.pushSeries(new ChartSeries().setName("Sheet1!$C$1").setCategories("Sheet1!$A$2:$A$4").setValues("Sheet1!$C$2:$C$4"));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setName("Sheet1!$C$1")
+    ///     .setCategories("Sheet1!$A$2:$A$4")
+    ///     .setValues("Sheet1!$C$2:$C$4"),
+    /// );
     ///
     /// // Add another data series to the chart using the alternative array syntax
     /// // to describe the range/name. This method is better when you need to create
     /// // the ranges programmatically to match the data range in the worksheet.
-    /// chart.pushSeries(new ChartSeries().setName(["Sheet1", 0, 3]).setCategories(["Sheet1", 1, 0, 3, 0]).setValues(["Sheet1", 1, 3, 3, 3]));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setName(["Sheet1", 0, 3])
+    ///     .setCategories(["Sheet1", 1, 0, 3, 0])
+    ///     .setValues(["Sheet1", 1, 3, 3, 3]),
+    /// );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 5, chart);
@@ -387,7 +414,16 @@ impl ChartSeries {
     /// const chart = new Chart("Line");
     ///
     /// // Add a data series with formatting.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setMarker(new ChartMarker().setType("Square").setSize(10).setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FF0000")))));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$6")
+    ///     .setMarker(
+    ///       new ChartMarker()
+    ///         .setType("Square")
+    ///         .setSize(10)
+    ///         .setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FF0000"))),
+    ///     ),
+    /// );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);
@@ -419,7 +455,11 @@ impl ChartSeries {
     /// const chart = new Chart("Column");
     ///
     /// // Add a data series.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setDataLabel(new ChartDataLabel().showValue()));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$6")
+    ///     .setDataLabel(new ChartDataLabel().showValue()),
+    /// );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);
@@ -460,10 +500,21 @@ impl ChartSeries {
     /// const chart = new Chart("Line");
     ///
     /// // Create some custom data labels.
-    /// const dataLabels = [new ChartDataLabel().setValue("Alice").toCustom(), new ChartDataLabel().setValue("Bob").toCustom(), new ChartDataLabel().setValue("Carol").toCustom(), new ChartDataLabel().setValue("Dave").toCustom(), new ChartDataLabel().setValue("Eve").toCustom(), new ChartDataLabel().setValue("Frank").toCustom()];
+    /// const dataLabels = [
+    ///   new ChartDataLabel().setValue("Alice").toCustom(),
+    ///   new ChartDataLabel().setValue("Bob").toCustom(),
+    ///   new ChartDataLabel().setValue("Carol").toCustom(),
+    ///   new ChartDataLabel().setValue("Dave").toCustom(),
+    ///   new ChartDataLabel().setValue("Eve").toCustom(),
+    ///   new ChartDataLabel().setValue("Frank").toCustom(),
+    /// ];
     ///
     /// // Add a data series.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setCustomDataLabels(dataLabels));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$6")
+    ///     .setCustomDataLabels(dataLabels),
+    /// );
     ///
     /// // Turn legend off for clarity.
     /// chart.legend().setHidden();
@@ -485,10 +536,21 @@ impl ChartSeries {
     /// const chart = new Chart("Line");
     ///
     /// // Create some custom data labels.
-    /// const dataLabels = [new ChartDataLabel().setValue("=Sheet1!$B$1").toCustom(), new ChartDataLabel().setValue("=Sheet1!$B$2").toCustom(), new ChartDataLabel().setValue("=Sheet1!$B$3").toCustom(), new ChartDataLabel().setValue("=Sheet1!$B$4").toCustom(), new ChartDataLabel().setValue("=Sheet1!$B$5").toCustom(), new ChartDataLabel().setValue("=Sheet1!$B$6").toCustom()];
+    /// const dataLabels = [
+    ///   new ChartDataLabel().setValue("=Sheet1!$B$1").toCustom(),
+    ///   new ChartDataLabel().setValue("=Sheet1!$B$2").toCustom(),
+    ///   new ChartDataLabel().setValue("=Sheet1!$B$3").toCustom(),
+    ///   new ChartDataLabel().setValue("=Sheet1!$B$4").toCustom(),
+    ///   new ChartDataLabel().setValue("=Sheet1!$B$5").toCustom(),
+    ///   new ChartDataLabel().setValue("=Sheet1!$B$6").toCustom(),
+    /// ];
     ///
     /// // Add a data series.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setCustomDataLabels(dataLabels));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$6")
+    ///     .setCustomDataLabels(dataLabels),
+    /// );
     ///
     /// // Turn legend off for clarity.
     /// chart.legend().setHidden();
@@ -510,10 +572,20 @@ impl ChartSeries {
     /// const chart = new Chart("Line");
     ///
     /// // Create some custom data labels.
-    /// const dataLabels = [new ChartDataLabel(), new ChartDataLabel(), new ChartDataLabel().setValue("Alice").toCustom(), new ChartDataLabel().setValue("Bob").toCustom()];
+    /// const dataLabels = [
+    ///   new ChartDataLabel(),
+    ///   new ChartDataLabel(),
+    ///   new ChartDataLabel().setValue("Alice").toCustom(),
+    ///   new ChartDataLabel().setValue("Bob").toCustom(),
+    ///   // All other points after this will get a default label.
+    /// ];
     ///
     /// // Add a data series.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setCustomDataLabels(dataLabels));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$6")
+    ///     .setCustomDataLabels(dataLabels),
+    /// );
     ///
     /// // Turn legend off for clarity.
     /// chart.legend().setHidden();
@@ -534,10 +606,21 @@ impl ChartSeries {
     /// const chart = new Chart("Line");
     ///
     /// // Create some custom data labels.
-    /// const dataLabels = [new ChartDataLabel(), new ChartDataLabel().setHidden().toCustom(), new ChartDataLabel().setHidden().toCustom(), new ChartDataLabel().setHidden().toCustom(), new ChartDataLabel().setHidden().toCustom(), new ChartDataLabel()];
+    /// const dataLabels = [
+    ///   new ChartDataLabel(),
+    ///   new ChartDataLabel().setHidden().toCustom(),
+    ///   new ChartDataLabel().setHidden().toCustom(),
+    ///   new ChartDataLabel().setHidden().toCustom(),
+    ///   new ChartDataLabel().setHidden().toCustom(),
+    ///   new ChartDataLabel(),
+    /// ];
     ///
     /// // Add a data series.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setCustomDataLabels(dataLabels));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$6")
+    ///     .setCustomDataLabels(dataLabels),
+    /// );
     ///
     /// // Turn legend off for clarity.
     /// chart.legend().setHidden();
@@ -558,10 +641,35 @@ impl ChartSeries {
     /// const chart = new Chart("Line");
     ///
     /// // Create some custom data labels.
-    /// const dataLabels = [new ChartDataLabel().setValue("Start").setFormat(new ChartFormat().setBorder(new ChartLine().setColor("#FF0000")).setSolidFill(new ChartSolidFill().setColor("#FFFF00"))).toCustom(), new ChartDataLabel().setHidden().toCustom(), new ChartDataLabel().setHidden().toCustom(), new ChartDataLabel().setHidden().toCustom(), new ChartDataLabel().setHidden().toCustom(), new ChartDataLabel().setValue("End").setFormat(new ChartFormat().setBorder(new ChartLine().setColor("#FF0000")).setSolidFill(new ChartSolidFill().setColor("#FFFF00"))).toCustom()];
+    /// const dataLabels = [
+    ///   new ChartDataLabel()
+    ///     .setValue("Start")
+    ///     .setFormat(
+    ///       new ChartFormat()
+    ///         .setBorder(new ChartLine().setColor("#FF0000"))
+    ///         .setSolidFill(new ChartSolidFill().setColor("#FFFF00")),
+    ///     )
+    ///     .toCustom(),
+    ///   new ChartDataLabel().setHidden().toCustom(),
+    ///   new ChartDataLabel().setHidden().toCustom(),
+    ///   new ChartDataLabel().setHidden().toCustom(),
+    ///   new ChartDataLabel().setHidden().toCustom(),
+    ///   new ChartDataLabel()
+    ///     .setValue("End")
+    ///     .setFormat(
+    ///       new ChartFormat()
+    ///         .setBorder(new ChartLine().setColor("#FF0000"))
+    ///         .setSolidFill(new ChartSolidFill().setColor("#FFFF00")),
+    ///     )
+    ///     .toCustom(),
+    /// ];
     ///
     /// // Add a data series.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setCustomDataLabels(dataLabels));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$6")
+    ///     .setCustomDataLabels(dataLabels),
+    /// );
     ///
     /// // Turn legend off for clarity.
     /// chart.legend().setHidden();
@@ -612,13 +720,21 @@ impl ChartSeries {
     ///
     /// ```ts
     /// // Some point object with formatting to use in the Pie chart.
-    /// const points = [new ChartPoint().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FF0000"))), new ChartPoint().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFC000"))), new ChartPoint().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFFF00")))];
+    /// const points = [
+    ///   new ChartPoint().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FF0000"))),
+    ///   new ChartPoint().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFC000"))),
+    ///   new ChartPoint().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFFF00"))),
+    /// ];
     ///
     /// // Create a simple Pie chart.
     /// const chart = Chart.newPie();
     ///
     /// // Add a data series with formatting.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3").setPoints(points));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$3")
+    ///     .setPoints(points),
+    /// );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);
@@ -670,7 +786,11 @@ impl ChartSeries {
     /// const chart = Chart.newPie();
     ///
     /// // Add a data series with formatting.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3").setPointColors(["#FF000", "#FFC000", "#FFFF00"]));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$3")
+    ///     .setPointColors(["#FF000", "#FFC000", "#FFFF00"]),
+    /// );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);
@@ -729,13 +849,20 @@ impl ChartSeries {
     ///
     /// // Create a trendline.
     /// const trendline = new ChartTrendline();
-    /// trendline.setType("Linear").displayEquation(true).displayRSquared(true);
+    /// trendline
+    ///   .setType("Linear")
+    ///   .displayEquation(true)
+    ///   .displayRSquared(true);
     ///
     /// // Create a new chart.
     /// const chart = new Chart("Line");
     ///
     /// // Add a data series with a trendline.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setTrendline(trendline));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$6")
+    ///     .setTrendline(trendline),
+    /// );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);
@@ -777,7 +904,15 @@ impl ChartSeries {
     /// const chart = new Chart("Line");
     ///
     /// // Add a data series with error bars.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setYErrorBars(new ChartErrorBars().setType("StandardError").setFormat(new ChartLine().setColor("#FF0000"))));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$6")
+    ///     .setYErrorBars(
+    ///       new ChartErrorBars()
+    ///         .setType("StandardError")
+    ///         .setFormat(new ChartLine().setColor("#FF0000")),
+    ///     ),
+    /// );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);
@@ -839,7 +974,12 @@ impl ChartSeries {
     ///
     /// // Configure the data series and add a gap/overlap. Note that it only needs
     /// // to be applied to one of the series in the chart.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$4").setOverlap(37).setGap(70));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$4")
+    ///     .setOverlap(37)
+    ///     .setGap(70),
+    /// );
     ///
     /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$B$1:$B$4"));
     ///
@@ -918,7 +1058,11 @@ impl ChartSeries {
     /// const chart = new Chart("Column");
     ///
     /// // Add a data series and set the "Invert if negative" property.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5").setInvertIfNegative());
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$5")
+    ///     .setInvertIfNegative(),
+    /// );
     ///
     /// // Hide legend for clarity.
     /// chart.legend().setHidden();
@@ -961,7 +1105,12 @@ impl ChartSeries {
     /// const chart = new Chart("Column");
     ///
     /// // Add a data series and set the "Invert if negative" property and color.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5").setFormat(new ChartSolidFill().setColor("#4C9900")).setInvertIfNegativeColor("#FF6666"));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$5")
+    ///     .setFormat(new ChartSolidFill().setColor("#4C9900"))
+    ///     .setInvertIfNegativeColor("#FF6666"),
+    /// );
     ///
     /// // Hide legend for clarity.
     /// chart.legend().setHidden();
@@ -1012,7 +1161,11 @@ impl ChartSeries {
     /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3"));
     ///
     /// // Add a series but delete/hide its names from the legend.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$B$1:$B$3").deleteFromLegend(true));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$B$1:$B$3")
+    ///     .deleteFromLegend(true),
+    /// );
     ///
     /// // Add a series whose name will appear in the legend.
     /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$C$1:$C$3"));

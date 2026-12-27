@@ -44,9 +44,38 @@ use super::{ChartGradientFill, ChartLine, ChartPatternFill, ChartSolidFill};
 /// const chart = new Chart("Column");
 ///
 /// // Configure the first data series and add fill patterns.
-/// chart.pushSeries(new ChartSeries().setName("Sheet1!$A$1").setValues("Sheet1!$A$2:$A$5").setGap(70).setFormat(new ChartFormat().setPatternFill(new ChartPatternFill().setPattern("Shingle").setForegroundColor("#804000").setBackgroundColor("#C68C53")).setBorder(new ChartLine().setColor("#804000"))));
+/// chart.pushSeries(
+///   new ChartSeries()
+///     .setName("Sheet1!$A$1")
+///     .setValues("Sheet1!$A$2:$A$5")
+///     .setGap(70)
+///     .setFormat(
+///       new ChartFormat()
+///         .setPatternFill(
+///           new ChartPatternFill()
+///             .setPattern("Shingle")
+///             .setForegroundColor("#804000")
+///             .setBackgroundColor("#C68C53"),
+///         )
+///         .setBorder(new ChartLine().setColor("#804000")),
+///     ),
+/// );
 ///
-/// chart.pushSeries(new ChartSeries().setName("Sheet1!$B$1").setValues("Sheet1!$B$2:$B$5").setFormat(new ChartFormat().setPatternFill(new ChartPatternFill().setPattern("HorizontalBrick").setForegroundColor("#B30000").setBackgroundColor("#FF6666")).setBorder(new ChartLine().setColor("#B30000"))));
+/// chart.pushSeries(
+///   new ChartSeries()
+///     .setName("Sheet1!$B$1")
+///     .setValues("Sheet1!$B$2:$B$5")
+///     .setFormat(
+///       new ChartFormat()
+///         .setPatternFill(
+///           new ChartPatternFill()
+///             .setPattern("HorizontalBrick")
+///             .setForegroundColor("#B30000")
+///             .setBackgroundColor("#FF6666"),
+///         )
+///         .setBorder(new ChartLine().setColor("#B30000")),
+///     ),
+/// );
 ///
 /// // Add a chart title and some axis labels.
 /// chart.title().setName("Cladding types");
@@ -134,7 +163,21 @@ impl ChartFormat {
     /// const chart = new Chart("Column");
     ///
     /// // Add a data series with formatting.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setBorder(new ChartLine().setColor("#FF9900").setWidth(5.25).setDashType("SquareDot").setTransparency(70)).setNoFill()));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$6")
+    ///     .setFormat(
+    ///       new ChartFormat()
+    ///         .setBorder(
+    ///           new ChartLine()
+    ///             .setColor("#FF9900")
+    ///             .setWidth(5.25)
+    ///             .setDashType("SquareDot")
+    ///             .setTransparency(70),
+    ///         )
+    ///         .setNoFill(),
+    ///     ),
+    /// );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);
@@ -162,7 +205,12 @@ impl ChartFormat {
     /// const chart = new Chart("ScatterStraightWithMarkers");
     ///
     /// // Add a data series with formatting.
-    /// chart.pushSeries(new ChartSeries().setCategories("Sheet1!$A$1:$A$6").setValues("Sheet1!$B$1:$B$6").setFormat(new ChartFormat().setNoLine()));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setCategories("Sheet1!$A$1:$A$6")
+    ///     .setValues("Sheet1!$B$1:$B$6")
+    ///     .setFormat(new ChartFormat().setNoLine()),
+    /// );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);
@@ -190,7 +238,11 @@ impl ChartFormat {
     /// const chart = new Chart("Column");
     ///
     /// // Add a data series with formatting.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setNoBorder()));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$6")
+    ///     .setFormat(new ChartFormat().setNoBorder()),
+    /// );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);
@@ -218,7 +270,15 @@ impl ChartFormat {
     /// const chart = new Chart("Column");
     ///
     /// // Add a data series with formatting.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setBorder(new ChartLine().setColor("Black")).setNoFill()));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$6")
+    ///     .setFormat(
+    ///       new ChartFormat()
+    ///         .setBorder(new ChartLine().setColor("Black"))
+    ///         .setNoFill(),
+    ///     ),
+    /// );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);
@@ -250,7 +310,17 @@ impl ChartFormat {
     /// const chart = new Chart("Column");
     ///
     /// // Add a data series with formatting.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FF9900").setTransparency(60))));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$6")
+    ///     .setFormat(
+    ///       new ChartFormat().setSolidFill(
+    ///         new ChartSolidFill()
+    ///           .setColor("#FF9900")
+    ///           .setTransparency(60),
+    ///       ),
+    ///     ),
+    /// );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);
@@ -282,7 +352,18 @@ impl ChartFormat {
     /// const chart = new Chart("Column");
     ///
     /// // Add a data series with formatting.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setPatternFill(new ChartPatternFill().setPattern("Dotted20Percent").setBackgroundColor("Yellow").setForegroundColor("Red"))));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$6")
+    ///     .setFormat(
+    ///       new ChartFormat().setPatternFill(
+    ///         new ChartPatternFill()
+    ///           .setPattern("Dotted20Percent")
+    ///           .setBackgroundColor("Yellow")
+    ///           .setForegroundColor("Red"),
+    ///       ),
+    ///     ),
+    /// );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);
@@ -314,7 +395,18 @@ impl ChartFormat {
     /// const chart = new Chart("Column");
     ///
     /// // Add a data series with formatting.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setGradientFill(new ChartGradientFill().setGradientStops([new ChartGradientStop("#963735", 0), new ChartGradientStop("#F1DCDB", 100)]))));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$6")
+    ///     .setFormat(
+    ///       new ChartFormat().setGradientFill(
+    ///         new ChartGradientFill().setGradientStops([
+    ///           new ChartGradientStop("#963735", 0),
+    ///           new ChartGradientStop("#F1DCDB", 100),
+    ///         ]),
+    ///       ),
+    ///     ),
+    /// );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);

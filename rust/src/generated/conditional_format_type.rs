@@ -22,7 +22,9 @@ use tsify::Tsify;
 /// // Write a 2 color scale formats with standard Excel colors but a user
 /// // defined range. Values <= 3 will be shown with the minimum color while
 /// // values >= 7 will be shown with the maximum color.
-/// conditionalFormat = new ConditionalFormat2ColorScale().setMinimum("Number", 3).setMaximum("Number", 7);
+/// conditionalFormat = new ConditionalFormat2ColorScale()
+///   .setMinimum("Number", 3)
+///   .setMaximum("Number", 7);
 ///
 /// worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
 /// ```

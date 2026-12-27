@@ -22,7 +22,11 @@ use crate::wrapper::{lock, WasmResult};
 ///
 /// ```ts
 /// // Create a textbox shape with formatting.
-/// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeSolidFill().setColor("#8ED154").setTransparency(50));
+/// const textbox = Shape.textbox().setText("This is some text").setFormat(
+///   new ShapeSolidFill()
+///     .setColor("#8ED154")
+///     .setTransparency(50),
+/// );
 ///
 /// // Insert a textbox in a cell.
 /// worksheet.insertShape(1, 1, textbox);
@@ -83,7 +87,9 @@ impl ShapeSolidFill {
     ///
     /// ```ts
     /// // Create a textbox shape with formatting.
-    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeSolidFill().setColor("#8ED154"));
+    /// const textbox = Shape.textbox()
+    ///   .setText("This is some text")
+    ///   .setFormat(new ShapeSolidFill().setColor("#8ED154"));
     ///
     /// // Insert a textbox in a cell.
     /// worksheet.insertShape(1, 1, textbox);
@@ -119,7 +125,11 @@ impl ShapeSolidFill {
     ///
     /// ```ts
     /// // Create a textbox shape with formatting.
-    /// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeSolidFill().setColor("#8ED154").setTransparency(50));
+    /// const textbox = Shape.textbox().setText("This is some text").setFormat(
+    ///   new ShapeSolidFill()
+    ///     .setColor("#8ED154")
+    ///     .setTransparency(50),
+    /// );
     ///
     /// // Insert a textbox in a cell.
     /// worksheet.insertShape(1, 1, textbox);

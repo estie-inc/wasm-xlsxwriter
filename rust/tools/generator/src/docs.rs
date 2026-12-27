@@ -587,6 +587,18 @@ mod tests {
     }
 
     #[test]
+    fn keeps_the_layout_of_examples() -> Result<(), regex::Error> {
+        let text = "```\nlet workbook = Workbook::new()\n    .add_worksheet()\n    .add_worksheet(); // Sheet2\n\
+                    let data = [\n    1,\n    // The rest.\n    2,\n];\n```";
+        assert_eq!(
+            docs()?.convert(text, Page::Struct("Workbook")),
+            "```ts\nconst workbook = new Workbook()\n  .addWorksheet()\n  .addWorksheet(); // Sheet2\n\
+             const data = [\n  1,\n  // The rest.\n  2,\n];\n```"
+        );
+        Ok(())
+    }
+
+    #[test]
     fn links_examples_that_cannot_be_translated() -> Result<(), regex::Error> {
         let text = "```\nlet worksheet = Worksheet::new();\n```";
         assert_eq!(

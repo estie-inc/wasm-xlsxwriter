@@ -123,7 +123,9 @@ impl Image {
     ///
     /// ```ts
     /// // Create a new image object and set the image logical sizes.
-    /// const image = new Image(readFileSync("examples/rust_logo.png")).setHeight(80).setWidth(80);
+    /// const image = new Image(readFileSync("examples/rust_logo.png"))
+    ///   .setHeight(80)
+    ///   .setWidth(80);
     ///
     /// // Insert the image.
     /// worksheet.insertImage(1, 2, image);
@@ -178,7 +180,9 @@ impl Image {
     ///
     /// ```ts
     /// // Create a new image object and set the image scale.
-    /// const image = new Image(readFileSync("examples/rust_logo.png")).setScaleHeight(0.75).setScaleWidth(0.75);
+    /// const image = new Image(readFileSync("examples/rust_logo.png"))
+    ///   .setScaleHeight(0.75)
+    ///   .setScaleWidth(0.75);
     ///
     /// // Insert the image.
     /// worksheet.insertImage(1, 2, image);
@@ -390,7 +394,8 @@ impl Image {
     ///
     /// ```ts
     /// // Create a new image and set the object movement/positioning options.
-    /// const image = new Image(readFileSync("examples/rust_logo.png")).setObjectMovement("MoveButDontSizeWithCells");
+    /// const image = new Image(readFileSync("examples/rust_logo.png"))
+    ///   .setObjectMovement("MoveButDontSizeWithCells");
     ///
     /// // Insert the image.
     /// worksheet.insertImage(1, 2, image);

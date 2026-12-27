@@ -18,7 +18,8 @@ use tsify::Tsify;
 /// worksheet.addConditionalFormat(2, 1, 11, 1, conditionalFormat);
 ///
 /// // Write a data bar with a midpoint axis.
-/// conditionalFormat = new ConditionalFormatDataBar().setAxisPosition("Midpoint");
+/// conditionalFormat = new ConditionalFormatDataBar()
+///   .setAxisPosition("Midpoint");
 ///
 /// worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
 ///
@@ -28,7 +29,8 @@ use tsify::Tsify;
 /// worksheet.addConditionalFormat(2, 5, 11, 5, conditionalFormat);
 ///
 /// // Write a data bar without an axis.
-/// conditionalFormat = new ConditionalFormatDataBar().setAxisPosition("None");
+/// conditionalFormat = new ConditionalFormatDataBar()
+///   .setAxisPosition("None");
 ///
 /// worksheet.addConditionalFormat(2, 7, 11, 7, conditionalFormat);
 /// ```

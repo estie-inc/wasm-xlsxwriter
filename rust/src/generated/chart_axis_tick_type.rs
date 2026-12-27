@@ -26,8 +26,13 @@ use tsify::Tsify;
 /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
 ///
 /// // Set the tick types for chart axes.
-/// chart.xAxis().setMajorTickType("None");
-/// chart.yAxis().setMajorTickType("Outside").setMinorTickType("Cross");
+/// chart
+///   .xAxis()
+///   .setMajorTickType("None");
+/// chart
+///   .yAxis()
+///   .setMajorTickType("Outside")
+///   .setMinorTickType("Cross");
 ///
 /// // Hide legend for clarity.
 /// chart.legend().setHidden();

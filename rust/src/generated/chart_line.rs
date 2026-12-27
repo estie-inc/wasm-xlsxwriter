@@ -30,7 +30,19 @@ use super::ChartLineDashType;
 /// const chart = new Chart("Line");
 ///
 /// // Add a data series with formatting.
-/// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setLine(new ChartLine().setColor("#FF9900").setWidth(5.25).setDashType("SquareDot").setTransparency(70))));
+/// chart.pushSeries(
+///   new ChartSeries()
+///     .setValues("Sheet1!$A$1:$A$6")
+///     .setFormat(
+///       new ChartFormat().setLine(
+///         new ChartLine()
+///           .setColor("#FF9900")
+///           .setWidth(5.25)
+///           .setDashType("SquareDot")
+///           .setTransparency(70),
+///       ),
+///     ),
+/// );
 ///
 /// // Add the chart to the worksheet.
 /// worksheet.insertChart(0, 2, chart);
@@ -93,7 +105,11 @@ impl ChartLine {
     /// const chart = new Chart("Line");
     ///
     /// // Add a data series with formatting.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setLine(new ChartLine().setColor("#FF9900"))));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$6")
+    ///     .setFormat(new ChartFormat().setLine(new ChartLine().setColor("#FF9900"))),
+    /// );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);
@@ -127,7 +143,11 @@ impl ChartLine {
     /// const chart = new Chart("Line");
     ///
     /// // Add a data series with formatting.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setLine(new ChartLine().setWidth(10.0))));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$6")
+    ///     .setFormat(new ChartFormat().setLine(new ChartLine().setWidth(10.0))),
+    /// );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);
@@ -157,7 +177,17 @@ impl ChartLine {
     /// const chart = new Chart("Line");
     ///
     /// // Add a data series with formatting.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setLine(new ChartLine().setDashType("DashDot"))));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$6")
+    ///     .setFormat(
+    ///       new ChartFormat()
+    ///         .setLine(
+    ///           new ChartLine()
+    ///             .setDashType("DashDot"),
+    ///         ),
+    ///     ),
+    /// );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);
@@ -194,7 +224,11 @@ impl ChartLine {
     /// const chart = new Chart("Line");
     ///
     /// // Add a data series with formatting.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setLine(new ChartLine().setColor("#FF9900").setTransparency(50))));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$6")
+    ///     .setFormat(new ChartFormat().setLine(new ChartLine().setColor("#FF9900").setTransparency(50))),
+    /// );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);

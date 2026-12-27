@@ -1,5 +1,6 @@
 use std::collections::{BTreeMap, HashSet};
 
+use regex::Regex;
 use syn::Item;
 
 use crate::translate::{Api, Layout, Translator};
@@ -26,7 +27,9 @@ pub fn example(api: &Api, code: &str) -> Result<String, String> {
         hidden: HashSet::new(),
         blanks: HashSet::new(),
         comments: BTreeMap::new(),
+        trailing: BTreeMap::new(),
     };
+    let trailing = Regex::new(r"[;,]\s+(//\s.*)$").map_err(|e| e.to_string())?;
     for (index, line) in code.lines().enumerate() {
         let number = index + 1 + offset;
         let trimmed = line.trim_start();
@@ -45,6 +48,8 @@ pub fn example(api: &Api, code: &str) -> Result<String, String> {
                 layout.blanks.insert(number);
             } else if text.starts_with("//") {
                 layout.comments.insert(number, text.to_string());
+            } else if let Some(comment) = trailing.captures(text) {
+                layout.trailing.insert(number, comment[1].to_string());
             }
         }
         source.push_str(&shown);

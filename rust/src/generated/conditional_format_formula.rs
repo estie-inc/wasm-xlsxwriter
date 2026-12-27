@@ -26,12 +26,16 @@ use super::{Format, Formula};
 ///
 /// ```ts
 /// // Write a conditional format over a range.
-/// let conditionalFormat = new ConditionalFormatFormula().setRule("=ISODD(B3)").setFormat(format1);
+/// let conditionalFormat = new ConditionalFormatFormula()
+///   .setRule("=ISODD(B3)")
+///   .setFormat(format1);
 ///
 /// worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
 ///
 /// // Write another conditional format over the same range.
-/// conditionalFormat = new ConditionalFormatFormula().setRule("=ISEVEN(B3)").setFormat(format2);
+/// conditionalFormat = new ConditionalFormatFormula()
+///   .setRule("=ISEVEN(B3)")
+///   .setFormat(format2);
 ///
 /// worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
 /// ```
@@ -115,12 +119,16 @@ impl ConditionalFormatFormula {
     ///
     /// ```ts
     /// // Write a conditional format over a range.
-    /// let conditionalFormat = new ConditionalFormatFormula().setRule("=ISODD(B3)").setFormat(format1);
+    /// let conditionalFormat = new ConditionalFormatFormula()
+    ///   .setRule("=ISODD(B3)")
+    ///   .setFormat(format1);
     ///
     /// worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
     ///
     /// // Write another conditional format over the same range.
-    /// conditionalFormat = new ConditionalFormatFormula().setRule("=ISEVEN(B3)").setFormat(format2);
+    /// conditionalFormat = new ConditionalFormatFormula()
+    ///   .setRule("=ISEVEN(B3)")
+    ///   .setFormat(format2);
     ///
     /// worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
     /// ```

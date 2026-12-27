@@ -28,7 +28,9 @@ use super::{
 /// const boldFormat = new Format().setBold();
 /// const decimalFormat = new Format().setNumFormat("0.000");
 /// const dateFormat = new Format().setNumFormat("yyyy-mm-dd");
-/// const mergeFormat = new Format().setBorder("Thin").setAlign("Center");
+/// const mergeFormat = new Format()
+///   .setBorder("Thin")
+///   .setAlign("Center");
 ///
 /// // Add a worksheet to the workbook.
 /// const worksheet = workbook.addWorksheet();
@@ -106,10 +108,10 @@ impl Worksheet {
     /// and the default values when a name isn't set.
     ///
     /// ```ts
-    /// const worksheet1 = workbook.addWorksheet();
+    /// const worksheet1 = workbook.addWorksheet(); // Defaults to Sheet1
     /// const worksheet2 = workbook.addWorksheet().setName("Foglio2");
     /// const worksheet3 = workbook.addWorksheet().setName("Data");
-    /// const worksheet4 = workbook.addWorksheet();
+    /// const worksheet4 = workbook.addWorksheet(); // Defaults to Sheet4
     /// ```
     ///
     /// Output file:
@@ -324,7 +326,11 @@ impl Worksheet {
     /// // Some array data to write.
     /// const numbers = [1, 2, 3, 4, 5];
     /// const words = Array(5).fill("Hello");
-    /// const matrix = [[10, 11, 12, 13, 14], [20, 21, 22, 23, 24], [30, 31, 32, 33, 34]];
+    /// const matrix = [
+    ///   [10, 11, 12, 13, 14],
+    ///   [20, 21, 22, 23, 24],
+    ///   [30, 31, 32, 33, 34],
+    /// ];
     ///
     /// // Write the array data as columns.
     /// worksheet.writeWithFormat(0, 0, "Column data", heading);
@@ -538,7 +544,11 @@ impl Worksheet {
     /// const worksheet = workbook.addWorksheet();
     ///
     /// // Some array data to write.
-    /// const data = [[10, 11, 12, 13, 14], [20, 21, 22, 23, 24], [30, 31, 32, 33, 34]];
+    /// const data = [
+    ///   [10, 11, 12, 13, 14],
+    ///   [20, 21, 22, 23, 24],
+    ///   [30, 31, 32, 33, 34],
+    /// ];
     ///
     /// // Write the array data as a series of rows.
     /// worksheet.writeRowMatrix(0, 0, data);
@@ -597,7 +607,11 @@ impl Worksheet {
     /// const worksheet = workbook.addWorksheet();
     ///
     /// // Some array data to write.
-    /// const data = [[10, 11, 12, 13, 14], [20, 21, 22, 23, 24], [30, 31, 32, 33, 34]];
+    /// const data = [
+    ///   [10, 11, 12, 13, 14],
+    ///   [20, 21, 22, 23, 24],
+    ///   [30, 31, 32, 33, 34],
+    /// ];
     ///
     /// // Write the array data as a series of columns.
     /// worksheet.writeColumnMatrix(0, 0, data);
@@ -1060,7 +1074,12 @@ impl Worksheet {
     /// const blue = new Format().setFontColor("Blue");
     ///
     /// // Write a rich strings with multiple formats.
-    /// const segments: [Format, string][] = [[default_, "This is "], [red, "red"], [default_, " and this is "], [blue, "blue"]];
+    /// const segments: [Format, string][] = [
+    ///   [default_, "This is "],
+    ///   [red, "red"],
+    ///   [default_, " and this is "],
+    ///   [blue, "blue"],
+    /// ];
     /// worksheet.writeRichString(0, 0, segments);
     ///
     /// // Add an extra format to use for the entire cell.
@@ -1670,7 +1689,9 @@ impl Worksheet {
     ///
     /// const format1 = new Format().setBackgroundColor("Yellow");
     ///
-    /// const format2 = new Format().setBackgroundColor("Yellow").setBorder("Thin");
+    /// const format2 = new Format()
+    ///   .setBackgroundColor("Yellow")
+    ///   .setBorder("Thin");
     ///
     /// worksheet.writeBlank(1, 1, format1);
     /// worksheet.writeBlank(3, 1, format2);
@@ -1931,7 +1952,9 @@ impl Worksheet {
     ///
     /// ```ts
     /// // Create a format to use in the worksheet.
-    /// const linkFormat = new Format().setFontColor("Red").setUnderline("Single");
+    /// const linkFormat = new Format()
+    ///   .setFontColor("Red")
+    ///   .setUnderline("Single");
     ///
     /// // Write a url with an alternative format.
     /// worksheet.writeUrlWithFormat(0, 0, "https://www.rust-lang.org", linkFormat);
@@ -2325,7 +2348,9 @@ impl Worksheet {
     /// worksheet.mergeRange(1, 1, 1, 2, "Merged cells", format);
     ///
     /// // Write some merged cells with centering and a border.
-    /// format = new Format().setAlign("Center").setBorder("Thin");
+    /// format = new Format()
+    ///   .setAlign("Center")
+    ///   .setBorder("Thin");
     ///
     /// worksheet.mergeRange(3, 1, 3, 2, "Merged cells", format);
     ///
@@ -2335,7 +2360,11 @@ impl Worksheet {
     /// worksheet.writeNumberWithFormat(5, 1, 12345.67, format);
     ///
     /// // Example with a more complex format and larger range.
-    /// format = new Format().setAlign("Center").setAlign("VerticalCenter").setBorder("Thin").setBackgroundColor("Silver");
+    /// format = new Format()
+    ///   .setAlign("Center")
+    ///   .setAlign("VerticalCenter")
+    ///   .setBorder("Thin")
+    ///   .setBackgroundColor("Silver");
     ///
     /// worksheet.mergeRange(7, 1, 8, 3, "Merged cells", format);
     /// ```
@@ -4574,7 +4603,9 @@ impl Worksheet {
     ///
     /// ```ts
     /// // Add a format.
-    /// const cellFormat = new Format().setBackgroundColor("#F9F2EC").setBorder("Thin");
+    /// const cellFormat = new Format()
+    ///   .setBackgroundColor("#F9F2EC")
+    ///   .setBorder("Thin");
     ///
     /// // Set the column format for the entire worksheet.
     /// worksheet.setColumnRangeFormat(0, 16_383, cellFormat);
@@ -4901,7 +4932,12 @@ impl Worksheet {
     ///
     /// // Some sample data for the table.
     /// const items = ["Apples", "Pears", "Bananas", "Oranges"];
-    /// const data = [[10000, 5000, 8000, 6000], [2000, 3000, 4000, 5000], [6000, 6000, 6500, 6000], [500, 300, 200, 700]];
+    /// const data = [
+    ///   [10000, 5000, 8000, 6000],
+    ///   [2000, 3000, 4000, 5000],
+    ///   [6000, 6000, 6500, 6000],
+    ///   [500, 300, 200, 700],
+    /// ];
     ///
     /// // Write the table data.
     /// worksheet.writeColumn(3, 1, items);
@@ -4911,7 +4947,27 @@ impl Worksheet {
     /// worksheet.setColumnRangeWidth(1, 6, 12);
     ///
     /// // Create a new table and configure it.
-    /// const columns = [new TableColumn().setHeader("Product").setTotalLabel("Totals"), new TableColumn().setHeader("Quarter 1").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 2").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 3").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 4").setTotalFunction("Sum"), new TableColumn().setHeader("Year").setTotalFunction("Sum").setFormula("SUM(Table1[@[Quarter 1]:[Quarter 4]])")];
+    /// const columns = [
+    ///   new TableColumn()
+    ///     .setHeader("Product")
+    ///     .setTotalLabel("Totals"),
+    ///   new TableColumn()
+    ///     .setHeader("Quarter 1")
+    ///     .setTotalFunction("Sum"),
+    ///   new TableColumn()
+    ///     .setHeader("Quarter 2")
+    ///     .setTotalFunction("Sum"),
+    ///   new TableColumn()
+    ///     .setHeader("Quarter 3")
+    ///     .setTotalFunction("Sum"),
+    ///   new TableColumn()
+    ///     .setHeader("Quarter 4")
+    ///     .setTotalFunction("Sum"),
+    ///   new TableColumn()
+    ///     .setHeader("Year")
+    ///     .setTotalFunction("Sum")
+    ///     .setFormula("SUM(Table1[@[Quarter 1]:[Quarter 4]])"),
+    /// ];
     ///
     /// const table = new Table().setColumns(columns).setTotalRow(true);
     ///
@@ -4999,7 +5055,16 @@ impl Worksheet {
     /// let worksheet = workbook.addWorksheet().setName("Data");
     ///
     /// // Some sample data to summarize.
-    /// const data: [string, string, number, string][] = [["East", "Apple", 9000, "July"], ["West", "Pear", 5000, "July"], ["North", "Apple", 3000, "August"], ["East", "Grape", 8000, "August"], ["West", "Apple", 6000, "September"], ["North", "Pear", 4000, "September"], ["East", "Pear", 7000, "October"], ["South", "Grape", 2000, "October"]];
+    /// const data: [string, string, number, string][] = [
+    ///   ["East", "Apple", 9000, "July"],
+    ///   ["West", "Pear", 5000, "July"],
+    ///   ["North", "Apple", 3000, "August"],
+    ///   ["East", "Grape", 8000, "August"],
+    ///   ["West", "Apple", 6000, "September"],
+    ///   ["North", "Pear", 4000, "September"],
+    ///   ["East", "Pear", 7000, "October"],
+    ///   ["South", "Grape", 2000, "October"],
+    /// ];
     ///
     /// // Write the header row and the data.
     /// worksheet.writeRow(0, 0, ["Region", "Item", "Volume", "Month"]);
@@ -5013,7 +5078,19 @@ impl Worksheet {
     ///
     /// // Create a pivot table that summarizes the "Volume" by "Region" and "Item",
     /// // with a filter on "Month".
-    /// const pivotTable = new PivotTable().setDataSource("Data!A1:D9").addRowField("Region").addColumnField("Item").addFilterField("Month").addValueField(new PivotTableValueField("Volume").setFunction("Sum").setCustomName("Total Volume").setNumFormat("#,##0")).setStyle("Medium4").setLayout("Tabular");
+    /// const pivotTable = new PivotTable()
+    ///   .setDataSource("Data!A1:D9")
+    ///   .addRowField("Region")
+    ///   .addColumnField("Item")
+    ///   .addFilterField("Month")
+    ///   .addValueField(
+    ///     new PivotTableValueField("Volume")
+    ///       .setFunction("Sum")
+    ///       .setCustomName("Total Volume")
+    ///       .setNumFormat("#,##0"),
+    ///   )
+    ///   .setStyle("Medium4")
+    ///   .setLayout("Tabular");
     ///
     /// // Add a worksheet for the pivot table and add the pivot table to it.
     /// worksheet = workbook.addWorksheet().setName("Pivot");
@@ -5084,12 +5161,16 @@ impl Worksheet {
     ///
     /// ```ts
     /// // Write a conditional format over a range.
-    /// let conditionalFormat = new ConditionalFormatCell().setRule({ GreaterThanOrEqualTo: 50 }).setFormat(format1);
+    /// let conditionalFormat = new ConditionalFormatCell()
+    ///   .setRule({ GreaterThanOrEqualTo: 50 })
+    ///   .setFormat(format1);
     ///
     /// worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
     ///
     /// // Write another conditional format over the same range.
-    /// conditionalFormat = new ConditionalFormatCell().setRule({ LessThan: 50 }).setFormat(format2);
+    /// conditionalFormat = new ConditionalFormatCell()
+    ///   .setRule({ LessThan: 50 })
+    ///   .setFormat(format2);
     ///
     /// worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
     /// ```
@@ -5159,7 +5240,12 @@ impl Worksheet {
     ///
     /// worksheet.write(1, 0, "Enter rating in cell D2:");
     ///
-    /// const dataValidation = new DataValidation().allowWholeNumber({ Between: [1, 5] }).setInputTitle("Enter a star rating!").setInputMessage("Enter rating 1-5.\nWhole numbers only.").setErrorTitle("Value outside allowed range").setErrorMessage("The input value must be an integer in the range 1-5.");
+    /// const dataValidation = new DataValidation()
+    ///   .allowWholeNumber({ Between: [1, 5] })
+    ///   .setInputTitle("Enter a star rating!")
+    ///   .setInputMessage("Enter rating 1-5.\nWhole numbers only.")
+    ///   .setErrorTitle("Value outside allowed range")
+    ///   .setErrorMessage("The input value must be an integer in the range 1-5.");
     ///
     /// worksheet.addDataValidation(1, 3, 1, 3, dataValidation);
     ///
@@ -5339,7 +5425,11 @@ impl Worksheet {
     ///
     /// ```ts
     /// // Add some sample data to plot.
-    /// const data = [[-2, 2, 3, -1, 0], [30, 20, 33, 20, 15], [1, -1, -1, 1, -1]];
+    /// const data = [
+    ///   [-2, 2, 3, -1, 0],
+    ///   [30, 20, 33, 20, 15],
+    ///   [1, -1, -1, 1, -1],
+    /// ];
     /// worksheet.writeRowMatrix(0, 0, data);
     ///
     /// // Create a default line sparkline that plots the 2D data range.
@@ -5407,7 +5497,7 @@ impl Worksheet {
     ///
     /// // Examples of cell locking and hiding.
     /// worksheet.writeString(0, 0, "Cell B1 is locked. It cannot be edited.");
-    /// worksheet.writeFormula(0, 1, "=1+2");
+    /// worksheet.writeFormula(0, 1, "=1+2"); // Locked by default.
     ///
     /// worksheet.writeString(1, 0, "Cell B2 is unlocked. It can be edited.");
     /// worksheet.writeFormulaWithFormat(1, 1, "=1+2", unlocked);
@@ -5682,13 +5772,13 @@ impl Worksheet {
     ///
     /// ```ts
     /// const worksheet1 = workbook.addWorksheet();
-    /// worksheet1.setSelection(3, 2, 3, 2);
+    /// worksheet1.setSelection(3, 2, 3, 2); // Cell C4
     ///
     /// const worksheet2 = workbook.addWorksheet();
-    /// worksheet2.setSelection(3, 2, 6, 6);
+    /// worksheet2.setSelection(3, 2, 6, 6); // Cells C4 to G7.
     ///
     /// const worksheet3 = workbook.addWorksheet();
-    /// worksheet3.setSelection(6, 6, 3, 2);
+    /// worksheet3.setSelection(6, 6, 3, 2); // Cells G7 to C4.
     /// ```
     ///
     /// Output file:
@@ -5792,7 +5882,9 @@ impl Worksheet {
     ///
     /// ```ts
     /// // Using string syntax.
-    /// worksheet.writeFormula(0, 0, "1+1").setFormulaResult(0, 0, "2");
+    /// worksheet
+    ///   .writeFormula(0, 0, "1+1")
+    ///   .setFormulaResult(0, 0, "2");
     ///
     /// // Or using a Formula type.
     /// worksheet.writeFormula(1, 0, new Formula("2+2").setResult("4"));
@@ -5883,7 +5975,11 @@ impl Worksheet {
     ///
     /// ```ts
     /// // Write an array of data.
-    /// const data = [[10, 11, 12, 13, 14], [20, 21, 22, 23, 24], [30, 31, 32, 33, 34]];
+    /// const data = [
+    ///   [10, 11, 12, 13, 14],
+    ///   [20, 21, 22, 23, 24],
+    ///   [30, 31, 32, 33, 34],
+    /// ];
     /// worksheet.writeRowMatrix(1, 1, data);
     ///
     /// // Add formatting to some of the cells.
@@ -5963,7 +6059,11 @@ impl Worksheet {
     /// const border = new Format().setBorder("Thin");
     ///
     /// // Write an array of data.
-    /// const data = [[10, 11, 12, 13, 14], [20, 21, 22, 23, 24], [30, 31, 32, 33, 34]];
+    /// const data = [
+    ///   [10, 11, 12, 13, 14],
+    ///   [20, 21, 22, 23, 24],
+    ///   [30, 31, 32, 33, 34],
+    /// ];
     /// worksheet.writeRowMatrix(1, 1, data);
     ///
     /// // Add formatting to the cells.
@@ -6050,7 +6150,11 @@ impl Worksheet {
     /// const outerBorder = new Format().setBorder("Double");
     ///
     /// // Write an array of data.
-    /// const data = [[10, 11, 12, 13, 14], [20, 21, 22, 23, 24], [30, 31, 32, 33, 34]];
+    /// const data = [
+    ///   [10, 11, 12, 13, 14],
+    ///   [20, 21, 22, 23, 24],
+    ///   [30, 31, 32, 33, 34],
+    /// ];
     /// worksheet.writeRowMatrix(1, 1, data);
     ///
     /// // Add formatting to the cells.
@@ -6110,7 +6214,11 @@ impl Worksheet {
     ///
     /// ```ts
     /// // Some array data to write.
-    /// const data = [[10, 11, 12, 13, 14], [20, 21, 22, 23, 24], [30, 31, 32, 33, 34]];
+    /// const data = [
+    ///   [10, 11, 12, 13, 14],
+    ///   [20, 21, 22, 23, 24],
+    ///   [30, 31, 32, 33, 34],
+    /// ];
     ///
     /// // Write the array data as a series of rows.
     /// worksheet.writeRowWithFormat(0, 0, data[0], format);
@@ -6164,7 +6272,11 @@ impl Worksheet {
     ///
     /// ```ts
     /// // Some array data to write.
-    /// const data = [[10, 11, 12, 13, 14], [20, 21, 22, 23, 24], [30, 31, 32, 33, 34]];
+    /// const data = [
+    ///   [10, 11, 12, 13, 14],
+    ///   [20, 21, 22, 23, 24],
+    ///   [30, 31, 32, 33, 34],
+    /// ];
     ///
     /// // Write the array data as a series of rows.
     /// worksheet.writeRowWithFormat(0, 0, data[0], format);
@@ -6505,7 +6617,7 @@ impl Worksheet {
     ///
     /// ```ts
     /// // Set the printer paper size.
-    /// worksheet.setPaperSize(9);
+    /// worksheet.setPaperSize(9); // A4 paper size.
     /// ```
     #[wasm_bindgen(js_name = "setPaperSize")]
     pub fn set_paper_size(&self, paper_size: f64) -> WasmResult<Worksheet> {
@@ -7060,7 +7172,9 @@ impl Worksheet {
     /// The following example demonstrates adding a header image to a worksheet.
     ///
     /// ```ts
-    /// const image = new Image(readFileSync("examples/rust_logo.png")).setScaleHeight(0.5).setScaleWidth(0.5);
+    /// const image = new Image(readFileSync("examples/rust_logo.png"))
+    ///   .setScaleHeight(0.5)
+    ///   .setScaleWidth(0.5);
     /// // Insert the watermark image in the header.
     /// worksheet.setHeader("&C&[Picture]");
     /// worksheet.setHeaderImage(image, "Center");

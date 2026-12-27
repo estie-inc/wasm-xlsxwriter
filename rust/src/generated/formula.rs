@@ -60,7 +60,9 @@ use crate::wrapper::{lock, WasmResult};
 ///
 /// ```ts
 /// // Using the formula string syntax.
-/// worksheet.writeFormula(0, 0, "1+1").setFormulaResult(0, 0, "2");
+/// worksheet
+///   .writeFormula(0, 0, "1+1")
+///   .setFormulaResult(0, 0, "2");
 ///
 /// // Or using a Formula type.
 /// worksheet.writeFormula(1, 0, new Formula("2+2").setResult("4"));
@@ -718,7 +720,9 @@ impl Formula {
     ///
     /// ```ts
     /// // Using string syntax.
-    /// worksheet.writeFormula(0, 0, "1+1").setFormulaResult(0, 0, "2");
+    /// worksheet
+    ///   .writeFormula(0, 0, "1+1")
+    ///   .setFormulaResult(0, 0, "2");
     ///
     /// // Or using a Formula type.
     /// worksheet.writeFormula(1, 0, new Formula("2+2").setResult("4"));

@@ -235,7 +235,9 @@ impl ChartLegend {
     /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
     ///
     /// // Set the font.
-    /// chart.legend().setFont(new ChartFont().setBold().setColor("#FF0000"));
+    /// chart
+    ///   .legend()
+    ///   .setFont(new ChartFont().setBold().setColor("#FF0000"));
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);

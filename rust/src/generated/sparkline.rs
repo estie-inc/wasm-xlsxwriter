@@ -31,17 +31,25 @@ use super::{ChartEmptyCells, SparklineType};
 /// worksheet.writeRowMatrix(0, 0, data);
 ///
 /// // Add a line sparkline (the default) with markers.
-/// const sparkline1 = new Sparkline().setRange(["Sheet1", 0, 0, 0, 4]).showMarkers(true);
+/// const sparkline1 = new Sparkline()
+///   .setRange(["Sheet1", 0, 0, 0, 4])
+///   .showMarkers(true);
 ///
 /// worksheet.addSparkline(0, 5, sparkline1);
 ///
 /// // Add a column sparkline with non-default style.
-/// const sparkline2 = new Sparkline().setRange(["Sheet1", 1, 0, 1, 4]).setType("Column").setStyle(12);
+/// const sparkline2 = new Sparkline()
+///   .setRange(["Sheet1", 1, 0, 1, 4])
+///   .setType("Column")
+///   .setStyle(12);
 ///
 /// worksheet.addSparkline(1, 5, sparkline2);
 ///
 /// // Add a win/loss sparkline with negative values highlighted.
-/// const sparkline3 = new Sparkline().setRange(["Sheet1", 2, 0, 2, 4]).setType("WinLose").showNegativePoints(true);
+/// const sparkline3 = new Sparkline()
+///   .setRange(["Sheet1", 2, 0, 2, 4])
+///   .setType("WinLose")
+///   .showNegativePoints(true);
 ///
 /// worksheet.addSparkline(2, 5, sparkline3);
 ///
@@ -313,7 +321,9 @@ impl Sparkline {
     ///
     /// ```ts
     /// // Create a default line sparkline and set its color.
-    /// const sparkline = new Sparkline().setRange(["Sheet1", 0, 0, 0, 4]).setSparklineColor("#CF6348");
+    /// const sparkline = new Sparkline()
+    ///   .setRange(["Sheet1", 0, 0, 0, 4])
+    ///   .setSparklineColor("#CF6348");
     ///
     /// // Add it to the worksheet.
     /// worksheet.addSparkline(0, 5, sparkline);

@@ -74,7 +74,9 @@ use crate::wrapper::{lock, WasmResult};
 /// worksheet.insertChart(0, 2, chart);
 ///
 /// // Create a new layout.
-/// const layout = new ChartLayout().setOffset(0.20, 0.30).setDimensions(0.70, 0.50);
+/// const layout = new ChartLayout()
+///   .setOffset(0.20, 0.30)
+///   .setDimensions(0.70, 0.50);
 ///
 /// // Apply the layout to the chart plot area.
 /// chart.plotArea().setLayout(layout);

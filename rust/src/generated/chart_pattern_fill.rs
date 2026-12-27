@@ -25,7 +25,18 @@ use super::ChartPatternFillType;
 /// const chart = new Chart("Column");
 ///
 /// // Add a data series with formatting.
-/// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setPatternFill(new ChartPatternFill().setPattern("Dotted20Percent").setBackgroundColor("Yellow").setForegroundColor("Red"))));
+/// chart.pushSeries(
+///   new ChartSeries()
+///     .setValues("Sheet1!$A$1:$A$6")
+///     .setFormat(
+///       new ChartFormat().setPatternFill(
+///         new ChartPatternFill()
+///           .setPattern("Dotted20Percent")
+///           .setBackgroundColor("Yellow")
+///           .setForegroundColor("Red"),
+///       ),
+///     ),
+/// );
 ///
 /// // Add the chart to the worksheet.
 /// worksheet.insertChart(0, 2, chart);
@@ -89,7 +100,11 @@ impl ChartPatternFill {
     /// const chart = new Chart("Column");
     ///
     /// // Add a data series with formatting.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setPatternFill(new ChartPatternFill().setPattern("DiagonalBrick"))));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$6")
+    ///     .setFormat(new ChartFormat().setPatternFill(new ChartPatternFill().setPattern("DiagonalBrick"))),
+    /// );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);
@@ -123,7 +138,18 @@ impl ChartPatternFill {
     /// const chart = new Chart("Column");
     ///
     /// // Add a data series with formatting.
-    /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setPatternFill(new ChartPatternFill().setPattern("Dotted20Percent").setBackgroundColor("Yellow").setForegroundColor("Red"))));
+    /// chart.pushSeries(
+    ///   new ChartSeries()
+    ///     .setValues("Sheet1!$A$1:$A$6")
+    ///     .setFormat(
+    ///       new ChartFormat().setPatternFill(
+    ///         new ChartPatternFill()
+    ///           .setPattern("Dotted20Percent")
+    ///           .setBackgroundColor("Yellow")
+    ///           .setForegroundColor("Red"),
+    ///       ),
+    ///     ),
+    /// );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);

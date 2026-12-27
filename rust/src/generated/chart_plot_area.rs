@@ -21,7 +21,13 @@ use super::ChartLayout;
 /// An example of formatting the chart plot area of a chart.
 ///
 /// ```ts
-/// chart.plotArea().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFFFB3")));
+/// chart.plotArea()
+///   .setFormat(
+///     new ChartFormat().setSolidFill(
+///       new ChartSolidFill()
+///         .setColor("#FFFFB3"),
+///     ),
+///   );
 /// ```
 ///
 /// Output file:
@@ -69,7 +75,13 @@ impl ChartPlotArea {
     /// // Add a data series with formatting.
     /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
     ///
-    /// chart.plotArea().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFFFB3")));
+    /// chart.plotArea()
+    ///   .setFormat(
+    ///     new ChartFormat().setSolidFill(
+    ///       new ChartSolidFill()
+    ///         .setColor("#FFFFB3"),
+    ///     ),
+    ///   );
     ///
     /// // Add the chart to the worksheet.
     /// worksheet.insertChart(0, 2, chart);
@@ -118,7 +130,9 @@ impl ChartPlotArea {
     /// worksheet.insertChart(0, 2, chart);
     ///
     /// // Create a new layout.
-    /// const layout = new ChartLayout().setOffset(0.20, 0.30).setDimensions(0.70, 0.50);
+    /// const layout = new ChartLayout()
+    ///   .setOffset(0.20, 0.30)
+    ///   .setDimensions(0.70, 0.50);
     ///
     /// // Apply the layout to the chart plot area.
     /// chart.plotArea().setLayout(layout);

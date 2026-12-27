@@ -26,12 +26,16 @@ use super::{ConditionalFormatTopRule, Format};
 ///
 /// ```ts
 /// // Write a conditional format over a range.
-/// let conditionalFormat = new ConditionalFormatTop().setRule({ Top: 10 }).setFormat(format1);
+/// let conditionalFormat = new ConditionalFormatTop()
+///   .setRule({ Top: 10 })
+///   .setFormat(format1);
 ///
 /// worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
 ///
 /// // Invert the Top conditional format to show Bottom values.
-/// conditionalFormat = new ConditionalFormatTop().setRule({ Bottom: 10 }).setFormat(format2);
+/// conditionalFormat = new ConditionalFormatTop()
+///   .setRule({ Bottom: 10 })
+///   .setFormat(format2);
 ///
 /// worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
 /// ```

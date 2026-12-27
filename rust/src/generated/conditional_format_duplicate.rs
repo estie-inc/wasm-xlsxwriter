@@ -31,7 +31,9 @@ use super::Format;
 /// worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
 ///
 /// // Invert the duplicate conditional format to show unique values.
-/// conditionalFormat = new ConditionalFormatDuplicate().invert().setFormat(format2);
+/// conditionalFormat = new ConditionalFormatDuplicate()
+///   .invert()
+///   .setFormat(format2);
 ///
 /// worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
 /// ```

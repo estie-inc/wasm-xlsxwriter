@@ -26,27 +26,39 @@ use super::ConditionalFormatType;
 ///
 /// ```ts
 /// // Write 2 color scale formats with standard Excel colors.
-/// let conditionalFormat = new ConditionalFormat2ColorScale().setMinimumColor("F8696B").setMaximumColor("FCFCFF");
+/// let conditionalFormat = new ConditionalFormat2ColorScale()
+///   .setMinimumColor("F8696B")
+///   .setMaximumColor("FCFCFF");
 ///
 /// worksheet.addConditionalFormat(2, 1, 11, 1, conditionalFormat);
 ///
-/// conditionalFormat = new ConditionalFormat2ColorScale().setMinimumColor("FCFCFF").setMaximumColor("F8696B");
+/// conditionalFormat = new ConditionalFormat2ColorScale()
+///   .setMinimumColor("FCFCFF")
+///   .setMaximumColor("F8696B");
 ///
 /// worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
 ///
-/// conditionalFormat = new ConditionalFormat2ColorScale().setMinimumColor("FCFCFF").setMaximumColor("63BE7B");
+/// conditionalFormat = new ConditionalFormat2ColorScale()
+///   .setMinimumColor("FCFCFF")
+///   .setMaximumColor("63BE7B");
 ///
 /// worksheet.addConditionalFormat(2, 5, 11, 5, conditionalFormat);
 ///
-/// conditionalFormat = new ConditionalFormat2ColorScale().setMinimumColor("63BE7B").setMaximumColor("FCFCFF");
+/// conditionalFormat = new ConditionalFormat2ColorScale()
+///   .setMinimumColor("63BE7B")
+///   .setMaximumColor("FCFCFF");
 ///
 /// worksheet.addConditionalFormat(2, 7, 11, 7, conditionalFormat);
 ///
-/// conditionalFormat = new ConditionalFormat2ColorScale().setMinimumColor("FFEF9C").setMaximumColor("63BE7B");
+/// conditionalFormat = new ConditionalFormat2ColorScale()
+///   .setMinimumColor("FFEF9C")
+///   .setMaximumColor("63BE7B");
 ///
 /// worksheet.addConditionalFormat(2, 9, 11, 9, conditionalFormat);
 ///
-/// conditionalFormat = new ConditionalFormat2ColorScale().setMinimumColor("63BE7B").setMaximumColor("FFEF9C");
+/// conditionalFormat = new ConditionalFormat2ColorScale()
+///   .setMinimumColor("63BE7B")
+///   .setMaximumColor("FFEF9C");
 ///
 /// worksheet.addConditionalFormat(2, 11, 11, 11, conditionalFormat);
 /// ```
@@ -137,7 +149,9 @@ impl ConditionalFormat2ColorScale {
     /// // Write a 2 color scale formats with standard Excel colors but a user
     /// // defined range. Values <= 3 will be shown with the minimum color while
     /// // values >= 7 will be shown with the maximum color.
-    /// conditionalFormat = new ConditionalFormat2ColorScale().setMinimum("Number", 3).setMaximum("Number", 7);
+    /// conditionalFormat = new ConditionalFormat2ColorScale()
+    ///   .setMinimum("Number", 3)
+    ///   .setMaximum("Number", 7);
     ///
     /// worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
     /// ```
@@ -211,7 +225,9 @@ impl ConditionalFormat2ColorScale {
     ///
     /// // Write a 2 color scale formats with user defined colors. This reverses the
     /// // default colors.
-    /// conditionalFormat = new ConditionalFormat2ColorScale().setMinimumColor("63BE7B").setMaximumColor("FFEF9C");
+    /// conditionalFormat = new ConditionalFormat2ColorScale()
+    ///   .setMinimumColor("63BE7B")
+    ///   .setMaximumColor("FFEF9C");
     ///
     /// worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
     /// ```

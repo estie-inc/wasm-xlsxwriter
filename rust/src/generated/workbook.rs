@@ -25,7 +25,9 @@ use super::{CalculationMode, DocProperties, Format};
 /// const boldFormat = new Format().setBold();
 /// const decimalFormat = new Format().setNumFormat("0.000");
 /// const dateFormat = new Format().setNumFormat("yyyy-mm-dd");
-/// const mergeFormat = new Format().setBorder("Thin").setAlign("Center");
+/// const mergeFormat = new Format()
+///   .setBorder("Thin")
+///   .setAlign("Center");
 ///
 /// // Add a worksheet to the workbook.
 /// const worksheet = workbook.addWorksheet();
@@ -221,7 +223,15 @@ impl Workbook {
     /// using the `wasm-xlsxwriter` library.
     ///
     /// ```ts
-    /// const properties = new DocProperties().setTitle("This is an example spreadsheet").setSubject("That demonstrates document properties").setAuthor("A. Rust User").setManager("J. Alfred Prufrock").setCompany("Rust Solutions Inc").setCategory("Sample spreadsheets").setKeywords("Sample, Example, Properties").setComment("Created with Rust and rust_xlsxwriter");
+    /// const properties = new DocProperties()
+    ///   .setTitle("This is an example spreadsheet")
+    ///   .setSubject("That demonstrates document properties")
+    ///   .setAuthor("A. Rust User")
+    ///   .setManager("J. Alfred Prufrock")
+    ///   .setCompany("Rust Solutions Inc")
+    ///   .setCategory("Sample spreadsheets")
+    ///   .setKeywords("Sample, Example, Properties")
+    ///   .setComment("Created with Rust and rust_xlsxwriter");
     ///
     /// workbook.setProperties(properties);
     /// ```
@@ -318,7 +328,9 @@ impl Workbook {
     ///
     /// ```ts
     /// // Create a new default format for the workbook.
-    /// const format = new Format().setFontName("Aptos Narrow").setFontSize(11);
+    /// const format = new Format()
+    ///   .setFontName("Aptos Narrow")
+    ///   .setFontSize(11);
     ///
     /// // Set the default format for the workbook.
     /// workbook.setDefaultFormat(format, 20, 64);
@@ -339,7 +351,11 @@ impl Workbook {
     ///
     /// ```ts
     /// // Create a new default format for the workbook.
-    /// const format = new Format().setFontName("ＭＳ Ｐゴシック").setFontSize(11).setFontCharset(128).setAlign("VerticalCenter");
+    /// const format = new Format()
+    ///   .setFontName("ＭＳ Ｐゴシック")
+    ///   .setFontSize(11)
+    ///   .setFontCharset(128)
+    ///   .setAlign("VerticalCenter");
     ///
     /// // Set the default format for the workbook.
     /// workbook.setDefaultFormat(format, 18, 72);

@@ -28,7 +28,14 @@ use super::ObjectMovement;
 /// worksheet.setColumnWidth(0, 16);
 ///
 /// // Write some data.
-/// const partyItems = ["Invitations", "Doors", "Flowers", "Champagne", "Menu", "Peter"];
+/// const partyItems = [
+///   "Invitations",
+///   "Doors",
+///   "Flowers",
+///   "Champagne",
+///   "Menu",
+///   "Peter",
+/// ];
 /// worksheet.writeColumn(0, 0, partyItems);
 ///
 /// // Create a new worksheet Note.
@@ -173,7 +180,9 @@ impl Note {
     ///
     /// ```ts
     /// // Create a new note.
-    /// const note = new Note("Some text for the note").addAuthorPrefix(false).setAuthor("Rust");
+    /// const note = new Note("Some text for the note")
+    ///   .addAuthorPrefix(false)
+    ///   .setAuthor("Rust"); // This is ignored in the Note.
     ///
     /// // Add the note to a worksheet cell.
     /// worksheet.insertNote(2, 0, note);
@@ -244,7 +253,9 @@ impl Note {
     ///
     /// ```ts
     /// // Create a new note.
-    /// const note = new Note("Some text for the note").setWidth(200).setHeight(200);
+    /// const note = new Note("Some text for the note")
+    ///   .setWidth(200)
+    ///   .setHeight(200);
     ///
     /// // Add the note to a worksheet cell.
     /// worksheet.insertNote(2, 0, note);

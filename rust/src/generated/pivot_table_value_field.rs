@@ -17,7 +17,12 @@ use super::PivotTableFunction;
 /// ```ts
 /// // Create a pivot table that shows the sum, the average and the maximum of
 /// // the "Volume" by "Region".
-/// const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region").addValueField(new PivotTableValueField("Volume")).addValueField(new PivotTableValueField("Volume").setFunction("Average")).addValueField(new PivotTableValueField("Volume").setFunction("Max"));
+/// const pivotTable = new PivotTable()
+///   .setDataSource("Sheet1!A1:D9")
+///   .addRowField("Region")
+///   .addValueField(new PivotTableValueField("Volume"))
+///   .addValueField(new PivotTableValueField("Volume").setFunction("Average"))
+///   .addValueField(new PivotTableValueField("Volume").setFunction("Max"));
 /// ```
 ///
 /// Output file:
@@ -86,7 +91,10 @@ impl PivotTableValueField {
     ///
     /// ```ts
     /// // Create a pivot table that shows the average of the "Volume" by "Region".
-    /// const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region").addValueField(new PivotTableValueField("Volume").setFunction("Average"));
+    /// const pivotTable = new PivotTable()
+    ///   .setDataSource("Sheet1!A1:D9")
+    ///   .addRowField("Region")
+    ///   .addValueField(new PivotTableValueField("Volume").setFunction("Average"));
     ///
     /// // Add a worksheet for the pivot table and add the pivot table to it.
     /// const worksheet = workbook.addWorksheet();
@@ -128,7 +136,10 @@ impl PivotTableValueField {
     /// ```ts
     /// // Create a pivot table that sums the "Volume" by "Region", with a custom
     /// // name for the value field.
-    /// const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region").addValueField(new PivotTableValueField("Volume").setCustomName("Total Volume"));
+    /// const pivotTable = new PivotTable()
+    ///   .setDataSource("Sheet1!A1:D9")
+    ///   .addRowField("Region")
+    ///   .addValueField(new PivotTableValueField("Volume").setCustomName("Total Volume"));
     ///
     /// // Add a worksheet for the pivot table and add the pivot table to it.
     /// const worksheet = workbook.addWorksheet();
@@ -160,7 +171,10 @@ impl PivotTableValueField {
     /// ```ts
     /// // Create a pivot table that sums the "Volume" by "Region", with a currency
     /// // number format for the value field.
-    /// const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region").addValueField(new PivotTableValueField("Volume").setNumFormat("$#,##0"));
+    /// const pivotTable = new PivotTable()
+    ///   .setDataSource("Sheet1!A1:D9")
+    ///   .addRowField("Region")
+    ///   .addValueField(new PivotTableValueField("Volume").setNumFormat("$#,##0"));
     ///
     /// // Add a worksheet for the pivot table and add the pivot table to it.
     /// const worksheet = workbook.addWorksheet();

@@ -27,10 +27,16 @@ use crate::wrapper::{lock, WasmResult};
 ///
 /// ```ts
 /// // Set the properties of the gradient stops.
-/// const gradientStops = [new ShapeGradientStop("#DDEBCF", 0), new ShapeGradientStop("#9CB86E", 50), new ShapeGradientStop("#156B13", 100)];
+/// const gradientStops = [
+///   new ShapeGradientStop("#DDEBCF", 0),
+///   new ShapeGradientStop("#9CB86E", 50),
+///   new ShapeGradientStop("#156B13", 100),
+/// ];
 ///
 /// // Create a textbox shape with formatting.
-/// const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeGradientFill().setGradientStops(gradientStops));
+/// const textbox = Shape.textbox()
+///   .setText("This is some text")
+///   .setFormat(new ShapeGradientFill().setGradientStops(gradientStops));
 ///
 /// // Insert a textbox in a cell.
 /// worksheet.insertShape(1, 1, textbox);
@@ -86,7 +92,11 @@ impl ShapeGradientStop {
     /// An example of creating gradient stops for a gradient fill for a shape element.
     ///
     /// ```ts
-    /// const gradientStops = [new ShapeGradientStop("#156B13", 0), new ShapeGradientStop("#9CB86E", 50), new ShapeGradientStop("#DDEBCF", 100)];
+    /// const gradientStops = [
+    ///   new ShapeGradientStop("#156B13", 0),
+    ///   new ShapeGradientStop("#9CB86E", 50),
+    ///   new ShapeGradientStop("#DDEBCF", 100),
+    /// ];
     /// ```
     #[wasm_bindgen(constructor)]
     pub fn new(

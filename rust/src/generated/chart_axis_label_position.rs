@@ -20,7 +20,9 @@ use tsify::Tsify;
 /// chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
 ///
 /// // Set the axis label position to the bottom of the chart.
-/// chart.xAxis().setLabelPosition("Low");
+/// chart
+///   .xAxis()
+///   .setLabelPosition("Low");
 ///
 /// // Hide legend for clarity.
 /// chart.legend().setHidden();

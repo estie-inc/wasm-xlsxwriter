@@ -24,7 +24,14 @@ use crate::wrapper::{lock, WasmResult};
 ///
 /// ```ts
 /// // Create a textbox shape with formatting.
-/// const textbox = Shape.textbox().setText("This is some text").setFont(new ShapeFont().setBold().setItalic().setName("American Typewriter").setColor("#0000FF").setSize(15));
+/// const textbox = Shape.textbox().setText("This is some text").setFont(
+///   new ShapeFont()
+///     .setBold()
+///     .setItalic()
+///     .setName("American Typewriter")
+///     .setColor("#0000FF")
+///     .setSize(15),
+/// );
 ///
 /// // Insert a textbox in a cell.
 /// worksheet.insertShape(1, 1, textbox);
@@ -81,7 +88,9 @@ impl ShapeFont {
     ///
     /// ```ts
     /// // Create a textbox shape with formatting.
-    /// const textbox = Shape.textbox().setText("This is some text").setFont(new ShapeFont().setBold());
+    /// const textbox = Shape.textbox()
+    ///   .setText("This is some text")
+    ///   .setFont(new ShapeFont().setBold());
     ///
     /// // Insert a textbox in a cell.
     /// worksheet.insertShape(1, 1, textbox);
@@ -105,7 +114,9 @@ impl ShapeFont {
     ///
     /// ```ts
     /// // Create a textbox shape with formatting.
-    /// const textbox = Shape.textbox().setText("This is some text").setFont(new ShapeFont().setItalic());
+    /// const textbox = Shape.textbox()
+    ///   .setText("This is some text")
+    ///   .setFont(new ShapeFont().setItalic());
     ///
     /// // Insert a textbox in a cell.
     /// worksheet.insertShape(1, 1, textbox);
@@ -134,7 +145,9 @@ impl ShapeFont {
     ///
     /// ```ts
     /// // Create a textbox shape with formatting.
-    /// const textbox = Shape.textbox().setText("This is some text").setFont(new ShapeFont().setColor("#FF0000"));
+    /// const textbox = Shape.textbox()
+    ///   .setText("This is some text")
+    ///   .setFont(new ShapeFont().setColor("#FF0000"));
     ///
     /// // Insert a textbox in a cell.
     /// worksheet.insertShape(1, 1, textbox);
@@ -168,7 +181,9 @@ impl ShapeFont {
     ///
     /// ```ts
     /// // Create a textbox shape with formatting.
-    /// const textbox = Shape.textbox().setText("This is some text").setFont(new ShapeFont().setName("American Typewriter"));
+    /// const textbox = Shape.textbox()
+    ///   .setText("This is some text")
+    ///   .setFont(new ShapeFont().setName("American Typewriter"));
     ///
     /// // Insert a textbox in a cell.
     /// worksheet.insertShape(1, 1, textbox);
@@ -196,7 +211,9 @@ impl ShapeFont {
     ///
     /// ```ts
     /// // Create a textbox shape with formatting.
-    /// const textbox = Shape.textbox().setText("This is some text").setFont(new ShapeFont().setSize(20));
+    /// const textbox = Shape.textbox()
+    ///   .setText("This is some text")
+    ///   .setFont(new ShapeFont().setSize(20));
     ///
     /// // Insert a textbox in a cell.
     /// worksheet.insertShape(1, 1, textbox);

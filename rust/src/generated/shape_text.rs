@@ -30,7 +30,9 @@ use super::{
 ///
 /// ```ts
 /// // Create a textbox shape and add some text.
-/// const textbox = Shape.textbox().setText("古池や\n蛙飛び込む\n水の音").setTextOptions(new ShapeText().setDirection("Rotate90EastAsian"));
+/// const textbox = Shape.textbox()
+///   .setText("古池や\n蛙飛び込む\n水の音")
+///   .setTextOptions(new ShapeText().setDirection("Rotate90EastAsian"));
 ///
 /// // Insert a textbox in a cell.
 /// worksheet.insertShape(1, 1, textbox);
@@ -151,7 +153,9 @@ impl ShapeText {
     ///
     /// ```ts
     /// // Create a textbox shape and add some text.
-    /// const textbox = Shape.textbox().setText("古池や\n蛙飛び込む\n水の音").setTextOptions(new ShapeText().setDirection("Rotate90EastAsian"));
+    /// const textbox = Shape.textbox()
+    ///   .setText("古池や\n蛙飛び込む\n水の音")
+    ///   .setTextOptions(new ShapeText().setDirection("Rotate90EastAsian"));
     ///
     /// // Insert a textbox in a cell.
     /// worksheet.insertShape(1, 1, textbox);

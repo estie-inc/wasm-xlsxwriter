@@ -22,22 +22,30 @@ use super::{ConditionalFormatTextRule, Format};
 ///
 /// ```ts
 /// // Write a text "containing" conditional format over a range.
-/// let conditionalFormat = new ConditionalFormatText().setRule({ Contains: "rust" }).setFormat(format1);
+/// let conditionalFormat = new ConditionalFormatText()
+///   .setRule({ Contains: "rust" })
+///   .setFormat(format1);
 ///
 /// worksheet.addConditionalFormat(0, 0, 12, 0, conditionalFormat);
 ///
 /// // Write a text "not containing" conditional format over the same range.
-/// conditionalFormat = new ConditionalFormatText().setRule({ DoesNotContain: "rust" }).setFormat(format2);
+/// conditionalFormat = new ConditionalFormatText()
+///   .setRule({ DoesNotContain: "rust" })
+///   .setFormat(format2);
 ///
 /// worksheet.addConditionalFormat(0, 0, 12, 0, conditionalFormat);
 ///
 /// // Write a text "begins with" conditional format over a range.
-/// conditionalFormat = new ConditionalFormatText().setRule({ BeginsWith: "t" }).setFormat(format1);
+/// conditionalFormat = new ConditionalFormatText()
+///   .setRule({ BeginsWith: "t" })
+///   .setFormat(format1);
 ///
 /// worksheet.addConditionalFormat(0, 2, 12, 2, conditionalFormat);
 ///
 /// // Write a text "ends with" conditional format over the same range.
-/// conditionalFormat = new ConditionalFormatText().setRule({ EndsWith: "t" }).setFormat(format2);
+/// conditionalFormat = new ConditionalFormatText()
+///   .setRule({ EndsWith: "t" })
+///   .setFormat(format2);
 ///
 /// worksheet.addConditionalFormat(0, 2, 12, 2, conditionalFormat);
 /// ```

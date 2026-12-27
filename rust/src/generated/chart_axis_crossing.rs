@@ -18,13 +18,21 @@ use tsify::Tsify;
 /// const chart = new Chart("Column");
 ///
 /// // Add a data series using Excel formula syntax to describe the range.
-/// chart.pushSeries(new ChartSeries().setCategories("Sheet1!$A$1:$A$5").setValues("Sheet1!$B$1:$B$5"));
+/// chart.pushSeries(
+///   new ChartSeries()
+///     .setCategories("Sheet1!$A$1:$A$5")
+///     .setValues("Sheet1!$B$1:$B$5"),
+/// );
 ///
 /// // Set the X-axis crossing at a category index.
-/// chart.xAxis().setCrossing({ CategoryNumber: 3 });
+/// chart
+///   .xAxis()
+///   .setCrossing({ CategoryNumber: 3 });
 ///
 /// // Set the Y-axis crossing at a value.
-/// chart.yAxis().setCrossing({ AxisValue: 20.0 });
+/// chart
+///   .yAxis()
+///   .setCrossing({ AxisValue: 20.0 });
 ///
 /// // Hide legend for clarity.
 /// chart.legend().setHidden();

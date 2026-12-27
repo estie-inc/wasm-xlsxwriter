@@ -23,12 +23,16 @@ use super::Format;
 ///
 /// ```ts
 /// // Write a conditional format over a range.
-/// let conditionalFormat = new ConditionalFormatCell().setRule({ GreaterThanOrEqualTo: 50 }).setFormat(format1);
+/// let conditionalFormat = new ConditionalFormatCell()
+///   .setRule({ GreaterThanOrEqualTo: 50 })
+///   .setFormat(format1);
 ///
 /// worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
 ///
 /// // Write another conditional format over the same range.
-/// conditionalFormat = new ConditionalFormatCell().setRule({ LessThan: 50 }).setFormat(format2);
+/// conditionalFormat = new ConditionalFormatCell()
+///   .setRule({ LessThan: 50 })
+///   .setFormat(format2);
 ///
 /// worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
 /// ```
@@ -48,12 +52,16 @@ use super::Format;
 ///
 /// ```ts
 /// // Write a conditional format over a range.
-/// let conditionalFormat = new ConditionalFormatCell().setRule({ Between: [30, 70] }).setFormat(format1);
+/// let conditionalFormat = new ConditionalFormatCell()
+///   .setRule({ Between: [30, 70] })
+///   .setFormat(format1);
 ///
 /// worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
 ///
 /// // Write another conditional format over the same range.
-/// conditionalFormat = new ConditionalFormatCell().setRule({ NotBetween: [30, 70] }).setFormat(format2);
+/// conditionalFormat = new ConditionalFormatCell()
+///   .setRule({ NotBetween: [30, 70] })
+///   .setFormat(format2);
 ///
 /// worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
 /// ```
@@ -129,7 +137,9 @@ impl ConditionalFormatCell {
     ///
     /// ```ts
     /// // Write a conditional format over a range.
-    /// const conditionalFormat = new ConditionalFormatCell().setRule({ GreaterThanOrEqualTo: 50 }).setFormat(format);
+    /// const conditionalFormat = new ConditionalFormatCell()
+    ///   .setRule({ GreaterThanOrEqualTo: 50 })
+    ///   .setFormat(format);
     ///
     /// worksheet.addConditionalFormat(0, 0, 9, 0, conditionalFormat);
     /// ```
@@ -144,7 +154,9 @@ impl ConditionalFormatCell {
     ///
     /// ```ts
     /// // Write a conditional format over a range.
-    /// const conditionalFormat = new ConditionalFormatCell().setRule({ Between: [40, 60] }).setFormat(format);
+    /// const conditionalFormat = new ConditionalFormatCell()
+    ///   .setRule({ Between: [40, 60] })
+    ///   .setFormat(format);
     ///
     /// worksheet.addConditionalFormat(0, 0, 9, 0, conditionalFormat);
     /// ```

@@ -36,7 +36,12 @@ use super::{DataValidationErrorStyle, Formula};
 ///
 /// worksheet.write(1, 0, "Enter rating in cell D2:");
 ///
-/// const dataValidation = new DataValidation().allowWholeNumber({ Between: [1, 5] }).setInputTitle("Enter a star rating!").setInputMessage("Enter rating 1-5.\nWhole numbers only.").setErrorTitle("Value outside allowed range").setErrorMessage("The input value must be an integer in the range 1-5.");
+/// const dataValidation = new DataValidation()
+///   .allowWholeNumber({ Between: [1, 5] })
+///   .setInputTitle("Enter a star rating!")
+///   .setInputMessage("Enter rating 1-5.\nWhole numbers only.")
+///   .setErrorTitle("Value outside allowed range")
+///   .setErrorMessage("The input value must be an integer in the range 1-5.");
 ///
 /// worksheet.addDataValidation(1, 3, 1, 3, dataValidation);
 ///
@@ -79,7 +84,8 @@ use super::{DataValidationErrorStyle, Formula};
 /// a {@link Formula} value, like this:
 ///
 /// ```ts
-/// const dataValidation = new DataValidation().allowWholeNumberFormula({ LessThanOrEqualTo: new Formula("=D1") });
+/// const dataValidation = new DataValidation()
+///   .allowWholeNumberFormula({ LessThanOrEqualTo: new Formula("=D1") });
 /// ```
 /// In Excel this creates the following data validation:
 ///
@@ -89,7 +95,8 @@ use super::{DataValidationErrorStyle, Formula};
 /// As a syntactic shorthand you can also use a string in place of a `Formula` like this:
 ///
 /// ```ts
-/// const dataValidation = new DataValidation().allowWholeNumberFormula({ LessThanOrEqualTo: "=D1" });
+/// const dataValidation = new DataValidation()
+///   .allowWholeNumberFormula({ LessThanOrEqualTo: "=D1" });
 /// ```
 ///
 /// APIs that use {@link Formula} can also take Excel formulas, where appropriate.
@@ -214,7 +221,8 @@ impl DataValidation {
     /// restricts input to integer values based on a value from another cell.
     ///
     /// ```ts
-    /// const dataValidation = new DataValidation().allowWholeNumberFormula({ LessThanOrEqualTo: "=D1" });
+    /// const dataValidation = new DataValidation()
+    ///   .allowWholeNumberFormula({ LessThanOrEqualTo: "=D1" });
     ///
     /// worksheet.addDataValidation(1, 3, 1, 3, dataValidation);
     /// ```
@@ -316,7 +324,8 @@ impl DataValidation {
     /// cell.
     ///
     /// ```ts
-    /// const dataValidation = new DataValidation().allowDecimalNumberFormula({ LessThanOrEqualTo: "=D1" });
+    /// const dataValidation = new DataValidation()
+    ///   .allowDecimalNumberFormula({ LessThanOrEqualTo: "=D1" });
     ///
     /// worksheet.addDataValidation(1, 3, 1, 3, dataValidation);
     /// ```
@@ -884,7 +893,10 @@ impl DataValidation {
     /// required.
     ///
     /// ```ts
-    /// const dataValidation = new DataValidation().allowWholeNumber({ Between: [1, 5] }).setInputTitle("Enter a star rating!").setInputMessage("Enter rating 1-5.\nWhole numbers only.");
+    /// const dataValidation = new DataValidation()
+    ///   .allowWholeNumber({ Between: [1, 5] })
+    ///   .setInputTitle("Enter a star rating!")
+    ///   .setInputMessage("Enter rating 1-5.\nWhole numbers only.");
     ///
     /// worksheet.addDataValidation(1, 3, 1, 3, dataValidation);
     /// ```
@@ -938,7 +950,9 @@ impl DataValidation {
     /// shows a custom error title.
     ///
     /// ```ts
-    /// const dataValidation = new DataValidation().allowWholeNumber({ Between: [1, 10] }).setErrorTitle("Danger, Will Robinson!");
+    /// const dataValidation = new DataValidation()
+    ///   .allowWholeNumber({ Between: [1, 10] })
+    ///   .setErrorTitle("Danger, Will Robinson!");
     ///
     /// worksheet.addDataValidation(1, 3, 1, 3, dataValidation);
     /// ```
@@ -975,7 +989,10 @@ impl DataValidation {
     /// shows a custom error message.
     ///
     /// ```ts
-    /// const dataValidation = new DataValidation().allowWholeNumber({ Between: [1, 10] }).setErrorTitle("Value outside allowed range").setErrorMessage("The input value must be an integer in the range 1-10.");
+    /// const dataValidation = new DataValidation()
+    ///   .allowWholeNumber({ Between: [1, 10] })
+    ///   .setErrorTitle("Value outside allowed range")
+    ///   .setErrorMessage("The input value must be an integer in the range 1-10.");
     ///
     /// worksheet.addDataValidation(1, 3, 1, 3, dataValidation);
     /// ```
