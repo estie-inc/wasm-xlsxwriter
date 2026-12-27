@@ -153,6 +153,18 @@ export type ChartBorder = ChartLine;
  * workbook.
  *
  * It is used with {@link Workbook#setCalculationMode}.
+ *
+ * # Values
+ *
+ * - `"Automatic"`: Excel recalculates all formulas in the workbook when it is opened, and
+ *   whenever a formula or a value that it depends on changes. This is the
+ *   default.
+ * - `"Manual"`: Excel only recalculates the formulas in the workbook when the user
+ *   requests it, generally by pressing F9. The formulas aren't recalculated
+ *   when the file is opened or saved.
+ * - `"Partial"`: Excel recalculates the formulas in the workbook automatically, except
+ *   for formulas in Data Tables (What-If analysis tables, not worksheet
+ *   tables).
  */
 export type CalculationMode = "Automatic" | "Manual" | "Partial";
 
@@ -202,6 +214,30 @@ export type CalculationMode = "Automatic" | "Manual" | "Partial";
  * For reference here is the default chart without default crossings:
  *
  * <img src="https://rustxlsxwriter.github.io/images/chart_axis_set_crossing2.png">
+ *
+ * # Values
+ *
+ * - `"Automatic"`: The axis crossing is at the default value which is generally zero. This
+ *   is the default.
+ * - `"Min"`: The axis crossing is at the minimum value for the axis.
+ * - `"Max"`: The axis crossing is at the maximum value for the axis.
+ * - `{ CategoryNumber: number }`: The axis crossing is at a category index number.
+ *
+ *   This is for Category style axes only. For example say you are plotting 4
+ *   categories on the X-axis ("North", "South", "East", "West"). By setting
+ *   the category number as `CategoryNumber(3)` the Y-axis will cross at
+ *   "East".
+ *
+ *   See [Chart Value and Category
+ *   Axes](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/chart/index.html#chart-value-and-category-axes) for an
+ *   explanation of the difference between Value and Category axes in Excel.
+ * - `{ AxisValue: number }`: The axis crossing is at a value.
+ *
+ *   This is for Value and Date style axes only.
+ *
+ *   See [Chart Value and Category
+ *   Axes](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/chart/index.html#chart-value-and-category-axes) for an
+ *   explanation of the difference between Value and Category axes in Excel.
  */
 export type ChartAxisCrossing = "Automatic" | "Min" | "Max" | { CategoryNumber: number } | { AxisValue: number };
 
@@ -209,6 +245,12 @@ export type ChartAxisCrossing = "Automatic" | "Min" | "Max" | { CategoryNumber: 
  * The `ChartAxisDateUnitType` enum defines the {@link Chart} axis date unit types.
  *
  * Define the unit type for the major or minor unit in a Chart Date axis.
+ *
+ * # Values
+ *
+ * - `"Days"`: The major or minor unit is expressed in days.
+ * - `"Months"`: The major or minor unit is expressed in months.
+ * - `"Years"`: The major or minor unit is expressed in years.
  */
 export type ChartAxisDateUnitType = "Days" | "Months" | "Years";
 
@@ -218,12 +260,31 @@ export type ChartAxisDateUnitType = "Days" | "Months" | "Years";
  *
  * Define the display unit type for chart axes such as "Thousands" or
  * "Millions".
+ *
+ * # Values
+ *
+ * - `"None"`: Don't display any units for the axis values, the default.
+ * - `"Hundreds"`: Display the axis values in units of Hundreds.
+ * - `"Thousands"`: Display the axis values in units of Thousands.
+ * - `"TenThousands"`: Display the axis values in units of Ten Thousands.
+ * - `"HundredThousands"`: Display the axis values in units of Hundred Thousands.
+ * - `"Millions"`: Display the axis values in units of Millions.
+ * - `"TenMillions"`: Display the axis values in units of Ten Millions.
+ * - `"HundredMillions"`: Display the axis values in units of Hundred Millions.
+ * - `"Billions"`: Display the axis values in units of Billions.
+ * - `"Trillions"`: Display the axis values in units of Trillions.
  */
 export type ChartAxisDisplayUnitType = "None" | "Hundreds" | "Thousands" | "TenThousands" | "HundredThousands" | "Millions" | "TenMillions" | "HundredMillions" | "Billions" | "Trillions";
 
 /**
  * The `ChartAxisLabelAlignment` enum defines the {@link ChartAxis} crossing point for
  * the opposite axis.
+ *
+ * # Values
+ *
+ * - `"Center"`: Center the axis label with the tick mark. This is the default.
+ * - `"Left"`: Set the axis label to the left of the tick mark.
+ * - `"Right"`: Set the axis label to the right of the tick mark.
  */
 export type ChartAxisLabelAlignment = "Center" | "Left" | "Right";
 
@@ -260,6 +321,15 @@ export type ChartAxisLabelAlignment = "Center" | "Left" | "Right";
  *
  * <img
  * src="https://rustxlsxwriter.github.io/images/chart_axis_set_label_position.png">
+ *
+ * # Values
+ *
+ * - `"NextTo"`: Position the axis labels next to the axis. The default.
+ * - `"High"`: Position the axis labels at the top of the chart, for horizontal axes,
+ *   or to the right for vertical axes.
+ * - `"Low"`: Position the axis labels at the bottom of the chart, for horizontal
+ *   axes, or to the left for vertical axes.
+ * - `"None"`: Turn off the the axis labels.
  */
 export type ChartAxisLabelPosition = "NextTo" | "High" | "Low" | "None";
 
@@ -306,6 +376,13 @@ export type ChartAxisLabelPosition = "NextTo" | "High" | "Low" | "None";
  *
  * <img
  * src="https://rustxlsxwriter.github.io/images/chart_axis_set_major_tick_type.png">
+ *
+ * # Values
+ *
+ * - `"None"`: No tick mark for the axis.
+ * - `"Inside"`: The tick mark is inside the axis only.
+ * - `"Outside"`: The tick mark is outside the axis only.
+ * - `"Cross"`: The tick mark crosses inside and outside the axis.
  */
 export type ChartAxisTickType = "None" | "Inside" | "Outside" | "Cross";
 
@@ -326,6 +403,19 @@ export type ChartAxisTickType = "None" | "Inside" | "Outside" | "Cross";
  * | `InsideEnd`   |               | Yes           | Yes           |               |
  * | `OutsideEnd`  |               | Yes (default) | Yes           |               |
  * | `BestFit`     |               |               | Yes (default) |               |
+ *
+ * # Values
+ *
+ * - `"Default"`: Series data label position: Default position.
+ * - `"Center"`: Series data label position: Center.
+ * - `"Right"`: Series data label position: Right.
+ * - `"Left"`: Series data label position: Left.
+ * - `"Above"`: Series data label position: Above.
+ * - `"Below"`: Series data label position: Below.
+ * - `"InsideBase"`: Series data label position: Inside base.
+ * - `"InsideEnd"`: Series data label position: Inside end.
+ * - `"OutsideEnd"`: Series data label position: Outside end.
+ * - `"BestFit"`: Series data label position: Best fit.
  */
 export type ChartDataLabelPosition = "Default" | "Center" | "Right" | "Left" | "Above" | "Below" | "InsideBase" | "InsideEnd" | "OutsideEnd" | "BestFit";
 
@@ -336,6 +426,12 @@ export type ChartDataLabelPosition = "Default" | "Center" | "Right" | "Left" | "
  * chart data ranges.
  *
  * These options can be set using the {@link Chart#showEmptyCellsAs} method.
+ *
+ * # Values
+ *
+ * - `"Gaps"`: Show empty cells in the chart as gaps. The default.
+ * - `"Zero"`: Show empty cells in the chart as zeroes.
+ * - `"Connected"`: Show empty cells in the chart connected by a line to the previous point.
  */
 export type ChartEmptyCells = "Gaps" | "Zero" | "Connected";
 
@@ -344,6 +440,12 @@ export type ChartEmptyCells = "Gaps" | "Zero" | "Connected";
  * chart series {@link ChartErrorBars}.
  *
  * <img src="https://rustxlsxwriter.github.io/images/chart_error_bars_directions.png">
+ *
+ * # Values
+ *
+ * - `"Both"`: The error bars extend in both directions. This is the default.
+ * - `"Minus"`: The error bars extend in the negative direction only.
+ * - `"Plus"`: The error bars extend in the positive direction only.
  */
 export type ChartErrorBarsDirection = "Both" | "Minus" | "Plus";
 
@@ -354,6 +456,17 @@ export type ChartErrorBarsDirection = "Both" | "Minus" | "Plus";
  * The four gradient types supported by Excel are:
  *
  * <img src="https://rustxlsxwriter.github.io/images/chart_gradient_fill_types.png">
+ *
+ * # Values
+ *
+ * - `"Linear"`: The gradient runs linearly from the top of the area vertically to the
+ *   bottom. This is the default.
+ * - `"Radial"`: The gradient runs radially from the bottom right of the area vertically
+ *   to the top left.
+ * - `"Rectangular"`: The gradient runs in a rectangular pattern from the bottom right of the
+ *   area vertically to the top left.
+ * - `"Path"`: The gradient runs in a rectangular pattern from the center of the area
+ *   to the outer vertices.
  */
 export type ChartGradientFillType = "Linear" | "Radial" | "Rectangular" | "Path";
 
@@ -366,21 +479,103 @@ export type ChartGradientFillType = "Linear" | "Radial" | "Rectangular" | "Path"
  *
  * These positions can be set using the {@link ChartLegend#setPosition} method
  * and the `ChartLegendPosition` enum values.
+ *
+ * # Values
+ *
+ * - `"Right"`: Chart legend positioned at the right side. The default.
+ * - `"Left"`: Chart legend positioned at the left side.
+ * - `"Top"`: Chart legend positioned at the top.
+ * - `"Bottom"`: Chart legend positioned at the bottom.
+ * - `"TopRight"`: Chart legend positioned at the top right.
  */
 export type ChartLegendPosition = "Right" | "Left" | "Top" | "Bottom" | "TopRight";
 
 /**
  * The `ChartLineDashType` enum defines the {@link Chart} line dash types.
+ *
+ * # Values
+ *
+ * - `"Solid"`: Solid - chart line/border dash type.
+ * - `"RoundDot"`: Round dot - chart line/border dash type.
+ * - `"SquareDot"`: Square dot - chart line/border dash type.
+ * - `"Dash"`: Dash - chart line/border dash type.
+ * - `"DashDot"`: Dash dot - chart line/border dash type.
+ * - `"LongDash"`: Long dash - chart line/border dash type.
+ * - `"LongDashDot"`: Long dash dot - chart line/border dash type.
+ * - `"LongDashDotDot"`: Long dash dot dot - chart line/border dash type.
  */
 export type ChartLineDashType = "Solid" | "RoundDot" | "SquareDot" | "Dash" | "DashDot" | "LongDash" | "LongDashDot" | "LongDashDotDot";
 
 /**
  * The `ChartMarkerType` enum defines the {@link Chart} marker types.
+ *
+ * # Values
+ *
+ * - `"Square"`: Square marker type.
+ * - `"Diamond"`: Diamond marker type.
+ * - `"Triangle"`: Triangle marker type.
+ * - `"X"`: X shape marker type.
+ * - `"Star"`: Star (X overlaid on vertical dash) marker type.
+ * - `"ShortDash"`: Short dash marker type. This is also called `dot` in some Excel versions.
+ * - `"LongDash"`: Long dash marker type. This is also called `dash` in some Excel versions.
+ * - `"Circle"`: Circle marker type.
+ * - `"PlusSign"`: Plus sign marker type.
  */
 export type ChartMarkerType = "Square" | "Diamond" | "Triangle" | "X" | "Star" | "ShortDash" | "LongDash" | "Circle" | "PlusSign";
 
 /**
  * The `ChartPatternFillType` enum defines the {@link Chart} pattern fill types.
+ *
+ * # Values
+ *
+ * - `"Dotted5Percent"`: Dotted 5 percent - chart fill pattern.
+ * - `"Dotted10Percent"`: Dotted 10 percent - chart fill pattern.
+ * - `"Dotted20Percent"`: Dotted 20 percent - chart fill pattern.
+ * - `"Dotted25Percent"`: Dotted 25 percent - chart fill pattern.
+ * - `"Dotted30Percent"`: Dotted 30 percent - chart fill pattern.
+ * - `"Dotted40Percent"`: Dotted 40 percent - chart fill pattern.
+ * - `"Dotted50Percent"`: Dotted 50 percent - chart fill pattern.
+ * - `"Dotted60Percent"`: Dotted 60 percent - chart fill pattern.
+ * - `"Dotted70Percent"`: Dotted 70 percent - chart fill pattern.
+ * - `"Dotted75Percent"`: Dotted 75 percent - chart fill pattern.
+ * - `"Dotted80Percent"`: Dotted 80 percent - chart fill pattern.
+ * - `"Dotted90Percent"`: Dotted 90 percent - chart fill pattern.
+ * - `"DiagonalStripesLightDownwards"`: Diagonal stripes light downwards - chart fill pattern.
+ * - `"DiagonalStripesLightUpwards"`: Diagonal stripes light upwards - chart fill pattern.
+ * - `"DiagonalStripesDarkDownwards"`: Diagonal stripes dark downwards - chart fill pattern.
+ * - `"DiagonalStripesDarkUpwards"`: Diagonal stripes dark upwards - chart fill pattern.
+ * - `"DiagonalStripesWideDownwards"`: Diagonal stripes wide downwards - chart fill pattern.
+ * - `"DiagonalStripesWideUpwards"`: Diagonal stripes wide upwards - chart fill pattern.
+ * - `"VerticalStripesLight"`: Vertical stripes light - chart fill pattern.
+ * - `"HorizontalStripesLight"`: Horizontal stripes light - chart fill pattern.
+ * - `"VerticalStripesNarrow"`: Vertical stripes narrow - chart fill pattern.
+ * - `"HorizontalStripesNarrow"`: Horizontal stripes narrow - chart fill pattern.
+ * - `"VerticalStripesDark"`: Vertical stripes dark - chart fill pattern.
+ * - `"HorizontalStripesDark"`: Horizontal stripes dark - chart fill pattern.
+ * - `"StripesBackslashes"`: Stripes backslashes - chart fill pattern.
+ * - `"StripesForwardSlashes"`: Stripes forward slashes - chart fill pattern.
+ * - `"HorizontalStripesAlternating"`: Horizontal stripes alternating - chart fill pattern.
+ * - `"VerticalStripesAlternating"`: Vertical stripes alternating - chart fill pattern.
+ * - `"SmallConfetti"`: Small confetti - chart fill pattern.
+ * - `"LargeConfetti"`: Large confetti - chart fill pattern.
+ * - `"Zigzag"`: Zigzag - chart fill pattern.
+ * - `"Wave"`: Wave - chart fill pattern.
+ * - `"DiagonalBrick"`: Diagonal brick - chart fill pattern.
+ * - `"HorizontalBrick"`: Horizontal brick - chart fill pattern.
+ * - `"Weave"`: Weave - chart fill pattern.
+ * - `"Plaid"`: Plaid - chart fill pattern.
+ * - `"Divot"`: Divot - chart fill pattern.
+ * - `"DottedGrid"`: Dotted grid - chart fill pattern.
+ * - `"DottedDiamond"`: Dotted diamond - chart fill pattern.
+ * - `"Shingle"`: Shingle - chart fill pattern.
+ * - `"Trellis"`: Trellis - chart fill pattern.
+ * - `"Sphere"`: Sphere - chart fill pattern.
+ * - `"SmallGrid"`: Small grid - chart fill pattern.
+ * - `"LargeGrid"`: Large grid - chart fill pattern.
+ * - `"SmallCheckerboard"`: Small checkerboard - chart fill pattern.
+ * - `"LargeCheckerboard"`: Large checkerboard - chart fill pattern.
+ * - `"OutlinedDiamondGrid"`: Outlined diamond grid - chart fill pattern.
+ * - `"SolidDiamondGrid"`: Solid diamond grid - chart fill pattern.
  */
 export type ChartPatternFillType = "Dotted5Percent" | "Dotted10Percent" | "Dotted20Percent" | "Dotted25Percent" | "Dotted30Percent" | "Dotted40Percent" | "Dotted50Percent" | "Dotted60Percent" | "Dotted70Percent" | "Dotted75Percent" | "Dotted80Percent" | "Dotted90Percent" | "DiagonalStripesLightDownwards" | "DiagonalStripesLightUpwards" | "DiagonalStripesDarkDownwards" | "DiagonalStripesDarkUpwards" | "DiagonalStripesWideDownwards" | "DiagonalStripesWideUpwards" | "VerticalStripesLight" | "HorizontalStripesLight" | "VerticalStripesNarrow" | "HorizontalStripesNarrow" | "VerticalStripesDark" | "HorizontalStripesDark" | "StripesBackslashes" | "StripesForwardSlashes" | "HorizontalStripesAlternating" | "VerticalStripesAlternating" | "SmallConfetti" | "LargeConfetti" | "Zigzag" | "Wave" | "DiagonalBrick" | "HorizontalBrick" | "Weave" | "Plaid" | "Divot" | "DottedGrid" | "DottedDiamond" | "Shingle" | "Trellis" | "Sphere" | "SmallGrid" | "LargeGrid" | "SmallCheckerboard" | "LargeCheckerboard" | "OutlinedDiamondGrid" | "SolidDiamondGrid";
 
@@ -394,6 +589,19 @@ export type ChartPatternFillType = "Dotted5Percent" | "Dotted10Percent" | "Dotte
  *
  * The trendline type is used in conjunction with the
  * {@link ChartTrendline#setType} method and a {@link ChartSeries}.
+ *
+ * # Values
+ *
+ * - `"None"`: Don't show any trendline for the data series. The default.
+ * - `"Exponential"`: Display an exponential fit trendline.
+ * - `"Linear"`: Display a linear best fit trendline.
+ * - `"Logarithmic"`: Display a logarithmic best fit trendline.
+ * - `{ Polynomial: number }`: Display a polynomial fit trendline. The order of the polynomial can be
+ *   specified in the range 2-6.
+ * - `"Power"`: Display a power fit trendline.
+ * - `{ MovingAverage: number }`: Display a moving average trendline. The period of the moving average can
+ *   be specified in the range 2-255, and must be less than the number of
+ *   data points in the series.
  */
 export type ChartTrendlineType = "None" | "Exponential" | "Linear" | "Logarithmic" | { Polynomial: number } | "Power" | { MovingAverage: number };
 
@@ -406,6 +614,41 @@ export type ChartTrendlineType = "None" | "Exponential" | "Linear" | "Logarithmi
  * Whisker, Statistical Histogram, Waterfall, Funnel and Maps is not currently
  * planned since the underlying structure is substantially different from the
  * implemented chart types.
+ *
+ * # Values
+ *
+ * - `"Area"`: An Area chart type.
+ * - `"AreaStacked"`: A stacked Area chart type.
+ * - `"AreaPercentStacked"`: A percent stacked Area chart type.
+ * - `"Bar"`: A Bar (horizontal histogram) chart type.
+ * - `"BarStacked"`: A stacked Bar chart type.
+ * - `"BarPercentStacked"`: A percent stacked Bar chart type.
+ * - `"Column"`: A Column (vertical histogram) chart type.
+ * - `"ColumnStacked"`: A stacked Column chart type.
+ * - `"ColumnPercentStacked"`: A percent stacked Column chart type.
+ * - `"Doughnut"`: A Doughnut chart type.
+ * - `"Line"`: An Line chart type.
+ * - `"LineStacked"`: A stacked Line chart type.
+ * - `"LinePercentStacked"`: A percent stacked Line chart type.
+ * - `"Pie"`: A Pie chart type.
+ * - `"Radar"`: A Radar chart type.
+ * - `"RadarWithMarkers"`: A Radar with markers chart type.
+ * - `"RadarFilled"`: A filled Radar chart type.
+ * - `"Scatter"`: A Scatter chart type. Scatter charts, and their variant, are the only
+ *   type that have values (as opposed to categories) for their X-Axis. The
+ *   default scatter chart in Excel has markers for each point but no
+ *   connecting lines.
+ * - `"ScatterStraight"`: A Scatter chart type where the points are connected by straight lines.
+ * - `"ScatterStraightWithMarkers"`: A Scatter chart type where the points have markers and are connected by
+ *   straight lines.
+ * - `"ScatterSmooth"`: A Scatter chart type where the points are connected by smoothed lines.
+ * - `"ScatterSmoothWithMarkers"`: A Scatter chart type where the points have markers and are connected by
+ *   smoothed lines.
+ * - `"Stock"`: A Stock chart showing Open-High-Low-Close data. It is also possible to
+ *   show High-Low-Close data.
+ *
+ *   Note, Volume variants of the Excel stock charts aren't currently
+ *   supported but will be in a future release.
  */
 export type ChartType = "Area" | "AreaStacked" | "AreaPercentStacked" | "Bar" | "BarStacked" | "BarPercentStacked" | "Column" | "ColumnStacked" | "ColumnPercentStacked" | "Doughnut" | "Line" | "LineStacked" | "LinePercentStacked" | "Pie" | "Radar" | "RadarWithMarkers" | "RadarFilled" | "Scatter" | "ScatterStraight" | "ScatterStraightWithMarkers" | "ScatterSmooth" | "ScatterSmoothWithMarkers" | "Stock";
 
@@ -513,12 +756,62 @@ export type ChartType = "Area" | "AreaStacked" | "AreaPercentStacked" | "Bar" | 
  * Output file:
  *
  * <img src="https://rustxlsxwriter.github.io/images/into_color.png">
+ *
+ * # Values
+ *
+ * - `{ RGB: number }`: A user-defined RGB color in the range 0x000000 (black) to 0xFFFFFF
+ *   (white). Any values outside this range will be ignored.
+ * - `{ Theme: [number, number] }`: A theme color on the default palette (see the image above). The syntax
+ *   for theme colors is `Theme(color, shade)` where `color` is one of the
+ *   0-9 values on the top row and `shade` is the variant in the associated
+ *   column from 0-5. Any values outside these ranges will be ignored.
+ * - `"Default"`: The default color for an Excel property.
+ * - `"Automatic"`: The Automatic color for an Excel property. This is usually the same as
+ *   the `Default` color but can vary according to system settings.
+ * - `"Black"`: The color Black with an RGB value of 0x000000.
+ * - `"Blue"`: The color Blue with an RGB value of 0x0000FF.
+ * - `"Brown"`: The color Brown with an RGB value of 0x800000.
+ * - `"Cyan"`: The color Cyan with an RGB value of 0x00FFFF.
+ * - `"Gray"`: The color Gray with an RGB value of 0x808080.
+ * - `"Green"`: The color Green with an RGB value of 0x008000.
+ * - `"Lime"`: The color Lime with an RGB value of 0x00FF00.
+ * - `"Magenta"`: The color Magenta with an RGB value of 0xFF00FF.
+ * - `"Navy"`: The color Navy with an RGB value of 0x000080.
+ * - `"Orange"`: The color Orange with an RGB value of 0xFF6600.
+ * - `"Pink"`: The color Pink with an RGB value of 0xFFC0CB.
+ * - `"Purple"`: The color Purple with an RGB value of 0x800080.
+ * - `"Red"`: The color Red with an RGB value of 0xFF0000.
+ * - `"Silver"`: The color Silver with an RGB value of 0xC0C0C0.
+ * - `"White"`: The color White with an RGB value of 0xFFFFFF.
+ * - `"Yellow"`: The color Yellow with an RGB value of 0xFFFF00.
  */
 export type Color = { RGB: number } | { Theme: [number, number] } | "Default" | "Automatic" | "Black" | "Blue" | "Brown" | "Cyan" | "Gray" | "Green" | "Lime" | "Magenta" | "Navy" | "Orange" | "Pink" | "Purple" | "Red" | "Silver" | "White" | "Yellow";
 
 /**
  * The `ConditionalFormatAverageRule` enum defines the conditional format
  * criteria for {@link ConditionalFormatCell}.
+ *
+ * # Values
+ *
+ * - `"AboveAverage"`: Show the conditional format for cells above the average for the range.
+ *   This is the default.
+ * - `"BelowAverage"`: Show the conditional format for cells below the average for the range.
+ * - `"EqualOrAboveAverage"`: Show the conditional format for cells above or equal to the average for
+ *   the range.
+ * - `"EqualOrBelowAverage"`: Show the conditional format for cells below or equal to the average for
+ *   the range.
+ * - `"OneStandardDeviationAbove"`: Show the conditional format for cells 1 standard deviation above the
+ *   average for the range.
+ * - `"OneStandardDeviationBelow"`: Show the conditional format for cells 1 standard deviation below the
+ *   average for the range.
+ * - `"TwoStandardDeviationsAbove"`: Show the conditional format for cells 2 standard deviation above the
+ *   average for the range.
+ * - `"TwoStandardDeviationsBelow"`: Show the conditional format for cells 2 standard deviation below the
+ *   average for the range.
+ * - `"ThreeStandardDeviationsAbove"`: Show the conditional format for cells 3 standard deviation above the
+ *   average for the range.
+ * - `"ThreeStandardDeviationsBelow"`: Show the conditional format for cells 3 standard deviation below the
+ *   average for the range.
  */
 export type ConditionalFormatAverageRule = "AboveAverage" | "BelowAverage" | "EqualOrAboveAverage" | "EqualOrBelowAverage" | "OneStandardDeviationAbove" | "OneStandardDeviationBelow" | "TwoStandardDeviationsAbove" | "TwoStandardDeviationsBelow" | "ThreeStandardDeviationsAbove" | "ThreeStandardDeviationsBelow";
 
@@ -558,6 +851,14 @@ export type ConditionalFormatAverageRule = "AboveAverage" | "BelowAverage" | "Eq
  * Output file:
  *
  * <img src="https://rustxlsxwriter.github.io/images/conditional_format_databar_set_axis_position.png">
+ *
+ * # Values
+ *
+ * - `"Automatic"`: The axis is set automatically depending on whether the data contains
+ *   negative values. This is the default.
+ * - `"Midpoint"`: The axis is set at the midpoint. This is the automatic option for ranges
+ *   with negative values.
+ * - `"None"`: Turn the axis off.
  */
 export type ConditionalFormatDataBarAxisPosition = "Automatic" | "Midpoint" | "None";
 
@@ -594,30 +895,97 @@ export type ConditionalFormatDataBarAxisPosition = "Automatic" | "Midpoint" | "N
  *
  * <img
  * src="https://rustxlsxwriter.github.io/images/conditional_format_databar_set_direction.png">
+ *
+ * # Values
+ *
+ * - `"Context"`: The bars go "Right to left" or "Left to right" depending on the context.
+ *   This is the default.
+ * - `"LeftToRight"`: The bars go "Left to right".
+ * - `"RightToLeft"`: The bars go "Right to left".
  */
 export type ConditionalFormatDataBarDirection = "Context" | "LeftToRight" | "RightToLeft";
 
 /**
  * The `ConditionalFormatDateRule` enum defines the conditional format
  * criteria for {@link ConditionalFormatDate}.
+ *
+ * # Values
+ *
+ * - `"Yesterday"`: Show the conditional format for dates occurring yesterday. This is the
+ *   default.
+ * - `"Today"`: Show the conditional format for dates occurring today, relative to when
+ *   the file is opened.
+ * - `"Tomorrow"`: Show the conditional format for dates occurring tomorrow, relative to
+ *   when the file is opened.
+ * - `"Last7Days"`: Show the conditional format for dates occurring in the last 7 days,
+ *   relative to when the file is opened.
+ * - `"LastWeek"`: Show the conditional format for dates occurring in the last week,
+ *   relative to when the file is opened.
+ * - `"ThisWeek"`: Show the conditional format for dates occurring this week, relative to
+ *   when the file is opened.
+ * - `"NextWeek"`: Show the conditional format for dates occurring in the next week,
+ *   relative to when the file is opened.
+ * - `"LastMonth"`: Show the conditional format for dates occurring in the last month,
+ *   relative to when the file is opened.
+ * - `"ThisMonth"`: Show the conditional format for dates occurring this month, relative to
+ *   when the file is opened.
+ * - `"NextMonth"`: Show the conditional format for dates occurring in the next month,
+ *   relative to when the file is opened.
  */
 export type ConditionalFormatDateRule = "Yesterday" | "Today" | "Tomorrow" | "Last7Days" | "LastWeek" | "ThisWeek" | "NextWeek" | "LastMonth" | "ThisMonth" | "NextMonth";
 
 /**
  * The `ConditionalFormatIconTypes` enum defines the conditional
  * format icon types for {@link ConditionalFormatIconSet}.
+ *
+ * # Values
+ *
+ * - `"ThreeArrows"`: Three arrows showing up, sideways and down.
+ * - `"ThreeArrowsGray"`: Three gray arrows showing up, sideways and down.
+ * - `"ThreeFlags"`: Three flags in red, yellow and green.
+ * - `"ThreeTrafficLights"`: Three traffic lights - rounded.
+ * - `"ThreeTrafficLightsWithRim"`: Three traffic lights with a square rim.
+ * - `"ThreeSigns"`: Three shapes like traffic signs - a circle, triangle and diamond.
+ * - `"ThreeSymbolsCircled"`: Three circled symbols with tick mark, exclamation mark and cross.
+ * - `"ThreeSymbols"`: Three symbols with tick mark, exclamation mark and cross.
+ * - `"ThreeStars"`: Three stars showing different levels of rating.
+ * - `"ThreeTriangles"`: Three triangles.
+ * - `"FourArrows"`: Four arrows showing up, diagonal up, diagonal down and down.
+ * - `"FourArrowsGray"`: Four gray arrows showing up, diagonal up, diagonal down and down.
+ * - `"FourRedToBlack"`: Four circles in colors going from red to black.
+ * - `"FourHistograms"`: Four histogram ratings.
+ * - `"FourTrafficLights"`: Four traffic lights.
+ * - `"FiveArrows"`: Five arrows showing up, diagonal up, sideways, diagonal down and down.
+ * - `"FiveArrowsGray"`: Five gray arrows showing up, diagonal up, sideways, diagonal down and down.
+ * - `"FiveHistograms"`: Five histogram ratings.
+ * - `"FiveQuadrants"`: Five quarters, from 0 to 4 quadrants filled.
+ * - `"FiveBoxes"`: Five boxes rating
  */
 export type ConditionalFormatIconType = "ThreeArrows" | "ThreeArrowsGray" | "ThreeFlags" | "ThreeTrafficLights" | "ThreeTrafficLightsWithRim" | "ThreeSigns" | "ThreeSymbolsCircled" | "ThreeSymbols" | "ThreeStars" | "ThreeTriangles" | "FourArrows" | "FourArrowsGray" | "FourRedToBlack" | "FourHistograms" | "FourTrafficLights" | "FiveArrows" | "FiveArrowsGray" | "FiveHistograms" | "FiveQuadrants" | "FiveBoxes";
 
 /**
  * The `ConditionalFormatTextRule` enum defines the conditional format
  * criteria for {@link ConditionalFormatText}.
+ *
+ * # Values
+ *
+ * - `{ Contains: string }`: Show the conditional format for text that contains to the target string.
+ * - `{ DoesNotContain: string }`: Show the conditional format for text that do not contain to the target string.
+ * - `{ BeginsWith: string }`: Show the conditional format for text that begins with the target string.
+ * - `{ EndsWith: string }`: Show the conditional format for text that ends with the target string.
  */
 export type ConditionalFormatTextRule = { Contains: string } | { DoesNotContain: string } | { BeginsWith: string } | { EndsWith: string };
 
 /**
  * The `ConditionalFormatTopRule` enum defines the conditional format rule for
  * {@link ConditionalFormatCell}.
+ *
+ * # Values
+ *
+ * - `{ Top: number }`: Show the conditional format for cells that are in the top X.
+ * - `{ Bottom: number }`: Show the conditional format for cells that are in the bottom X.
+ * - `{ TopPercent: number }`: Show the conditional format for cells that are in the top X%.
+ * - `{ BottomPercent: number }`: Show the conditional format for cells that are in the bottom X%.
  */
 export type ConditionalFormatTopRule = { Top: number } | { Bottom: number } | { TopPercent: number } | { BottomPercent: number };
 
@@ -652,12 +1020,34 @@ export type ConditionalFormatTopRule = { Top: number } | { Bottom: number } | { 
  *
  * <img
  * src="https://rustxlsxwriter.github.io/images/conditional_format_2color_set_minimum.png">
+ *
+ * # Values
+ *
+ * - `"Automatic"`: Set the color scale/data bar to use the minimum or maximum value in the range. This is the
+ *   default for data bars.
+ * - `"Lowest"`: Set the color scale/data bar to use the minimum value in the range. This is the
+ *   default for the minimum value in color scales.
+ * - `"Number"`: Set the color scale/data bar to use a number value other than the
+ *   maximum/minimum.
+ * - `"Percent"`: Set the color scale/data bar to use a percentage. This must be in the range
+ *   0-100.
+ * - `"Formula"`: Set the color scale/data bar to use a formula value.
+ * - `"Percentile"`: Set the color scale/data bar to use a percentile. This must be in the range
+ *   0-100.
+ * - `"Highest"`: Set the color scale/data bar to use the maximum value in the range. This is the
+ *   default for the maximum value in value in color scales.
  */
 export type ConditionalFormatType = "Automatic" | "Lowest" | "Number" | "Percent" | "Formula" | "Percentile" | "Highest";
 
 /**
  * The `DataValidationErrorStyle` enum defines the type of error dialog that is
  * shown when there is and error in a data validation.
+ *
+ * # Values
+ *
+ * - `"Stop"`: Show a "Stop" dialog. This is the default.
+ * - `"Warning"`: Show a "Warning" dialog.
+ * - `"Information"`: Show an "Information" dialog.
  */
 export type DataValidationErrorStyle = "Stop" | "Warning" | "Information";
 
@@ -671,24 +1061,85 @@ export type DataValidationErrorStyle = "Stop" | "Warning" | "Information";
  * Currently only Excel's string and number filter operations are supported.
  * The numeric style criteria such as `>=` can also be applied to strings (like in JavaScript) but the string operations like `BeginsWith` are only applied to
  * strings in Excel.
+ *
+ * # Values
+ *
+ * - `"EqualTo"`: Show numbers or strings that are equal to the filter value.
+ * - `"NotEqualTo"`: Show numbers or strings that are not equal to the filter value.
+ * - `"GreaterThan"`: Show numbers or strings that are greater than the filter value.
+ * - `"GreaterThanOrEqualTo"`: Show numbers or strings that are greater than or equal to the filter value.
+ * - `"LessThan"`: Show numbers or strings that are less than the filter value.
+ * - `"LessThanOrEqualTo"`: Show numbers or strings that are less than or equal to the filter value.
+ * - `"BeginsWith"`: Show strings that begin with the filter string value.
+ * - `"DoesNotBeginWith"`: Show strings that do not begin with the filter string value.
+ * - `"EndsWith"`: Show strings that end with the filter string value.
+ * - `"DoesNotEndWith"`: Show strings that do not end with the filter string value.
+ * - `"Contains"`: Show strings that contain with the filter string value.
+ * - `"DoesNotContain"`: Show strings that do not contain with the filter string value.
  */
 export type FilterCriteria = "EqualTo" | "NotEqualTo" | "GreaterThan" | "GreaterThanOrEqualTo" | "LessThan" | "LessThanOrEqualTo" | "BeginsWith" | "DoesNotBeginWith" | "EndsWith" | "DoesNotEndWith" | "Contains" | "DoesNotContain";
 
 /**
  * The `FontScheme` enum defines the font scheme properties of a {@link Format}.
  * These relate to whether the font is part of the theme or is a custom font.
+ *
+ * # Values
+ *
+ * - `"Body"`: This is used to indicate a theme font that is used for body text.
+ * - `"Headings"`: This is used to indicate a theme font that is used for headings. Note,
+ *   this is rarely, if ever, required when using Excel.
+ * - `"None"`: This is used to indicate a custom font that is not part of the theme.
+ *   For example, this can also be used to create a Calibri 11 font that is
+ *   not part of the default theme.
  */
 export type FontScheme = "Body" | "Headings" | "None";
 
 /**
  * The `FormatAlign` enum defines the vertical and horizontal alignment properties
  * of a {@link Format}.
+ *
+ * # Values
+ *
+ * - `"General"`: General/default alignment. The cell will use Excel's default for the
+ *   data type, for example Left for text and Right for numbers.
+ * - `"Left"`: Align text to the left.
+ * - `"Center"`: Center text horizontally.
+ * - `"Right"`: Align text to the right.
+ * - `"Fill"`: Fill (repeat) the text horizontally across the cell.
+ * - `"Justify"`: Aligns the text to the left and right of the cell, if the text exceeds
+ *   the width of the cell.
+ * - `"CenterAcross"`: Center the text across the cell or cells that have this alignment. This
+ *   is an older form of merged cells.
+ * - `"Distributed"`: Distribute the words in the text evenly across the cell.
+ * - `"Top"`: Align text to the top.
+ * - `"Bottom"`: Align text to the bottom.
+ * - `"VerticalCenter"`: Center text vertically.
+ * - `"VerticalJustify"`: Aligns the text to the top and bottom of the cell, if the text exceeds
+ *   the height of the cell.
+ * - `"VerticalDistributed"`: Distribute the words in the text evenly from top to bottom in the cell.
  */
 export type FormatAlign = "General" | "Left" | "Center" | "Right" | "Fill" | "Justify" | "CenterAcross" | "Distributed" | "Top" | "Bottom" | "VerticalCenter" | "VerticalJustify" | "VerticalDistributed";
 
 /**
  * The `FormatBorder` enum defines the Excel border types that can be added to
  * a {@link Format} pattern.
+ *
+ * # Values
+ *
+ * - `"None"`: No border.
+ * - `"Thin"`: Thin border style.
+ * - `"Medium"`: Medium border style.
+ * - `"Dashed"`: Dashed border style.
+ * - `"Dotted"`: Dotted border style.
+ * - `"Thick"`: Thick border style.
+ * - `"Double"`: Double border style.
+ * - `"Hair"`: Hair border style.
+ * - `"MediumDashed"`: Medium dashed border style.
+ * - `"DashDot"`: Dash-dot border style.
+ * - `"MediumDashDot"`: Medium dash-dot border style.
+ * - `"DashDotDot"`: Dash-dot-dot border style.
+ * - `"MediumDashDotDot"`: Medium dash-dot-dot border style.
+ * - `"SlantDashDot"`: Slant dash-dot border style.
  */
 export type FormatBorder = "None" | "Thin" | "Medium" | "Dashed" | "Dotted" | "Thick" | "Double" | "Hair" | "MediumDashed" | "DashDot" | "MediumDashDot" | "DashDotDot" | "MediumDashDotDot" | "SlantDashDot";
 
@@ -696,18 +1147,53 @@ export type FormatBorder = "None" | "Thin" | "Medium" | "Dashed" | "Dotted" | "T
  * The `FormatDiagonalBorder` enum defines {@link Format} diagonal border types.
  *
  * This is used with the {@link Format#setBorderDiagonal} method.
+ *
+ * # Values
+ *
+ * - `"None"`: The default/automatic format for an Excel font.
+ * - `"BorderUp"`: Cell diagonal border from bottom left to top right.
+ * - `"BorderDown"`: Cell diagonal border from top left to bottom right.
+ * - `"BorderUpDown"`: Cell diagonal border in both directions.
  */
 export type FormatDiagonalBorder = "None" | "BorderUp" | "BorderDown" | "BorderUpDown";
 
 /**
  * The `FormatPattern` enum defines the Excel pattern types that can be added to
  * a {@link Format}.
+ *
+ * # Values
+ *
+ * - `"None"`: Automatic or Empty pattern.
+ * - `"Solid"`: Solid pattern.
+ * - `"MediumGray"`: Medium gray pattern.
+ * - `"DarkGray"`: Dark gray pattern.
+ * - `"LightGray"`: Light gray pattern.
+ * - `"DarkHorizontal"`: Dark horizontal line pattern.
+ * - `"DarkVertical"`: Dark vertical line pattern.
+ * - `"DarkDown"`: Dark diagonal stripe pattern.
+ * - `"DarkUp"`: Reverse dark diagonal stripe pattern.
+ * - `"DarkGrid"`: Dark grid pattern.
+ * - `"DarkTrellis"`: Dark trellis pattern.
+ * - `"LightHorizontal"`: Light horizontal Line pattern.
+ * - `"LightVertical"`: Light vertical line pattern.
+ * - `"LightDown"`: Light diagonal stripe pattern.
+ * - `"LightUp"`: Reverse light diagonal stripe pattern.
+ * - `"LightGrid"`: Light grid pattern.
+ * - `"LightTrellis"`: Light trellis pattern.
+ * - `"Gray125"`: 12.5% gray pattern.
+ * - `"Gray0625"`: 6.25% gray pattern.
  */
 export type FormatPattern = "None" | "Solid" | "MediumGray" | "DarkGray" | "LightGray" | "DarkHorizontal" | "DarkVertical" | "DarkDown" | "DarkUp" | "DarkGrid" | "DarkTrellis" | "LightHorizontal" | "LightVertical" | "LightDown" | "LightUp" | "LightGrid" | "LightTrellis" | "Gray125" | "Gray0625";
 
 /**
  * The `FormatScript` enum defines the {@link Format} font superscript and subscript
  * properties.
+ *
+ * # Values
+ *
+ * - `"None"`: The default/automatic format for an Excel font.
+ * - `"Superscript"`: The cell text is superscripted.
+ * - `"Subscript"`: The cell text is subscripted.
  */
 export type FormatScript = "None" | "Superscript" | "Subscript";
 
@@ -740,6 +1226,14 @@ export type FormatScript = "None" | "Superscript" | "Subscript";
  * Output file:
  *
  * <img src="https://rustxlsxwriter.github.io/images/format_set_underline.png">
+ *
+ * # Values
+ *
+ * - `"None"`: The default/automatic underline for an Excel font.
+ * - `"Single"`: A single underline under the text/number in a cell.
+ * - `"Double"`: A double underline under the text/number in a cell.
+ * - `"SingleAccounting"`: A single accounting style underline under the entire cell.
+ * - `"DoubleAccounting"`: A double accounting style underline under the entire cell.
  */
 export type FormatUnderline = "None" | "Single" | "Double" | "SingleAccounting" | "DoubleAccounting";
 
@@ -750,6 +1244,12 @@ export type FormatUnderline = "None" | "Single" | "Double" | "SingleAccounting" 
  * {@link Worksheet#setHeaderImage} and
  * {@link Worksheet#setFooterImage}
  * methods.
+ *
+ * # Values
+ *
+ * - `"Left"`: The image is positioned in the left section of the header/footer.
+ * - `"Center"`: The image is positioned in the center section of the header/footer.
+ * - `"Right"`: The image is positioned in the right section of the header/footer.
  */
 export type HeaderImagePosition = "Left" | "Center" | "Right";
 
@@ -767,6 +1267,23 @@ export type HeaderImagePosition = "Left" | "Center" | "Right";
  *
  * The enum values are used with the {@link Worksheet#ignoreError} and
  * {@link Worksheet#ignoreErrorRange} methods.
+ *
+ * # Values
+ *
+ * - `"NumberStoredAsText"`: Ignore errors/warnings for numbers stored as text.
+ * - `"FormulaError"`: Ignore errors/warnings for formula evaluation errors (such as divide by
+ *   zero).
+ * - `"FormulaDiffers"`: Ignore errors/warnings for formulas that differ from surrounding
+ *   formulas.
+ * - `"FormulaRefersToEmptyCells"`: Ignore errors/warnings for formulas that refer to empty cells.
+ * - `"FormulaOmitsCells"`: Ignore errors/warnings for formulas that omit cells in a range.
+ * - `"DataValidationError"`: Ignore errors/warnings for cells in a table that do not comply with
+ *   applicable data validation rules.
+ * - `"TwoDigitTextYear"`: Ignore errors/warnings for formulas that contain a two digit text
+ *   representation of a year.
+ * - `"UnlockedCellsWithFormula"`: Ignore  errors/warnings for unlocked cells that contain formulas.
+ * - `"InconsistentColumnFormula"`: Ignore errors/warnings for cell formulas that differ from the column
+ *   formula.
  */
 export type IgnoreError = "NumberStoredAsText" | "FormulaError" | "FormulaDiffers" | "FormulaRefersToEmptyCells" | "FormulaOmitsCells" | "DataValidationError" | "TwoDigitTextYear" | "UnlockedCellsWithFormula" | "InconsistentColumnFormula";
 
@@ -782,6 +1299,16 @@ export type IgnoreError = "NumberStoredAsText" | "FormulaError" | "FormulaDiffer
  * <img src="https://rustxlsxwriter.github.io/images/object_movement.png">
  *
  * Used with {@link Image#setObjectMovement}.
+ *
+ * # Values
+ *
+ * - `"MoveAndSizeWithCells"`: Move and size the worksheet object with the cells. Default for charts.
+ * - `"MoveButDontSizeWithCells"`: Move but don't size the worksheet object with the cells. Default for
+ *   images.
+ * - `"DontMoveOrSizeWithCells"`: Don't move or size the worksheet object with the cells.
+ * - `"MoveAndSizeWithCellsAfter"`: Same as `MoveAndSizeWithCells` except hidden cells are applied after the
+ *   object is inserted. This allows the insertion of objects into hidden
+ *   rows or columns.
  */
 export type ObjectMovement = "MoveAndSizeWithCells" | "MoveButDontSizeWithCells" | "DontMoveOrSizeWithCells" | "MoveAndSizeWithCellsAfter";
 
@@ -795,6 +1322,20 @@ export type ObjectMovement = "MoveAndSizeWithCells" | "MoveButDontSizeWithCells"
  *
  * `"Count"` also counts text values, so it can be used
  * with non-numeric fields.
+ *
+ * # Values
+ *
+ * - `"Sum"`: The sum of the values. This is the default.
+ * - `"Count"`: The number of values. This includes text values.
+ * - `"Average"`: The average of the values.
+ * - `"Max"`: The largest value.
+ * - `"Min"`: The smallest value.
+ * - `"Product"`: The product of the values.
+ * - `"CountNumbers"`: The number of numeric values.
+ * - `"StdDev"`: The standard deviation of a sample of the values.
+ * - `"StdDevP"`: The standard deviation of the population of the values.
+ * - `"Var"`: The variance of a sample of the values.
+ * - `"VarP"`: The variance of the population of the values.
  */
 export type PivotTableFunction = "Sum" | "Count" | "Average" | "Max" | "Min" | "Product" | "CountNumbers" | "StdDev" | "StdDevP" | "Var" | "VarP";
 
@@ -804,6 +1345,17 @@ export type PivotTableFunction = "Sum" | "Count" | "Average" | "Max" | "Min" | "
  * These are the layouts in the Excel "Report Layout" menu. They are used by the
  * {@link PivotTable#setLayout} method to define how the pivot table is
  * displayed.
+ *
+ * # Values
+ *
+ * - `"Compact"`: Show the pivot table in compact form, with the row fields in one
+ *   column. This is the default.
+ * - `"Outline"`: Show the pivot table in outline form, with each row field in its own
+ *   column and the items of the next field below the item in the current
+ *   field.
+ * - `"Tabular"`: Show the pivot table in tabular form, with each row field in its own
+ *   column and the items of the next field starting on the same row as the
+ *   item in the current field.
  */
 export type PivotTableLayout = "Compact" | "Outline" | "Tabular";
 
@@ -816,6 +1368,94 @@ export type PivotTableLayout = "Compact" | "Outline" | "Tabular";
  * style.
  *
  * <img src="https://rustxlsxwriter.github.io/images/pivot_table_set_style.png">
+ *
+ * # Values
+ *
+ * - `"None"`: No pivot table style.
+ * - `"Light1"`: Pivot Style Light 1.
+ * - `"Light2"`: Pivot Style Light 2.
+ * - `"Light3"`: Pivot Style Light 3.
+ * - `"Light4"`: Pivot Style Light 4.
+ * - `"Light5"`: Pivot Style Light 5.
+ * - `"Light6"`: Pivot Style Light 6.
+ * - `"Light7"`: Pivot Style Light 7.
+ * - `"Light8"`: Pivot Style Light 8.
+ * - `"Light9"`: Pivot Style Light 9.
+ * - `"Light10"`: Pivot Style Light 10.
+ * - `"Light11"`: Pivot Style Light 11.
+ * - `"Light12"`: Pivot Style Light 12.
+ * - `"Light13"`: Pivot Style Light 13.
+ * - `"Light14"`: Pivot Style Light 14.
+ * - `"Light15"`: Pivot Style Light 15.
+ * - `"Light16"`: Pivot Style Light 16.
+ * - `"Light17"`: Pivot Style Light 17.
+ * - `"Light18"`: Pivot Style Light 18.
+ * - `"Light19"`: Pivot Style Light 19.
+ * - `"Light20"`: Pivot Style Light 20.
+ * - `"Light21"`: Pivot Style Light 21.
+ * - `"Light22"`: Pivot Style Light 22.
+ * - `"Light23"`: Pivot Style Light 23.
+ * - `"Light24"`: Pivot Style Light 24.
+ * - `"Light25"`: Pivot Style Light 25.
+ * - `"Light26"`: Pivot Style Light 26.
+ * - `"Light27"`: Pivot Style Light 27.
+ * - `"Light28"`: Pivot Style Light 28.
+ * - `"Medium1"`: Pivot Style Medium 1.
+ * - `"Medium2"`: Pivot Style Medium 2.
+ * - `"Medium3"`: Pivot Style Medium 3.
+ * - `"Medium4"`: Pivot Style Medium 4.
+ * - `"Medium5"`: Pivot Style Medium 5.
+ * - `"Medium6"`: Pivot Style Medium 6.
+ * - `"Medium7"`: Pivot Style Medium 7.
+ * - `"Medium8"`: Pivot Style Medium 8.
+ * - `"Medium9"`: Pivot Style Medium 9.
+ * - `"Medium10"`: Pivot Style Medium 10.
+ * - `"Medium11"`: Pivot Style Medium 11.
+ * - `"Medium12"`: Pivot Style Medium 12.
+ * - `"Medium13"`: Pivot Style Medium 13.
+ * - `"Medium14"`: Pivot Style Medium 14.
+ * - `"Medium15"`: Pivot Style Medium 15.
+ * - `"Medium16"`: Pivot Style Medium 16.
+ * - `"Medium17"`: Pivot Style Medium 17.
+ * - `"Medium18"`: Pivot Style Medium 18.
+ * - `"Medium19"`: Pivot Style Medium 19.
+ * - `"Medium20"`: Pivot Style Medium 20.
+ * - `"Medium21"`: Pivot Style Medium 21.
+ * - `"Medium22"`: Pivot Style Medium 22.
+ * - `"Medium23"`: Pivot Style Medium 23.
+ * - `"Medium24"`: Pivot Style Medium 24.
+ * - `"Medium25"`: Pivot Style Medium 25.
+ * - `"Medium26"`: Pivot Style Medium 26.
+ * - `"Medium27"`: Pivot Style Medium 27.
+ * - `"Medium28"`: Pivot Style Medium 28.
+ * - `"Dark1"`: Pivot Style Dark 1.
+ * - `"Dark2"`: Pivot Style Dark 2.
+ * - `"Dark3"`: Pivot Style Dark 3.
+ * - `"Dark4"`: Pivot Style Dark 4.
+ * - `"Dark5"`: Pivot Style Dark 5.
+ * - `"Dark6"`: Pivot Style Dark 6.
+ * - `"Dark7"`: Pivot Style Dark 7.
+ * - `"Dark8"`: Pivot Style Dark 8.
+ * - `"Dark9"`: Pivot Style Dark 9.
+ * - `"Dark10"`: Pivot Style Dark 10.
+ * - `"Dark11"`: Pivot Style Dark 11.
+ * - `"Dark12"`: Pivot Style Dark 12.
+ * - `"Dark13"`: Pivot Style Dark 13.
+ * - `"Dark14"`: Pivot Style Dark 14.
+ * - `"Dark15"`: Pivot Style Dark 15.
+ * - `"Dark16"`: Pivot Style Dark 16.
+ * - `"Dark17"`: Pivot Style Dark 17.
+ * - `"Dark18"`: Pivot Style Dark 18.
+ * - `"Dark19"`: Pivot Style Dark 19.
+ * - `"Dark20"`: Pivot Style Dark 20.
+ * - `"Dark21"`: Pivot Style Dark 21.
+ * - `"Dark22"`: Pivot Style Dark 22.
+ * - `"Dark23"`: Pivot Style Dark 23.
+ * - `"Dark24"`: Pivot Style Dark 24.
+ * - `"Dark25"`: Pivot Style Dark 25.
+ * - `"Dark26"`: Pivot Style Dark 26.
+ * - `"Dark27"`: Pivot Style Dark 27.
+ * - `"Dark28"`: Pivot Style Dark 28.
  */
 export type PivotTableStyle = "None" | "Light1" | "Light2" | "Light3" | "Light4" | "Light5" | "Light6" | "Light7" | "Light8" | "Light9" | "Light10" | "Light11" | "Light12" | "Light13" | "Light14" | "Light15" | "Light16" | "Light17" | "Light18" | "Light19" | "Light20" | "Light21" | "Light22" | "Light23" | "Light24" | "Light25" | "Light26" | "Light27" | "Light28" | "Medium1" | "Medium2" | "Medium3" | "Medium4" | "Medium5" | "Medium6" | "Medium7" | "Medium8" | "Medium9" | "Medium10" | "Medium11" | "Medium12" | "Medium13" | "Medium14" | "Medium15" | "Medium16" | "Medium17" | "Medium18" | "Medium19" | "Medium20" | "Medium21" | "Medium22" | "Medium23" | "Medium24" | "Medium25" | "Medium26" | "Medium27" | "Medium28" | "Dark1" | "Dark2" | "Dark3" | "Dark4" | "Dark5" | "Dark6" | "Dark7" | "Dark8" | "Dark9" | "Dark10" | "Dark11" | "Dark12" | "Dark13" | "Dark14" | "Dark15" | "Dark16" | "Dark17" | "Dark18" | "Dark19" | "Dark20" | "Dark21" | "Dark22" | "Dark23" | "Dark24" | "Dark25" | "Dark26" | "Dark27" | "Dark28";
 
@@ -826,16 +1466,89 @@ export type PivotTableStyle = "None" | "Light1" | "Light2" | "Light3" | "Light4"
  * The four gradient types supported by Excel are:
  *
  * <img src="https://rustxlsxwriter.github.io/images/chart_gradient_fill_types.png">
+ *
+ * # Values
+ *
+ * - `"Linear"`: The gradient runs linearly from the top of the area vertically to the
+ *   bottom. This is the default.
+ * - `"Radial"`: The gradient runs radially from the bottom right of the area vertically
+ *   to the top left.
+ * - `"Rectangular"`: The gradient runs in a rectangular pattern from the bottom right of the
+ *   area vertically to the top left.
+ * - `"Path"`: The gradient runs in a rectangular pattern from the center of the area
+ *   to the outer vertices.
  */
 export type ShapeGradientFillType = "Linear" | "Radial" | "Rectangular" | "Path";
 
 /**
  * The `ShapeLineDashType` enum defines the {@link Shape} line dash types.
+ *
+ * # Values
+ *
+ * - `"Solid"`: Solid - shape line/border dash type.
+ * - `"RoundDot"`: Round dot - shape line/border dash type.
+ * - `"SquareDot"`: Square dot - shape line/border dash type.
+ * - `"Dash"`: Dash - shape line/border dash type.
+ * - `"DashDot"`: Dash dot - shape line/border dash type.
+ * - `"LongDash"`: Long dash - shape line/border dash type.
+ * - `"LongDashDot"`: Long dash dot - shape line/border dash type.
+ * - `"LongDashDotDot"`: Long dash dot dot - shape line/border dash type.
  */
 export type ShapeLineDashType = "Solid" | "RoundDot" | "SquareDot" | "Dash" | "DashDot" | "LongDash" | "LongDashDot" | "LongDashDotDot";
 
 /**
  * The `ShapePatternFillType` enum defines the {@link Shape} pattern fill types.
+ *
+ * # Values
+ *
+ * - `"Dotted5Percent"`: Dotted 5 percent - shape fill pattern.
+ * - `"Dotted10Percent"`: Dotted 10 percent - shape fill pattern.
+ * - `"Dotted20Percent"`: Dotted 20 percent - shape fill pattern.
+ * - `"Dotted25Percent"`: Dotted 25 percent - shape fill pattern.
+ * - `"Dotted30Percent"`: Dotted 30 percent - shape fill pattern.
+ * - `"Dotted40Percent"`: Dotted 40 percent - shape fill pattern.
+ * - `"Dotted50Percent"`: Dotted 50 percent - shape fill pattern.
+ * - `"Dotted60Percent"`: Dotted 60 percent - shape fill pattern.
+ * - `"Dotted70Percent"`: Dotted 70 percent - shape fill pattern.
+ * - `"Dotted75Percent"`: Dotted 75 percent - shape fill pattern.
+ * - `"Dotted80Percent"`: Dotted 80 percent - shape fill pattern.
+ * - `"Dotted90Percent"`: Dotted 90 percent - shape fill pattern.
+ * - `"DiagonalStripesLightDownwards"`: Diagonal stripes light downwards - shape fill pattern.
+ * - `"DiagonalStripesLightUpwards"`: Diagonal stripes light upwards - shape fill pattern.
+ * - `"DiagonalStripesDarkDownwards"`: Diagonal stripes dark downwards - shape fill pattern.
+ * - `"DiagonalStripesDarkUpwards"`: Diagonal stripes dark upwards - shape fill pattern.
+ * - `"DiagonalStripesWideDownwards"`: Diagonal stripes wide downwards - shape fill pattern.
+ * - `"DiagonalStripesWideUpwards"`: Diagonal stripes wide upwards - shape fill pattern.
+ * - `"VerticalStripesLight"`: Vertical stripes light - shape fill pattern.
+ * - `"HorizontalStripesLight"`: Horizontal stripes light - shape fill pattern.
+ * - `"VerticalStripesNarrow"`: Vertical stripes narrow - shape fill pattern.
+ * - `"HorizontalStripesNarrow"`: Horizontal stripes narrow - shape fill pattern.
+ * - `"VerticalStripesDark"`: Vertical stripes dark - shape fill pattern.
+ * - `"HorizontalStripesDark"`: Horizontal stripes dark - shape fill pattern.
+ * - `"StripesBackslashes"`: Stripes backslashes - shape fill pattern.
+ * - `"StripesForwardSlashes"`: Stripes forward slashes - shape fill pattern.
+ * - `"HorizontalStripesAlternating"`: Horizontal stripes alternating - shape fill pattern.
+ * - `"VerticalStripesAlternating"`: Vertical stripes alternating - shape fill pattern.
+ * - `"SmallConfetti"`: Small confetti - shape fill pattern.
+ * - `"LargeConfetti"`: Large confetti - shape fill pattern.
+ * - `"Zigzag"`: Zigzag - shape fill pattern.
+ * - `"Wave"`: Wave - shape fill pattern.
+ * - `"DiagonalBrick"`: Diagonal brick - shape fill pattern.
+ * - `"HorizontalBrick"`: Horizontal brick - shape fill pattern.
+ * - `"Weave"`: Weave - shape fill pattern.
+ * - `"Plaid"`: Plaid - shape fill pattern.
+ * - `"Divot"`: Divot - shape fill pattern.
+ * - `"DottedGrid"`: Dotted grid - shape fill pattern.
+ * - `"DottedDiamond"`: Dotted diamond - shape fill pattern.
+ * - `"Shingle"`: Shingle - shape fill pattern.
+ * - `"Trellis"`: Trellis - shape fill pattern.
+ * - `"Sphere"`: Sphere - shape fill pattern.
+ * - `"SmallGrid"`: Small grid - shape fill pattern.
+ * - `"LargeGrid"`: Large grid - shape fill pattern.
+ * - `"SmallCheckerboard"`: Small checkerboard - shape fill pattern.
+ * - `"LargeCheckerboard"`: Large checkerboard - shape fill pattern.
+ * - `"OutlinedDiamondGrid"`: Outlined diamond grid - shape fill pattern.
+ * - `"SolidDiamondGrid"`: Solid diamond grid - shape fill pattern.
  */
 export type ShapePatternFillType = "Dotted5Percent" | "Dotted10Percent" | "Dotted20Percent" | "Dotted25Percent" | "Dotted30Percent" | "Dotted40Percent" | "Dotted50Percent" | "Dotted60Percent" | "Dotted70Percent" | "Dotted75Percent" | "Dotted80Percent" | "Dotted90Percent" | "DiagonalStripesLightDownwards" | "DiagonalStripesLightUpwards" | "DiagonalStripesDarkDownwards" | "DiagonalStripesDarkUpwards" | "DiagonalStripesWideDownwards" | "DiagonalStripesWideUpwards" | "VerticalStripesLight" | "HorizontalStripesLight" | "VerticalStripesNarrow" | "HorizontalStripesNarrow" | "VerticalStripesDark" | "HorizontalStripesDark" | "StripesBackslashes" | "StripesForwardSlashes" | "HorizontalStripesAlternating" | "VerticalStripesAlternating" | "SmallConfetti" | "LargeConfetti" | "Zigzag" | "Wave" | "DiagonalBrick" | "HorizontalBrick" | "Weave" | "Plaid" | "Divot" | "DottedGrid" | "DottedDiamond" | "Shingle" | "Trellis" | "Sphere" | "SmallGrid" | "LargeGrid" | "SmallCheckerboard" | "LargeCheckerboard" | "OutlinedDiamondGrid" | "SolidDiamondGrid";
 
@@ -843,6 +1556,14 @@ export type ShapePatternFillType = "Dotted5Percent" | "Dotted10Percent" | "Dotte
  * The `ShapeTextDirection` enum defines the text direction for {@link Shape} text.
  *
  * See {@link ShapeText#setDirection}.
+ *
+ * # Values
+ *
+ * - `"Horizontal"`: Text is horizontal. This is the Excel default.
+ * - `"Rotate270"`: Text is rotated 270 degrees.
+ * - `"Rotate90"`: Text is rotated 90 degrees.
+ * - `"Rotate90EastAsian"`: Text direction is rotated 90 degrees but the characters aren't rotated. Suitable for East Asian text.
+ * - `"Stacked"`: Text is stacked vertically.
  */
 export type ShapeTextDirection = "Horizontal" | "Rotate270" | "Rotate90" | "Rotate90EastAsian" | "Stacked";
 
@@ -851,6 +1572,13 @@ export type ShapeTextDirection = "Horizontal" | "Rotate270" | "Rotate90" | "Rota
  * {@link Shape} text.
  *
  * See {@link ShapeText#setHorizontalAlignment}.
+ *
+ * # Values
+ *
+ * - `"Default"`: Horizontally align text in the default position (usually to the left).
+ * - `"Left"`: Horizontally align text to the left of the shape.
+ * - `"Center"`: Horizontally align text to the center of the shape.
+ * - `"Right"`: Horizontally align text to the right of the shape.
  */
 export type ShapeTextHorizontalAlignment = "Default" | "Left" | "Center" | "Right";
 
@@ -859,6 +1587,15 @@ export type ShapeTextHorizontalAlignment = "Default" | "Left" | "Center" | "Righ
  * {@link Shape} text.
  *
  * See {@link ShapeText#setHorizontalAlignment}.
+ *
+ * # Values
+ *
+ * - `"Top"`: Vertically align text to the top of the shape. This is the default.
+ * - `"Middle"`: Vertically align text to the middle of the shape.
+ * - `"Bottom"`: Vertically align text to the bottom of the shape.
+ * - `"TopCentered"`: Vertically align text to the top center of the shape.
+ * - `"MiddleCentered"`: Vertically align text to the middle center of the shape.
+ * - `"BottomCentered"`: Vertically align text to the bottom center of the shape.
  */
 export type ShapeTextVerticalAlignment = "Top" | "Middle" | "Bottom" | "TopCentered" | "MiddleCentered" | "BottomCentered";
 
@@ -867,6 +1604,13 @@ export type ShapeTextVerticalAlignment = "Top" | "Middle" | "Bottom" | "TopCente
  *
  * This is used with the {@link Sparkline#setType}
  * method.
+ *
+ * # Values
+ *
+ * - `"Line"`: A line style sparkline. This is the default.
+ * - `"Column"`: A histogram style sparkline.
+ * - `"WinLose"`: A positive/negative style sparkline. It looks similar to a histogram but
+ *   all the bars are the same height,
  */
 export type SparklineType = "Line" | "Column" | "WinLose";
 
@@ -897,6 +1641,70 @@ export type SparklineType = "Line" | "Column" | "WinLose";
  * Output file:
  *
  * <img src="https://rustxlsxwriter.github.io/images/table_set_style.png">
+ *
+ * # Values
+ *
+ * - `"None"`: No table style.
+ * - `"Light1"`: Table Style Light 1, White.
+ * - `"Light2"`: Table Style Light 2, Light Blue.
+ * - `"Light3"`: Table Style Light 3, Light Orange.
+ * - `"Light4"`: Table Style Light 4, White.
+ * - `"Light5"`: Table Style Light 5, Light Yellow.
+ * - `"Light6"`: Table Style Light 6, Light Blue.
+ * - `"Light7"`: Table Style Light 7, Light Green.
+ * - `"Light8"`: Table Style Light 8, White.
+ * - `"Light9"`: Table Style Light 9, Blue.
+ * - `"Light10"`: Table Style Light 10, Orange.
+ * - `"Light11"`: Table Style Light 11, White.
+ * - `"Light12"`: Table Style Light 12, Gold.
+ * - `"Light13"`: Table Style Light 13, Blue.
+ * - `"Light14"`: Table Style Light 14, Green.
+ * - `"Light15"`: Table Style Light 15, White.
+ * - `"Light16"`: Table Style Light 16, Light Blue.
+ * - `"Light17"`: Table Style Light 17, Light Orange.
+ * - `"Light18"`: Table Style Light 18, White.
+ * - `"Light19"`: Table Style Light 19, Light Yellow.
+ * - `"Light20"`: Table Style Light 20, Light Blue.
+ * - `"Light21"`: Table Style Light 21, Light Green.
+ * - `"Medium1"`: Table Style Medium 1, White.
+ * - `"Medium2"`: Table Style Medium 2, Blue.
+ * - `"Medium3"`: Table Style Medium 3, Orange.
+ * - `"Medium4"`: Table Style Medium 4, White.
+ * - `"Medium5"`: Table Style Medium 5, Gold.
+ * - `"Medium6"`: Table Style Medium 6, Blue.
+ * - `"Medium7"`: Table Style Medium 7, Green.
+ * - `"Medium8"`: Table Style Medium 8, Light Grey.
+ * - `"Medium9"`: Table Style Medium 9, Blue.
+ * - `"Medium10"`: Table Style Medium 10, Orange.
+ * - `"Medium11"`: Table Style Medium 11, Light Grey.
+ * - `"Medium12"`: Table Style Medium 12, Gold.
+ * - `"Medium13"`: Table Style Medium 13, Blue.
+ * - `"Medium14"`: Table Style Medium 14, Green.
+ * - `"Medium15"`: Table Style Medium 15, White.
+ * - `"Medium16"`: Table Style Medium 16, Blue.
+ * - `"Medium17"`: Table Style Medium 17, Orange.
+ * - `"Medium18"`: Table Style Medium 18, White.
+ * - `"Medium19"`: Table Style Medium 19, Gold.
+ * - `"Medium20"`: Table Style Medium 20, Blue.
+ * - `"Medium21"`: Table Style Medium 21, Green.
+ * - `"Medium22"`: Table Style Medium 22, Light Grey.
+ * - `"Medium23"`: Table Style Medium 23, Light Blue.
+ * - `"Medium24"`: Table Style Medium 24, Light Orange.
+ * - `"Medium25"`: Table Style Medium 25, Light Grey.
+ * - `"Medium26"`: Table Style Medium 26, Light Yellow.
+ * - `"Medium27"`: Table Style Medium 27, Light Blue.
+ * - `"Medium28"`: Table Style Medium 28, Light Green.
+ * - `"Dark1"`: Table Style Dark 1, Dark Grey.
+ * - `"Dark2"`: Table Style Dark 2, Dark Blue.
+ * - `"Dark3"`: Table Style Dark 3, Brown.
+ * - `"Dark4"`: Table Style Dark 4, Grey.
+ * - `"Dark5"`: Table Style Dark 5, Dark Yellow.
+ * - `"Dark6"`: Table Style Dark 6, Blue.
+ * - `"Dark7"`: Table Style Dark 7, Dark Green.
+ * - `"Dark8"`: Table Style Dark 8, Light Grey.
+ * - `"Dark9"`: Table Style Dark 9, Light Orange.
+ * - `"Dark10"`: Table Style Dark 10, Gold.
+ * - `"Dark11"`: Table Style Dark 11, Green.
  */
 export type TableStyle = "None" | "Light1" | "Light2" | "Light3" | "Light4" | "Light5" | "Light6" | "Light7" | "Light8" | "Light9" | "Light10" | "Light11" | "Light12" | "Light13" | "Light14" | "Light15" | "Light16" | "Light17" | "Light18" | "Light19" | "Light20" | "Light21" | "Medium1" | "Medium2" | "Medium3" | "Medium4" | "Medium5" | "Medium6" | "Medium7" | "Medium8" | "Medium9" | "Medium10" | "Medium11" | "Medium12" | "Medium13" | "Medium14" | "Medium15" | "Medium16" | "Medium17" | "Medium18" | "Medium19" | "Medium20" | "Medium21" | "Medium22" | "Medium23" | "Medium24" | "Medium25" | "Medium26" | "Medium27" | "Medium28" | "Dark1" | "Dark2" | "Dark3" | "Dark4" | "Dark5" | "Dark6" | "Dark7" | "Dark8" | "Dark9" | "Dark10" | "Dark11";
 
@@ -1855,7 +2663,7 @@ export class Chart {
      * An example showing all 48 default chart styles available in Excel 2007
      * using `wasm-xlsxwriter`.
      *
-     * See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/struct.Chart.html#method.set_style).
+     * See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/chart/struct.Chart.html#method.set_style).
      *
      * Output file:
      *
@@ -3484,7 +4292,6 @@ export class ChartDataLabel {
      *   A synonym for {@link ChartLine} depending on context.
      * - {@link ChartFormat#setNoLine}: Turn off the line for the chart object.
      * - {@link ChartFormat#setNoBorder}: Turn off the border for the chart object.
-     * - `set_no_border`: Turn off the border for the chart object.
      *
      * # Parameters
      *
@@ -3847,7 +4654,7 @@ export class ChartDataLabel {
      *
      * This method turns on the option to display the value of the data point.
      *
-     * If no other display options is set, such as `showCategory()`, then this
+     * If no other display options is set, such as `showCategoryName()`, then this
      * value will default to on, like in Excel.
      *
      * # Examples
@@ -5370,8 +6177,6 @@ export class ChartLegend {
      *   A synonym for {@link ChartLine} depending on context.
      * - {@link ChartFormat#setNoLine}: Turn off the line for the chart object.
      * - {@link ChartFormat#setNoBorder}: Turn off the border for the chart object.
-     * - `set_no_border`: Turn off the border for the chart object.
-     * - `set_no_border`: Turn off the border for the chart object.
      *
      * # Parameters
      *
@@ -5439,7 +6244,7 @@ export class ChartLegend {
      *
      * An example of overlaying the chart legend on the plot area.
      *
-     * See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/struct.ChartLegend.html#method.set_overlay).
+     * See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/chart/struct.ChartLegend.html#method.set_overlay).
      *
      * Output file:
      *
@@ -5786,7 +6591,6 @@ export class ChartMarker {
      *   A synonym for {@link ChartLine} depending on context.
      * - {@link ChartFormat#setNoLine}: Turn off the line for the chart object.
      * - {@link ChartFormat#setNoBorder}: Turn off the border for the chart object.
-     * - `set_no_border`: Turn off the border for the chart object.
      *
      * # Parameters
      *
@@ -7772,7 +8576,6 @@ export class ChartTrendline {
      *   A synonym for {@link ChartLine} depending on context.
      * - {@link ChartFormat#setNoLine}: Turn off the line for the chart object.
      * - {@link ChartFormat#setNoBorder}: Turn off the border for the chart object.
-     * - `set_no_border`: Turn off the border for the chart object.
      *
      * # Parameters
      *
@@ -9592,7 +10395,7 @@ export class ConditionalFormatDataBar {
  * for November 2023. Changes the dates to some range closer to the time you
  * run the example.
  *
- * See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/struct.ConditionalFormatDate.html).
+ * See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/conditional_format/struct.ConditionalFormatDate.html).
  *
  * This creates conditional format rules like this:
  *
@@ -12306,7 +13109,7 @@ export class ExcelDateTime {
      *    ignored.
      * 3. Timezones aren't handled by Excel and are ignored in the input
      *    string.
-     * 4. The `parseToStr()` method is deliberately simple and limited. It
+     * 4. The `parseFromStr()` method is deliberately simple and limited. It
      *    doesn't implement anything like a `strftime()` method.
      *
      * # Parameters
@@ -12750,7 +13553,7 @@ export class FilterCondition {
  * Formats are created by calling the {@link Format | `new Format()`} method and properties as
  * set using the various methods shown is this section of the document. Once
  * the Format has been created it can be passed to one of the worksheet
- * `write_*()` methods. Multiple properties can be set by chaining them
+ * `write*()` methods. Multiple properties can be set by chaining them
  * together:
  *
  * ```ts
@@ -13186,7 +13989,7 @@ export class Format {
     /**
      * Set the Format pattern background color property.
      *
-     * The `set_background_color` method can be used to set the background
+     * The `setBackgroundColor` method can be used to set the background
      * color of a pattern. Patterns are defined via the {@link Format#setPattern}
      * method. If a pattern hasn't been defined then a solid fill pattern is
      * used as the default.
@@ -13484,7 +14287,7 @@ export class Format {
      * Set the color property for the Format font.
      *
      * The `setFontColor()` method is used to set the font color in a cell.
-     * To set the color of a cell background use the `setBgColor()` and
+     * To set the color of a cell background use the `setBackgroundColor()` and
      * `setPattern()` methods.
      *
      * # Parameters
@@ -13626,7 +14429,7 @@ export class Format {
     /**
      * Set the Format pattern foreground color property.
      *
-     * The `set_foreground_color` method can be used to set the
+     * The `setForegroundColor` method can be used to set the
      * foreground/pattern color of a pattern. Patterns are defined via the
      * {@link Format#setPattern} method.
      *
@@ -14540,7 +15343,7 @@ export class Format {
  * // defined name and use that to calculate a value.
  * //
  * // Note that the formula name is prefixed with "_xlfn." (this is normally
- * // converted automatically by write_formula*() but isn't for defined names)
+ * // converted automatically by writeFormula*() but isn't for defined names)
  * // and note that the lambda function parameters are prefixed with "_xlpm.".
  * // These prefixes won't show up in Excel.
  * workbook.defineName("ToCelsius", "=_xlfn.LAMBDA(_xlpm.temp, (5/9) * (_xlpm.temp-32))");
@@ -16067,8 +16870,6 @@ export class PivotTable {
      * # Examples
      *
      * Example of creating a pivot table and setting the field names explicitly.
-     * This is generally only required when the data source is on a worksheet in
-     * constant or low memory mode.
      *
      * ```ts
      * // Create a pivot table and set the field names explicitly.
@@ -16526,6 +17327,10 @@ export class RichString {
      * Add a new part to the rich string.
      */
     append(format: Format, string: string): RichString;
+    /**
+     * Create a copy that does not share state with this object.
+     */
+    clone(): RichString;
     /**
      * Create an empty `RichString`.
      */
@@ -19401,7 +20206,7 @@ export class TableColumn {
     /**
      * Set the format for the header of the table column.
      *
-     * The `set_header_format` method can be used to set the format for the
+     * The `setHeaderFormat` method can be used to set the format for the
      * column header in a worksheet table.
      *
      * # Parameters
@@ -19898,7 +20703,7 @@ export class Workbook {
      * This functionality is used to define user friendly variable names to
      * represent a value, a single cell,  or a range of cells in a workbook.
      *
-     * See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/struct.Workbook.html#method.define_name).
+     * See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/workbook/struct.Workbook.html#method.define_name).
      *
      * Output file:
      *
@@ -20248,7 +21053,7 @@ export class Workbook {
      * # Parameters
      *
      * - `level`: The compression level in the range 1 to 9. The default is 6.
-     *   Values outside the range are ignored with a warning.
+     *   Values outside the range are ignored.
      *
      * # Examples
      *
@@ -20332,11 +21137,9 @@ export class Workbook {
      * [ZIP64] support. In practice this would apply to worksheets with
      * approximately 150 million cells, or more.
      *
-     * The `useZipLargeFile()` option enables ZIP64/large file support by
-     * enabling the `zip.rs` [`largeFile()`] option. Here is what the `zip.rs`
-     * library says about the `largeFile()` option:
+     * The `useZipLargeFile()` option enables ZIP64/large file support with an option of the [zip.rs] library. Here is what the library says about the option:
      *
-     * > If `largeFile()` is set to false and the file exceeds the limit, an
+     * > If it is set to false and the file exceeds the limit, an
      * > I/O error is thrown and the file is aborted. If set to true, readers
      * > will require ZIP64 support and if the file does not exceed the limit,
      * > 20 B are wasted. The default is false.
@@ -20348,8 +21151,6 @@ export class Workbook {
      *
      * [zip.rs]: https://crates.io/crates/zip
      * [ZIP64]: https://en.wikipedia.org/wiki/ZIP_(file_format)#ZIP64
-     * [`largeFile()`]:
-     *     https://docs.rs/zip/latest/zip/write/struct.FileOptions.html#method.large_file
      *
      * # Parameters
      *
@@ -22009,7 +22810,7 @@ export class Worksheet {
      * An example of adding macros to an `wasm-xlsxwriter` file using a VBA
      * macros file extracted from an existing Excel xlsm file.
      *
-     * See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/struct.Worksheet.html#method.insert_button).
+     * See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/worksheet/struct.Worksheet.html#method.insert_button).
      *
      * Output file:
      *
@@ -22308,8 +23109,7 @@ export class Worksheet {
      * building up a spreadsheet of products with a column of images for each
      * product.
      *
-     * See also the `app_embedded_image.rs` example that shows a better approach
-     * for newer versions of Excel.
+     * See also {@link Worksheet#embedImage}, which is a better approach for newer versions of Excel.
      *
      * ```ts
      * // Widen the first column to make the text clearer.
@@ -22596,7 +23396,7 @@ export class Worksheet {
      * The `mergeRange()` method writes a string to the merged cells. In order
      * to write other data types, such as a number or a formula, you can
      * overwrite the first cell with a call to one of the other
-     * `worksheet.write_*()` functions. The same {@link Format} instance should be
+     * `worksheet.write*()` functions. The same {@link Format} instance should be
      * used as was used in the merged range, see the example below.
      *
      * # Parameters
@@ -22834,7 +23634,7 @@ export class Worksheet {
      * The following example demonstrates setting a worksheet as the visible
      * worksheet when a file is opened.
      *
-     * See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/struct.Worksheet.html#method.set_active).
+     * See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/worksheet/struct.Worksheet.html#method.set_active).
      *
      * Output file:
      *
@@ -23497,8 +24297,7 @@ export class Worksheet {
      *
      * # Warnings
      *
-     * You will get a warning if you try to set a formula result for a cell
-     * that doesn't have a formula.
+     * The result is ignored for a cell that doesn't have a formula.
      *
      * # Examples
      *
@@ -23584,7 +24383,7 @@ export class Worksheet {
      *
      * The following example demonstrates setting the worksheet panes.
      *
-     * See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/struct.Worksheet.html#method.set_freeze_panes).
+     * See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/worksheet/struct.Worksheet.html#method.set_freeze_panes).
      *
      * Output file:
      *
@@ -23829,7 +24628,7 @@ export class Worksheet {
      *
      * Note: Excel requires that the header or footer string be less than 256
      * characters, including the control characters. Strings longer than this
-     * will not be written, and a warning will be output.
+     * will not be written.
      *
      * # Parameters
      *
@@ -23902,7 +24701,7 @@ export class Worksheet {
      *
      * The following example demonstrates hiding a worksheet.
      *
-     * See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/struct.Worksheet.html#method.set_hidden).
+     * See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/worksheet/struct.Worksheet.html#method.set_hidden).
      *
      * Output file:
      *
@@ -23920,7 +24719,7 @@ export class Worksheet {
      *
      * In order to deal with `Infinity` in a reasonable way
      * `wasm-xlsxwriter` writes it as the string "INF". The
-     * `setInfiniteValue()` method allows you to override this default value.
+     * `setInfinityValue()` method allows you to override this default value.
      *
      * See the example for {@link Worksheet#setNanValue} above.
      *
@@ -24090,7 +24889,7 @@ export class Worksheet {
      *
      * In order to deal with `-Infinity` in a reasonable way
      * `wasm-xlsxwriter` writes it as the string "-INF". The
-     * `setInfiniteValue()` method method allows you to override this default
+     * `setNegInfinityValue()` method allows you to override this default
      * value.
      *
      * See the example for {@link Worksheet#setNanValue} above.
@@ -25018,7 +25817,7 @@ export class Worksheet {
      * The active worksheet is selected by default so in this example the first
      * two worksheets are selected.
      *
-     * See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/struct.Worksheet.html#method.set_selected).
+     * See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/worksheet/struct.Worksheet.html#method.set_selected).
      *
      * Output file:
      *
@@ -25089,7 +25888,7 @@ export class Worksheet {
      *
      * The following example demonstrates set the tab color of worksheets.
      *
-     * See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/struct.Worksheet.html#method.set_tab_color).
+     * See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/worksheet/struct.Worksheet.html#method.set_tab_color).
      *
      * Output file:
      *
@@ -25410,13 +26209,13 @@ export class Worksheet {
      * is set via a {@link Format} class which can control the font or color or
      * properties such as bold and italic.
      *
-     * The `writeArray()` method writes an array formula to a cell
+     * The `writeArrayFormula()` method writes an array formula to a cell
      * range. In Excel an array formula is a formula that performs a
      * calculation on a range of values. It can return a single value or a
      * range/"array" of values.
      *
      * An array formula is displayed with a pair of curly brackets around the
-     * formula like this: `{=SUM(A1:B1*A2:B2)}`. The `writeArray()`
+     * formula like this: `{=SUM(A1:B1*A2:B2)}`. The `writeArrayFormula()`
      * method doesn't require actually require these so you can omit them in
      * the formula, and the equal sign, if you wish like this:
      * `SUM(A1:B1*A2:B2)`.
@@ -25468,7 +26267,7 @@ export class Worksheet {
      * range/"array" of values.
      *
      * An array formula is displayed with a pair of curly brackets around the
-     * formula like this: `{=SUM(A1:B1*A2:B2)}`. The `writeArray()`
+     * formula like this: `{=SUM(A1:B1*A2:B2)}`. The `writeArrayFormula()`
      * method doesn't require actually require these so you can omit them in
      * the formula, and the equal sign, if you wish like this:
      * `SUM(A1:B1*A2:B2)`.
@@ -26474,7 +27273,7 @@ export class Worksheet {
      * The following example demonstrates writing a "rich" string with multiple
      * formats.
      *
-     * See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/struct.Worksheet.html#method.write_rich_string).
+     * See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/worksheet/struct.Worksheet.html#method.write_rich_string).
      *
      * Output file:
      *
@@ -27074,7 +27873,7 @@ export class Worksheet {
  * in Excel based on the maximum string width. See also the
  * {@link Worksheet#autofit} command.
  *
- * See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/fn.cell_autofit_width.html).
+ * See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/utility/fn.cell_autofit_width.html).
  *
  * Output file:
  *
@@ -27192,7 +27991,7 @@ export function cellRangeAbsolute(first_row: number, first_col: number, last_row
  *
  * # Examples:
  *
- * See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/fn.check_name.html).
+ * See the Rust example in the [rust_xlsxwriter documentation](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/utility/fn.check_name.html).
  */
 export function checkName(name: string): void;
 
