@@ -120,7 +120,21 @@ export type ConditionalFormat =
  * const chart = new Chart("Column");
  *
  * // Add a data series with formatting.
- * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setBorder(new ChartLine().setColor("#FF9900").setWidth(5.25).setDashType("SquareDot").setTransparency(70)).setNoFill()));
+ * chart.pushSeries(
+ *   new ChartSeries()
+ *     .setValues("Sheet1!$A$1:$A$6")
+ *     .setFormat(
+ *       new ChartFormat()
+ *         .setBorder(
+ *           new ChartLine()
+ *             .setColor("#FF9900")
+ *             .setWidth(5.25)
+ *             .setDashType("SquareDot")
+ *             .setTransparency(70),
+ *         )
+ *         .setNoFill(),
+ *     ),
+ * );
  *
  * // Add the chart to the worksheet.
  * worksheet.insertChart(0, 2, chart);
@@ -158,13 +172,21 @@ export type CalculationMode = "Automatic" | "Manual" | "Partial";
  * const chart = new Chart("Column");
  *
  * // Add a data series using Excel formula syntax to describe the range.
- * chart.pushSeries(new ChartSeries().setCategories("Sheet1!$A$1:$A$5").setValues("Sheet1!$B$1:$B$5"));
+ * chart.pushSeries(
+ *   new ChartSeries()
+ *     .setCategories("Sheet1!$A$1:$A$5")
+ *     .setValues("Sheet1!$B$1:$B$5"),
+ * );
  *
  * // Set the X-axis crossing at a category index.
- * chart.xAxis().setCrossing({ CategoryNumber: 3 });
+ * chart
+ *   .xAxis()
+ *   .setCrossing({ CategoryNumber: 3 });
  *
  * // Set the Y-axis crossing at a value.
- * chart.yAxis().setCrossing({ AxisValue: 20.0 });
+ * chart
+ *   .yAxis()
+ *   .setCrossing({ AxisValue: 20.0 });
  *
  * // Hide legend for clarity.
  * chart.legend().setHidden();
@@ -223,7 +245,9 @@ export type ChartAxisLabelAlignment = "Center" | "Left" | "Right";
  * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
  *
  * // Set the axis label position to the bottom of the chart.
- * chart.xAxis().setLabelPosition("Low");
+ * chart
+ *   .xAxis()
+ *   .setLabelPosition("Low");
  *
  * // Hide legend for clarity.
  * chart.legend().setHidden();
@@ -263,8 +287,13 @@ export type ChartAxisLabelPosition = "NextTo" | "High" | "Low" | "None";
  * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
  *
  * // Set the tick types for chart axes.
- * chart.xAxis().setMajorTickType("None");
- * chart.yAxis().setMajorTickType("Outside").setMinorTickType("Cross");
+ * chart
+ *   .xAxis()
+ *   .setMajorTickType("None");
+ * chart
+ *   .yAxis()
+ *   .setMajorTickType("Outside")
+ *   .setMinorTickType("Cross");
  *
  * // Hide legend for clarity.
  * chart.legend().setHidden();
@@ -509,7 +538,8 @@ export type ConditionalFormatAverageRule = "AboveAverage" | "BelowAverage" | "Eq
  * worksheet.addConditionalFormat(2, 1, 11, 1, conditionalFormat);
  *
  * // Write a data bar with a midpoint axis.
- * conditionalFormat = new ConditionalFormatDataBar().setAxisPosition("Midpoint");
+ * conditionalFormat = new ConditionalFormatDataBar()
+ *   .setAxisPosition("Midpoint");
  *
  * worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
  *
@@ -519,7 +549,8 @@ export type ConditionalFormatAverageRule = "AboveAverage" | "BelowAverage" | "Eq
  * worksheet.addConditionalFormat(2, 5, 11, 5, conditionalFormat);
  *
  * // Write a data bar without an axis.
- * conditionalFormat = new ConditionalFormatDataBar().setAxisPosition("None");
+ * conditionalFormat = new ConditionalFormatDataBar()
+ *   .setAxisPosition("None");
  *
  * worksheet.addConditionalFormat(2, 7, 11, 7, conditionalFormat);
  * ```
@@ -553,7 +584,8 @@ export type ConditionalFormatDataBarAxisPosition = "Automatic" | "Midpoint" | "N
  * worksheet.addConditionalFormat(2, 1, 11, 1, conditionalFormat);
  *
  * // Write a data bar without a border.
- * conditionalFormat = new ConditionalFormatDataBar().setDirection("RightToLeft");
+ * conditionalFormat = new ConditionalFormatDataBar()
+ *   .setDirection("RightToLeft");
  *
  * worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
  * ```
@@ -609,7 +641,9 @@ export type ConditionalFormatTopRule = { Top: number } | { Bottom: number } | { 
  * // Write a 2 color scale formats with standard Excel colors but a user
  * // defined range. Values <= 3 will be shown with the minimum color while
  * // values >= 7 will be shown with the maximum color.
- * conditionalFormat = new ConditionalFormat2ColorScale().setMinimum("Number", 3).setMaximum("Number", 7);
+ * conditionalFormat = new ConditionalFormat2ColorScale()
+ *   .setMinimum("Number", 3)
+ *   .setMaximum("Number", 7);
  *
  * worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
  * ```
@@ -1023,7 +1057,7 @@ export class Button {
  *
  * <img src="https://rustxlsxwriter.github.io/images/chart_intro.png">
  *
- * The `Chart` class exposes other chart related structs that allow you to
+ * The `Chart` class exposes other chart related classes that allow you to
  * configure the chart such as {@link ChartSeries}, {@link ChartAxis} and
  * {@link ChartTitle}.
  *
@@ -1079,7 +1113,8 @@ export class Chart {
      * chart. In Excel the chart area is the background area behind the chart.
      *
      * ```ts
-     * chart.chartArea().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFFFB3")));
+     * chart.chartArea()
+     *   .setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFFFB3")));
      * ```
      *
      * Output file:
@@ -1123,13 +1158,21 @@ export class Chart {
      * const columnChart = new Chart("Column");
      *
      * // Configure the data series for the primary chart.
-     * columnChart.pushSeries(new ChartSeries().setCategories("Sheet1!$A$1:$A$6").setValues("Sheet1!$B$1:$B$6"));
+     * columnChart.pushSeries(
+     *   new ChartSeries()
+     *     .setCategories("Sheet1!$A$1:$A$6")
+     *     .setValues("Sheet1!$B$1:$B$6"),
+     * );
      *
      * // Create a new line chart. This will use this as the secondary chart.
      * const lineChart = new Chart("Line");
      *
      * // Configure the data series for the secondary chart.
-     * lineChart.pushSeries(new ChartSeries().setCategories("Sheet1!$A$1:$A$6").setValues("Sheet1!$C$1:$C$6"));
+     * lineChart.pushSeries(
+     *   new ChartSeries()
+     *     .setCategories("Sheet1!$A$1:$A$6")
+     *     .setValues("Sheet1!$C$1:$C$6"),
+     * );
      *
      * // Combine the charts.
      * columnChart.combine(lineChart);
@@ -1154,14 +1197,23 @@ export class Chart {
      * const columnChart = new Chart("Column");
      *
      * // Configure the data series for the primary chart.
-     * columnChart.pushSeries(new ChartSeries().setCategories("Sheet1!$A$1:$A$6").setValues("Sheet1!$B$1:$B$6"));
+     * columnChart.pushSeries(
+     *   new ChartSeries()
+     *     .setCategories("Sheet1!$A$1:$A$6")
+     *     .setValues("Sheet1!$B$1:$B$6"),
+     * );
      *
      * // Create a new line chart. This will use this as the secondary chart.
      * const lineChart = new Chart("Line");
      *
      * // Configure the data series for the secondary chart. This series is also
      * // assigned to the secondary Y2 axis.
-     * lineChart.pushSeries(new ChartSeries().setCategories("Sheet1!$A$1:$A$6").setValues("Sheet1!$C$1:$C$6").setSecondaryAxis(true));
+     * lineChart.pushSeries(
+     *   new ChartSeries()
+     *     .setCategories("Sheet1!$A$1:$A$6")
+     *     .setValues("Sheet1!$C$1:$C$6")
+     *     .setSecondaryAxis(true),
+     * );
      *
      * // Combine the charts.
      * columnChart.combine(lineChart);
@@ -1300,11 +1352,10 @@ export class Chart {
      * worksheet using the
      * {@link Worksheet#insertChart}.
      *
-     * Once you have created a chart you will need to add at least one data
-     * series via `Chart.addSeries()` and set a value range for that series
+     * Once you have created a chart you will need to add at least one data series via {@link Chart#pushSeries} and set a value range for that series
      * using {@link ChartSeries#setValues}. See the example below.
      *
-     * There are some shortcut versions of `new()` such as {@link Chart.newPie}
+     * There are some shortcut versions of the constructor such as {@link Chart.newPie}
      * that are more useful/succinct for charts that don't have subtypes.
      *
      * # Parameters
@@ -1343,7 +1394,13 @@ export class Chart {
      * of a chart.
      *
      * ```ts
-     * chart.plotArea().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFFFB3")));
+     * chart.plotArea()
+     *   .setFormat(
+     *     new ChartFormat().setSolidFill(
+     *       new ChartSolidFill()
+     *         .setColor("#FFFFB3"),
+     *     ),
+     *   );
      * ```
      *
      * Output file:
@@ -1360,10 +1417,7 @@ export class Chart {
      * A chart in Excel must contain at least one data series. A series is
      * represented by a {@link ChartSeries} class.
      *
-     * A chart series is usually created via the
-     * `Chart.addSeries()` method, see above. However, if
-     * required you can create a standalone `ChartSeries` object and add it to
-     * a chart via this `chart.push_series()` method.
+     * Create a `ChartSeries` object and add it to a chart via this method.
      *
      * # Parameters
      *
@@ -1372,7 +1426,7 @@ export class Chart {
      * # Examples
      *
      * An example of creating a chart series as a standalone object and then
-     * adding it to a chart via the `chart.push_series()` method.
+     * adding it to a chart via the `chart.pushSeries()` method.
      *
      * ```ts
      * const chart = new Chart("Column");
@@ -1491,12 +1545,22 @@ export class Chart {
      *
      * ```ts
      * const chart = new Chart("Line");
-     * chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 1, 4, 1]));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setCategories(["Sheet1", 0, 0, 4, 0])
+     *     .setValues(["Sheet1", 0, 1, 4, 1]),
+     * );
      *
-     * chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 2, 4, 2]));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setCategories(["Sheet1", 0, 0, 4, 0])
+     *     .setValues(["Sheet1", 0, 2, 4, 2]),
+     * );
      *
      * // Set the drop lines.
-     * chart.setDropLines(true).setDropLinesFormat(new ChartLine().setColor("#FF0000"));
+     * chart
+     *   .setDropLines(true)
+     *   .setDropLinesFormat(new ChartLine().setColor("#FF0000"));
      *
      * worksheet.insertChart(0, 4, chart);
      * ```
@@ -1524,9 +1588,17 @@ export class Chart {
      *
      * ```ts
      * const chart = new Chart("Line");
-     * chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 1, 4, 1]));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setCategories(["Sheet1", 0, 0, 4, 0])
+     *     .setValues(["Sheet1", 0, 1, 4, 1]),
+     * );
      *
-     * chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 2, 4, 2]));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setCategories(["Sheet1", 0, 0, 4, 0])
+     *     .setValues(["Sheet1", 0, 2, 4, 2]),
+     * );
      *
      * // Set the drop lines.
      * chart.setDropLines(true);
@@ -1569,12 +1641,22 @@ export class Chart {
      *
      * ```ts
      * const chart = new Chart("Line");
-     * chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 1, 4, 1]));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setCategories(["Sheet1", 0, 0, 4, 0])
+     *     .setValues(["Sheet1", 0, 1, 4, 1]),
+     * );
      *
-     * chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 2, 4, 2]));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setCategories(["Sheet1", 0, 0, 4, 0])
+     *     .setValues(["Sheet1", 0, 2, 4, 2]),
+     * );
      *
      * // Set the high_low lines.
-     * chart.setHighLowLines(true).setHighLowLinesFormat(new ChartLine().setColor("#FF0000"));
+     * chart
+     *   .setHighLowLines(true)
+     *   .setHighLowLinesFormat(new ChartLine().setColor("#FF0000"));
      *
      * worksheet.insertChart(0, 4, chart);
      * ```
@@ -1602,9 +1684,17 @@ export class Chart {
      *
      * ```ts
      * const chart = new Chart("Line");
-     * chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 1, 4, 1]));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setCategories(["Sheet1", 0, 0, 4, 0])
+     *     .setValues(["Sheet1", 0, 1, 4, 1]),
+     * );
      *
-     * chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 2, 4, 2]));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setCategories(["Sheet1", 0, 0, 4, 0])
+     *     .setValues(["Sheet1", 0, 2, 4, 2]),
+     * );
      *
      * // Set the high_low lines.
      * chart.setHighLowLines(true);
@@ -1790,12 +1880,23 @@ export class Chart {
      *
      * ```ts
      * const chart = new Chart("Line");
-     * chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 1, 4, 1]));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setCategories(["Sheet1", 0, 0, 4, 0])
+     *     .setValues(["Sheet1", 0, 1, 4, 1]),
+     * );
      *
-     * chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 2, 4, 2]));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setCategories(["Sheet1", 0, 0, 4, 0])
+     *     .setValues(["Sheet1", 0, 2, 4, 2]),
+     * );
      *
      * // Set the up-down bars.
-     * chart.setUpDownBars(true).setUpBarFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#00B050"))).setDownBarFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FF0000")));
+     * chart
+     *   .setUpDownBars(true)
+     *   .setUpBarFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#00B050")))
+     *   .setDownBarFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FF0000")));
      *
      * worksheet.insertChart(0, 4, chart);
      * ```
@@ -1822,9 +1923,17 @@ export class Chart {
      *
      * ```ts
      * const chart = new Chart("Line");
-     * chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 1, 4, 1]));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setCategories(["Sheet1", 0, 0, 4, 0])
+     *     .setValues(["Sheet1", 0, 1, 4, 1]),
+     * );
      *
-     * chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 2, 4, 2]));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setCategories(["Sheet1", 0, 0, 4, 0])
+     *     .setValues(["Sheet1", 0, 2, 4, 2]),
+     * );
      *
      * // Set the up-down bars.
      * chart.setUpDownBars(true);
@@ -2025,7 +2134,8 @@ export class Chart {
  * An example of formatting the chart area of a chart.
  *
  * ```ts
- * chart.chartArea().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFFFB3")));
+ * chart.chartArea()
+ *   .setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFFFB3")));
  * ```
  *
  * Output file:
@@ -2071,7 +2181,8 @@ export class ChartArea {
      * // Add a data series with formatting.
      * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
      *
-     * chart.chartArea().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFFFB3")));
+     * chart.chartArea()
+     *   .setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFFFB3")));
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -2151,13 +2262,21 @@ export class ChartAxis {
      * const chart = new Chart("Column");
      *
      * // Add a data series using Excel formula syntax to describe the range.
-     * chart.pushSeries(new ChartSeries().setCategories("Sheet1!$A$1:$A$5").setValues("Sheet1!$B$1:$B$5"));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setCategories("Sheet1!$A$1:$A$5")
+     *     .setValues("Sheet1!$B$1:$B$5"),
+     * );
      *
      * // Set the X-axis crossing at a category index.
-     * chart.xAxis().setCrossing({ CategoryNumber: 3 });
+     * chart
+     *   .xAxis()
+     *   .setCrossing({ CategoryNumber: 3 });
      *
      * // Set the Y-axis crossing at a value.
-     * chart.yAxis().setCrossing({ AxisValue: 20.0 });
+     * chart
+     *   .yAxis()
+     *   .setCrossing({ AxisValue: 20.0 });
      *
      * // Hide legend for clarity.
      * chart.legend().setHidden();
@@ -2210,7 +2329,11 @@ export class ChartAxis {
      * ```ts
      * const chart = new Chart("Column");
      *
-     * chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 4, 0]).setValues(["Sheet1", 0, 1, 4, 1]));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setCategories(["Sheet1", 0, 0, 4, 0])
+     *     .setValues(["Sheet1", 0, 1, 4, 1]),
+     * );
      *
      * // Set the axis as a date axis.
      * chart.xAxis().setDateAxis(true);
@@ -2256,7 +2379,9 @@ export class ChartAxis {
      * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
      *
      * // Set the units for the axis.
-     * chart.yAxis().setDisplayUnitType("Millions");
+     * chart
+     *   .yAxis()
+     *   .setDisplayUnitType("Millions");
      *
      * // Hide legend for clarity.
      * chart.legend().setHidden();
@@ -2312,7 +2437,13 @@ export class ChartAxis {
      * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
      *
      * // Set the font for an axis.
-     * chart.xAxis().setFont(new ChartFont().setBold().setItalic().setName("Consolas").setColor("#FF0000"));
+     * chart.xAxis().setFont(
+     *   new ChartFont()
+     *     .setBold()
+     *     .setItalic()
+     *     .setName("Consolas")
+     *     .setColor("#FF0000"),
+     * );
      *
      * // Hide legend for clarity.
      * chart.legend().setHidden();
@@ -2464,7 +2595,9 @@ export class ChartAxis {
      * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
      *
      * // Set the axis label position to the bottom of the chart.
-     * chart.xAxis().setLabelPosition("Low");
+     * chart
+     *   .xAxis()
+     *   .setLabelPosition("Low");
      *
      * // Hide legend for clarity.
      * chart.legend().setHidden();
@@ -2539,7 +2672,9 @@ export class ChartAxis {
      * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
      *
      * // Format the major gridlines.
-     * chart.yAxis().setMajorGridlinesLine(new ChartLine().setColor("#FF0000"));
+     * chart
+     *   .yAxis()
+     *   .setMajorGridlinesLine(new ChartLine().setColor("#FF0000"));
      *
      * // Hide legend for clarity.
      * chart.legend().setHidden();
@@ -2615,8 +2750,13 @@ export class ChartAxis {
      * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
      *
      * // Set the tick types for chart axes.
-     * chart.xAxis().setMajorTickType("None");
-     * chart.yAxis().setMajorTickType("Outside").setMinorTickType("Cross");
+     * chart
+     *   .xAxis()
+     *   .setMajorTickType("None");
+     * chart
+     *   .yAxis()
+     *   .setMajorTickType("Outside")
+     *   .setMinorTickType("Cross");
      *
      * // Hide legend for clarity.
      * chart.legend().setHidden();
@@ -2701,7 +2841,11 @@ export class ChartAxis {
      * ```ts
      * const chart = new Chart("Column");
      *
-     * chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 0, 6, 0]).setValues(["Sheet1", 0, 1, 6, 1]));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setCategories(["Sheet1", 0, 0, 6, 0])
+     *     .setValues(["Sheet1", 0, 1, 6, 1]),
+     * );
      *
      * // Set the axis as a date axis.
      * chart.xAxis().setDateAxis(true);
@@ -2815,7 +2959,9 @@ export class ChartAxis {
      * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5"));
      *
      * // Format the minor gridlines.
-     * chart.yAxis().setMinorGridlinesLine(new ChartLine().setColor("#FF0000"));
+     * chart
+     *   .yAxis()
+     *   .setMinorGridlinesLine(new ChartLine().setColor("#FF0000"));
      *
      * // Hide legend for clarity.
      * chart.legend().setHidden();
@@ -2928,7 +3074,10 @@ export class ChartAxis {
      * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
      *
      * // Set the font.
-     * chart.xAxis().setName("X-Axis").setNameFont(new ChartFont().setBold().setColor("#FF0000"));
+     * chart
+     *   .xAxis()
+     *   .setName("X-Axis")
+     *   .setNameFont(new ChartFont().setBold().setColor("#FF0000"));
      *
      * // Hide legend for clarity.
      * chart.legend().setHidden();
@@ -2977,7 +3126,14 @@ export class ChartAxis {
      * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3"));
      *
      * // Set the chart axis titles.
-     * chart.xAxis().setName("Formatted axis title").setNameFormat(new ChartFormat().setBorder(new ChartLine().setColor("#FF0000")).setSolidFill(new ChartSolidFill().setColor("#FFFF00")));
+     * chart
+     *   .xAxis()
+     *   .setName("Formatted axis title")
+     *   .setNameFormat(
+     *     new ChartFormat()
+     *       .setBorder(new ChartLine().setColor("#FF0000"))
+     *       .setSolidFill(new ChartSolidFill().setColor("#FFFF00")),
+     *   );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -3237,7 +3393,11 @@ export class ChartAxis {
  * const chart = new Chart("Column");
  *
  * // Add a data series.
- * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setDataLabel(new ChartDataLabel().showValue()));
+ * chart.pushSeries(
+ *   new ChartSeries()
+ *     .setValues("Sheet1!$A$1:$A$6")
+ *     .setDataLabel(new ChartDataLabel().showValue()),
+ * );
  *
  * // Add the chart to the worksheet.
  * worksheet.insertChart(0, 2, chart);
@@ -3288,7 +3448,15 @@ export class ChartDataLabel {
      * const chart = new Chart("Line");
      *
      * // Add a data series.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setDataLabel(new ChartDataLabel().showValue().setFont(new ChartFont().setBold().setColor("#FF0000"))));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setDataLabel(
+     *       new ChartDataLabel()
+     *         .showValue()
+     *         .setFont(new ChartFont().setBold().setColor("#FF0000")),
+     *     ),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -3330,7 +3498,17 @@ export class ChartDataLabel {
      * const chart = new Chart("Line");
      *
      * // Add a data series.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setDataLabel(new ChartDataLabel().showValue().setFormat(new ChartFormat().setBorder(new ChartLine().setColor("#FF0000")).setSolidFill(new ChartSolidFill().setColor("#FFFF00")))));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setDataLabel(
+     *       new ChartDataLabel().showValue().setFormat(
+     *         new ChartFormat()
+     *           .setBorder(new ChartLine().setColor("#FF0000"))
+     *           .setSolidFill(new ChartSolidFill().setColor("#FFFF00")),
+     *       ),
+     *     ),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -3353,18 +3531,27 @@ export class ChartDataLabel {
      * An example of adding custom data labels to a chart series.
      *
      * This example shows how to add default/non-custom data labels along with
-     * custom data labels. This is done in two ways: with an explicit
-     * `default()` data label and with an implicit default for points that
+     * custom data labels. This is done in two ways: with an explicit `new ChartDataLabel()` and with an implicit default for points that
      * aren't covered at the end of the list.
      *
      * ```ts
      * const chart = new Chart("Line");
      *
      * // Create some custom data labels.
-     * const dataLabels = [new ChartDataLabel(), new ChartDataLabel(), new ChartDataLabel().setValue("Alice").toCustom(), new ChartDataLabel().setValue("Bob").toCustom()];
+     * const dataLabels = [
+     *   new ChartDataLabel(),
+     *   new ChartDataLabel(),
+     *   new ChartDataLabel().setValue("Alice").toCustom(),
+     *   new ChartDataLabel().setValue("Bob").toCustom(),
+     *   // All other points after this will get a default label.
+     * ];
      *
      * // Add a data series.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setCustomDataLabels(dataLabels));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setCustomDataLabels(dataLabels),
+     * );
      *
      * // Turn legend off for clarity.
      * chart.legend().setHidden();
@@ -3407,7 +3594,11 @@ export class ChartDataLabel {
      * const chart = new Chart("Line");
      *
      * // Add a data series.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setDataLabel(new ChartDataLabel().showValue().setNumFormat("0.00%")));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setDataLabel(new ChartDataLabel().showValue().setNumFormat("0.00%")),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -3450,7 +3641,15 @@ export class ChartDataLabel {
      * const chart = new Chart("Column");
      *
      * // Add a data series.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setDataLabel(new ChartDataLabel().showValue().setPosition("InsideEnd")));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setDataLabel(
+     *       new ChartDataLabel()
+     *         .showValue()
+     *         .setPosition("InsideEnd"),
+     *     ),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -3500,10 +3699,21 @@ export class ChartDataLabel {
      * const chart = new Chart("Line");
      *
      * // Create some custom data labels.
-     * const dataLabels = [new ChartDataLabel().setValue("Alice").toCustom(), new ChartDataLabel().setValue("Bob").toCustom(), new ChartDataLabel().setValue("Carol").toCustom(), new ChartDataLabel().setValue("Dave").toCustom(), new ChartDataLabel().setValue("Eve").toCustom(), new ChartDataLabel().setValue("Frank").toCustom()];
+     * const dataLabels = [
+     *   new ChartDataLabel().setValue("Alice").toCustom(),
+     *   new ChartDataLabel().setValue("Bob").toCustom(),
+     *   new ChartDataLabel().setValue("Carol").toCustom(),
+     *   new ChartDataLabel().setValue("Dave").toCustom(),
+     *   new ChartDataLabel().setValue("Eve").toCustom(),
+     *   new ChartDataLabel().setValue("Frank").toCustom(),
+     * ];
      *
      * // Add a data series.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setCustomDataLabels(dataLabels));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setCustomDataLabels(dataLabels),
+     * );
      *
      * // Turn legend off for clarity.
      * chart.legend().setHidden();
@@ -3525,10 +3735,21 @@ export class ChartDataLabel {
      * const chart = new Chart("Line");
      *
      * // Create some custom data labels.
-     * const dataLabels = [new ChartDataLabel().setValue("=Sheet1!$B$1").toCustom(), new ChartDataLabel().setValue("=Sheet1!$B$2").toCustom(), new ChartDataLabel().setValue("=Sheet1!$B$3").toCustom(), new ChartDataLabel().setValue("=Sheet1!$B$4").toCustom(), new ChartDataLabel().setValue("=Sheet1!$B$5").toCustom(), new ChartDataLabel().setValue("=Sheet1!$B$6").toCustom()];
+     * const dataLabels = [
+     *   new ChartDataLabel().setValue("=Sheet1!$B$1").toCustom(),
+     *   new ChartDataLabel().setValue("=Sheet1!$B$2").toCustom(),
+     *   new ChartDataLabel().setValue("=Sheet1!$B$3").toCustom(),
+     *   new ChartDataLabel().setValue("=Sheet1!$B$4").toCustom(),
+     *   new ChartDataLabel().setValue("=Sheet1!$B$5").toCustom(),
+     *   new ChartDataLabel().setValue("=Sheet1!$B$6").toCustom(),
+     * ];
      *
      * // Add a data series.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setCustomDataLabels(dataLabels));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setCustomDataLabels(dataLabels),
+     * );
      *
      * // Turn legend off for clarity.
      * chart.legend().setHidden();
@@ -3558,7 +3779,11 @@ export class ChartDataLabel {
      * const chart = new Chart("Column");
      *
      * // Add a data series.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setDataLabel(new ChartDataLabel().showValue().showCategoryName()));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setDataLabel(new ChartDataLabel().showValue().showCategoryName()),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -3597,7 +3822,11 @@ export class ChartDataLabel {
      * const chart = Chart.newPie();
      *
      * // Add a data series with formatting.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3").setDataLabel(new ChartDataLabel().showPercentage()));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$3")
+     *     .setDataLabel(new ChartDataLabel().showPercentage()),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -3629,7 +3858,11 @@ export class ChartDataLabel {
      * const chart = new Chart("Column");
      *
      * // Add a data series.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setDataLabel(new ChartDataLabel().showValue()));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setDataLabel(new ChartDataLabel().showValue()),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -3821,7 +4054,15 @@ export class ChartDataTable {
  * const chart = new Chart("Line");
  *
  * // Add a data series with error bars.
- * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setYErrorBars(new ChartErrorBars().setType("StandardError").setFormat(new ChartLine().setColor("#FF0000"))));
+ * chart.pushSeries(
+ *   new ChartSeries()
+ *     .setValues("Sheet1!$A$1:$A$6")
+ *     .setYErrorBars(
+ *       new ChartErrorBars()
+ *         .setType("StandardError")
+ *         .setFormat(new ChartLine().setColor("#FF0000")),
+ *     ),
+ * );
  *
  * // Add the chart to the worksheet.
  * worksheet.insertChart(0, 2, chart);
@@ -3919,7 +4160,13 @@ export class ChartErrorBars {
  * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
  *
  * // Set the font for an axis.
- * chart.xAxis().setFont(new ChartFont().setBold().setItalic().setName("Consolas").setColor("#FF0000"));
+ * chart.xAxis().setFont(
+ *   new ChartFont()
+ *     .setBold()
+ *     .setItalic()
+ *     .setName("Consolas")
+ *     .setColor("#FF0000"),
+ * );
  *
  * // Hide legend for clarity.
  * chart.legend().setHidden();
@@ -4063,7 +4310,9 @@ export class ChartFont {
      * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
      *
      * // Set the font for an axis.
-     * chart.xAxis().setFont(new ChartFont().setName("American Typewriter"));
+     * chart
+     *   .xAxis()
+     *   .setFont(new ChartFont().setName("American Typewriter"));
      *
      * // Hide legend for clarity.
      * chart.legend().setHidden();
@@ -4232,9 +4481,38 @@ export class ChartFont {
  * const chart = new Chart("Column");
  *
  * // Configure the first data series and add fill patterns.
- * chart.pushSeries(new ChartSeries().setName("Sheet1!$A$1").setValues("Sheet1!$A$2:$A$5").setGap(70).setFormat(new ChartFormat().setPatternFill(new ChartPatternFill().setPattern("Shingle").setForegroundColor("#804000").setBackgroundColor("#C68C53")).setBorder(new ChartLine().setColor("#804000"))));
+ * chart.pushSeries(
+ *   new ChartSeries()
+ *     .setName("Sheet1!$A$1")
+ *     .setValues("Sheet1!$A$2:$A$5")
+ *     .setGap(70)
+ *     .setFormat(
+ *       new ChartFormat()
+ *         .setPatternFill(
+ *           new ChartPatternFill()
+ *             .setPattern("Shingle")
+ *             .setForegroundColor("#804000")
+ *             .setBackgroundColor("#C68C53"),
+ *         )
+ *         .setBorder(new ChartLine().setColor("#804000")),
+ *     ),
+ * );
  *
- * chart.pushSeries(new ChartSeries().setName("Sheet1!$B$1").setValues("Sheet1!$B$2:$B$5").setFormat(new ChartFormat().setPatternFill(new ChartPatternFill().setPattern("HorizontalBrick").setForegroundColor("#B30000").setBackgroundColor("#FF6666")).setBorder(new ChartLine().setColor("#B30000"))));
+ * chart.pushSeries(
+ *   new ChartSeries()
+ *     .setName("Sheet1!$B$1")
+ *     .setValues("Sheet1!$B$2:$B$5")
+ *     .setFormat(
+ *       new ChartFormat()
+ *         .setPatternFill(
+ *           new ChartPatternFill()
+ *             .setPattern("HorizontalBrick")
+ *             .setForegroundColor("#B30000")
+ *             .setBackgroundColor("#FF6666"),
+ *         )
+ *         .setBorder(new ChartLine().setColor("#B30000")),
+ *     ),
+ * );
  *
  * // Add a chart title and some axis labels.
  * chart.title().setName("Cladding types");
@@ -4282,7 +4560,21 @@ export class ChartFormat {
      * const chart = new Chart("Column");
      *
      * // Add a data series with formatting.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setBorder(new ChartLine().setColor("#FF9900").setWidth(5.25).setDashType("SquareDot").setTransparency(70)).setNoFill()));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setFormat(
+     *       new ChartFormat()
+     *         .setBorder(
+     *           new ChartLine()
+     *             .setColor("#FF9900")
+     *             .setWidth(5.25)
+     *             .setDashType("SquareDot")
+     *             .setTransparency(70),
+     *         )
+     *         .setNoFill(),
+     *     ),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -4311,7 +4603,18 @@ export class ChartFormat {
      * const chart = new Chart("Column");
      *
      * // Add a data series with formatting.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setGradientFill(new ChartGradientFill().setGradientStops([new ChartGradientStop("#963735", 0), new ChartGradientStop("#F1DCDB", 100)]))));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setFormat(
+     *       new ChartFormat().setGradientFill(
+     *         new ChartGradientFill().setGradientStops([
+     *           new ChartGradientStop("#963735", 0),
+     *           new ChartGradientStop("#F1DCDB", 100),
+     *         ]),
+     *       ),
+     *     ),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -4347,7 +4650,11 @@ export class ChartFormat {
      * const chart = new Chart("Column");
      *
      * // Add a data series with formatting.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setNoBorder()));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setFormat(new ChartFormat().setNoBorder()),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -4372,7 +4679,15 @@ export class ChartFormat {
      * const chart = new Chart("Column");
      *
      * // Add a data series with formatting.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setBorder(new ChartLine().setColor("Black")).setNoFill()));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setFormat(
+     *       new ChartFormat()
+     *         .setBorder(new ChartLine().setColor("Black"))
+     *         .setNoFill(),
+     *     ),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -4397,7 +4712,12 @@ export class ChartFormat {
      * const chart = new Chart("ScatterStraightWithMarkers");
      *
      * // Add a data series with formatting.
-     * chart.pushSeries(new ChartSeries().setCategories("Sheet1!$A$1:$A$6").setValues("Sheet1!$B$1:$B$6").setFormat(new ChartFormat().setNoLine()));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setCategories("Sheet1!$A$1:$A$6")
+     *     .setValues("Sheet1!$B$1:$B$6")
+     *     .setFormat(new ChartFormat().setNoLine()),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -4426,7 +4746,18 @@ export class ChartFormat {
      * const chart = new Chart("Column");
      *
      * // Add a data series with formatting.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setPatternFill(new ChartPatternFill().setPattern("Dotted20Percent").setBackgroundColor("Yellow").setForegroundColor("Red"))));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setFormat(
+     *       new ChartFormat().setPatternFill(
+     *         new ChartPatternFill()
+     *           .setPattern("Dotted20Percent")
+     *           .setBackgroundColor("Yellow")
+     *           .setForegroundColor("Red"),
+     *       ),
+     *     ),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -4455,7 +4786,17 @@ export class ChartFormat {
      * const chart = new Chart("Column");
      *
      * // Add a data series with formatting.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FF9900").setTransparency(60))));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setFormat(
+     *       new ChartFormat().setSolidFill(
+     *         new ChartSolidFill()
+     *           .setColor("#FF9900")
+     *           .setTransparency(60),
+     *       ),
+     *     ),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -4506,7 +4847,16 @@ export class ChartFormat {
  * const chart = new Chart("Column");
  *
  * // Add a data series with formatting.
- * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartGradientFill().setGradientStops([new ChartGradientStop("#963735", 0), new ChartGradientStop("#F1DCDB", 100)])));
+ * chart.pushSeries(
+ *   new ChartSeries()
+ *     .setValues("Sheet1!$A$1:$A$6")
+ *     .setFormat(
+ *       new ChartGradientFill().setGradientStops([
+ *         new ChartGradientStop("#963735", 0),
+ *         new ChartGradientStop("#F1DCDB", 100),
+ *       ]),
+ *     ),
+ * );
  *
  * // Add the chart to the worksheet.
  * worksheet.insertChart(0, 2, chart);
@@ -4555,7 +4905,7 @@ export class ChartGradientFill {
      *
      * # Parameters
      *
-     * `gradient_stops`: A slice ref of {@link ChartGradientStop} values. As in
+     * `gradient_stops`: An array of {@link ChartGradientStop} values. As in
      * Excel there must be between 2 and 10 valid gradient stops.
      *
      * # Examples
@@ -4566,10 +4916,18 @@ export class ChartGradientFill {
      * const chart = new Chart("Column");
      *
      * // Set the properties of the gradient stops.
-     * const gradientStops = [new ChartGradientStop("#156B13", 0), new ChartGradientStop("#9CB86E", 50), new ChartGradientStop("#DDEBCF", 100)];
+     * const gradientStops = [
+     *   new ChartGradientStop("#156B13", 0),
+     *   new ChartGradientStop("#9CB86E", 50),
+     *   new ChartGradientStop("#DDEBCF", 100),
+     * ];
      *
      * // Add a data series with formatting.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartGradientFill().setGradientStops(gradientStops)));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setFormat(new ChartGradientFill().setGradientStops(gradientStops)),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -4607,7 +4965,18 @@ export class ChartGradientFill {
      * const chart = new Chart("Column");
      *
      * // Add a data series with formatting.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartGradientFill().setType("Rectangular").setGradientStops([new ChartGradientStop("#963735", 0), new ChartGradientStop("#F1DCDB", 100)])));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setFormat(
+     *       new ChartGradientFill()
+     *         .setType("Rectangular")
+     *         .setGradientStops([
+     *           new ChartGradientStop("#963735", 0),
+     *           new ChartGradientStop("#F1DCDB", 100),
+     *         ]),
+     *     ),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -4645,10 +5014,18 @@ export class ChartGradientFill {
  * const chart = new Chart("Column");
  *
  * // Set the properties of the gradient stops.
- * const gradientStops = [new ChartGradientStop("#156B13", 0), new ChartGradientStop("#9CB86E", 50), new ChartGradientStop("#DDEBCF", 100)];
+ * const gradientStops = [
+ *   new ChartGradientStop("#156B13", 0),
+ *   new ChartGradientStop("#9CB86E", 50),
+ *   new ChartGradientStop("#DDEBCF", 100),
+ * ];
  *
  * // Add a data series with formatting.
- * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartGradientFill().setGradientStops(gradientStops)));
+ * chart.pushSeries(
+ *   new ChartSeries()
+ *     .setValues("Sheet1!$A$1:$A$6")
+ *     .setFormat(new ChartGradientFill().setGradientStops(gradientStops)),
+ * );
  *
  * // Add the chart to the worksheet.
  * worksheet.insertChart(0, 2, chart);
@@ -4679,7 +5056,11 @@ export class ChartGradientStop {
      * An example of creating gradient stops for a gradient fill for a chart element.
      *
      * ```ts
-     * const gradientStops = [new ChartGradientStop("#156B13", 0), new ChartGradientStop("#9CB86E", 50), new ChartGradientStop("#DDEBCF", 100)];
+     * const gradientStops = [
+     *   new ChartGradientStop("#156B13", 0),
+     *   new ChartGradientStop("#9CB86E", 50),
+     *   new ChartGradientStop("#DDEBCF", 100),
+     * ];
      * ```
      */
     constructor(color: Color | number | (string & {}), position: number);
@@ -4756,7 +5137,9 @@ export class ChartGradientStop {
  * worksheet.insertChart(0, 2, chart);
  *
  * // Create a new layout.
- * const layout = new ChartLayout().setOffset(0.20, 0.30).setDimensions(0.70, 0.50);
+ * const layout = new ChartLayout()
+ *   .setOffset(0.20, 0.30)
+ *   .setDimensions(0.70, 0.50);
  *
  * // Apply the layout to the chart plot area.
  * chart.plotArea().setLayout(layout);
@@ -4891,7 +5274,7 @@ export class ChartLegend {
      *
      * # Parameters
      *
-     * - `entries`: A slice ref of `number` zero-indexed indices of the
+     * - `entries`: An array of `number` zero-indexed indices of the
      *   series names to be hidden.
      *
      * # Examples
@@ -4957,7 +5340,9 @@ export class ChartLegend {
      * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
      *
      * // Set the font.
-     * chart.legend().setFont(new ChartFont().setBold().setColor("#FF0000"));
+     * chart
+     *   .legend()
+     *   .setFont(new ChartFont().setBold().setColor("#FF0000"));
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -5128,7 +5513,19 @@ export class ChartLegend {
  * const chart = new Chart("Line");
  *
  * // Add a data series with formatting.
- * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setLine(new ChartLine().setColor("#FF9900").setWidth(5.25).setDashType("SquareDot").setTransparency(70))));
+ * chart.pushSeries(
+ *   new ChartSeries()
+ *     .setValues("Sheet1!$A$1:$A$6")
+ *     .setFormat(
+ *       new ChartFormat().setLine(
+ *         new ChartLine()
+ *           .setColor("#FF9900")
+ *           .setWidth(5.25)
+ *           .setDashType("SquareDot")
+ *           .setTransparency(70),
+ *       ),
+ *     ),
+ * );
  *
  * // Add the chart to the worksheet.
  * worksheet.insertChart(0, 2, chart);
@@ -5165,7 +5562,11 @@ export class ChartLine {
      * const chart = new Chart("Line");
      *
      * // Add a data series with formatting.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setLine(new ChartLine().setColor("#FF9900"))));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setFormat(new ChartFormat().setLine(new ChartLine().setColor("#FF9900"))),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -5191,7 +5592,17 @@ export class ChartLine {
      * const chart = new Chart("Line");
      *
      * // Add a data series with formatting.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setLine(new ChartLine().setDashType("DashDot"))));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setFormat(
+     *       new ChartFormat()
+     *         .setLine(
+     *           new ChartLine()
+     *             .setDashType("DashDot"),
+     *         ),
+     *     ),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -5234,7 +5645,11 @@ export class ChartLine {
      * const chart = new Chart("Line");
      *
      * // Add a data series with formatting.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setLine(new ChartLine().setColor("#FF9900").setTransparency(50))));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setFormat(new ChartFormat().setLine(new ChartLine().setColor("#FF9900").setTransparency(50))),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -5261,7 +5676,11 @@ export class ChartLine {
      * const chart = new Chart("Line");
      *
      * // Add a data series with formatting.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setLine(new ChartLine().setWidth(10.0))));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setFormat(new ChartFormat().setLine(new ChartLine().setWidth(10.0))),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -5292,7 +5711,16 @@ export class ChartLine {
  * const chart = new Chart("Line");
  *
  * // Add a data series with formatting.
- * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setMarker(new ChartMarker().setType("Square").setSize(10).setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FF0000")))));
+ * chart.pushSeries(
+ *   new ChartSeries()
+ *     .setValues("Sheet1!$A$1:$A$6")
+ *     .setMarker(
+ *       new ChartMarker()
+ *         .setType("Square")
+ *         .setSize(10)
+ *         .setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FF0000"))),
+ *     ),
+ * );
  *
  * // Add the chart to the worksheet.
  * worksheet.insertChart(0, 2, chart);
@@ -5326,7 +5754,11 @@ export class ChartMarker {
      * const chart = new Chart("Line");
      *
      * // Add a data series with formatting.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setMarker(new ChartMarker().setAutomatic()));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setMarker(new ChartMarker().setAutomatic()),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -5397,7 +5829,11 @@ export class ChartMarker {
      * const chart = new Chart("Line");
      *
      * // Add a data series with formatting.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setMarker(new ChartMarker().setType("Circle")));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setMarker(new ChartMarker().setType("Circle")),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -5432,7 +5868,18 @@ export class ChartMarker {
  * const chart = new Chart("Column");
  *
  * // Add a data series with formatting.
- * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setPatternFill(new ChartPatternFill().setPattern("Dotted20Percent").setBackgroundColor("Yellow").setForegroundColor("Red"))));
+ * chart.pushSeries(
+ *   new ChartSeries()
+ *     .setValues("Sheet1!$A$1:$A$6")
+ *     .setFormat(
+ *       new ChartFormat().setPatternFill(
+ *         new ChartPatternFill()
+ *           .setPattern("Dotted20Percent")
+ *           .setBackgroundColor("Yellow")
+ *           .setForegroundColor("Red"),
+ *       ),
+ *     ),
+ * );
  *
  * // Add the chart to the worksheet.
  * worksheet.insertChart(0, 2, chart);
@@ -5470,7 +5917,18 @@ export class ChartPatternFill {
      * const chart = new Chart("Column");
      *
      * // Add a data series with formatting.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setPatternFill(new ChartPatternFill().setPattern("Dotted20Percent").setBackgroundColor("Yellow").setForegroundColor("Red"))));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setFormat(
+     *       new ChartFormat().setPatternFill(
+     *         new ChartPatternFill()
+     *           .setPattern("Dotted20Percent")
+     *           .setBackgroundColor("Yellow")
+     *           .setForegroundColor("Red"),
+     *       ),
+     *     ),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -5508,7 +5966,11 @@ export class ChartPatternFill {
      * const chart = new Chart("Column");
      *
      * // Add a data series with formatting.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setPatternFill(new ChartPatternFill().setPattern("DiagonalBrick"))));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setFormat(new ChartFormat().setPatternFill(new ChartPatternFill().setPattern("DiagonalBrick"))),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -5538,7 +6000,13 @@ export class ChartPatternFill {
  * An example of formatting the chart plot area of a chart.
  *
  * ```ts
- * chart.plotArea().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFFFB3")));
+ * chart.plotArea()
+ *   .setFormat(
+ *     new ChartFormat().setSolidFill(
+ *       new ChartSolidFill()
+ *         .setColor("#FFFFB3"),
+ *     ),
+ *   );
  * ```
  *
  * Output file:
@@ -5584,7 +6052,13 @@ export class ChartPlotArea {
      * // Add a data series with formatting.
      * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
      *
-     * chart.plotArea().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFFFB3")));
+     * chart.plotArea()
+     *   .setFormat(
+     *     new ChartFormat().setSolidFill(
+     *       new ChartSolidFill()
+     *         .setColor("#FFFFB3"),
+     *     ),
+     *   );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -5623,7 +6097,9 @@ export class ChartPlotArea {
      * worksheet.insertChart(0, 2, chart);
      *
      * // Create a new layout.
-     * const layout = new ChartLayout().setOffset(0.20, 0.30).setDimensions(0.70, 0.50);
+     * const layout = new ChartLayout()
+     *   .setOffset(0.20, 0.30)
+     *   .setDimensions(0.70, 0.50);
      *
      * // Apply the layout to the chart plot area.
      * chart.plotArea().setLayout(layout);
@@ -5671,7 +6147,11 @@ export class ChartPlotArea {
  * const chart = Chart.newPie();
  *
  * // Add a data series with formatting.
- * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3").setPoints(points));
+ * chart.pushSeries(
+ *   new ChartSeries()
+ *     .setValues("Sheet1!$A$1:$A$3")
+ *     .setPoints(points),
+ * );
  *
  * // Add the chart to the worksheet.
  * worksheet.insertChart(0, 2, chart);
@@ -5848,7 +6328,11 @@ export class ChartSeries {
      * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3"));
      *
      * // Add a series but delete/hide its names from the legend.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$B$1:$B$3").deleteFromLegend(true));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$B$1:$B$3")
+     *     .deleteFromLegend(true),
+     * );
      *
      * // Add a series whose name will appear in the legend.
      * chart.pushSeries(new ChartSeries().setValues("Sheet1!$C$1:$C$3"));
@@ -5878,14 +6362,11 @@ export class ChartSeries {
      *
      * It is used in conjunction with the {@link Chart} class.
      *
-     * A chart series is usually created via the `Chart.addSeries()`
-     * method, see the first example below. However, if required you can create
-     * a standalone `ChartSeries` object and add it to a chart via the
-     * {@link Chart#pushSeries} method, see the second example below.
+     * Create a `ChartSeries` object and add it to a chart via the {@link Chart#pushSeries} method, see the examples below.
      *
      * # Examples
      *
-     * An example of creating a chart series via `Chart.addSeries()`.
+     * An example of creating a chart series and adding it to a chart.
      *
      * ```ts
      * const chart = new Chart("Column");
@@ -5950,12 +6431,20 @@ export class ChartSeries {
      * const chart = new Chart("Column");
      *
      * // Add a data series using Excel formula syntax to describe the range.
-     * chart.pushSeries(new ChartSeries().setCategories("Sheet1!$A$1:$A$3").setValues("Sheet1!$B$1:$B$3"));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setCategories("Sheet1!$A$1:$A$3")
+     *     .setValues("Sheet1!$B$1:$B$3"),
+     * );
      *
      * // Add another data series to the chart using the alternative array syntax
      * // to describe the range. This method is better when you need to create the
      * // ranges programmatically to match the data range in the worksheet.
-     * chart.pushSeries(new ChartSeries().setCategories(["Sheet1", 0, 1, 2, 1]).setValues(["Sheet1", 0, 2, 2, 2]));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setCategories(["Sheet1", 0, 1, 2, 1])
+     *     .setValues(["Sheet1", 0, 2, 2, 2]),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 4, chart);
@@ -5979,7 +6468,7 @@ export class ChartSeries {
      *
      * # Parameters
      *
-     * `data_labels`: A slice of {@link ChartDataLabel} objects.
+     * `data_labels`: An array of {@link ChartDataLabel} objects.
      *
      * # Examples
      *
@@ -5991,10 +6480,21 @@ export class ChartSeries {
      * const chart = new Chart("Line");
      *
      * // Create some custom data labels.
-     * const dataLabels = [new ChartDataLabel().setValue("Alice").toCustom(), new ChartDataLabel().setValue("Bob").toCustom(), new ChartDataLabel().setValue("Carol").toCustom(), new ChartDataLabel().setValue("Dave").toCustom(), new ChartDataLabel().setValue("Eve").toCustom(), new ChartDataLabel().setValue("Frank").toCustom()];
+     * const dataLabels = [
+     *   new ChartDataLabel().setValue("Alice").toCustom(),
+     *   new ChartDataLabel().setValue("Bob").toCustom(),
+     *   new ChartDataLabel().setValue("Carol").toCustom(),
+     *   new ChartDataLabel().setValue("Dave").toCustom(),
+     *   new ChartDataLabel().setValue("Eve").toCustom(),
+     *   new ChartDataLabel().setValue("Frank").toCustom(),
+     * ];
      *
      * // Add a data series.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setCustomDataLabels(dataLabels));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setCustomDataLabels(dataLabels),
+     * );
      *
      * // Turn legend off for clarity.
      * chart.legend().setHidden();
@@ -6016,10 +6516,21 @@ export class ChartSeries {
      * const chart = new Chart("Line");
      *
      * // Create some custom data labels.
-     * const dataLabels = [new ChartDataLabel().setValue("=Sheet1!$B$1").toCustom(), new ChartDataLabel().setValue("=Sheet1!$B$2").toCustom(), new ChartDataLabel().setValue("=Sheet1!$B$3").toCustom(), new ChartDataLabel().setValue("=Sheet1!$B$4").toCustom(), new ChartDataLabel().setValue("=Sheet1!$B$5").toCustom(), new ChartDataLabel().setValue("=Sheet1!$B$6").toCustom()];
+     * const dataLabels = [
+     *   new ChartDataLabel().setValue("=Sheet1!$B$1").toCustom(),
+     *   new ChartDataLabel().setValue("=Sheet1!$B$2").toCustom(),
+     *   new ChartDataLabel().setValue("=Sheet1!$B$3").toCustom(),
+     *   new ChartDataLabel().setValue("=Sheet1!$B$4").toCustom(),
+     *   new ChartDataLabel().setValue("=Sheet1!$B$5").toCustom(),
+     *   new ChartDataLabel().setValue("=Sheet1!$B$6").toCustom(),
+     * ];
      *
      * // Add a data series.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setCustomDataLabels(dataLabels));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setCustomDataLabels(dataLabels),
+     * );
      *
      * // Turn legend off for clarity.
      * chart.legend().setHidden();
@@ -6034,18 +6545,27 @@ export class ChartSeries {
      * src="https://rustxlsxwriter.github.io/images/chart_set_custom_data_labels2.png">
      *
      * This example shows how to add default/non-custom data labels along with
-     * custom data labels. This is done in two ways: with an explicit
-     * `default()` data label and with an implicit default for points that
+     * custom data labels. This is done in two ways: with an explicit `new ChartDataLabel()` and with an implicit default for points that
      * aren't covered at the end of the list.
      *
      * ```ts
      * const chart = new Chart("Line");
      *
      * // Create some custom data labels.
-     * const dataLabels = [new ChartDataLabel(), new ChartDataLabel(), new ChartDataLabel().setValue("Alice").toCustom(), new ChartDataLabel().setValue("Bob").toCustom()];
+     * const dataLabels = [
+     *   new ChartDataLabel(),
+     *   new ChartDataLabel(),
+     *   new ChartDataLabel().setValue("Alice").toCustom(),
+     *   new ChartDataLabel().setValue("Bob").toCustom(),
+     *   // All other points after this will get a default label.
+     * ];
      *
      * // Add a data series.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setCustomDataLabels(dataLabels));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setCustomDataLabels(dataLabels),
+     * );
      *
      * // Turn legend off for clarity.
      * chart.legend().setHidden();
@@ -6066,10 +6586,21 @@ export class ChartSeries {
      * const chart = new Chart("Line");
      *
      * // Create some custom data labels.
-     * const dataLabels = [new ChartDataLabel(), new ChartDataLabel().setHidden().toCustom(), new ChartDataLabel().setHidden().toCustom(), new ChartDataLabel().setHidden().toCustom(), new ChartDataLabel().setHidden().toCustom(), new ChartDataLabel()];
+     * const dataLabels = [
+     *   new ChartDataLabel(),
+     *   new ChartDataLabel().setHidden().toCustom(),
+     *   new ChartDataLabel().setHidden().toCustom(),
+     *   new ChartDataLabel().setHidden().toCustom(),
+     *   new ChartDataLabel().setHidden().toCustom(),
+     *   new ChartDataLabel(),
+     * ];
      *
      * // Add a data series.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setCustomDataLabels(dataLabels));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setCustomDataLabels(dataLabels),
+     * );
      *
      * // Turn legend off for clarity.
      * chart.legend().setHidden();
@@ -6090,10 +6621,35 @@ export class ChartSeries {
      * const chart = new Chart("Line");
      *
      * // Create some custom data labels.
-     * const dataLabels = [new ChartDataLabel().setValue("Start").setFormat(new ChartFormat().setBorder(new ChartLine().setColor("#FF0000")).setSolidFill(new ChartSolidFill().setColor("#FFFF00"))).toCustom(), new ChartDataLabel().setHidden().toCustom(), new ChartDataLabel().setHidden().toCustom(), new ChartDataLabel().setHidden().toCustom(), new ChartDataLabel().setHidden().toCustom(), new ChartDataLabel().setValue("End").setFormat(new ChartFormat().setBorder(new ChartLine().setColor("#FF0000")).setSolidFill(new ChartSolidFill().setColor("#FFFF00"))).toCustom()];
+     * const dataLabels = [
+     *   new ChartDataLabel()
+     *     .setValue("Start")
+     *     .setFormat(
+     *       new ChartFormat()
+     *         .setBorder(new ChartLine().setColor("#FF0000"))
+     *         .setSolidFill(new ChartSolidFill().setColor("#FFFF00")),
+     *     )
+     *     .toCustom(),
+     *   new ChartDataLabel().setHidden().toCustom(),
+     *   new ChartDataLabel().setHidden().toCustom(),
+     *   new ChartDataLabel().setHidden().toCustom(),
+     *   new ChartDataLabel().setHidden().toCustom(),
+     *   new ChartDataLabel()
+     *     .setValue("End")
+     *     .setFormat(
+     *       new ChartFormat()
+     *         .setBorder(new ChartLine().setColor("#FF0000"))
+     *         .setSolidFill(new ChartSolidFill().setColor("#FFFF00")),
+     *     )
+     *     .toCustom(),
+     * ];
      *
      * // Add a data series.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setCustomDataLabels(dataLabels));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setCustomDataLabels(dataLabels),
+     * );
      *
      * // Turn legend off for clarity.
      * chart.legend().setHidden();
@@ -6126,7 +6682,11 @@ export class ChartSeries {
      * const chart = new Chart("Column");
      *
      * // Add a data series.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setDataLabel(new ChartDataLabel().showValue()));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setDataLabel(new ChartDataLabel().showValue()),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -6203,7 +6763,12 @@ export class ChartSeries {
      * const chart = new Chart("Column");
      *
      * // Add a data series and set the "Invert if negative" property and color.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5").setFormat(new ChartSolidFill().setColor("#4C9900")).setInvertIfNegativeColor("#FF6666"));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$5")
+     *     .setFormat(new ChartSolidFill().setColor("#4C9900"))
+     *     .setInvertIfNegativeColor("#FF6666"),
+     * );
      *
      * // Hide legend for clarity.
      * chart.legend().setHidden();
@@ -6237,7 +6802,11 @@ export class ChartSeries {
      * const chart = new Chart("Column");
      *
      * // Add a data series and set the "Invert if negative" property.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$5").setInvertIfNegative());
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$5")
+     *     .setInvertIfNegative(),
+     * );
      *
      * // Hide legend for clarity.
      * chart.legend().setHidden();
@@ -6271,7 +6840,16 @@ export class ChartSeries {
      * const chart = new Chart("Line");
      *
      * // Add a data series with formatting.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setMarker(new ChartMarker().setType("Square").setSize(10).setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FF0000")))));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setMarker(
+     *       new ChartMarker()
+     *         .setType("Square")
+     *         .setSize(10)
+     *         .setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FF0000"))),
+     *     ),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -6310,15 +6888,30 @@ export class ChartSeries {
      * const chart = new Chart("Column");
      *
      * // Add a data series with a simple string name.
-     * chart.pushSeries(new ChartSeries().setName("Year to date").setCategories("Sheet1!$A$2:$A$4").setValues("Sheet1!$B$2:$B$4"));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setName("Year to date")
+     *     .setCategories("Sheet1!$A$2:$A$4")
+     *     .setValues("Sheet1!$B$2:$B$4"),
+     * );
      *
      * // Add a data series using Excel formula syntax to describe the range/name.
-     * chart.pushSeries(new ChartSeries().setName("Sheet1!$C$1").setCategories("Sheet1!$A$2:$A$4").setValues("Sheet1!$C$2:$C$4"));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setName("Sheet1!$C$1")
+     *     .setCategories("Sheet1!$A$2:$A$4")
+     *     .setValues("Sheet1!$C$2:$C$4"),
+     * );
      *
      * // Add another data series to the chart using the alternative array syntax
      * // to describe the range/name. This method is better when you need to create
      * // the ranges programmatically to match the data range in the worksheet.
-     * chart.pushSeries(new ChartSeries().setName(["Sheet1", 0, 3]).setCategories(["Sheet1", 1, 0, 3, 0]).setValues(["Sheet1", 1, 3, 3, 3]));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setName(["Sheet1", 0, 3])
+     *     .setCategories(["Sheet1", 1, 0, 3, 0])
+     *     .setValues(["Sheet1", 1, 3, 3, 3]),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 5, chart);
@@ -6355,7 +6948,12 @@ export class ChartSeries {
      *
      * // Configure the data series and add a gap/overlap. Note that it only needs
      * // to be applied to one of the series in the chart.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$4").setOverlap(37).setGap(70));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$4")
+     *     .setOverlap(37)
+     *     .setGap(70),
+     * );
      *
      * chart.pushSeries(new ChartSeries().setValues("Sheet1!$B$1:$B$4"));
      *
@@ -6388,7 +6986,7 @@ export class ChartSeries {
      *
      * # Parameters
      *
-     * `colors`: a slice of {@link Color} enum values or types that will convert
+     * `colors`: an array of {@link Color} enum values or types that will convert
      * into {@link Color}.
      *
      * # Examples
@@ -6399,7 +6997,11 @@ export class ChartSeries {
      * const chart = Chart.newPie();
      *
      * // Add a data series with formatting.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3").setPointColors(["#FF000", "#FFC000", "#FFFF00"]));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$3")
+     *     .setPointColors(["#FF000", "#FFC000", "#FFFF00"]),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -6425,7 +7027,7 @@ export class ChartSeries {
      *
      * # Parameters
      *
-     * `points`: A slice of {@link ChartPoint} objects.
+     * `points`: An array of {@link ChartPoint} objects.
      *
      * # Examples
      *
@@ -6433,13 +7035,21 @@ export class ChartSeries {
      *
      * ```ts
      * // Some point object with formatting to use in the Pie chart.
-     * const points = [new ChartPoint().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FF0000"))), new ChartPoint().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFC000"))), new ChartPoint().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFFF00")))];
+     * const points = [
+     *   new ChartPoint().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FF0000"))),
+     *   new ChartPoint().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFC000"))),
+     *   new ChartPoint().setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FFFF00"))),
+     * ];
      *
      * // Create a simple Pie chart.
      * const chart = Chart.newPie();
      *
      * // Add a data series with formatting.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3").setPoints(points));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$3")
+     *     .setPoints(points),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -6472,7 +7082,11 @@ export class ChartSeries {
      * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
      *
      * // Configure another series with a secondary axis.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$B$1:$B$6").setSecondaryAxis(true));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$B$1:$B$6")
+     *     .setSecondaryAxis(true),
+     * );
      *
      * // Add some axis labels.
      * chart.yAxis().setName("Y axis");
@@ -6545,13 +7159,20 @@ export class ChartSeries {
      *
      * // Create a trendline.
      * const trendline = new ChartTrendline();
-     * trendline.setType("Linear").displayEquation(true).displayRSquared(true);
+     * trendline
+     *   .setType("Linear")
+     *   .displayEquation(true)
+     *   .displayRSquared(true);
      *
      * // Create a new chart.
      * const chart = new Chart("Line");
      *
      * // Add a data series with a trendline.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setTrendline(trendline));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setTrendline(trendline),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -6651,7 +7272,15 @@ export class ChartSeries {
      * const chart = new Chart("Line");
      *
      * // Add a data series with error bars.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setYErrorBars(new ChartErrorBars().setType("StandardError").setFormat(new ChartLine().setColor("#FF0000"))));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setYErrorBars(
+     *       new ChartErrorBars()
+     *         .setType("StandardError")
+     *         .setFormat(new ChartLine().setColor("#FF0000")),
+     *     ),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -6685,7 +7314,17 @@ export class ChartSeries {
  * const chart = new Chart("Column");
  *
  * // Add a data series with formatting.
- * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FF9900").setTransparency(60))));
+ * chart.pushSeries(
+ *   new ChartSeries()
+ *     .setValues("Sheet1!$A$1:$A$6")
+ *     .setFormat(
+ *       new ChartFormat().setSolidFill(
+ *         new ChartSolidFill()
+ *           .setColor("#FF9900")
+ *           .setTransparency(60),
+ *       ),
+ *     ),
+ * );
  *
  * // Add the chart to the worksheet.
  * worksheet.insertChart(0, 2, chart);
@@ -6721,7 +7360,11 @@ export class ChartSolidFill {
      * const chart = new Chart("Column");
      *
      * // Add a data series with formatting.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#B5A401"))));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#B5A401"))),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -6751,7 +7394,17 @@ export class ChartSolidFill {
      * const chart = new Chart("Column");
      *
      * // Add a data series with formatting.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("#FF9900").setTransparency(60))));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setFormat(
+     *       new ChartFormat().setSolidFill(
+     *         new ChartSolidFill()
+     *           .setColor("#FF9900")
+     *           .setTransparency(60),
+     *       ),
+     *     ),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -6803,7 +7456,10 @@ export class ChartTitle {
      * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6"));
      *
      * // Set the font.
-     * chart.title().setName("Title").setFont(new ChartFont().setBold().setColor("#FF0000"));
+     * chart
+     *   .title()
+     *   .setName("Title")
+     *   .setFont(new ChartFont().setBold().setColor("#FF0000"));
      *
      * // Hide legend for clarity.
      * chart.legend().setHidden();
@@ -6856,7 +7512,11 @@ export class ChartTitle {
      * const chart = new Chart("Column");
      *
      * // Add a data series using Excel formula syntax to describe the range.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$3").setName("Yearly results"));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$3")
+     *     .setName("Yearly results"),
+     * );
      *
      * // Hide the default chart title.
      * chart.title().setHidden();
@@ -6967,13 +7627,20 @@ export class ChartTitle {
  *
  * // Create a trendline.
  * const trendline = new ChartTrendline();
- * trendline.setType("Linear").displayEquation(true).displayRSquared(true);
+ * trendline
+ *   .setType("Linear")
+ *   .displayEquation(true)
+ *   .displayRSquared(true);
  *
  * // Create a new chart.
  * const chart = new Chart("Line");
  *
  * // Add a data series with a trendline.
- * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setTrendline(trendline));
+ * chart.pushSeries(
+ *   new ChartSeries()
+ *     .setValues("Sheet1!$A$1:$A$6")
+ *     .setTrendline(trendline),
+ * );
  *
  * // Add the chart to the worksheet.
  * worksheet.insertChart(0, 2, chart);
@@ -7017,13 +7684,19 @@ export class ChartTrendline {
      * ```ts
      * // Create a trendline.
      * const trendline = new ChartTrendline();
-     * trendline.setType("Linear").deleteFromLegend(true);
+     * trendline
+     *   .setType("Linear")
+     *   .deleteFromLegend(true);
      *
      * // Create a new chart.
      * const chart = new Chart("Line");
      *
      * // Add a data series with a trendline.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setTrendline(trendline));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setTrendline(trendline),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -7112,13 +7785,22 @@ export class ChartTrendline {
      * ```ts
      * // Create a trendline.
      * const trendline = new ChartTrendline();
-     * trendline.setType("Linear").setFormat(new ChartLine().setColor("Red").setWidth(1).setDashType("LongDash"));
+     * trendline.setType("Linear").setFormat(
+     *   new ChartLine()
+     *     .setColor("Red")
+     *     .setWidth(1)
+     *     .setDashType("LongDash"),
+     * );
      *
      * // Create a new chart.
      * const chart = new Chart("Line");
      *
      * // Add a data series with a trendline.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setTrendline(trendline));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setTrendline(trendline),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -7205,13 +7887,24 @@ export class ChartTrendline {
      * ```ts
      * // Create a trendline.
      * const trendline = new ChartTrendline();
-     * trendline.setType("Linear").displayEquation(true).setLabelFormat(new ChartFormat().setSolidFill(new ChartSolidFill().setColor("Yellow")).setBorder(new ChartLine().setColor("Red")));
+     * trendline
+     *   .setType("Linear")
+     *   .displayEquation(true)
+     *   .setLabelFormat(
+     *     new ChartFormat()
+     *       .setSolidFill(new ChartSolidFill().setColor("Yellow"))
+     *       .setBorder(new ChartLine().setColor("Red")),
+     *   );
      *
      * // Create a new chart.
      * const chart = new Chart("Line");
      *
      * // Add a data series with a trendline.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setTrendline(trendline));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setTrendline(trendline),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -7240,13 +7933,19 @@ export class ChartTrendline {
      * ```ts
      * // Create a trendline.
      * const trendline = new ChartTrendline();
-     * trendline.setType("Linear").setName("My trend name");
+     * trendline
+     *   .setType("Linear")
+     *   .setName("My trend name");
      *
      * // Create a new chart.
      * const chart = new Chart("Line");
      *
      * // Add a data series with a trendline.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setTrendline(trendline));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setTrendline(trendline),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -7278,13 +7977,19 @@ export class ChartTrendline {
      * ```ts
      * // Create a trendline.
      * const trendline = new ChartTrendline();
-     * trendline.setType({ Polynomial: 3 }).displayEquation(true);
+     * trendline
+     *   .setType({ Polynomial: 3 })
+     *   .displayEquation(true);
      *
      * // Create a new chart.
      * const chart = new Chart("Line");
      *
      * // Add a data series with a trendline.
-     * chart.pushSeries(new ChartSeries().setValues("Sheet1!$A$1:$A$6").setTrendline(trendline));
+     * chart.pushSeries(
+     *   new ChartSeries()
+     *     .setValues("Sheet1!$A$1:$A$6")
+     *     .setTrendline(trendline),
+     * );
      *
      * // Add the chart to the worksheet.
      * worksheet.insertChart(0, 2, chart);
@@ -7320,27 +8025,39 @@ export class ChartTrendline {
  *
  * ```ts
  * // Write 2 color scale formats with standard Excel colors.
- * let conditionalFormat = new ConditionalFormat2ColorScale().setMinimumColor("F8696B").setMaximumColor("FCFCFF");
+ * let conditionalFormat = new ConditionalFormat2ColorScale()
+ *   .setMinimumColor("F8696B")
+ *   .setMaximumColor("FCFCFF");
  *
  * worksheet.addConditionalFormat(2, 1, 11, 1, conditionalFormat);
  *
- * conditionalFormat = new ConditionalFormat2ColorScale().setMinimumColor("FCFCFF").setMaximumColor("F8696B");
+ * conditionalFormat = new ConditionalFormat2ColorScale()
+ *   .setMinimumColor("FCFCFF")
+ *   .setMaximumColor("F8696B");
  *
  * worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
  *
- * conditionalFormat = new ConditionalFormat2ColorScale().setMinimumColor("FCFCFF").setMaximumColor("63BE7B");
+ * conditionalFormat = new ConditionalFormat2ColorScale()
+ *   .setMinimumColor("FCFCFF")
+ *   .setMaximumColor("63BE7B");
  *
  * worksheet.addConditionalFormat(2, 5, 11, 5, conditionalFormat);
  *
- * conditionalFormat = new ConditionalFormat2ColorScale().setMinimumColor("63BE7B").setMaximumColor("FCFCFF");
+ * conditionalFormat = new ConditionalFormat2ColorScale()
+ *   .setMinimumColor("63BE7B")
+ *   .setMaximumColor("FCFCFF");
  *
  * worksheet.addConditionalFormat(2, 7, 11, 7, conditionalFormat);
  *
- * conditionalFormat = new ConditionalFormat2ColorScale().setMinimumColor("FFEF9C").setMaximumColor("63BE7B");
+ * conditionalFormat = new ConditionalFormat2ColorScale()
+ *   .setMinimumColor("FFEF9C")
+ *   .setMaximumColor("63BE7B");
  *
  * worksheet.addConditionalFormat(2, 9, 11, 9, conditionalFormat);
  *
- * conditionalFormat = new ConditionalFormat2ColorScale().setMinimumColor("63BE7B").setMaximumColor("FFEF9C");
+ * conditionalFormat = new ConditionalFormat2ColorScale()
+ *   .setMinimumColor("63BE7B")
+ *   .setMaximumColor("FFEF9C");
  *
  * worksheet.addConditionalFormat(2, 11, 11, 11, conditionalFormat);
  * ```
@@ -7415,7 +8132,9 @@ export class ConditionalFormat2ColorScale {
      *
      * // Write a 2 color scale formats with user defined colors. This reverses the
      * // default colors.
-     * conditionalFormat = new ConditionalFormat2ColorScale().setMinimumColor("63BE7B").setMaximumColor("FFEF9C");
+     * conditionalFormat = new ConditionalFormat2ColorScale()
+     *   .setMinimumColor("63BE7B")
+     *   .setMaximumColor("FFEF9C");
      *
      * worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
      * ```
@@ -7454,7 +8173,9 @@ export class ConditionalFormat2ColorScale {
      * // Write a 2 color scale formats with standard Excel colors but a user
      * // defined range. Values <= 3 will be shown with the minimum color while
      * // values >= 7 will be shown with the maximum color.
-     * conditionalFormat = new ConditionalFormat2ColorScale().setMinimum("Number", 3).setMaximum("Number", 7);
+     * conditionalFormat = new ConditionalFormat2ColorScale()
+     *   .setMinimum("Number", 3)
+     *   .setMaximum("Number", 7);
      *
      * worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
      * ```
@@ -7529,27 +8250,45 @@ export class ConditionalFormat2ColorScale {
  *
  * ```ts
  * // Write 3 color scale formats with standard Excel colors.
- * let conditionalFormat = new ConditionalFormat3ColorScale().setMinimumColor("F8696B").setMidpointColor("FFEB84").setMaximumColor("63BE7B");
+ * let conditionalFormat = new ConditionalFormat3ColorScale()
+ *   .setMinimumColor("F8696B")
+ *   .setMidpointColor("FFEB84")
+ *   .setMaximumColor("63BE7B");
  *
  * worksheet.addConditionalFormat(2, 1, 11, 1, conditionalFormat);
  *
- * conditionalFormat = new ConditionalFormat3ColorScale().setMinimumColor("63BE7B").setMidpointColor("FFEB84").setMaximumColor("F8696B");
+ * conditionalFormat = new ConditionalFormat3ColorScale()
+ *   .setMinimumColor("63BE7B")
+ *   .setMidpointColor("FFEB84")
+ *   .setMaximumColor("F8696B");
  *
  * worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
  *
- * conditionalFormat = new ConditionalFormat3ColorScale().setMinimumColor("F8696B").setMidpointColor("FCFCFF").setMaximumColor("63BE7B");
+ * conditionalFormat = new ConditionalFormat3ColorScale()
+ *   .setMinimumColor("F8696B")
+ *   .setMidpointColor("FCFCFF")
+ *   .setMaximumColor("63BE7B");
  *
  * worksheet.addConditionalFormat(2, 5, 11, 5, conditionalFormat);
  *
- * conditionalFormat = new ConditionalFormat3ColorScale().setMinimumColor("63BE7B").setMidpointColor("FCFCFF").setMaximumColor("F8696B");
+ * conditionalFormat = new ConditionalFormat3ColorScale()
+ *   .setMinimumColor("63BE7B")
+ *   .setMidpointColor("FCFCFF")
+ *   .setMaximumColor("F8696B");
  *
  * worksheet.addConditionalFormat(2, 7, 11, 7, conditionalFormat);
  *
- * conditionalFormat = new ConditionalFormat3ColorScale().setMinimumColor("F8696B").setMidpointColor("FCFCFF").setMaximumColor("5A8AC6");
+ * conditionalFormat = new ConditionalFormat3ColorScale()
+ *   .setMinimumColor("F8696B")
+ *   .setMidpointColor("FCFCFF")
+ *   .setMaximumColor("5A8AC6");
  *
  * worksheet.addConditionalFormat(2, 9, 11, 9, conditionalFormat);
  *
- * conditionalFormat = new ConditionalFormat3ColorScale().setMinimumColor("5A8AC6").setMidpointColor("FCFCFF").setMaximumColor("F8696B");
+ * conditionalFormat = new ConditionalFormat3ColorScale()
+ *   .setMinimumColor("5A8AC6")
+ *   .setMidpointColor("FCFCFF")
+ *   .setMaximumColor("F8696B");
  *
  * worksheet.addConditionalFormat(2, 11, 11, 11, conditionalFormat);
  * ```
@@ -7650,7 +8389,10 @@ export class ConditionalFormat3ColorScale {
      *
      * // Write a 3 color scale formats with user defined colors. This reverses the
      * // default colors.
-     * conditionalFormat = new ConditionalFormat3ColorScale().setMinimumColor("63BE7B").setMidpointColor("FFEB84").setMaximumColor("F8696B");
+     * conditionalFormat = new ConditionalFormat3ColorScale()
+     *   .setMinimumColor("63BE7B")
+     *   .setMidpointColor("FFEB84")
+     *   .setMaximumColor("F8696B");
      *
      * worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
      * ```
@@ -7689,7 +8431,9 @@ export class ConditionalFormat3ColorScale {
      * // Write a 3 color scale formats with standard Excel colors but a user
      * // defined range. Values <= 3 will be shown with the minimum color while
      * // values >= 7 will be shown with the maximum color.
-     * conditionalFormat = new ConditionalFormat3ColorScale().setMinimum("Number", 3).setMaximum("Number", 7);
+     * conditionalFormat = new ConditionalFormat3ColorScale()
+     *   .setMinimum("Number", 3)
+     *   .setMaximum("Number", 7);
      *
      * worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
      * ```
@@ -7767,7 +8511,9 @@ export class ConditionalFormat3ColorScale {
  * worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
  *
  * // Write another conditional format over the same range.
- * conditionalFormat = new ConditionalFormatAverage().setRule("BelowAverage").setFormat(format2);
+ * conditionalFormat = new ConditionalFormatAverage()
+ *   .setRule("BelowAverage")
+ *   .setFormat(format2);
  *
  * worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
  * ```
@@ -7998,12 +8744,16 @@ export class ConditionalFormatBlank {
  *
  * ```ts
  * // Write a conditional format over a range.
- * let conditionalFormat = new ConditionalFormatCell().setRule({ GreaterThanOrEqualTo: 50 }).setFormat(format1);
+ * let conditionalFormat = new ConditionalFormatCell()
+ *   .setRule({ GreaterThanOrEqualTo: 50 })
+ *   .setFormat(format1);
  *
  * worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
  *
  * // Write another conditional format over the same range.
- * conditionalFormat = new ConditionalFormatCell().setRule({ LessThan: 50 }).setFormat(format2);
+ * conditionalFormat = new ConditionalFormatCell()
+ *   .setRule({ LessThan: 50 })
+ *   .setFormat(format2);
  *
  * worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
  * ```
@@ -8023,12 +8773,16 @@ export class ConditionalFormatBlank {
  *
  * ```ts
  * // Write a conditional format over a range.
- * let conditionalFormat = new ConditionalFormatCell().setRule({ Between: [30, 70] }).setFormat(format1);
+ * let conditionalFormat = new ConditionalFormatCell()
+ *   .setRule({ Between: [30, 70] })
+ *   .setFormat(format1);
  *
  * worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
  *
  * // Write another conditional format over the same range.
- * conditionalFormat = new ConditionalFormatCell().setRule({ NotBetween: [30, 70] }).setFormat(format2);
+ * conditionalFormat = new ConditionalFormatCell()
+ *   .setRule({ NotBetween: [30, 70] })
+ *   .setFormat(format2);
  *
  * worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
  * ```
@@ -8114,7 +8868,9 @@ export class ConditionalFormatCell {
      *
      * ```ts
      * // Write a conditional format over a range.
-     * const conditionalFormat = new ConditionalFormatCell().setRule({ GreaterThanOrEqualTo: 50 }).setFormat(format);
+     * const conditionalFormat = new ConditionalFormatCell()
+     *   .setRule({ GreaterThanOrEqualTo: 50 })
+     *   .setFormat(format);
      *
      * worksheet.addConditionalFormat(0, 0, 9, 0, conditionalFormat);
      * ```
@@ -8129,7 +8885,9 @@ export class ConditionalFormatCell {
      *
      * ```ts
      * // Write a conditional format over a range.
-     * const conditionalFormat = new ConditionalFormatCell().setRule({ Between: [40, 60] }).setFormat(format);
+     * const conditionalFormat = new ConditionalFormatCell()
+     *   .setRule({ Between: [40, 60] })
+     *   .setFormat(format);
      *
      * worksheet.addConditionalFormat(0, 0, 9, 0, conditionalFormat);
      * ```
@@ -8169,17 +8927,24 @@ export class ConditionalFormatCell {
  *
  * ```ts
  * // Three Traffic lights with default rules.
- * let conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights");
+ * let conditionalFormat = new ConditionalFormatIconSet()
+ *   .setIconType("ThreeTrafficLights");
  *
  * worksheet.addConditionalFormat(1, 1, 1, 3, conditionalFormat);
  *
  * // Create some user defined rules. The number of rules (3-5) must match the
  * // number of symbols in the icon type and the first rule should always be
  * // "0%" (this is the default in Excel).
- * const icons = [new ConditionalFormatCustomIcon().setRule("Percent", 0), new ConditionalFormatCustomIcon().setRule("Percentile", 50), new ConditionalFormatCustomIcon().setRule("Percentile", 90)];
+ * const icons = [
+ *   new ConditionalFormatCustomIcon().setRule("Percent", 0),
+ *   new ConditionalFormatCustomIcon().setRule("Percentile", 50),
+ *   new ConditionalFormatCustomIcon().setRule("Percentile", 90),
+ * ];
  *
  * // Three Traffic lights with user defined rules.
- * conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights").setIcons(icons);
+ * conditionalFormat = new ConditionalFormatIconSet()
+ *   .setIconType("ThreeTrafficLights")
+ *   .setIcons(icons);
  *
  * worksheet.addConditionalFormat(2, 1, 2, 3, conditionalFormat);
  * ```
@@ -8245,15 +9010,27 @@ export class ConditionalFormatCustomIcon {
      *
      * ```ts
      * // Three Traffic lights with default icons.
-     * let conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights");
+     * let conditionalFormat = new ConditionalFormatIconSet()
+     *   .setIconType("ThreeTrafficLights");
      *
      * worksheet.addConditionalFormat(1, 1, 1, 3, conditionalFormat);
      *
      * // Create some custom icons. Note, it is also required to set the default rules.
-     * const icons = [new ConditionalFormatCustomIcon().setRule("Percent", 0), new ConditionalFormatCustomIcon().setRule("Percent", 33).setIconType("FourHistograms", 0), new ConditionalFormatCustomIcon().setRule("Percent", 67).setIconType("FiveBoxes", 4)];
+     * const icons = [
+     *   // We leave the default icon in the first/lowest position.
+     *   new ConditionalFormatCustomIcon().setRule("Percent", 0),
+     *   new ConditionalFormatCustomIcon()
+     *     .setRule("Percent", 33)
+     *     .setIconType("FourHistograms", 0),
+     *   new ConditionalFormatCustomIcon()
+     *     .setRule("Percent", 67)
+     *     .setIconType("FiveBoxes", 4),
+     * ];
      *
      * // Three Traffic lights with user defined icons.
-     * conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights").setIcons(icons);
+     * conditionalFormat = new ConditionalFormatIconSet()
+     *   .setIconType("ThreeTrafficLights")
+     *   .setIcons(icons);
      *
      * worksheet.addConditionalFormat(2, 1, 2, 3, conditionalFormat);
      * ```
@@ -8333,7 +9110,8 @@ export class ConditionalFormatCustomIcon {
  * worksheet.addConditionalFormat(2, 5, 11, 5, conditionalFormat);
  *
  * // Write a data bar with the direction changed.
- * conditionalFormat = new ConditionalFormatDataBar().setDirection("RightToLeft");
+ * conditionalFormat = new ConditionalFormatDataBar()
+ *   .setDirection("RightToLeft");
  *
  * worksheet.addConditionalFormat(2, 7, 11, 7, conditionalFormat);
  * ```
@@ -8412,7 +9190,8 @@ export class ConditionalFormatDataBar {
      * worksheet.addConditionalFormat(2, 1, 11, 1, conditionalFormat);
      *
      * // Write a data bar with a midpoint axis.
-     * conditionalFormat = new ConditionalFormatDataBar().setAxisPosition("Midpoint");
+     * conditionalFormat = new ConditionalFormatDataBar()
+     *   .setAxisPosition("Midpoint");
      *
      * worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
      *
@@ -8422,7 +9201,8 @@ export class ConditionalFormatDataBar {
      * worksheet.addConditionalFormat(2, 5, 11, 5, conditionalFormat);
      *
      * // Write a data bar without an axis.
-     * conditionalFormat = new ConditionalFormatDataBar().setAxisPosition("None");
+     * conditionalFormat = new ConditionalFormatDataBar()
+     *   .setAxisPosition("None");
      *
      * worksheet.addConditionalFormat(2, 7, 11, 7, conditionalFormat);
      * ```
@@ -8545,7 +9325,8 @@ export class ConditionalFormatDataBar {
      * worksheet.addConditionalFormat(2, 1, 11, 1, conditionalFormat);
      *
      * // Write a data bar with the direction changed.
-     * conditionalFormat = new ConditionalFormatDataBar().setDirection("RightToLeft");
+     * conditionalFormat = new ConditionalFormatDataBar()
+     *   .setDirection("RightToLeft");
      *
      * worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
      * ```
@@ -8633,7 +9414,9 @@ export class ConditionalFormatDataBar {
      *
      * // Write a data bar a user defined range. Values <= 3 are shown with zero
      * // bar width while values >= 7 are shown with the maximum bar width.
-     * conditionalFormat = new ConditionalFormatDataBar().setMinimum("Number", 3).setMaximum("Number", 7);
+     * conditionalFormat = new ConditionalFormatDataBar()
+     *   .setMinimum("Number", 3)
+     *   .setMaximum("Number", 7);
      *
      * worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
      * ```
@@ -8691,7 +9474,8 @@ export class ConditionalFormatDataBar {
      * worksheet.addConditionalFormat(2, 1, 11, 1, conditionalFormat);
      *
      * // Write a data bar with a user defined negative border color.
-     * conditionalFormat = new ConditionalFormatDataBar().setNegativeBorderColor("000000");
+     * conditionalFormat = new ConditionalFormatDataBar()
+     *   .setNegativeBorderColor("000000");
      *
      * worksheet.addConditionalFormat(2, 3, 11, 3, conditionalFormat);
      * ```
@@ -8926,7 +9710,9 @@ export class ConditionalFormatDate {
  * worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
  *
  * // Invert the duplicate conditional format to show unique values.
- * conditionalFormat = new ConditionalFormatDuplicate().invert().setFormat(format2);
+ * conditionalFormat = new ConditionalFormatDuplicate()
+ *   .invert()
+ *   .setFormat(format2);
  *
  * worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
  * ```
@@ -9157,12 +9943,16 @@ export class ConditionalFormatError {
  *
  * ```ts
  * // Write a conditional format over a range.
- * let conditionalFormat = new ConditionalFormatFormula().setRule("=ISODD(B3)").setFormat(format1);
+ * let conditionalFormat = new ConditionalFormatFormula()
+ *   .setRule("=ISODD(B3)")
+ *   .setFormat(format1);
  *
  * worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
  *
  * // Write another conditional format over the same range.
- * conditionalFormat = new ConditionalFormatFormula().setRule("=ISEVEN(B3)").setFormat(format2);
+ * conditionalFormat = new ConditionalFormatFormula()
+ *   .setRule("=ISEVEN(B3)")
+ *   .setFormat(format2);
  *
  * worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
  * ```
@@ -9256,12 +10046,16 @@ export class ConditionalFormatFormula {
      *
      * ```ts
      * // Write a conditional format over a range.
-     * let conditionalFormat = new ConditionalFormatFormula().setRule("=ISODD(B3)").setFormat(format1);
+     * let conditionalFormat = new ConditionalFormatFormula()
+     *   .setRule("=ISODD(B3)")
+     *   .setFormat(format1);
      *
      * worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
      *
      * // Write another conditional format over the same range.
-     * conditionalFormat = new ConditionalFormatFormula().setRule("=ISEVEN(B3)").setFormat(format2);
+     * conditionalFormat = new ConditionalFormatFormula()
+     *   .setRule("=ISEVEN(B3)")
+     *   .setFormat(format2);
      *
      * worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
      * ```
@@ -9311,62 +10105,76 @@ export class ConditionalFormatFormula {
  *
  * ```ts
  * // Three Traffic lights - Green is highest.
- * let conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights");
+ * let conditionalFormat = new ConditionalFormatIconSet()
+ *   .setIconType("ThreeTrafficLights");
  *
  * worksheet.addConditionalFormat(1, 1, 1, 3, conditionalFormat);
  *
  * // Reversed - Red is highest.
- * conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights").reverseIcons(true);
+ * conditionalFormat = new ConditionalFormatIconSet()
+ *   .setIconType("ThreeTrafficLights")
+ *   .reverseIcons(true);
  *
  * worksheet.addConditionalFormat(2, 1, 2, 3, conditionalFormat);
  *
  * // Icons only - The number data is hidden.
- * conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights").showIconsOnly(true);
+ * conditionalFormat = new ConditionalFormatIconSet()
+ *   .setIconType("ThreeTrafficLights")
+ *   .showIconsOnly(true);
  *
  * worksheet.addConditionalFormat(3, 1, 3, 3, conditionalFormat);
  *
  * // Three arrows.
- * conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeArrows");
+ * conditionalFormat = new ConditionalFormatIconSet()
+ *   .setIconType("ThreeArrows");
  *
  * worksheet.addConditionalFormat(5, 1, 5, 3, conditionalFormat);
  *
  * // Three symbols.
- * conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeSymbolsCircled");
+ * conditionalFormat = new ConditionalFormatIconSet()
+ *   .setIconType("ThreeSymbolsCircled");
  *
  * worksheet.addConditionalFormat(6, 1, 6, 3, conditionalFormat);
  *
  * // Three stars.
- * conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeStars");
+ * conditionalFormat = new ConditionalFormatIconSet()
+ *   .setIconType("ThreeStars");
  *
  * worksheet.addConditionalFormat(7, 1, 7, 3, conditionalFormat);
  *
  * // Four Arrows.
- * conditionalFormat = new ConditionalFormatIconSet().setIconType("FourArrows");
+ * conditionalFormat = new ConditionalFormatIconSet()
+ *   .setIconType("FourArrows");
  *
  * worksheet.addConditionalFormat(8, 1, 8, 4, conditionalFormat);
  *
  * // Four circles - Red (highest) to Black (lowest).
- * conditionalFormat = new ConditionalFormatIconSet().setIconType("FourRedToBlack");
+ * conditionalFormat = new ConditionalFormatIconSet()
+ *   .setIconType("FourRedToBlack");
  *
  * worksheet.addConditionalFormat(9, 1, 9, 4, conditionalFormat);
  *
  * // Four rating histograms.
- * conditionalFormat = new ConditionalFormatIconSet().setIconType("FourHistograms");
+ * conditionalFormat = new ConditionalFormatIconSet()
+ *   .setIconType("FourHistograms");
  *
  * worksheet.addConditionalFormat(10, 1, 10, 4, conditionalFormat);
  *
  * // Four Arrows.
- * conditionalFormat = new ConditionalFormatIconSet().setIconType("FiveArrows");
+ * conditionalFormat = new ConditionalFormatIconSet()
+ *   .setIconType("FiveArrows");
  *
  * worksheet.addConditionalFormat(11, 1, 11, 5, conditionalFormat);
  *
  * // Four rating histograms.
- * conditionalFormat = new ConditionalFormatIconSet().setIconType("FiveHistograms");
+ * conditionalFormat = new ConditionalFormatIconSet()
+ *   .setIconType("FiveHistograms");
  *
  * worksheet.addConditionalFormat(12, 1, 12, 5, conditionalFormat);
  *
  * // Four rating quadrants.
- * conditionalFormat = new ConditionalFormatIconSet().setIconType("FiveQuadrants");
+ * conditionalFormat = new ConditionalFormatIconSet()
+ *   .setIconType("FiveQuadrants");
  *
  * worksheet.addConditionalFormat(13, 1, 13, 5, conditionalFormat);
  * ```
@@ -9406,12 +10214,15 @@ export class ConditionalFormatIconSet {
      *
      * ```ts
      * // Three Traffic lights - Green is highest.
-     * let conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights");
+     * let conditionalFormat = new ConditionalFormatIconSet()
+     *   .setIconType("ThreeTrafficLights");
      *
      * worksheet.addConditionalFormat(1, 1, 1, 3, conditionalFormat);
      *
      * // Reversed - Red is highest.
-     * conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights").reverseIcons(true);
+     * conditionalFormat = new ConditionalFormatIconSet()
+     *   .setIconType("ThreeTrafficLights")
+     *   .reverseIcons(true);
      *
      * worksheet.addConditionalFormat(2, 1, 2, 3, conditionalFormat);
      * ```
@@ -9439,18 +10250,33 @@ export class ConditionalFormatIconSet {
      *
      * ```ts
      * // Default rules for three symbol icon sets.
-     * const icons3 = [new ConditionalFormatCustomIcon().setRule("Percent", 0), new ConditionalFormatCustomIcon().setRule("Percent", 33), new ConditionalFormatCustomIcon().setRule("Percent", 67)];
+     * const icons3 = [
+     *   new ConditionalFormatCustomIcon().setRule("Percent", 0),
+     *   new ConditionalFormatCustomIcon().setRule("Percent", 33),
+     *   new ConditionalFormatCustomIcon().setRule("Percent", 67),
+     * ];
      *
      * // Default rules for four symbol icon sets.
-     * const icons4 = [new ConditionalFormatCustomIcon().setRule("Percent", 0), new ConditionalFormatCustomIcon().setRule("Percent", 25), new ConditionalFormatCustomIcon().setRule("Percent", 50), new ConditionalFormatCustomIcon().setRule("Percent", 75)];
+     * const icons4 = [
+     *   new ConditionalFormatCustomIcon().setRule("Percent", 0),
+     *   new ConditionalFormatCustomIcon().setRule("Percent", 25),
+     *   new ConditionalFormatCustomIcon().setRule("Percent", 50),
+     *   new ConditionalFormatCustomIcon().setRule("Percent", 75),
+     * ];
      *
      * // Default rules for five symbol icon sets.
-     * const icons5 = [new ConditionalFormatCustomIcon().setRule("Percent", 0), new ConditionalFormatCustomIcon().setRule("Percent", 20), new ConditionalFormatCustomIcon().setRule("Percent", 40), new ConditionalFormatCustomIcon().setRule("Percent", 60), new ConditionalFormatCustomIcon().setRule("Percent", 80)];
+     * const icons5 = [
+     *   new ConditionalFormatCustomIcon().setRule("Percent", 0),
+     *   new ConditionalFormatCustomIcon().setRule("Percent", 20),
+     *   new ConditionalFormatCustomIcon().setRule("Percent", 40),
+     *   new ConditionalFormatCustomIcon().setRule("Percent", 60),
+     *   new ConditionalFormatCustomIcon().setRule("Percent", 80),
+     * ];
      * ```
      *
      * # Parameters
      *
-     * `icons`: A slice of {@link ConditionalFormatCustomIcon} objects.
+     * `icons`: An array of {@link ConditionalFormatCustomIcon} objects.
      *
      * # Examples
      *
@@ -9459,17 +10285,24 @@ export class ConditionalFormatIconSet {
      *
      * ```ts
      * // Three Traffic lights with default rules.
-     * let conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights");
+     * let conditionalFormat = new ConditionalFormatIconSet()
+     *   .setIconType("ThreeTrafficLights");
      *
      * worksheet.addConditionalFormat(1, 1, 1, 3, conditionalFormat);
      *
      * // Create some user defined rules. The number of rules (3-5) must match the
      * // number of symbols in the icon type and the first rule should always be
      * // "0%" (this is the default in Excel).
-     * const icons = [new ConditionalFormatCustomIcon().setRule("Percent", 0), new ConditionalFormatCustomIcon().setRule("Percentile", 50), new ConditionalFormatCustomIcon().setRule("Percentile", 90)];
+     * const icons = [
+     *   new ConditionalFormatCustomIcon().setRule("Percent", 0),
+     *   new ConditionalFormatCustomIcon().setRule("Percentile", 50),
+     *   new ConditionalFormatCustomIcon().setRule("Percentile", 90),
+     * ];
      *
      * // Three Traffic lights with user defined rules.
-     * conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights").setIcons(icons);
+     * conditionalFormat = new ConditionalFormatIconSet()
+     *   .setIconType("ThreeTrafficLights")
+     *   .setIcons(icons);
      *
      * worksheet.addConditionalFormat(2, 1, 2, 3, conditionalFormat);
      * ```
@@ -9538,12 +10371,15 @@ export class ConditionalFormatIconSet {
      *
      * ```ts
      * // Three Traffic lights - Green is highest.
-     * let conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights");
+     * let conditionalFormat = new ConditionalFormatIconSet()
+     *   .setIconType("ThreeTrafficLights");
      *
      * worksheet.addConditionalFormat(1, 1, 1, 3, conditionalFormat);
      *
      * // Icons only - The number data is hidden.
-     * conditionalFormat = new ConditionalFormatIconSet().setIconType("ThreeTrafficLights").showIconsOnly(true);
+     * conditionalFormat = new ConditionalFormatIconSet()
+     *   .setIconType("ThreeTrafficLights")
+     *   .showIconsOnly(true);
      *
      * worksheet.addConditionalFormat(2, 1, 2, 3, conditionalFormat);
      * ```
@@ -9573,22 +10409,30 @@ export class ConditionalFormatIconSet {
  *
  * ```ts
  * // Write a text "containing" conditional format over a range.
- * let conditionalFormat = new ConditionalFormatText().setRule({ Contains: "rust" }).setFormat(format1);
+ * let conditionalFormat = new ConditionalFormatText()
+ *   .setRule({ Contains: "rust" })
+ *   .setFormat(format1);
  *
  * worksheet.addConditionalFormat(0, 0, 12, 0, conditionalFormat);
  *
  * // Write a text "not containing" conditional format over the same range.
- * conditionalFormat = new ConditionalFormatText().setRule({ DoesNotContain: "rust" }).setFormat(format2);
+ * conditionalFormat = new ConditionalFormatText()
+ *   .setRule({ DoesNotContain: "rust" })
+ *   .setFormat(format2);
  *
  * worksheet.addConditionalFormat(0, 0, 12, 0, conditionalFormat);
  *
  * // Write a text "begins with" conditional format over a range.
- * conditionalFormat = new ConditionalFormatText().setRule({ BeginsWith: "t" }).setFormat(format1);
+ * conditionalFormat = new ConditionalFormatText()
+ *   .setRule({ BeginsWith: "t" })
+ *   .setFormat(format1);
  *
  * worksheet.addConditionalFormat(0, 2, 12, 2, conditionalFormat);
  *
  * // Write a text "ends with" conditional format over the same range.
- * conditionalFormat = new ConditionalFormatText().setRule({ EndsWith: "t" }).setFormat(format2);
+ * conditionalFormat = new ConditionalFormatText()
+ *   .setRule({ EndsWith: "t" })
+ *   .setFormat(format2);
  *
  * worksheet.addConditionalFormat(0, 2, 12, 2, conditionalFormat);
  * ```
@@ -9704,12 +10548,16 @@ export class ConditionalFormatText {
  *
  * ```ts
  * // Write a conditional format over a range.
- * let conditionalFormat = new ConditionalFormatTop().setRule({ Top: 10 }).setFormat(format1);
+ * let conditionalFormat = new ConditionalFormatTop()
+ *   .setRule({ Top: 10 })
+ *   .setFormat(format1);
  *
  * worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
  *
  * // Invert the Top conditional format to show Bottom values.
- * conditionalFormat = new ConditionalFormatTop().setRule({ Bottom: 10 }).setFormat(format2);
+ * conditionalFormat = new ConditionalFormatTop()
+ *   .setRule({ Bottom: 10 })
+ *   .setFormat(format2);
  *
  * worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
  * ```
@@ -9835,7 +10683,12 @@ export class ConditionalFormatTop {
  *
  * worksheet.write(1, 0, "Enter rating in cell D2:");
  *
- * const dataValidation = new DataValidation().allowWholeNumber({ Between: [1, 5] }).setInputTitle("Enter a star rating!").setInputMessage("Enter rating 1-5.\nWhole numbers only.").setErrorTitle("Value outside allowed range").setErrorMessage("The input value must be an integer in the range 1-5.");
+ * const dataValidation = new DataValidation()
+ *   .allowWholeNumber({ Between: [1, 5] })
+ *   .setInputTitle("Enter a star rating!")
+ *   .setInputMessage("Enter rating 1-5.\nWhole numbers only.")
+ *   .setErrorTitle("Value outside allowed range")
+ *   .setErrorMessage("The input value must be an integer in the range 1-5.");
  *
  * worksheet.addDataValidation(1, 3, 1, 3, dataValidation);
  *
@@ -9878,17 +10731,19 @@ export class ConditionalFormatTop {
  * a {@link Formula} value, like this:
  *
  * ```ts
- * const dataValidation = new DataValidation().allowWholeNumberFormula({ LessThanOrEqualTo: new Formula("=D1") });
+ * const dataValidation = new DataValidation()
+ *   .allowWholeNumberFormula({ LessThanOrEqualTo: new Formula("=D1") });
  * ```
  * In Excel this creates the following data validation:
  *
  * <img
  * src="https://rustxlsxwriter.github.io/images/data_validation_allow_whole_number_formula.png">
  *
- * As a syntactic shorthand you can also use `into()` for `Formula` like this:
+ * As a syntactic shorthand you can also use a string in place of a `Formula` like this:
  *
  * ```ts
- * const dataValidation = new DataValidation().allowWholeNumberFormula({ LessThanOrEqualTo: "=D1" });
+ * const dataValidation = new DataValidation()
+ *   .allowWholeNumberFormula({ LessThanOrEqualTo: "=D1" });
  * ```
  *
  * APIs that use {@link Formula} can also take Excel formulas, where appropriate.
@@ -9909,7 +10764,7 @@ export class DataValidation {
      * in a cell.
      *
      * This is the default validation type for {@link DataValidation} if no other
-     * `allow_TYPE()` method is used. Situations where this type of data
+     * `allowTYPE()` method is used. Situations where this type of data
      * validation are required are uncommon.
      */
     allowAnyValue(): DataValidation;
@@ -9953,7 +10808,7 @@ export class DataValidation {
      *
      * The values used for the rules should be a cell reference represented by
      * a {@link Formula}, see [Using cell references in Data Validations] and the
-     * `allow_TYPE_formula()` examples above.
+     * `allowTYPEFormula()` examples above.
      *
      * # Parameters
      *
@@ -10021,7 +10876,8 @@ export class DataValidation {
      * cell.
      *
      * ```ts
-     * const dataValidation = new DataValidation().allowDecimalNumberFormula({ LessThanOrEqualTo: "=D1" });
+     * const dataValidation = new DataValidation()
+     *   .allowDecimalNumberFormula({ LessThanOrEqualTo: "=D1" });
      *
      * worksheet.addDataValidation(1, 3, 1, 3, dataValidation);
      * ```
@@ -10180,7 +11036,7 @@ export class DataValidation {
      *
      * The values used for the rules should be a cell reference represented by
      * a {@link Formula}, see [Using cell references in Data Validations] and the
-     * `allow_TYPE_formula()` examples above.
+     * `allowTYPEFormula()` examples above.
      *
      * # Parameters
      *
@@ -10231,7 +11087,7 @@ export class DataValidation {
      *
      * The values used for the rules should be a cell reference represented by
      * a {@link Formula}, see [Using cell references in Data Validations] and the
-     * `allow_TYPE_formula()` examples above.
+     * `allowTYPEFormula()` examples above.
      *
      * # Parameters
      *
@@ -10297,7 +11153,8 @@ export class DataValidation {
      * restricts input to integer values based on a value from another cell.
      *
      * ```ts
-     * const dataValidation = new DataValidation().allowWholeNumberFormula({ LessThanOrEqualTo: "=D1" });
+     * const dataValidation = new DataValidation()
+     *   .allowWholeNumberFormula({ LessThanOrEqualTo: "=D1" });
      *
      * worksheet.addDataValidation(1, 3, 1, 3, dataValidation);
      * ```
@@ -10369,7 +11226,7 @@ export class DataValidation {
      * Create a new cell Data Validation object.
      *
      * The default type of a new data validation is equivalent to Excel's "Any"
-     * data validation. Refer to the `allow_TYPE()` functions below to
+     * data validation. Refer to the `allowTYPE()` functions below to
      * constrain the data validation to defined types and to apply rules.
      */
     constructor();
@@ -10397,7 +11254,10 @@ export class DataValidation {
      * shows a custom error message.
      *
      * ```ts
-     * const dataValidation = new DataValidation().allowWholeNumber({ Between: [1, 10] }).setErrorTitle("Value outside allowed range").setErrorMessage("The input value must be an integer in the range 1-10.");
+     * const dataValidation = new DataValidation()
+     *   .allowWholeNumber({ Between: [1, 10] })
+     *   .setErrorTitle("Value outside allowed range")
+     *   .setErrorMessage("The input value must be an integer in the range 1-10.");
      *
      * worksheet.addDataValidation(1, 3, 1, 3, dataValidation);
      * ```
@@ -10441,7 +11301,9 @@ export class DataValidation {
      * shows a custom error title.
      *
      * ```ts
-     * const dataValidation = new DataValidation().allowWholeNumber({ Between: [1, 10] }).setErrorTitle("Danger, Will Robinson!");
+     * const dataValidation = new DataValidation()
+     *   .allowWholeNumber({ Between: [1, 10] })
+     *   .setErrorTitle("Danger, Will Robinson!");
      *
      * worksheet.addDataValidation(1, 3, 1, 3, dataValidation);
      * ```
@@ -10476,7 +11338,10 @@ export class DataValidation {
      * required.
      *
      * ```ts
-     * const dataValidation = new DataValidation().allowWholeNumber({ Between: [1, 5] }).setInputTitle("Enter a star rating!").setInputMessage("Enter rating 1-5.\nWhole numbers only.");
+     * const dataValidation = new DataValidation()
+     *   .allowWholeNumber({ Between: [1, 5] })
+     *   .setInputTitle("Enter a star rating!")
+     *   .setInputMessage("Enter rating 1-5.\nWhole numbers only.");
      *
      * worksheet.addDataValidation(1, 3, 1, 3, dataValidation);
      * ```
@@ -10597,7 +11462,15 @@ export class DataValidation {
  *
  * const workbook = new Workbook();
  *
- * const properties = new DocProperties().setTitle("This is an example spreadsheet").setSubject("That demonstrates document properties").setAuthor("A. Rust User").setManager("J. Alfred Prufrock").setCompany("Rust Solutions Inc").setCategory("Sample spreadsheets").setKeywords("Sample, Example, DocProperties").setComment("Created with Rust and rust_xlsxwriter");
+ * const properties = new DocProperties()
+ *   .setTitle("This is an example spreadsheet")
+ *   .setSubject("That demonstrates document properties")
+ *   .setAuthor("A. Rust User")
+ *   .setManager("J. Alfred Prufrock")
+ *   .setCompany("Rust Solutions Inc")
+ *   .setCategory("Sample spreadsheets")
+ *   .setKeywords("Sample, Example, DocProperties")
+ *   .setComment("Created with Rust and rust_xlsxwriter");
  *
  * workbook.setProperties(properties);
  *
@@ -10616,7 +11489,11 @@ export class DataValidation {
  *
  * const workbook = new Workbook();
  *
- * const properties = new DocProperties().setCustomProperty("Checked by", "Admin").setCustomProperty("Cross check", true).setCustomProperty("Department", "Finance").setCustomProperty("Document number", 55301);
+ * const properties = new DocProperties()
+ *   .setCustomProperty("Checked by", "Admin")
+ *   .setCustomProperty("Cross check", true)
+ *   .setCustomProperty("Department", "Finance")
+ *   .setCustomProperty("Document number", 55301);
  *
  * workbook.setProperties(properties);
  *
@@ -10721,7 +11598,12 @@ export class DataValidation {
  * const companyGuid = "2096f6a2-d2f7-48be-b329-b73aaa526e5d";
  *
  * // Add the document properties. Note that these should all be in text format.
- * const properties = new DocProperties().setCustomProperty(`MSIP_Label_${companyGuid}_Method`, "Privileged").setCustomProperty(`MSIP_Label_${companyGuid}_Name`, "Confidential").setCustomProperty(`MSIP_Label_${companyGuid}_SiteId`, siteId).setCustomProperty(`MSIP_Label_${companyGuid}_ActionId`, actionId).setCustomProperty(`MSIP_Label_${companyGuid}_ContentBits`, "2");
+ * const properties = new DocProperties()
+ *   .setCustomProperty(`MSIP_Label_${companyGuid}_Method`, "Privileged")
+ *   .setCustomProperty(`MSIP_Label_${companyGuid}_Name`, "Confidential")
+ *   .setCustomProperty(`MSIP_Label_${companyGuid}_SiteId`, siteId)
+ *   .setCustomProperty(`MSIP_Label_${companyGuid}_ActionId`, actionId)
+ *   .setCustomProperty(`MSIP_Label_${companyGuid}_ContentBits`, "2");
  *
  * workbook.setProperties(properties);
  *
@@ -10892,7 +11774,11 @@ export class DocProperties {
      *
      * const workbook = new Workbook();
      *
-     * const properties = new DocProperties().setCustomProperty("Checked by", "Admin").setCustomProperty("Cross check", true).setCustomProperty("Department", "Finance").setCustomProperty("Document number", 55301);
+     * const properties = new DocProperties()
+     *   .setCustomProperty("Checked by", "Admin")
+     *   .setCustomProperty("Cross check", true)
+     *   .setCustomProperty("Department", "Finance")
+     *   .setCustomProperty("Document number", 55301);
      *
      * workbook.setProperties(properties);
      *
@@ -11535,7 +12421,10 @@ export class ExcelDateTime {
  * ```ts
  * // Set a filter condition to only show cells matching "East", "West" or
  * // "South" in the first column.
- * const filterCondition = new FilterCondition().addListFilter("East").addListFilter("West").addListFilter("South");
+ * const filterCondition = new FilterCondition()
+ *   .addListFilter("East")
+ *   .addListFilter("West")
+ *   .addListFilter("South");
  * worksheet.filterColumn(0, filterCondition);
  * ```
  *
@@ -11595,7 +12484,9 @@ export class ExcelDateTime {
  *
  * ```ts
  * // Set two custom number filters in a "between" configuration.
- * const filterCondition = new FilterCondition().addCustomFilter("GreaterThanOrEqualTo", 4000).addCustomFilter("LessThanOrEqualTo", 8000);
+ * const filterCondition = new FilterCondition()
+ *   .addCustomFilter("GreaterThanOrEqualTo", 4000)
+ *   .addCustomFilter("LessThanOrEqualTo", 8000);
  * worksheet.filterColumn(1, filterCondition);
  * ```
  *
@@ -11613,7 +12504,11 @@ export class ExcelDateTime {
  * ```ts
  * // Filter non-blanks by filtering on all the unique non-blank
  * // strings/numbers in the column.
- * let filterCondition = new FilterCondition().addListFilter("East").addListFilter("West").addListFilter("North").addListFilter("South");
+ * let filterCondition = new FilterCondition()
+ *   .addListFilter("East")
+ *   .addListFilter("West")
+ *   .addListFilter("North")
+ *   .addListFilter("South");
  * worksheet.filterColumn(0, filterCondition);
  *
  * // Or you can add a simpler custom filter to get the same result.
@@ -11664,7 +12559,9 @@ export class FilterCondition {
      *
      * ```ts
      * // Set two custom number filters in a "between" configuration.
-     * const filterCondition = new FilterCondition().addCustomFilter("GreaterThanOrEqualTo", 4000).addCustomFilter("LessThanOrEqualTo", 8000);
+     * const filterCondition = new FilterCondition()
+     *   .addCustomFilter("GreaterThanOrEqualTo", 4000)
+     *   .addCustomFilter("LessThanOrEqualTo", 8000);
      * worksheet.filterColumn(1, filterCondition);
      * ```
      *
@@ -11710,7 +12607,11 @@ export class FilterCondition {
      * ```ts
      * // Filter non-blanks by filtering on all the unique non-blank
      * // strings/numbers in the column.
-     * let filterCondition = new FilterCondition().addListFilter("East").addListFilter("West").addListFilter("North").addListFilter("South");
+     * let filterCondition = new FilterCondition()
+     *   .addListFilter("East")
+     *   .addListFilter("West")
+     *   .addListFilter("North")
+     *   .addListFilter("South");
      * worksheet.filterColumn(0, filterCondition);
      *
      * // Or you can add a simpler custom filter to get the same result.
@@ -11746,7 +12647,10 @@ export class FilterCondition {
      * ```ts
      * // Set a filter condition to only show cells matching "East", "West" or
      * // "South" in the first column.
-     * const filterCondition = new FilterCondition().addListFilter("East").addListFilter("West").addListFilter("South");
+     * const filterCondition = new FilterCondition()
+     *   .addListFilter("East")
+     *   .addListFilter("West")
+     *   .addListFilter("South");
      * worksheet.filterColumn(0, filterCondition);
      * ```
      *
@@ -11851,7 +12755,10 @@ export class FilterCondition {
  *
  * ```ts
  * // Create a new format and set some properties.
- * const format = new Format().setBold().setItalic().setFontColor("Red");
+ * const format = new Format()
+ *   .setBold()
+ *   .setItalic()
+ *   .setFontColor("Red");
  *
  * worksheet.writeWithFormat(0, 0, "Hello", format);
  * ```
@@ -11861,10 +12768,12 @@ export class FilterCondition {
  * Formats can be cloned in the usual way:
  *
  * ```ts
- * const format1 = new Format().setBold();
+ * const format1 = new Format()
+ *   .setBold();
  *
  * // Clone a new format and set some properties.
- * const format2 = format1.clone().setFontColor("Blue");
+ * const format2 = format1.clone()
+ *   .setFontColor("Blue");
  *
  * worksheet.writeWithFormat(0, 0, "Hello", format1);
  * worksheet.writeWithFormat(1, 0, "Hello", format2);
@@ -12007,9 +12916,9 @@ export class FilterCondition {
  * worksheet.setColumnFormat(2, red);
  *
  * // Write some strings without explicit formats.
- * worksheet.write(0, 2, "C1");
- * worksheet.write(2, 0, "A3");
- * worksheet.write(2, 2, "C3");
+ * worksheet.write(0, 2, "C1"); // Red.
+ * worksheet.write(2, 0, "A3"); // Bold.
+ * worksheet.write(2, 2, "C3"); // Bold and red.
  * ```
  *
  * <img src="https://rustxlsxwriter.github.io/images/format_merge3.png">
@@ -12096,7 +13005,7 @@ export class FilterCondition {
  *
  * # Number Formats in Different Locales
  *
- * As shown in the previous section the `format.set_num_format()` method is
+ * As shown in the previous section the `format.setNumFormat()` method is
  * used to set the number format for `wasm-xlsxwriter` formats. A common use
  * case is to set a number format with a "grouping/thousands" separator and a
  * "decimal" point:
@@ -12171,7 +13080,9 @@ export class Format {
      *
      * ```ts
      * // Add a format. Green fill with dark green text.
-     * const format1 = new Format().setFontColor("006100").setBackgroundColor("C6EFCE");
+     * const format1 = new Format()
+     *   .setFontColor("006100")
+     *   .setBackgroundColor("C6EFCE");
      *
      * // Add a format. Bold and italic.
      * const format2 = new Format().setBold().setItalic();
@@ -12247,13 +13158,20 @@ export class Format {
      * properties.
      *
      * ```ts
-     * const format1 = new Format().setAlign("Center");
+     * const format1 = new Format()
+     *   .setAlign("Center");
      *
-     * const format2 = new Format().setAlign("Top").setAlign("Left");
+     * const format2 = new Format()
+     *   .setAlign("Top")
+     *   .setAlign("Left");
      *
-     * const format3 = new Format().setAlign("VerticalCenter").setAlign("Center");
+     * const format3 = new Format()
+     *   .setAlign("VerticalCenter")
+     *   .setAlign("Center");
      *
-     * const format4 = new Format().setAlign("Bottom").setAlign("Right");
+     * const format4 = new Format()
+     *   .setAlign("Bottom")
+     *   .setAlign("Right");
      *
      * worksheet.writeWithFormat(0, 0, "Center", format1);
      * worksheet.writeWithFormat(1, 0, "Top - Left", format2);
@@ -12353,11 +13271,17 @@ export class Format {
      * The following example demonstrates setting a cell border and color.
      *
      * ```ts
-     * const format1 = new Format().setBorder("Thin").setBorderColor("Blue");
+     * const format1 = new Format()
+     *   .setBorder("Thin")
+     *   .setBorderColor("Blue");
      *
-     * const format2 = new Format().setBorder("Dotted").setBorderColor("Red");
+     * const format2 = new Format()
+     *   .setBorder("Dotted")
+     *   .setBorderColor("Red");
      *
-     * const format3 = new Format().setBorder("Double").setBorderColor("Green");
+     * const format3 = new Format()
+     *   .setBorder("Double")
+     *   .setBorderColor("Green");
      *
      * worksheet.writeBlank(1, 1, format1);
      * worksheet.writeBlank(3, 1, format2);
@@ -12408,13 +13332,22 @@ export class Format {
      * The following example demonstrates setting cell diagonal borders.
      *
      * ```ts
-     * const format1 = new Format().setBorderDiagonal("Thin").setBorderDiagonalType("BorderUp");
+     * const format1 = new Format()
+     *   .setBorderDiagonal("Thin")
+     *   .setBorderDiagonalType("BorderUp");
      *
-     * const format2 = new Format().setBorderDiagonal("Thin").setBorderDiagonalType("BorderDown");
+     * const format2 = new Format()
+     *   .setBorderDiagonal("Thin")
+     *   .setBorderDiagonalType("BorderDown");
      *
-     * const format3 = new Format().setBorderDiagonal("Thin").setBorderDiagonalType("BorderUpDown");
+     * const format3 = new Format()
+     *   .setBorderDiagonal("Thin")
+     *   .setBorderDiagonalType("BorderUpDown");
      *
-     * const format4 = new Format().setBorderDiagonal("Thin").setBorderDiagonalType("BorderUpDown").setBorderDiagonalColor("Red");
+     * const format4 = new Format()
+     *   .setBorderDiagonal("Thin")
+     *   .setBorderDiagonalType("BorderUpDown")
+     *   .setBorderDiagonalColor("Red");
      *
      * worksheet.writeBlank(1, 1, format1);
      * worksheet.writeBlank(3, 1, format2);
@@ -12624,7 +13557,6 @@ export class Format {
      * changed.
      *
      * See also
-     * `Workbook.useCustomTheme()` and
      * {@link Workbook#setDefaultFormat}.
      *
      * # Parameters
@@ -12707,7 +13639,10 @@ export class Format {
      * The following example demonstrates setting the foreground/pattern color.
      *
      * ```ts
-     * const format1 = new Format().setBackgroundColor("Yellow").setForegroundColor("Red").setPattern("DarkVertical");
+     * const format1 = new Format()
+     *   .setBackgroundColor("Yellow")
+     *   .setForegroundColor("Red")
+     *   .setPattern("DarkVertical");
      *
      * worksheet.writeBlank(0, 0, format1);
      * ```
@@ -12951,9 +13886,14 @@ export class Format {
      * colors).
      *
      * ```ts
-     * const format1 = new Format().setBackgroundColor("Green").setPattern("Solid");
+     * const format1 = new Format()
+     *   .setBackgroundColor("Green")
+     *   .setPattern("Solid");
      *
-     * const format2 = new Format().setBackgroundColor("Yellow").setForegroundColor("Red").setPattern("DarkVertical");
+     * const format2 = new Format()
+     *   .setBackgroundColor("Yellow")
+     *   .setForegroundColor("Red")
+     *   .setPattern("DarkVertical");
      *
      * worksheet.writeWithFormat(0, 0, "Rust", format1);
      * worksheet.writeBlank(1, 0, format2);
@@ -13169,7 +14109,7 @@ export class Format {
      *
      * // Examples of cell locking and hiding.
      * worksheet.write(0, 0, "Cell B1 is locked. It cannot be edited.");
-     * worksheet.writeFormula(0, 1, "=1+2");
+     * worksheet.writeFormula(0, 1, "=1+2"); // Locked by default.
      *
      * worksheet.write(1, 0, "Cell B2 is unlocked. It can be edited.");
      * worksheet.writeFormulaWithFormat(1, 1, "=1+2", unlocked);
@@ -13295,7 +14235,9 @@ export class Format {
  *
  * ```ts
  * // Using the formula string syntax.
- * worksheet.writeFormula(0, 0, "1+1").setFormulaResult(0, 0, "2");
+ * worksheet
+ *   .writeFormula(0, 0, "1+1")
+ *   .setFormulaResult(0, 0, "2");
  *
  * // Or using a Formula type.
  * worksheet.writeFormula(1, 0, new Formula("2+2").setResult("4"));
@@ -13431,20 +14373,20 @@ export class Format {
  * [Dynamic array formulas vs. legacy CSE array formulas]:
  *     https://support.microsoft.com/en-us/office/dynamic-array-formulas-vs-legacy-cse-array-formulas-ca421f1b-fbb2-4c99-9924-df571bd4f1b4
  *
- * The `worksheet.write_dynamic_array_formula()` function takes a `(first_row,
+ * The `worksheet.writeDynamicArrayFormula()` function takes a `(first_row,
  * first_col, last_row, last_col)` cell range to define the area that the
  * formula applies to. However, since the range is dynamic this generally won't
  * be known in advance in which case you can specify the range with the same
  * start and end cell. The following range is "F2:F2":
  *
  * ```text
- * worksheet.writeDynamicArrayFormula(1, 5, 1, 5, "=FILTER(A1:D17,C1:C17=K2)");
+ *     worksheet.writeDynamicArrayFormula(1, 5, 1, 5, "=FILTER(A1:D17,C1:C17=K2)");
  * ```
- * As a syntactic shortcut you can use the `worksheet.write_dynamic_formula()`
+ * As a syntactic shortcut you can use the `worksheet.writeDynamicFormula()`
  * function which only requires the start cell:
  *
  * ```text
- * worksheet.writeDynamicFormula(1, 5, "=FILTER(A1:D17,C1:C17=K2)");
+ *    worksheet.writeDynamicFormula(1, 5, "=FILTER(A1:D17,C1:C17=K2)");
  * ```
  *
  * For a wider and more general introduction to dynamic arrays see the
@@ -13529,7 +14471,7 @@ export class Format {
  * using the following formula:
  *
  * ```text
- * worksheet.writeDynamicFormula(1, 9, "=COUNTA(ANCHORARRAY(F2))");
+ *     worksheet.writeDynamicFormula(1, 9, "=COUNTA(ANCHORARRAY(F2))");
  * ```
  *
  * ## The Trim Range Operators
@@ -13550,8 +14492,8 @@ export class Format {
  * operators in formulas as you would in Excel:
  *
  * ```text
- * worksheet.writeFormula(0, 2, "=A1:.A10");
- * worksheet.writeFormula(0, 3, "=SUM($A$1.:.$A$10)");
+ *     worksheet.writeFormula(0, 2, "=A1:.A10");
+ *     worksheet.writeFormula(0, 3, "=SUM($A$1.:.$A$10)");
  * ```
  *
  * The range references must be in upper case. Formulas that contain a trim
@@ -13927,7 +14869,9 @@ export class Formula {
      *
      * ```ts
      * // Using string syntax.
-     * worksheet.writeFormula(0, 0, "1+1").setFormulaResult(0, 0, "2");
+     * worksheet
+     *   .writeFormula(0, 0, "1+1")
+     *   .setFormulaResult(0, 0, "2");
      *
      * // Or using a Formula type.
      * worksheet.writeFormula(1, 0, new Formula("2+2").setResult("4"));
@@ -14130,7 +15074,8 @@ export class Image {
      *
      * ```ts
      * // Create a new image and set the object movement/positioning options.
-     * const image = new Image(readFileSync("examples/rust_logo.png")).setObjectMovement("MoveButDontSizeWithCells");
+     * const image = new Image(readFileSync("examples/rust_logo.png"))
+     *   .setObjectMovement("MoveButDontSizeWithCells");
      *
      * // Insert the image.
      * worksheet.insertImage(1, 2, image);
@@ -14166,7 +15111,9 @@ export class Image {
      *
      * ```ts
      * // Create a new image object and set the image scale.
-     * const image = new Image(readFileSync("examples/rust_logo.png")).setScaleHeight(0.75).setScaleWidth(0.75);
+     * const image = new Image(readFileSync("examples/rust_logo.png"))
+     *   .setScaleHeight(0.75)
+     *   .setScaleWidth(0.75);
      *
      * // Insert the image.
      * worksheet.insertImage(1, 2, image);
@@ -14212,7 +15159,7 @@ export class Image {
      * # Examples
      *
      * An example of scaling images to a fixed width and height. See also the
-     * `worksheet.insert_image_fit_to_cell()` method.
+     * `worksheet.insertImageFitToCell()` method.
      *
      * ```ts
      * // Widen the first column to make the text clearer.
@@ -14315,7 +15262,9 @@ export class Image {
      *
      * ```ts
      * // Create a new image object and set the image logical sizes.
-     * const image = new Image(readFileSync("examples/rust_logo.png")).setHeight(80).setWidth(80);
+     * const image = new Image(readFileSync("examples/rust_logo.png"))
+     *   .setHeight(80)
+     *   .setWidth(80);
      *
      * // Insert the image.
      * worksheet.insertImage(1, 2, image);
@@ -14382,7 +15331,14 @@ export class Image {
  * worksheet.setColumnWidth(0, 16);
  *
  * // Write some data.
- * const partyItems = ["Invitations", "Doors", "Flowers", "Champagne", "Menu", "Peter"];
+ * const partyItems = [
+ *   "Invitations",
+ *   "Doors",
+ *   "Flowers",
+ *   "Champagne",
+ *   "Menu",
+ *   "Peter",
+ * ];
  * worksheet.writeColumn(0, 0, partyItems);
  *
  * // Create a new worksheet Note.
@@ -14431,7 +15387,9 @@ export class Note {
      *
      * ```ts
      * // Create a new note.
-     * const note = new Note("Some text for the note").addAuthorPrefix(false).setAuthor("Rust");
+     * const note = new Note("Some text for the note")
+     *   .addAuthorPrefix(false)
+     *   .setAuthor("Rust"); // This is ignored in the Note.
      *
      * // Add the note to a worksheet cell.
      * worksheet.insertNote(2, 0, note);
@@ -14700,7 +15658,9 @@ export class Note {
      *
      * ```ts
      * // Create a new note.
-     * const note = new Note("Some text for the note").setWidth(200).setHeight(200);
+     * const note = new Note("Some text for the note")
+     *   .setWidth(200)
+     *   .setHeight(200);
      *
      * // Add the note to a worksheet cell.
      * worksheet.insertNote(2, 0, note);
@@ -14741,7 +15701,16 @@ export class Note {
  * let worksheet = workbook.addWorksheet().setName("Data");
  *
  * // Some sample data to summarize.
- * const data: [string, string, number, string][] = [["East", "Apple", 9000, "July"], ["West", "Pear", 5000, "July"], ["North", "Apple", 3000, "August"], ["East", "Grape", 8000, "August"], ["West", "Apple", 6000, "September"], ["North", "Pear", 4000, "September"], ["East", "Pear", 7000, "October"], ["South", "Grape", 2000, "October"]];
+ * const data: [string, string, number, string][] = [
+ *   ["East", "Apple", 9000, "July"],
+ *   ["West", "Pear", 5000, "July"],
+ *   ["North", "Apple", 3000, "August"],
+ *   ["East", "Grape", 8000, "August"],
+ *   ["West", "Apple", 6000, "September"],
+ *   ["North", "Pear", 4000, "September"],
+ *   ["East", "Pear", 7000, "October"],
+ *   ["South", "Grape", 2000, "October"],
+ * ];
  *
  * // Write the header row and the data.
  * worksheet.writeRow(0, 0, ["Region", "Item", "Volume", "Month"]);
@@ -14755,7 +15724,19 @@ export class Note {
  *
  * // Create a pivot table that summarizes the "Volume" by "Region" and "Item",
  * // with a filter on "Month".
- * const pivotTable = new PivotTable().setDataSource("Data!A1:D9").addRowField("Region").addColumnField("Item").addFilterField("Month").addValueField(new PivotTableValueField("Volume").setFunction("Sum").setCustomName("Total Volume").setNumFormat("#,##0")).setStyle("Medium4").setLayout("Tabular");
+ * const pivotTable = new PivotTable()
+ *   .setDataSource("Data!A1:D9")
+ *   .addRowField("Region")
+ *   .addColumnField("Item")
+ *   .addFilterField("Month")
+ *   .addValueField(
+ *     new PivotTableValueField("Volume")
+ *       .setFunction("Sum")
+ *       .setCustomName("Total Volume")
+ *       .setNumFormat("#,##0"),
+ *   )
+ *   .setStyle("Medium4")
+ *   .setLayout("Tabular");
  *
  * // Add a worksheet for the pivot table and add the pivot table to it.
  * worksheet = workbook.addWorksheet().setName("Pivot");
@@ -14817,7 +15798,11 @@ export class PivotTable {
      * ```ts
      * // Create a pivot table that sums the "Volume" by "Region" in the rows and
      * // by "Item" in the columns.
-     * const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region").addColumnField("Item").addValueField(new PivotTableValueField("Volume"));
+     * const pivotTable = new PivotTable()
+     *   .setDataSource("Sheet1!A1:D9")
+     *   .addRowField("Region")
+     *   .addColumnField("Item")
+     *   .addValueField(new PivotTableValueField("Volume"));
      *
      * // Add a worksheet for the pivot table and add the pivot table to it.
      * const worksheet = workbook.addWorksheet();
@@ -14854,7 +15839,11 @@ export class PivotTable {
      * ```ts
      * // Create a pivot table that sums the "Volume" by "Region", with a filter
      * // on "Month".
-     * const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region").addFilterField("Month").addValueField(new PivotTableValueField("Volume"));
+     * const pivotTable = new PivotTable()
+     *   .setDataSource("Sheet1!A1:D9")
+     *   .addRowField("Region")
+     *   .addFilterField("Month")
+     *   .addValueField(new PivotTableValueField("Volume"));
      *
      * // Add a worksheet for the pivot table and add the pivot table to it.
      * const worksheet = workbook.addWorksheet();
@@ -14887,7 +15876,9 @@ export class PivotTable {
      *
      * ```ts
      * // Create a pivot table with a single row field and no other fields.
-     * const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region");
+     * const pivotTable = new PivotTable()
+     *   .setDataSource("Sheet1!A1:D9")
+     *   .addRowField("Region");
      *
      * // Add a worksheet for the pivot table and add the pivot table to it.
      * const worksheet = workbook.addWorksheet();
@@ -14905,7 +15896,11 @@ export class PivotTable {
      * ```ts
      * // Create a pivot table that sums the "Volume" by "Region" and by "Item"
      * // within each region.
-     * const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region").addRowField("Item").addValueField(new PivotTableValueField("Volume"));
+     * const pivotTable = new PivotTable()
+     *   .setDataSource("Sheet1!A1:D9")
+     *   .addRowField("Region")
+     *   .addRowField("Item")
+     *   .addValueField(new PivotTableValueField("Volume"));
      *
      * // Add a worksheet for the pivot table and add the pivot table to it.
      * const worksheet = workbook.addWorksheet();
@@ -14940,7 +15935,10 @@ export class PivotTable {
      *
      * ```ts
      * // Create a pivot table that sums the "Volume" by "Region".
-     * const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region").addValueField(new PivotTableValueField("Volume"));
+     * const pivotTable = new PivotTable()
+     *   .setDataSource("Sheet1!A1:D9")
+     *   .addRowField("Region")
+     *   .addValueField(new PivotTableValueField("Volume"));
      *
      * // Add a worksheet for the pivot table and add the pivot table to it.
      * const worksheet = workbook.addWorksheet();
@@ -14957,7 +15955,11 @@ export class PivotTable {
      * ```ts
      * // Create a pivot table that shows the sum and the average of the "Volume"
      * // by "Region".
-     * const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region").addValueField(new PivotTableValueField("Volume")).addValueField(new PivotTableValueField("Volume").setFunction("Average"));
+     * const pivotTable = new PivotTable()
+     *   .setDataSource("Sheet1!A1:D9")
+     *   .addRowField("Region")
+     *   .addValueField(new PivotTableValueField("Volume"))
+     *   .addValueField(new PivotTableValueField("Volume").setFunction("Average"));
      *
      * // Add a worksheet for the pivot table and add the pivot table to it.
      * const worksheet = workbook.addWorksheet();
@@ -15015,7 +16017,10 @@ export class PivotTable {
      * ```ts
      * // Create a pivot table that sums the "Volume" by "Region". Set the data
      * // source to point to the data on the first worksheet.
-     * const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region").addValueField(new PivotTableValueField("Volume"));
+     * const pivotTable = new PivotTable()
+     *   .setDataSource("Sheet1!A1:D9")
+     *   .addRowField("Region")
+     *   .addValueField(new PivotTableValueField("Volume"));
      *
      * // Add a worksheet for the pivot table and add the pivot table to it.
      * const worksheet = workbook.addWorksheet();
@@ -15032,7 +16037,10 @@ export class PivotTable {
      * ```ts
      * // Create a pivot table that sums the "Volume" by "Region". Set the data
      * // source to point to the data on the first worksheet, using an array.
-     * const pivotTable = new PivotTable().setDataSource(["Sheet1", 0, 0, 8, 3]).addRowField("Region").addValueField(new PivotTableValueField("Volume"));
+     * const pivotTable = new PivotTable()
+     *   .setDataSource(["Sheet1", 0, 0, 8, 3])
+     *   .addRowField("Region")
+     *   .addValueField(new PivotTableValueField("Volume"));
      *
      * // Add a worksheet for the pivot table and add the pivot table to it.
      * const worksheet = workbook.addWorksheet();
@@ -15047,10 +16055,7 @@ export class PivotTable {
      * the source data. These are normally read automatically from the top row
      * of the area defined by {@link PivotTable#setDataSource}.
      *
-     * However, if the data source is on a worksheet in [constant or low memory
-     * mode](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/performance/index.html#constant-memory-mode) the header row isn't
-     * retained in memory, and the field names must be set explicitly with
-     * this method.
+     * They can also be set explicitly with this method.
      *
      * Note: the field names must match the header row of the source data.
      *
@@ -15067,7 +16072,11 @@ export class PivotTable {
      *
      * ```ts
      * // Create a pivot table and set the field names explicitly.
-     * const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").setFieldNames(["Region", "Item", "Volume", "Month"]).addRowField("Region").addValueField(new PivotTableValueField("Volume"));
+     * const pivotTable = new PivotTable()
+     *   .setDataSource("Sheet1!A1:D9")
+     *   .setFieldNames(["Region", "Item", "Volume", "Month"])
+     *   .addRowField("Region")
+     *   .addValueField(new PivotTableValueField("Volume"));
      *
      * // Add a worksheet for the pivot table and add the pivot table to it.
      * const worksheet = workbook.addWorksheet();
@@ -15107,7 +16116,12 @@ export class PivotTable {
      * ```ts
      * // Create a pivot table that sums the "Volume" by "Region" and by "Item"
      * // within each region, using the Outline layout.
-     * const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region").addRowField("Item").addValueField(new PivotTableValueField("Volume")).setLayout("Outline");
+     * const pivotTable = new PivotTable()
+     *   .setDataSource("Sheet1!A1:D9")
+     *   .addRowField("Region")
+     *   .addRowField("Item")
+     *   .addValueField(new PivotTableValueField("Volume"))
+     *   .setLayout("Outline");
      *
      * // Add a worksheet for the pivot table and add the pivot table to it.
      * const worksheet = workbook.addWorksheet();
@@ -15125,7 +16139,12 @@ export class PivotTable {
      * ```ts
      * // Create a pivot table that sums the "Volume" by "Region" and by "Item"
      * // within each region, using the Tabular layout.
-     * const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region").addRowField("Item").addValueField(new PivotTableValueField("Volume")).setLayout("Tabular");
+     * const pivotTable = new PivotTable()
+     *   .setDataSource("Sheet1!A1:D9")
+     *   .addRowField("Region")
+     *   .addRowField("Item")
+     *   .addValueField(new PivotTableValueField("Volume"))
+     *   .setLayout("Tabular");
      *
      * // Add a worksheet for the pivot table and add the pivot table to it.
      * const worksheet = workbook.addWorksheet();
@@ -15160,7 +16179,13 @@ export class PivotTable {
      * ```ts
      * // Create a pivot table that sums the "Volume" by "Region" and "Item", and
      * // turn off the row and column grand totals.
-     * const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region").addColumnField("Item").addValueField(new PivotTableValueField("Volume")).setRowGrandTotals(false).setColumnGrandTotals(false);
+     * const pivotTable = new PivotTable()
+     *   .setDataSource("Sheet1!A1:D9")
+     *   .addRowField("Region")
+     *   .addColumnField("Item")
+     *   .addValueField(new PivotTableValueField("Volume"))
+     *   .setRowGrandTotals(false)
+     *   .setColumnGrandTotals(false);
      *
      * // Add a worksheet for the pivot table and add the pivot table to it.
      * const worksheet = workbook.addWorksheet();
@@ -15190,7 +16215,12 @@ export class PivotTable {
      * ```ts
      * // Create a pivot table that sums the "Volume" by "Region" and "Item", and
      * // set the pivot table style.
-     * const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region").addColumnField("Item").addValueField(new PivotTableValueField("Volume")).setStyle("Dark18");
+     * const pivotTable = new PivotTable()
+     *   .setDataSource("Sheet1!A1:D9")
+     *   .addRowField("Region")
+     *   .addColumnField("Item")
+     *   .addValueField(new PivotTableValueField("Volume"))
+     *   .setStyle("Dark18");
      *
      * // Add a worksheet for the pivot table and add the pivot table to it.
      * const worksheet = workbook.addWorksheet();
@@ -15217,7 +16247,12 @@ export class PivotTable {
  * ```ts
  * // Create a pivot table that shows the sum, the average and the maximum of
  * // the "Volume" by "Region".
- * const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region").addValueField(new PivotTableValueField("Volume")).addValueField(new PivotTableValueField("Volume").setFunction("Average")).addValueField(new PivotTableValueField("Volume").setFunction("Max"));
+ * const pivotTable = new PivotTable()
+ *   .setDataSource("Sheet1!A1:D9")
+ *   .addRowField("Region")
+ *   .addValueField(new PivotTableValueField("Volume"))
+ *   .addValueField(new PivotTableValueField("Volume").setFunction("Average"))
+ *   .addValueField(new PivotTableValueField("Volume").setFunction("Max"));
  * ```
  *
  * Output file:
@@ -15262,7 +16297,10 @@ export class PivotTableValueField {
      * ```ts
      * // Create a pivot table that sums the "Volume" by "Region", with a custom
      * // name for the value field.
-     * const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region").addValueField(new PivotTableValueField("Volume").setCustomName("Total Volume"));
+     * const pivotTable = new PivotTable()
+     *   .setDataSource("Sheet1!A1:D9")
+     *   .addRowField("Region")
+     *   .addValueField(new PivotTableValueField("Volume").setCustomName("Total Volume"));
      *
      * // Add a worksheet for the pivot table and add the pivot table to it.
      * const worksheet = workbook.addWorksheet();
@@ -15294,7 +16332,10 @@ export class PivotTableValueField {
      *
      * ```ts
      * // Create a pivot table that shows the average of the "Volume" by "Region".
-     * const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region").addValueField(new PivotTableValueField("Volume").setFunction("Average"));
+     * const pivotTable = new PivotTable()
+     *   .setDataSource("Sheet1!A1:D9")
+     *   .addRowField("Region")
+     *   .addValueField(new PivotTableValueField("Volume").setFunction("Average"));
      *
      * // Add a worksheet for the pivot table and add the pivot table to it.
      * const worksheet = workbook.addWorksheet();
@@ -15323,7 +16364,10 @@ export class PivotTableValueField {
      * ```ts
      * // Create a pivot table that sums the "Volume" by "Region", with a currency
      * // number format for the value field.
-     * const pivotTable = new PivotTable().setDataSource("Sheet1!A1:D9").addRowField("Region").addValueField(new PivotTableValueField("Volume").setNumFormat("$#,##0"));
+     * const pivotTable = new PivotTable()
+     *   .setDataSource("Sheet1!A1:D9")
+     *   .addRowField("Region")
+     *   .addValueField(new PivotTableValueField("Volume").setNumFormat("$#,##0"));
      *
      * // Add a worksheet for the pivot table and add the pivot table to it.
      * const worksheet = workbook.addWorksheet();
@@ -15601,7 +16645,14 @@ export class Shape {
      *
      * ```ts
      * // Create a textbox shape with formatting.
-     * const textbox = Shape.textbox().setText("This is some text").setFont(new ShapeFont().setBold().setItalic().setName("American Typewriter").setColor("#0000FF").setSize(15));
+     * const textbox = Shape.textbox().setText("This is some text").setFont(
+     *   new ShapeFont()
+     *     .setBold()
+     *     .setItalic()
+     *     .setName("American Typewriter")
+     *     .setColor("#0000FF")
+     *     .setSize(15),
+     * );
      *
      * // Insert a textbox in a cell.
      * worksheet.insertShape(1, 1, textbox);
@@ -15639,7 +16690,19 @@ export class Shape {
      *
      * ```ts
      * // Create a textbox shape with formatting.
-     * const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeFormat().setSolidFill(new ShapeSolidFill().setColor("#8ED154").setTransparency(50)).setLine(new ShapeLine().setColor("#FF0000").setDashType("DashDot")));
+     * const textbox = Shape.textbox().setText("This is some text").setFormat(
+     *   new ShapeFormat()
+     *     .setSolidFill(
+     *       new ShapeSolidFill()
+     *         .setColor("#8ED154")
+     *         .setTransparency(50),
+     *     )
+     *     .setLine(
+     *       new ShapeLine()
+     *         .setColor("#FF0000")
+     *         .setDashType("DashDot"),
+     *     ),
+     * );
      *
      * // Insert a textbox in a cell.
      * worksheet.insertShape(1, 1, textbox);
@@ -15739,7 +16802,12 @@ export class Shape {
      *
      * ```ts
      * // Create a textbox shape and add some text.
-     * const textbox = Shape.textbox().setText("古池や\n蛙飛び込む\n水の音").setTextOptions(new ShapeText().setDirection("Rotate90EastAsian"));
+     * const textbox = Shape.textbox()
+     *   .setText("古池や\n蛙飛び込む\n水の音")
+     *   .setTextOptions(
+     *     new ShapeText()
+     *       .setDirection("Rotate90EastAsian"),
+     *   );
      *
      * // Insert a textbox in a cell.
      * worksheet.insertShape(1, 1, textbox);
@@ -15819,7 +16887,10 @@ export class Shape {
      * This example demonstrates adding a resized Textbox shape to a worksheet.
      *
      * ```ts
-     * const textbox = Shape.textbox().setText("This is some text").setWidth(100).setHeight(100);
+     * const textbox = Shape.textbox()
+     *   .setText("This is some text")
+     *   .setWidth(100)
+     *   .setHeight(100);
      *
      * // Insert a textbox in a cell.
      * worksheet.insertShape(1, 1, textbox);
@@ -15846,7 +16917,12 @@ export class Shape {
      *
      * ```ts
      * // Create a textbox shape and add some text.
-     * const textbox = Shape.textbox().setText("古池や\n蛙飛び込む\n水の音").setTextOptions(new ShapeText().setDirection("Rotate90EastAsian"));
+     * const textbox = Shape.textbox()
+     *   .setText("古池や\n蛙飛び込む\n水の音")
+     *   .setTextOptions(
+     *     new ShapeText()
+     *       .setDirection("Rotate90EastAsian"),
+     *   );
      *
      * // Insert a textbox in a cell.
      * worksheet.insertShape(1, 1, textbox);
@@ -15880,7 +16956,14 @@ export class Shape {
  *
  * ```ts
  * // Create a textbox shape with formatting.
- * const textbox = Shape.textbox().setText("This is some text").setFont(new ShapeFont().setBold().setItalic().setName("American Typewriter").setColor("#0000FF").setSize(15));
+ * const textbox = Shape.textbox().setText("This is some text").setFont(
+ *   new ShapeFont()
+ *     .setBold()
+ *     .setItalic()
+ *     .setName("American Typewriter")
+ *     .setColor("#0000FF")
+ *     .setSize(15),
+ * );
  *
  * // Insert a textbox in a cell.
  * worksheet.insertShape(1, 1, textbox);
@@ -15911,7 +16994,9 @@ export class ShapeFont {
      *
      * ```ts
      * // Create a textbox shape with formatting.
-     * const textbox = Shape.textbox().setText("This is some text").setFont(new ShapeFont().setBold());
+     * const textbox = Shape.textbox()
+     *   .setText("This is some text")
+     *   .setFont(new ShapeFont().setBold());
      *
      * // Insert a textbox in a cell.
      * worksheet.insertShape(1, 1, textbox);
@@ -15948,7 +17033,9 @@ export class ShapeFont {
      *
      * ```ts
      * // Create a textbox shape with formatting.
-     * const textbox = Shape.textbox().setText("This is some text").setFont(new ShapeFont().setColor("#FF0000"));
+     * const textbox = Shape.textbox()
+     *   .setText("This is some text")
+     *   .setFont(new ShapeFont().setColor("#FF0000"));
      *
      * // Insert a textbox in a cell.
      * worksheet.insertShape(1, 1, textbox);
@@ -15969,7 +17056,9 @@ export class ShapeFont {
      *
      * ```ts
      * // Create a textbox shape with formatting.
-     * const textbox = Shape.textbox().setText("This is some text").setFont(new ShapeFont().setItalic());
+     * const textbox = Shape.textbox()
+     *   .setText("This is some text")
+     *   .setFont(new ShapeFont().setItalic());
      *
      * // Insert a textbox in a cell.
      * worksheet.insertShape(1, 1, textbox);
@@ -15996,7 +17085,9 @@ export class ShapeFont {
      *
      * ```ts
      * // Create a textbox shape with formatting.
-     * const textbox = Shape.textbox().setText("This is some text").setFont(new ShapeFont().setName("American Typewriter"));
+     * const textbox = Shape.textbox()
+     *   .setText("This is some text")
+     *   .setFont(new ShapeFont().setName("American Typewriter"));
      *
      * // Insert a textbox in a cell.
      * worksheet.insertShape(1, 1, textbox);
@@ -16044,7 +17135,9 @@ export class ShapeFont {
      *
      * ```ts
      * // Create a textbox shape with formatting.
-     * const textbox = Shape.textbox().setText("This is some text").setFont(new ShapeFont().setSize(20));
+     * const textbox = Shape.textbox()
+     *   .setText("This is some text")
+     *   .setFont(new ShapeFont().setSize(20));
      *
      * // Insert a textbox in a cell.
      * worksheet.insertShape(1, 1, textbox);
@@ -16107,7 +17200,19 @@ export class ShapeFont {
  *
  * ```ts
  * // Create a textbox shape with formatting.
- * const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeFormat().setSolidFill(new ShapeSolidFill().setColor("#8ED154").setTransparency(50)).setLine(new ShapeLine().setColor("#FF0000").setDashType("DashDot")));
+ * const textbox = Shape.textbox().setText("This is some text").setFormat(
+ *   new ShapeFormat()
+ *     .setSolidFill(
+ *       new ShapeSolidFill()
+ *         .setColor("#8ED154")
+ *         .setTransparency(50),
+ *     )
+ *     .setLine(
+ *       new ShapeLine()
+ *         .setColor("#FF0000")
+ *         .setDashType("DashDot"),
+ *     ),
+ * );
  *
  * // Insert a textbox in a cell.
  * worksheet.insertShape(1, 1, textbox);
@@ -16145,7 +17250,14 @@ export class ShapeFormat {
      *
      * ```ts
      * // Create a textbox shape with formatting.
-     * const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeFormat().setGradientFill(new ShapeGradientFill().setGradientStops([new ShapeGradientStop("#F1DCDB", 0), new ShapeGradientStop("#963735", 100)])));
+     * const textbox = Shape.textbox().setText("This is some text").setFormat(
+     *   new ShapeFormat().setGradientFill(
+     *     new ShapeGradientFill().setGradientStops([
+     *       new ShapeGradientStop("#F1DCDB", 0),
+     *       new ShapeGradientStop("#963735", 100),
+     *     ]),
+     *   ),
+     * );
      *
      * // Insert a textbox in a cell.
      * worksheet.insertShape(1, 1, textbox);
@@ -16173,7 +17285,13 @@ export class ShapeFormat {
      *
      * ```ts
      * // Create a textbox shape with formatting.
-     * const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeFormat().setLine(new ShapeLine().setColor("#FF0000").setDashType("DashDot")));
+     * const textbox = Shape.textbox().setText("This is some text").setFormat(
+     *   new ShapeFormat().setLine(
+     *     new ShapeLine()
+     *       .setColor("#FF0000")
+     *       .setDashType("DashDot"),
+     *   ),
+     * );
      *
      * // Insert a textbox in a cell.
      * worksheet.insertShape(1, 1, textbox);
@@ -16197,7 +17315,9 @@ export class ShapeFormat {
      *
      * ```ts
      * // Create a textbox shape with formatting.
-     * const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeFormat().setNoFill());
+     * const textbox = Shape.textbox()
+     *   .setText("This is some text")
+     *   .setFormat(new ShapeFormat().setNoFill());
      *
      * // Insert a textbox in a cell.
      * worksheet.insertShape(1, 1, textbox);
@@ -16221,7 +17341,9 @@ export class ShapeFormat {
      *
      * ```ts
      * // Create a textbox shape with formatting.
-     * const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeFormat().setNoLine());
+     * const textbox = Shape.textbox()
+     *   .setText("This is some text")
+     *   .setFormat(new ShapeFormat().setNoLine());
      *
      * // Insert a textbox in a cell.
      * worksheet.insertShape(1, 1, textbox);
@@ -16249,7 +17371,12 @@ export class ShapeFormat {
      *
      * ```ts
      * // Create a textbox shape with formatting.
-     * const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapePatternFill().setPattern("Dotted20Percent").setBackgroundColor("Yellow").setForegroundColor("Red"));
+     * const textbox = Shape.textbox().setText("This is some text").setFormat(
+     *   new ShapePatternFill()
+     *     .setPattern("Dotted20Percent")
+     *     .setBackgroundColor("Yellow")
+     *     .setForegroundColor("Red"),
+     * );
      *
      * // Insert a textbox in a cell.
      * worksheet.insertShape(1, 1, textbox);
@@ -16277,7 +17404,11 @@ export class ShapeFormat {
      *
      * ```ts
      * // Create a textbox shape with formatting.
-     * const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeSolidFill().setColor("#8ED154").setTransparency(50));
+     * const textbox = Shape.textbox().setText("This is some text").setFormat(
+     *   new ShapeSolidFill()
+     *     .setColor("#8ED154")
+     *     .setTransparency(50),
+     * );
      *
      * // Insert a textbox in a cell.
      * worksheet.insertShape(1, 1, textbox);
@@ -16321,7 +17452,12 @@ export class ShapeFormat {
  * const worksheet = workbook.addWorksheet();
  *
  * // Create a textbox shape with formatting.
- * const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeGradientFill().setGradientStops([new ShapeGradientStop("#F1DCDB", 0), new ShapeGradientStop("#963735", 100)]));
+ * const textbox = Shape.textbox().setText("This is some text").setFormat(
+ *   new ShapeGradientFill().setGradientStops([
+ *     new ShapeGradientStop("#F1DCDB", 0),
+ *     new ShapeGradientStop("#963735", 100),
+ *   ]),
+ * );
  *
  * // Insert a textbox in a cell.
  * worksheet.insertShape(1, 1, textbox);
@@ -16370,7 +17506,7 @@ export class ShapeGradientFill {
      *
      * # Parameters
      *
-     * `gradient_stops`: A slice ref of {@link ShapeGradientStop} values. As in
+     * `gradient_stops`: An array of {@link ShapeGradientStop} values. As in
      * Excel there must be between 2 and 10 valid gradient stops.
      *
      * # Examples
@@ -16380,10 +17516,16 @@ export class ShapeGradientFill {
      *
      * ```ts
      * // Set the properties of the gradient stops.
-     * const gradientStops = [new ShapeGradientStop("#DDEBCF", 0), new ShapeGradientStop("#9CB86E", 50), new ShapeGradientStop("#156B13", 100)];
+     * const gradientStops = [
+     *   new ShapeGradientStop("#DDEBCF", 0),
+     *   new ShapeGradientStop("#9CB86E", 50),
+     *   new ShapeGradientStop("#156B13", 100),
+     * ];
      *
      * // Create a textbox shape with formatting.
-     * const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeGradientFill().setGradientStops(gradientStops));
+     * const textbox = Shape.textbox()
+     *   .setText("This is some text")
+     *   .setFormat(new ShapeGradientFill().setGradientStops(gradientStops));
      *
      * // Insert a textbox in a cell.
      * worksheet.insertShape(1, 1, textbox);
@@ -16415,7 +17557,14 @@ export class ShapeGradientFill {
      *
      * ```ts
      * // Create a textbox shape with formatting.
-     * const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeGradientFill().setType("Rectangular").setGradientStops([new ShapeGradientStop("#963735", 0), new ShapeGradientStop("#F1DCDB", 100)]));
+     * const textbox = Shape.textbox().setText("This is some text").setFormat(
+     *   new ShapeGradientFill()
+     *     .setType("Rectangular")
+     *     .setGradientStops([
+     *       new ShapeGradientStop("#963735", 0),
+     *       new ShapeGradientStop("#F1DCDB", 100),
+     *     ]),
+     * );
      *
      * // Insert a textbox in a cell.
      * worksheet.insertShape(1, 1, textbox);
@@ -16452,10 +17601,16 @@ export class ShapeGradientFill {
  *
  * ```ts
  * // Set the properties of the gradient stops.
- * const gradientStops = [new ShapeGradientStop("#DDEBCF", 0), new ShapeGradientStop("#9CB86E", 50), new ShapeGradientStop("#156B13", 100)];
+ * const gradientStops = [
+ *   new ShapeGradientStop("#DDEBCF", 0),
+ *   new ShapeGradientStop("#9CB86E", 50),
+ *   new ShapeGradientStop("#156B13", 100),
+ * ];
  *
  * // Create a textbox shape with formatting.
- * const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeGradientFill().setGradientStops(gradientStops));
+ * const textbox = Shape.textbox()
+ *   .setText("This is some text")
+ *   .setFormat(new ShapeGradientFill().setGradientStops(gradientStops));
  *
  * // Insert a textbox in a cell.
  * worksheet.insertShape(1, 1, textbox);
@@ -16486,7 +17641,11 @@ export class ShapeGradientStop {
      * An example of creating gradient stops for a gradient fill for a shape element.
      *
      * ```ts
-     * const gradientStops = [new ShapeGradientStop("#156B13", 0), new ShapeGradientStop("#9CB86E", 50), new ShapeGradientStop("#DDEBCF", 100)];
+     * const gradientStops = [
+     *   new ShapeGradientStop("#156B13", 0),
+     *   new ShapeGradientStop("#9CB86E", 50),
+     *   new ShapeGradientStop("#DDEBCF", 100),
+     * ];
      * ```
      */
     constructor(color: Color | number | (string & {}), position: number);
@@ -16518,7 +17677,11 @@ export class ShapeGradientStop {
  * const worksheet = workbook.addWorksheet();
  *
  * // Create a textbox shape with formatting.
- * const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeLine().setColor("#FF0000").setDashType("DashDot"));
+ * const textbox = Shape.textbox().setText("This is some text").setFormat(
+ *   new ShapeLine()
+ *     .setColor("#FF0000")
+ *     .setDashType("DashDot"),
+ * );
  *
  * // Insert a textbox in a cell.
  * worksheet.insertShape(1, 1, textbox);
@@ -16556,7 +17719,9 @@ export class ShapeLine {
      *
      * ```ts
      * // Create a textbox shape with formatting.
-     * const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeLine().setColor("#FF0000"));
+     * const textbox = Shape.textbox()
+     *   .setText("This is some text")
+     *   .setFormat(new ShapeLine().setColor("#FF0000"));
      *
      * // Insert a textbox in a cell.
      * worksheet.insertShape(1, 1, textbox);
@@ -16582,7 +17747,9 @@ export class ShapeLine {
      *
      * ```ts
      * // Create a textbox shape with formatting.
-     * const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeLine().setDashType("DashDot"));
+     * const textbox = Shape.textbox()
+     *   .setText("This is some text")
+     *   .setFormat(new ShapeLine().setDashType("DashDot"));
      *
      * // Insert a textbox in a cell.
      * worksheet.insertShape(1, 1, textbox);
@@ -16612,7 +17779,9 @@ export class ShapeLine {
      *
      * ```ts
      * // Create a textbox shape with formatting.
-     * const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeLine().setHidden(true));
+     * const textbox = Shape.textbox()
+     *   .setText("This is some text")
+     *   .setFormat(new ShapeLine().setHidden(true));
      *
      * // Insert a textbox in a cell.
      * worksheet.insertShape(1, 1, textbox);
@@ -16642,7 +17811,9 @@ export class ShapeLine {
      *
      * ```ts
      * // Create a textbox shape with formatting.
-     * const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeLine().setColor("#FF9900").setTransparency(50));
+     * const textbox = Shape.textbox()
+     *   .setText("This is some text")
+     *   .setFormat(new ShapeLine().setColor("#FF9900").setTransparency(50));
      *
      * // Insert a textbox in a cell.
      * worksheet.insertShape(1, 1, textbox);
@@ -16668,7 +17839,9 @@ export class ShapeLine {
      *
      * ```ts
      * // Create a textbox shape with formatting.
-     * const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeLine().setWidth(10));
+     * const textbox = Shape.textbox()
+     *   .setText("This is some text")
+     *   .setFormat(new ShapeLine().setWidth(10));
      *
      * // Insert a textbox in a cell.
      * worksheet.insertShape(1, 1, textbox);
@@ -16709,7 +17882,12 @@ export class ShapeLine {
  * const worksheet = workbook.addWorksheet();
  *
  * // Create a textbox shape with formatting.
- * const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapePatternFill().setPattern("Dotted20Percent").setBackgroundColor("Yellow").setForegroundColor("Red"));
+ * const textbox = Shape.textbox().setText("This is some text").setFormat(
+ *   new ShapePatternFill()
+ *     .setPattern("Dotted20Percent")
+ *     .setBackgroundColor("Yellow")
+ *     .setForegroundColor("Red"),
+ * );
  *
  * // Insert a textbox in a cell.
  * worksheet.insertShape(1, 1, textbox);
@@ -16769,7 +17947,12 @@ export class ShapePatternFill {
      *
      * ```ts
      * // Create a textbox shape with formatting.
-     * const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapePatternFill().setPattern("Dotted20Percent").setBackgroundColor("Yellow").setForegroundColor("Red"));
+     * const textbox = Shape.textbox().setText("This is some text").setFormat(
+     *   new ShapePatternFill()
+     *     .setPattern("Dotted20Percent")
+     *     .setBackgroundColor("Yellow")
+     *     .setForegroundColor("Red"),
+     * );
      *
      * // Insert a textbox in a cell.
      * worksheet.insertShape(1, 1, textbox);
@@ -16801,7 +17984,11 @@ export class ShapePatternFill {
  *
  * ```ts
  * // Create a textbox shape with formatting.
- * const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeSolidFill().setColor("#8ED154").setTransparency(50));
+ * const textbox = Shape.textbox().setText("This is some text").setFormat(
+ *   new ShapeSolidFill()
+ *     .setColor("#8ED154")
+ *     .setTransparency(50),
+ * );
  *
  * // Insert a textbox in a cell.
  * worksheet.insertShape(1, 1, textbox);
@@ -16836,7 +18023,9 @@ export class ShapeSolidFill {
      *
      * ```ts
      * // Create a textbox shape with formatting.
-     * const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeSolidFill().setColor("#8ED154"));
+     * const textbox = Shape.textbox()
+     *   .setText("This is some text")
+     *   .setFormat(new ShapeSolidFill().setColor("#8ED154"));
      *
      * // Insert a textbox in a cell.
      * worksheet.insertShape(1, 1, textbox);
@@ -16865,7 +18054,11 @@ export class ShapeSolidFill {
      *
      * ```ts
      * // Create a textbox shape with formatting.
-     * const textbox = Shape.textbox().setText("This is some text").setFormat(new ShapeSolidFill().setColor("#8ED154").setTransparency(50));
+     * const textbox = Shape.textbox().setText("This is some text").setFormat(
+     *   new ShapeSolidFill()
+     *     .setColor("#8ED154")
+     *     .setTransparency(50),
+     * );
      *
      * // Insert a textbox in a cell.
      * worksheet.insertShape(1, 1, textbox);
@@ -16902,7 +18095,9 @@ export class ShapeSolidFill {
  *
  * ```ts
  * // Create a textbox shape and add some text.
- * const textbox = Shape.textbox().setText("古池や\n蛙飛び込む\n水の音").setTextOptions(new ShapeText().setDirection("Rotate90EastAsian"));
+ * const textbox = Shape.textbox()
+ *   .setText("古池や\n蛙飛び込む\n水の音")
+ *   .setTextOptions(new ShapeText().setDirection("Rotate90EastAsian"));
  *
  * // Insert a textbox in a cell.
  * worksheet.insertShape(1, 1, textbox);
@@ -16940,7 +18135,9 @@ export class ShapeText {
      *
      * ```ts
      * // Create a textbox shape and add some text.
-     * const textbox = Shape.textbox().setText("古池や\n蛙飛び込む\n水の音").setTextOptions(new ShapeText().setDirection("Rotate90EastAsian"));
+     * const textbox = Shape.textbox()
+     *   .setText("古池や\n蛙飛び込む\n水の音")
+     *   .setTextOptions(new ShapeText().setDirection("Rotate90EastAsian"));
      *
      * // Insert a textbox in a cell.
      * worksheet.insertShape(1, 1, textbox);
@@ -17017,17 +18214,25 @@ export class ShapeText {
  * worksheet.writeRowMatrix(0, 0, data);
  *
  * // Add a line sparkline (the default) with markers.
- * const sparkline1 = new Sparkline().setRange(["Sheet1", 0, 0, 0, 4]).showMarkers(true);
+ * const sparkline1 = new Sparkline()
+ *   .setRange(["Sheet1", 0, 0, 0, 4])
+ *   .showMarkers(true);
  *
  * worksheet.addSparkline(0, 5, sparkline1);
  *
  * // Add a column sparkline with non-default style.
- * const sparkline2 = new Sparkline().setRange(["Sheet1", 1, 0, 1, 4]).setType("Column").setStyle(12);
+ * const sparkline2 = new Sparkline()
+ *   .setRange(["Sheet1", 1, 0, 1, 4])
+ *   .setType("Column")
+ *   .setStyle(12);
  *
  * worksheet.addSparkline(1, 5, sparkline2);
  *
  * // Add a win/loss sparkline with negative values highlighted.
- * const sparkline3 = new Sparkline().setRange(["Sheet1", 2, 0, 2, 4]).setType("WinLose").showNegativePoints(true);
+ * const sparkline3 = new Sparkline()
+ *   .setRange(["Sheet1", 2, 0, 2, 4])
+ *   .setType("WinLose")
+ *   .showNegativePoints(true);
  *
  * worksheet.addSparkline(2, 5, sparkline3);
  *
@@ -17234,7 +18439,9 @@ export class Sparkline {
      *
      * ```ts
      * // Create a default line sparkline and set its color.
-     * const sparkline = new Sparkline().setRange(["Sheet1", 0, 0, 0, 4]).setSparklineColor("#CF6348");
+     * const sparkline = new Sparkline()
+     *   .setRange(["Sheet1", 0, 0, 0, 4])
+     *   .setSparklineColor("#CF6348");
      *
      * // Add it to the worksheet.
      * worksheet.addSparkline(0, 5, sparkline);
@@ -17409,7 +18616,12 @@ export class Sparkline {
  *
  * // Some sample data for the table.
  * const items = ["Apples", "Pears", "Bananas", "Oranges"];
- * const data = [[10000, 5000, 8000, 6000], [2000, 3000, 4000, 5000], [6000, 6000, 6500, 6000], [500, 300, 200, 700]];
+ * const data = [
+ *   [10000, 5000, 8000, 6000],
+ *   [2000, 3000, 4000, 5000],
+ *   [6000, 6000, 6500, 6000],
+ *   [500, 300, 200, 700],
+ * ];
  *
  * // Write the table data.
  * worksheet.writeColumn(3, 1, items);
@@ -17419,7 +18631,27 @@ export class Sparkline {
  * worksheet.setColumnRangeWidth(1, 6, 12);
  *
  * // Create a new table and configure it.
- * const columns = [new TableColumn().setHeader("Product").setTotalLabel("Totals"), new TableColumn().setHeader("Quarter 1").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 2").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 3").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 4").setTotalFunction("Sum"), new TableColumn().setHeader("Year").setTotalFunction("Sum").setFormula("SUM(Table1[@[Quarter 1]:[Quarter 4]])")];
+ * const columns = [
+ *   new TableColumn()
+ *     .setHeader("Product")
+ *     .setTotalLabel("Totals"),
+ *   new TableColumn()
+ *     .setHeader("Quarter 1")
+ *     .setTotalFunction("Sum"),
+ *   new TableColumn()
+ *     .setHeader("Quarter 2")
+ *     .setTotalFunction("Sum"),
+ *   new TableColumn()
+ *     .setHeader("Quarter 3")
+ *     .setTotalFunction("Sum"),
+ *   new TableColumn()
+ *     .setHeader("Quarter 4")
+ *     .setTotalFunction("Sum"),
+ *   new TableColumn()
+ *     .setHeader("Year")
+ *     .setTotalFunction("Sum")
+ *     .setFormula("SUM(Table1[@[Quarter 1]:[Quarter 4]])"),
+ * ];
  *
  * const table = new Table().setColumns(columns).setTotalRow(true);
  *
@@ -17470,7 +18702,12 @@ export class Table {
      *
      * // Some sample data for the table.
      * const items = ["Apples", "Pears", "Bananas", "Oranges"];
-     * const data = [[10000, 5000, 8000, 6000], [2000, 3000, 4000, 5000], [6000, 6000, 6500, 6000], [500, 300, 200, 700]];
+     * const data = [
+     *   [10000, 5000, 8000, 6000],
+     *   [2000, 3000, 4000, 5000],
+     *   [6000, 6000, 6500, 6000],
+     *   [500, 300, 200, 700],
+     * ];
      *
      * // Write the table data.
      * worksheet.writeColumn(3, 1, items);
@@ -17636,7 +18873,7 @@ export class Table {
      * Set properties for the columns in a table.
      *
      * Set the properties for columns in a worksheet table via an array of
-     * {@link TableColumn} structs. This can be used to set the following
+     * {@link TableColumn} objects. This can be used to set the following
      * properties of a table column:
      *
      * - The header caption.
@@ -17646,7 +18883,7 @@ export class Table {
      *
      * # Parameters
      *
-     * - `columns`: An array reference of {@link TableColumn} structs. Use
+     * - `columns`: An array reference of {@link TableColumn} objects. Use
      *   {@link TableColumn | `new TableColumn()`} to get default values.
      *
      * # Examples
@@ -17655,7 +18892,27 @@ export class Table {
      *
      * ```ts
      * // Create a new table and configure it.
-     * const columns = [new TableColumn().setHeader("Product").setTotalLabel("Totals"), new TableColumn().setHeader("Quarter 1").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 2").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 3").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 4").setTotalFunction("Sum"), new TableColumn().setHeader("Year").setTotalFunction("Sum").setFormula("SUM(Table1[@[Quarter 1]:[Quarter 4]])")];
+     * const columns = [
+     *   new TableColumn()
+     *     .setHeader("Product")
+     *     .setTotalLabel("Totals"),
+     *   new TableColumn()
+     *     .setHeader("Quarter 1")
+     *     .setTotalFunction("Sum"),
+     *   new TableColumn()
+     *     .setHeader("Quarter 2")
+     *     .setTotalFunction("Sum"),
+     *   new TableColumn()
+     *     .setHeader("Quarter 3")
+     *     .setTotalFunction("Sum"),
+     *   new TableColumn()
+     *     .setHeader("Quarter 4")
+     *     .setTotalFunction("Sum"),
+     *   new TableColumn()
+     *     .setHeader("Year")
+     *     .setTotalFunction("Sum")
+     *     .setFormula("SUM(Table1[@[Quarter 1]:[Quarter 4]])"),
+     * ];
      *
      * const table = new Table().setColumns(columns).setTotalRow(true);
      *
@@ -17755,7 +19012,13 @@ export class Table {
      *
      * ```ts
      * // Set the captions for the header row.
-     * const columns = [new TableColumn().setHeader("Product"), new TableColumn().setHeader("Quarter 1"), new TableColumn().setHeader("Quarter 2"), new TableColumn().setHeader("Quarter 3"), new TableColumn().setHeader("Quarter 4")];
+     * const columns = [
+     *   new TableColumn().setHeader("Product"),
+     *   new TableColumn().setHeader("Quarter 1"),
+     *   new TableColumn().setHeader("Quarter 2"),
+     *   new TableColumn().setHeader("Quarter 3"),
+     *   new TableColumn().setHeader("Quarter 4"),
+     * ];
      *
      * // Create a new table and configure the column headers.
      * const table = new Table().setColumns(columns);
@@ -17790,7 +19053,16 @@ export class Table {
      * // Add a structured reference formula to the last column and set the header
      * // caption. The last column in `addTable()` should be extended to account
      * // for this extra column.
-     * const columns = [new TableColumn(), new TableColumn(), new TableColumn(), new TableColumn(), new TableColumn(), new TableColumn().setHeader("Totals").setFormula("SUM(Table1[@[Column2]:[Column5]])")];
+     * const columns = [
+     *   new TableColumn(),
+     *   new TableColumn(),
+     *   new TableColumn(),
+     *   new TableColumn(),
+     *   new TableColumn(),
+     *   new TableColumn()
+     *     .setHeader("Totals")
+     *     .setFormula("SUM(Table1[@[Column2]:[Column5]])"),
+     * ];
      *
      * // Create a new table and configure the last column highlighting.
      * const table = new Table().setLastColumn(true).setColumns(columns);
@@ -17917,7 +19189,15 @@ export class Table {
      *
      * ```ts
      * // Set the caption and subtotal in the total row.
-     * const columns = [new TableColumn().setTotalLabel("Totals"), new TableColumn().setTotalFunction("Sum"), new TableColumn().setTotalFunction("Sum"), new TableColumn().setTotalFunction("Sum"), new TableColumn().setTotalFunction({ Custom: new Formula("SUM([Column5])") })];
+     * const columns = [
+     *   new TableColumn().setTotalLabel("Totals"),
+     *   new TableColumn().setTotalFunction("Sum"),
+     *   new TableColumn().setTotalFunction("Sum"),
+     *   new TableColumn().setTotalFunction("Sum"),
+     *   // Use a custom formula to get a similar summation.
+     *   new TableColumn()
+     *     .setTotalFunction({ Custom: new Formula("SUM([Column5])") }),
+     * ];
      *
      * // Create a new table and configure the total row.
      * const table = new Table().setTotalRow(true).setColumns(columns);
@@ -17963,7 +19243,12 @@ export class Table {
  *
  * // Some sample data for the table.
  * const items = ["Apples", "Pears", "Bananas", "Oranges"];
- * const data = [[10000, 5000, 8000, 6000], [2000, 3000, 4000, 5000], [6000, 6000, 6500, 6000], [500, 300, 200, 700]];
+ * const data = [
+ *   [10000, 5000, 8000, 6000],
+ *   [2000, 3000, 4000, 5000],
+ *   [6000, 6000, 6500, 6000],
+ *   [500, 300, 200, 700],
+ * ];
  *
  * // Write the table data.
  * worksheet.writeColumn(3, 1, items);
@@ -17973,7 +19258,27 @@ export class Table {
  * worksheet.setColumnRangeWidth(1, 6, 12);
  *
  * // Create a new table and configure it.
- * const columns = [new TableColumn().setHeader("Product").setTotalLabel("Totals"), new TableColumn().setHeader("Quarter 1").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 2").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 3").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 4").setTotalFunction("Sum"), new TableColumn().setHeader("Year").setTotalFunction("Sum").setFormula("SUM(Table1[@[Quarter 1]:[Quarter 4]])")];
+ * const columns = [
+ *   new TableColumn()
+ *     .setHeader("Product")
+ *     .setTotalLabel("Totals"),
+ *   new TableColumn()
+ *     .setHeader("Quarter 1")
+ *     .setTotalFunction("Sum"),
+ *   new TableColumn()
+ *     .setHeader("Quarter 2")
+ *     .setTotalFunction("Sum"),
+ *   new TableColumn()
+ *     .setHeader("Quarter 3")
+ *     .setTotalFunction("Sum"),
+ *   new TableColumn()
+ *     .setHeader("Quarter 4")
+ *     .setTotalFunction("Sum"),
+ *   new TableColumn()
+ *     .setHeader("Year")
+ *     .setTotalFunction("Sum")
+ *     .setFormula("SUM(Table1[@[Quarter 1]:[Quarter 4]])"),
+ * ];
  *
  * const table = new Table().setColumns(columns).setTotalRow(true);
  *
@@ -18006,7 +19311,7 @@ export class TableColumn {
      * This can be done using the standard
      * {@link Worksheet#writeWithFormat} method,
      * but the format can also be applied separately using
-     * `TableColumn.set_format()`.
+     * {@link TableColumn#setFormat}.
      *
      * The most common format property to set for a table column is the {@link Format#setNumFormat | number
      * format}, see the example below.
@@ -18024,7 +19329,13 @@ export class TableColumn {
      * const format = new Format().setNumFormat("$#,##0.00");
      *
      * // Add a format to the number/currency columns.
-     * const columns = [new TableColumn().setHeader("Product"), new TableColumn().setHeader("Q1").setFormat(format), new TableColumn().setHeader("Q2").setFormat(format), new TableColumn().setHeader("Q3").setFormat(format), new TableColumn().setHeader("Q4").setFormat(format)];
+     * const columns = [
+     *   new TableColumn().setHeader("Product"),
+     *   new TableColumn().setHeader("Q1").setFormat(format),
+     *   new TableColumn().setHeader("Q2").setFormat(format),
+     *   new TableColumn().setHeader("Q3").setFormat(format),
+     *   new TableColumn().setHeader("Q4").setFormat(format),
+     * ];
      *
      * // Create a new table and configure the columns.
      * const table = new Table().setColumns(columns);
@@ -18063,7 +19374,16 @@ export class TableColumn {
      * ```ts
      * // Add a structured reference formula to the last column and set the header
      * // caption.
-     * const columns = [new TableColumn().setHeader("Product"), new TableColumn().setHeader("Quarter 1"), new TableColumn().setHeader("Quarter 2"), new TableColumn().setHeader("Quarter 3"), new TableColumn().setHeader("Quarter 4"), new TableColumn().setHeader("Totals").setFormula("SUM(Table1[@[Quarter 1]:[Quarter 4]])")];
+     * const columns = [
+     *   new TableColumn().setHeader("Product"),
+     *   new TableColumn().setHeader("Quarter 1"),
+     *   new TableColumn().setHeader("Quarter 2"),
+     *   new TableColumn().setHeader("Quarter 3"),
+     *   new TableColumn().setHeader("Quarter 4"),
+     *   new TableColumn()
+     *     .setHeader("Totals")
+     *     .setFormula("SUM(Table1[@[Quarter 1]:[Quarter 4]])"),
+     * ];
      *
      * // Create a new table and configure the columns.
      * const table = new Table().setColumns(columns);
@@ -18099,7 +19419,21 @@ export class TableColumn {
      * const format4 = new Format().setFontColor("#FFFF00");
      *
      * // Add a format to the columns headers.
-     * const columns = [new TableColumn().setHeader("Product"), new TableColumn().setHeader("Quarter 1").setHeaderFormat(format1), new TableColumn().setHeader("Quarter 2").setHeaderFormat(format2), new TableColumn().setHeader("Quarter 3").setHeaderFormat(format3), new TableColumn().setHeader("Quarter 4").setHeaderFormat(format4)];
+     * const columns = [
+     *   new TableColumn().setHeader("Product"),
+     *   new TableColumn()
+     *     .setHeader("Quarter 1")
+     *     .setHeaderFormat(format1),
+     *   new TableColumn()
+     *     .setHeader("Quarter 2")
+     *     .setHeaderFormat(format2),
+     *   new TableColumn()
+     *     .setHeader("Quarter 3")
+     *     .setHeaderFormat(format3),
+     *   new TableColumn()
+     *     .setHeader("Quarter 4")
+     *     .setHeaderFormat(format4),
+     * ];
      *
      * // Create a new table and configure the columns.
      * const table = new Table().setColumns(columns);
@@ -18136,7 +19470,13 @@ export class TableColumn {
      *
      * ```ts
      * // Set the captions for the header row.
-     * const columns = [new TableColumn().setHeader("Product"), new TableColumn().setHeader("Quarter 1"), new TableColumn().setHeader("Quarter 2"), new TableColumn().setHeader("Quarter 3"), new TableColumn().setHeader("Quarter 4")];
+     * const columns = [
+     *   new TableColumn().setHeader("Product"),
+     *   new TableColumn().setHeader("Quarter 1"),
+     *   new TableColumn().setHeader("Quarter 2"),
+     *   new TableColumn().setHeader("Quarter 3"),
+     *   new TableColumn().setHeader("Quarter 4"),
+     * ];
      *
      * // Create a new table and configure the column headers.
      * const table = new Table().setColumns(columns);
@@ -18185,7 +19525,15 @@ export class TableColumn {
      *
      * ```ts
      * // Set the caption and subtotal in the total row.
-     * const columns = [new TableColumn().setTotalLabel("Totals"), new TableColumn().setTotalFunction("Sum"), new TableColumn().setTotalFunction("Sum"), new TableColumn().setTotalFunction("Sum"), new TableColumn().setTotalFunction({ Custom: new Formula("SUM([Column5])") })];
+     * const columns = [
+     *   new TableColumn().setTotalLabel("Totals"),
+     *   new TableColumn().setTotalFunction("Sum"),
+     *   new TableColumn().setTotalFunction("Sum"),
+     *   new TableColumn().setTotalFunction("Sum"),
+     *   // Use a custom formula to get a similar summation.
+     *   new TableColumn()
+     *     .setTotalFunction({ Custom: new Formula("SUM([Column5])") }),
+     * ];
      *
      * // Create a new table and configure the total row.
      * const table = new Table().setTotalRow(true).setColumns(columns);
@@ -18270,8 +19618,7 @@ export class TableColumn {
  *    convention, so most paths should start with `file:///`. For links to
  *    other Excel files, the URL string can include a sheet and cell reference
  *    after the `"#"` anchor, as shown in the last two examples above. When
- *    using Windows paths, like in the examples above, the backslashes must be escaped:
- *    `r"file:///C:\Temp\Book1.xlsx"`.
+ *    using Windows paths, like in the examples above, the backslashes must be escaped: `"file:///C:\\Temp\\Book1.xlsx"`.
  *
  * 3. Internal links to a cell or range of cells in the workbook using the
  *    pseudo-URI `internal:`:
@@ -18306,7 +19653,9 @@ export class TableColumn {
  * const workbook = new Workbook();
  *
  * // Create a format to use in the worksheet.
- * const linkFormat = new Format().setFontColor("Red").setUnderline("Single");
+ * const linkFormat = new Format()
+ *   .setFontColor("Red")
+ *   .setUnderline("Single");
  *
  * // Add a worksheet to the workbook.
  * const worksheet1 = workbook.addWorksheet();
@@ -18421,7 +19770,9 @@ export class Url {
  * const boldFormat = new Format().setBold();
  * const decimalFormat = new Format().setNumFormat("0.000");
  * const dateFormat = new Format().setNumFormat("yyyy-mm-dd");
- * const mergeFormat = new Format().setBorder("Thin").setAlign("Center");
+ * const mergeFormat = new Format()
+ *   .setBorder("Thin")
+ *   .setAlign("Center");
  *
  * // Add a worksheet to the workbook.
  * const worksheet = workbook.addWorksheet();
@@ -18495,8 +19846,8 @@ export class Workbook {
      *
      * ```text
      *     // Global workbook name.
-     * workbook.defineName("Exchange_rate", "=0.96");
-     * worksheet.writeFormula(0, 0, "=Exchange_rate");
+     *     workbook.defineName("Exchange_rate", "=0.96");
+     *     worksheet.writeFormula(0, 0, "=Exchange_rate");
      * ```
      *
      * A name defined like this is "global" to the workbook and can be used in
@@ -18506,7 +19857,7 @@ export class Workbook {
      *
      * ```text
      *     // Local worksheet name.
-     *     workbook.define_name('Sheet2!Sales', '=Sheet2!$G$1:$G$10')?;
+     *     workbook.defineName("Sheet2!Sales", "=Sheet2!$G$1:$G$10");
      * ```
      *
      * See the full example below.
@@ -18521,7 +19872,7 @@ export class Workbook {
      * follow the Excel convention and enclose it in single quotes:
      *
      * ```text
-     *     workbook.define_name("'New Data'!Sales", ""=Sheet2!$G$1:$G$10")?;
+     *     workbook.defineName("'New Data'!Sales", "=Sheet2!$G$1:$G$10");
      * ```
      *
      * The rules for names in Excel are explained in the Microsoft Office
@@ -18565,9 +19916,7 @@ export class Workbook {
      * Create a new Workbook object to represent an Excel spreadsheet file.
      *
      * The {@link Workbook | `new Workbook()`} constructor is used to create a new Excel workbook
-     * object. This is used to create worksheets and add data prior to saving
-     * everything to an xlsx file with `Workbook.save()`, or
-     * `Workbook.saveToBuffer()`.
+     * object. This is used to create worksheets and add data prior to saving everything to an xlsx file with {@link Workbook#saveToBufferSync}.
      *
      * **Note**: `wasm-xlsxwriter` can only create new files. It cannot read or
      * modify existing files.
@@ -18734,7 +20083,9 @@ export class Workbook {
      *
      * ```ts
      * // Create a new default format for the workbook.
-     * const format = new Format().setFontName("Aptos Narrow").setFontSize(11);
+     * const format = new Format()
+     *   .setFontName("Aptos Narrow")
+     *   .setFontSize(11);
      *
      * // Set the default format for the workbook.
      * workbook.setDefaultFormat(format, 20, 64);
@@ -18755,7 +20106,11 @@ export class Workbook {
      *
      * ```ts
      * // Create a new default format for the workbook.
-     * const format = new Format().setFontName("ＭＳ Ｐゴシック").setFontSize(11).setFontCharset(128).setAlign("VerticalCenter");
+     * const format = new Format()
+     *   .setFontName("ＭＳ Ｐゴシック")
+     *   .setFontSize(11)
+     *   .setFontCharset(128)
+     *   .setAlign("VerticalCenter");
      *
      * // Set the default format for the workbook.
      * workbook.setDefaultFormat(format, 18, 72);
@@ -18790,7 +20145,15 @@ export class Workbook {
      * using the `wasm-xlsxwriter` library.
      *
      * ```ts
-     * const properties = new DocProperties().setTitle("This is an example spreadsheet").setSubject("That demonstrates document properties").setAuthor("A. Rust User").setManager("J. Alfred Prufrock").setCompany("Rust Solutions Inc").setCategory("Sample spreadsheets").setKeywords("Sample, Example, Properties").setComment("Created with Rust and rust_xlsxwriter");
+     * const properties = new DocProperties()
+     *   .setTitle("This is an example spreadsheet")
+     *   .setSubject("That demonstrates document properties")
+     *   .setAuthor("A. Rust User")
+     *   .setManager("J. Alfred Prufrock")
+     *   .setCompany("Rust Solutions Inc")
+     *   .setCategory("Sample spreadsheets")
+     *   .setKeywords("Sample, Example, Properties")
+     *   .setComment("Created with Rust and rust_xlsxwriter");
      *
      * workbook.setProperties(properties);
      * ```
@@ -18844,8 +20207,7 @@ export class Workbook {
      * Set the workbook name used in VBA macros.
      *
      * This method can be used to set the VBA name for the workbook. This is
-     * sometimes required when a VBA macro included via
-     * `Workbook.addVbaProject()` makes reference to the workbook with a
+     * sometimes required when a VBA macro makes reference to the workbook with a
      * name other than the default Excel VBA name of `ThisWorkbook`.
      *
      * See also the
@@ -19032,7 +20394,9 @@ export class Workbook {
  * const boldFormat = new Format().setBold();
  * const decimalFormat = new Format().setNumFormat("0.000");
  * const dateFormat = new Format().setNumFormat("yyyy-mm-dd");
- * const mergeFormat = new Format().setBorder("Thin").setAlign("Center");
+ * const mergeFormat = new Format()
+ *   .setBorder("Thin")
+ *   .setAlign("Center");
  *
  * // Add a worksheet to the workbook.
  * const worksheet = workbook.addWorksheet();
@@ -19121,12 +20485,16 @@ export class Worksheet {
      *
      * ```ts
      * // Write a conditional format over a range.
-     * let conditionalFormat = new ConditionalFormatCell().setRule({ GreaterThanOrEqualTo: 50 }).setFormat(format1);
+     * let conditionalFormat = new ConditionalFormatCell()
+     *   .setRule({ GreaterThanOrEqualTo: 50 })
+     *   .setFormat(format1);
      *
      * worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
      *
      * // Write another conditional format over the same range.
-     * conditionalFormat = new ConditionalFormatCell().setRule({ LessThan: 50 }).setFormat(format2);
+     * conditionalFormat = new ConditionalFormatCell()
+     *   .setRule({ LessThan: 50 })
+     *   .setFormat(format2);
      *
      * worksheet.addConditionalFormat(2, 1, 11, 10, conditionalFormat);
      * ```
@@ -19177,7 +20545,12 @@ export class Worksheet {
      *
      * worksheet.write(1, 0, "Enter rating in cell D2:");
      *
-     * const dataValidation = new DataValidation().allowWholeNumber({ Between: [1, 5] }).setInputTitle("Enter a star rating!").setInputMessage("Enter rating 1-5.\nWhole numbers only.").setErrorTitle("Value outside allowed range").setErrorMessage("The input value must be an integer in the range 1-5.");
+     * const dataValidation = new DataValidation()
+     *   .allowWholeNumber({ Between: [1, 5] })
+     *   .setInputTitle("Enter a star rating!")
+     *   .setInputMessage("Enter rating 1-5.\nWhole numbers only.")
+     *   .setErrorTitle("Value outside allowed range")
+     *   .setErrorMessage("The input value must be an integer in the range 1-5.");
      *
      * worksheet.addDataValidation(1, 3, 1, 3, dataValidation);
      *
@@ -19267,7 +20640,16 @@ export class Worksheet {
      * let worksheet = workbook.addWorksheet().setName("Data");
      *
      * // Some sample data to summarize.
-     * const data: [string, string, number, string][] = [["East", "Apple", 9000, "July"], ["West", "Pear", 5000, "July"], ["North", "Apple", 3000, "August"], ["East", "Grape", 8000, "August"], ["West", "Apple", 6000, "September"], ["North", "Pear", 4000, "September"], ["East", "Pear", 7000, "October"], ["South", "Grape", 2000, "October"]];
+     * const data: [string, string, number, string][] = [
+     *   ["East", "Apple", 9000, "July"],
+     *   ["West", "Pear", 5000, "July"],
+     *   ["North", "Apple", 3000, "August"],
+     *   ["East", "Grape", 8000, "August"],
+     *   ["West", "Apple", 6000, "September"],
+     *   ["North", "Pear", 4000, "September"],
+     *   ["East", "Pear", 7000, "October"],
+     *   ["South", "Grape", 2000, "October"],
+     * ];
      *
      * // Write the header row and the data.
      * worksheet.writeRow(0, 0, ["Region", "Item", "Volume", "Month"]);
@@ -19281,7 +20663,19 @@ export class Worksheet {
      *
      * // Create a pivot table that summarizes the "Volume" by "Region" and "Item",
      * // with a filter on "Month".
-     * const pivotTable = new PivotTable().setDataSource("Data!A1:D9").addRowField("Region").addColumnField("Item").addFilterField("Month").addValueField(new PivotTableValueField("Volume").setFunction("Sum").setCustomName("Total Volume").setNumFormat("#,##0")).setStyle("Medium4").setLayout("Tabular");
+     * const pivotTable = new PivotTable()
+     *   .setDataSource("Data!A1:D9")
+     *   .addRowField("Region")
+     *   .addColumnField("Item")
+     *   .addFilterField("Month")
+     *   .addValueField(
+     *     new PivotTableValueField("Volume")
+     *       .setFunction("Sum")
+     *       .setCustomName("Total Volume")
+     *       .setNumFormat("#,##0"),
+     *   )
+     *   .setStyle("Medium4")
+     *   .setLayout("Tabular");
      *
      * // Add a worksheet for the pivot table and add the pivot table to it.
      * worksheet = workbook.addWorksheet().setName("Pivot");
@@ -19350,7 +20744,11 @@ export class Worksheet {
      *
      * ```ts
      * // Add some sample data to plot.
-     * const data = [[-2, 2, 3, -1, 0], [30, 20, 33, 20, 15], [1, -1, -1, 1, -1]];
+     * const data = [
+     *   [-2, 2, 3, -1, 0],
+     *   [30, 20, 33, 20, 15],
+     *   [1, -1, -1, 1, -1],
+     * ];
      * worksheet.writeRowMatrix(0, 0, data);
      *
      * // Create a default line sparkline that plots the 2D data range.
@@ -19480,7 +20878,12 @@ export class Worksheet {
      *
      * // Some sample data for the table.
      * const items = ["Apples", "Pears", "Bananas", "Oranges"];
-     * const data = [[10000, 5000, 8000, 6000], [2000, 3000, 4000, 5000], [6000, 6000, 6500, 6000], [500, 300, 200, 700]];
+     * const data = [
+     *   [10000, 5000, 8000, 6000],
+     *   [2000, 3000, 4000, 5000],
+     *   [6000, 6000, 6500, 6000],
+     *   [500, 300, 200, 700],
+     * ];
      *
      * // Write the table data.
      * worksheet.writeColumn(3, 1, items);
@@ -19490,7 +20893,27 @@ export class Worksheet {
      * worksheet.setColumnRangeWidth(1, 6, 12);
      *
      * // Create a new table and configure it.
-     * const columns = [new TableColumn().setHeader("Product").setTotalLabel("Totals"), new TableColumn().setHeader("Quarter 1").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 2").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 3").setTotalFunction("Sum"), new TableColumn().setHeader("Quarter 4").setTotalFunction("Sum"), new TableColumn().setHeader("Year").setTotalFunction("Sum").setFormula("SUM(Table1[@[Quarter 1]:[Quarter 4]])")];
+     * const columns = [
+     *   new TableColumn()
+     *     .setHeader("Product")
+     *     .setTotalLabel("Totals"),
+     *   new TableColumn()
+     *     .setHeader("Quarter 1")
+     *     .setTotalFunction("Sum"),
+     *   new TableColumn()
+     *     .setHeader("Quarter 2")
+     *     .setTotalFunction("Sum"),
+     *   new TableColumn()
+     *     .setHeader("Quarter 3")
+     *     .setTotalFunction("Sum"),
+     *   new TableColumn()
+     *     .setHeader("Quarter 4")
+     *     .setTotalFunction("Sum"),
+     *   new TableColumn()
+     *     .setHeader("Year")
+     *     .setTotalFunction("Sum")
+     *     .setFormula("SUM(Table1[@[Quarter 1]:[Quarter 4]])"),
+     * ];
      *
      * const table = new Table().setColumns(columns).setTotalRow(true);
      *
@@ -19653,7 +21076,7 @@ export class Worksheet {
      * See also the {@link Worksheet#setCellFormat} method for a similar
      * method to change the format of a cell.
      *
-     * Note, this method doesn't return a `Result` or errors. Instructions to
+     * Note, this method doesn't raise errors. Instructions to
      * clear non-existent cells are simply ignored.
      *
      * # Parameters
@@ -19668,7 +21091,11 @@ export class Worksheet {
      *
      * ```ts
      * // Some array data to write.
-     * const data = [[10, 11, 12, 13, 14], [20, 21, 22, 23, 24], [30, 31, 32, 33, 34]];
+     * const data = [
+     *   [10, 11, 12, 13, 14],
+     *   [20, 21, 22, 23, 24],
+     *   [30, 31, 32, 33, 34],
+     * ];
      *
      * // Write the array data as a series of rows.
      * worksheet.writeRowWithFormat(0, 0, data[0], format);
@@ -19698,7 +21125,7 @@ export class Worksheet {
      * This method only clears data, it doesn't clear images or conditional
      * formatting, or other non-data elements.
      *
-     * Note, this method doesn't return a `Result` or errors. Instructions to
+     * Note, this method doesn't raise errors. Instructions to
      * clear non-existent cells are simply ignored.
      *
      * # Parameters
@@ -19713,7 +21140,11 @@ export class Worksheet {
      *
      * ```ts
      * // Some array data to write.
-     * const data = [[10, 11, 12, 13, 14], [20, 21, 22, 23, 24], [30, 31, 32, 33, 34]];
+     * const data = [
+     *   [10, 11, 12, 13, 14],
+     *   [20, 21, 22, 23, 24],
+     *   [30, 31, 32, 33, 34],
+     * ];
      *
      * // Write the array data as a series of rows.
      * worksheet.writeRowWithFormat(0, 0, data[0], format);
@@ -21201,7 +22632,9 @@ export class Worksheet {
      * worksheet.mergeRange(1, 1, 1, 2, "Merged cells", format);
      *
      * // Write some merged cells with centering and a border.
-     * format = new Format().setAlign("Center").setBorder("Thin");
+     * format = new Format()
+     *   .setAlign("Center")
+     *   .setBorder("Thin");
      *
      * worksheet.mergeRange(3, 1, 3, 2, "Merged cells", format);
      *
@@ -21211,7 +22644,11 @@ export class Worksheet {
      * worksheet.writeNumberWithFormat(5, 1, 12345.67, format);
      *
      * // Example with a more complex format and larger range.
-     * format = new Format().setAlign("Center").setAlign("VerticalCenter").setBorder("Thin").setBackgroundColor("Silver");
+     * format = new Format()
+     *   .setAlign("Center")
+     *   .setAlign("VerticalCenter")
+     *   .setBorder("Thin")
+     *   .setBackgroundColor("Silver");
      *
      * worksheet.mergeRange(7, 1, 8, 3, "Merged cells", format);
      * ```
@@ -21366,7 +22803,7 @@ export class Worksheet {
      *
      * // Examples of cell locking and hiding.
      * worksheet.writeString(0, 0, "Cell B1 is locked. It cannot be edited.");
-     * worksheet.writeFormula(0, 1, "=1+2");
+     * worksheet.writeFormula(0, 1, "=1+2"); // Locked by default.
      *
      * worksheet.writeString(1, 0, "Cell B2 is unlocked. It can be edited.");
      * worksheet.writeFormulaWithFormat(1, 1, "=1+2", unlocked);
@@ -21481,7 +22918,11 @@ export class Worksheet {
      *
      * ```ts
      * // Write an array of data.
-     * const data = [[10, 11, 12, 13, 14], [20, 21, 22, 23, 24], [30, 31, 32, 33, 34]];
+     * const data = [
+     *   [10, 11, 12, 13, 14],
+     *   [20, 21, 22, 23, 24],
+     *   [30, 31, 32, 33, 34],
+     * ];
      * worksheet.writeRowMatrix(1, 1, data);
      *
      * // Add formatting to some of the cells.
@@ -21638,7 +23079,9 @@ export class Worksheet {
      *
      * ```ts
      * // Add a format.
-     * const cellFormat = new Format().setBackgroundColor("#F9F2EC").setBorder("Thin");
+     * const cellFormat = new Format()
+     *   .setBackgroundColor("#F9F2EC")
+     *   .setBorder("Thin");
      *
      * // Set the column format for the entire worksheet.
      * worksheet.setColumnRangeFormat(0, 16_383, cellFormat);
@@ -22065,7 +23508,9 @@ export class Worksheet {
      *
      * ```ts
      * // Using string syntax.
-     * worksheet.writeFormula(0, 0, "1+1").setFormulaResult(0, 0, "2");
+     * worksheet
+     *   .writeFormula(0, 0, "1+1")
+     *   .setFormulaResult(0, 0, "2");
      *
      * // Or using a Formula type.
      * worksheet.writeFormula(1, 0, new Formula("2+2").setResult("4"));
@@ -22197,7 +23642,9 @@ export class Worksheet {
      * The following example demonstrates adding a header image to a worksheet.
      *
      * ```ts
-     * const image = new Image(readFileSync("examples/rust_logo.png")).setScaleHeight(0.5).setScaleWidth(0.5);
+     * const image = new Image(readFileSync("examples/rust_logo.png"))
+     *   .setScaleHeight(0.5)
+     *   .setScaleWidth(0.5);
      * // Insert the watermark image in the header.
      * worksheet.setHeader("&C&[Picture]");
      * worksheet.setHeaderImage(image, "Center");
@@ -22558,10 +24005,10 @@ export class Worksheet {
      * and the default values when a name isn't set.
      *
      * ```ts
-     * const worksheet1 = workbook.addWorksheet();
+     * const worksheet1 = workbook.addWorksheet(); // Defaults to Sheet1
      * const worksheet2 = workbook.addWorksheet().setName("Foglio2");
      * const worksheet3 = workbook.addWorksheet().setName("Data");
-     * const worksheet4 = workbook.addWorksheet();
+     * const worksheet4 = workbook.addWorksheet(); // Defaults to Sheet4
      * ```
      *
      * Output file:
@@ -22702,7 +24149,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_set_page_order.png">
      *
-     * However, by using `set_page_order(false)` the print order will be
+     * However, by using `setPageOrder(false)` the print order will be
      * changed to "over then down".
      *
      * # Parameters
@@ -22791,7 +24238,7 @@ export class Worksheet {
      *
      * ```ts
      * // Set the printer paper size.
-     * worksheet.setPaperSize(9);
+     * worksheet.setPaperSize(9); // A4 paper size.
      * ```
      */
     setPaperSize(paper_size: number): Worksheet;
@@ -22951,9 +24398,9 @@ export class Worksheet {
      * the specified number of pages even if the page size or margins change:
      *
      * ```text
-     *     worksheet1.set_print_fit_to_pages(1, 1); // Fit to 1x1 pages.
-     *     worksheet2.set_print_fit_to_pages(2, 1); // Fit to 2x1 pages.
-     *     worksheet3.set_print_fit_to_pages(1, 2); // Fit to 1x2 pages.
+     *     worksheet1.setPrintFitToPages(1, 1); // Fit to 1x1 pages.
+     *     worksheet2.setPrintFitToPages(2, 1); // Fit to 2x1 pages.
+     *     worksheet3.setPrintFitToPages(1, 2); // Fit to 1x2 pages.
      * ```
      *
      * The print area can be defined using the `setPrintArea()` method.
@@ -23113,7 +24560,11 @@ export class Worksheet {
      * const outerBorder = new Format().setBorder("Double");
      *
      * // Write an array of data.
-     * const data = [[10, 11, 12, 13, 14], [20, 21, 22, 23, 24], [30, 31, 32, 33, 34]];
+     * const data = [
+     *   [10, 11, 12, 13, 14],
+     *   [20, 21, 22, 23, 24],
+     *   [30, 31, 32, 33, 34],
+     * ];
      * worksheet.writeRowMatrix(1, 1, data);
      *
      * // Add formatting to the cells.
@@ -23177,7 +24628,11 @@ export class Worksheet {
      * const border = new Format().setBorder("Thin");
      *
      * // Write an array of data.
-     * const data = [[10, 11, 12, 13, 14], [20, 21, 22, 23, 24], [30, 31, 32, 33, 34]];
+     * const data = [
+     *   [10, 11, 12, 13, 14],
+     *   [20, 21, 22, 23, 24],
+     *   [30, 31, 32, 33, 34],
+     * ];
      * worksheet.writeRowMatrix(1, 1, data);
      *
      * // Add formatting to the cells.
@@ -23604,13 +25059,13 @@ export class Worksheet {
      *
      * ```ts
      * const worksheet1 = workbook.addWorksheet();
-     * worksheet1.setSelection(3, 2, 3, 2);
+     * worksheet1.setSelection(3, 2, 3, 2); // Cell C4
      *
      * const worksheet2 = workbook.addWorksheet();
-     * worksheet2.setSelection(3, 2, 6, 6);
+     * worksheet2.setSelection(3, 2, 6, 6); // Cells C4 to G7.
      *
      * const worksheet3 = workbook.addWorksheet();
-     * worksheet3.setSelection(6, 6, 3, 2);
+     * worksheet3.setSelection(6, 6, 3, 2); // Cells G7 to C4.
      * ```
      *
      * Output file:
@@ -23681,9 +25136,7 @@ export class Worksheet {
      * Set the worksheet name used in VBA macros.
      *
      * This method can be used to set the VBA name for the worksheet. This is
-     * sometimes required when a VBA macro included via
-     * `Workbook.addVbaProject()`
-     * makes reference to the worksheet with a name other than the default
+     * sometimes required when a VBA macro makes reference to the worksheet with a name other than the default
      * Excel VBA names of `Sheet1`, `Sheet2`, etc.
      *
      * See also the
@@ -24092,7 +25545,9 @@ export class Worksheet {
      *
      * const format1 = new Format().setBackgroundColor("Yellow");
      *
-     * const format2 = new Format().setBackgroundColor("Yellow").setBorder("Thin");
+     * const format2 = new Format()
+     *   .setBackgroundColor("Yellow")
+     *   .setBorder("Thin");
      *
      * worksheet.writeBlank(1, 1, format1);
      * worksheet.writeBlank(3, 1, format2);
@@ -24206,7 +25661,11 @@ export class Worksheet {
      * const worksheet = workbook.addWorksheet();
      *
      * // Some array data to write.
-     * const data = [[10, 11, 12, 13, 14], [20, 21, 22, 23, 24], [30, 31, 32, 33, 34]];
+     * const data = [
+     *   [10, 11, 12, 13, 14],
+     *   [20, 21, 22, 23, 24],
+     *   [30, 31, 32, 33, 34],
+     * ];
      *
      * // Write the array data as a series of columns.
      * worksheet.writeColumnMatrix(0, 0, data);
@@ -24923,7 +26382,12 @@ export class Worksheet {
      * const blue = new Format().setFontColor("Blue");
      *
      * // Write a rich strings with multiple formats.
-     * const segments: [Format, string][] = [[default_, "This is "], [red, "red"], [default_, " and this is "], [blue, "blue"]];
+     * const segments: [Format, string][] = [
+     *   [default_, "This is "],
+     *   [red, "red"],
+     *   [default_, " and this is "],
+     *   [blue, "blue"],
+     * ];
      * worksheet.writeRichString(0, 0, segments);
      *
      * // Add an extra format to use for the entire cell.
@@ -24964,13 +26428,13 @@ export class Worksheet {
      *
      * This should then be converted to an array of `[Format, string]` pairs:
      *
-     * ```text
-     *     let segments = [
-     *        (&default, "This is "),
-     *        (&red,     "red"),
-     *        (&default, " and this is "),
-     *        (&blue,    "blue"),
-     *     ];
+     * ```ts
+     * const segments = [
+     *   [defaultFormat, "This is "],
+     *   [bold, "bold"],
+     *   [defaultFormat, " and this is "],
+     *   [italic, "italic"],
+     * ];
      * ```
      *
      * See the full example below.
@@ -25050,7 +26514,11 @@ export class Worksheet {
      * const worksheet = workbook.addWorksheet();
      *
      * // Some array data to write.
-     * const data = [[10, 11, 12, 13, 14], [20, 21, 22, 23, 24], [30, 31, 32, 33, 34]];
+     * const data = [
+     *   [10, 11, 12, 13, 14],
+     *   [20, 21, 22, 23, 24],
+     *   [30, 31, 32, 33, 34],
+     * ];
      *
      * // Write the array data as a series of rows.
      * worksheet.writeRowMatrix(0, 0, data);
@@ -25148,7 +26616,11 @@ export class Worksheet {
      * // Some array data to write.
      * const numbers = [1, 2, 3, 4, 5];
      * const words = Array(5).fill("Hello");
-     * const matrix = [[10, 11, 12, 13, 14], [20, 21, 22, 23, 24], [30, 31, 32, 33, 34]];
+     * const matrix = [
+     *   [10, 11, 12, 13, 14],
+     *   [20, 21, 22, 23, 24],
+     *   [30, 31, 32, 33, 34],
+     * ];
      *
      * // Write the array data as columns.
      * worksheet.writeWithFormat(0, 0, "Column data", heading);
@@ -25314,7 +26786,9 @@ export class Worksheet {
      *
      * ```ts
      * // Create a format to use in the worksheet.
-     * const linkFormat = new Format().setFontColor("Red").setUnderline("Single");
+     * const linkFormat = new Format()
+     *   .setFontColor("Red")
+     *   .setUnderline("Single");
      *
      * // Write a url with an alternative format.
      * worksheet.writeUrlWithFormat(0, 0, "https://www.rust-lang.org", linkFormat);
@@ -25404,8 +26878,7 @@ export class Worksheet {
      *    convention, so most paths should start with `file:///`. For links to
      *    other Excel files the url string can include a sheet and cell
      *    reference after the `"#"` anchor, as shown in the last 2 examples
-     *    above. When using Windows paths, like in the examples above, the backslashes must be escaped:
-     *    `r"file:///C:\Temp\Book1.xlsx"`.
+     *    above. When using Windows paths, like in the examples above, the backslashes must be escaped: `"file:///C:\\Temp\\Book1.xlsx"`.
      *
      * 3. Internal links to a cell or range of cells in the workbook using the
      *    pseudo-uri `internal:`:
