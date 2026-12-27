@@ -99,9 +99,7 @@ impl Workbook {
     /// Create a new Workbook object to represent an Excel spreadsheet file.
     ///
     /// The {@link Workbook | `new Workbook()`} constructor is used to create a new Excel workbook
-    /// object. This is used to create worksheets and add data prior to saving
-    /// everything to an xlsx file with `Workbook.save()`, or
-    /// `Workbook.saveToBuffer()`.
+    /// object. This is used to create worksheets and add data prior to saving everything to an xlsx file with {@link Workbook#saveToBufferSync}.
     ///
     /// **Note**: `wasm-xlsxwriter` can only create new files. It cannot read or
     /// modify existing files.
@@ -137,8 +135,8 @@ impl Workbook {
     ///
     /// ```text
     ///     // Global workbook name.
-    /// workbook.defineName("Exchange_rate", "=0.96");
-    /// worksheet.writeFormula(0, 0, "=Exchange_rate");
+    ///     workbook.defineName("Exchange_rate", "=0.96");
+    ///     worksheet.writeFormula(0, 0, "=Exchange_rate");
     /// ```
     ///
     /// A name defined like this is "global" to the workbook and can be used in
@@ -148,7 +146,7 @@ impl Workbook {
     ///
     /// ```text
     ///     // Local worksheet name.
-    ///     workbook.define_name('Sheet2!Sales', '=Sheet2!$G$1:$G$10')?;
+    ///     workbook.defineName("Sheet2!Sales", "=Sheet2!$G$1:$G$10");
     /// ```
     ///
     /// See the full example below.
@@ -163,7 +161,7 @@ impl Workbook {
     /// follow the Excel convention and enclose it in single quotes:
     ///
     /// ```text
-    ///     workbook.define_name("'New Data'!Sales", ""=Sheet2!$G$1:$G$10")?;
+    ///     workbook.defineName("'New Data'!Sales", "=Sheet2!$G$1:$G$10");
     /// ```
     ///
     /// The rules for names in Excel are explained in the Microsoft Office
@@ -508,8 +506,7 @@ impl Workbook {
     /// Set the workbook name used in VBA macros.
     ///
     /// This method can be used to set the VBA name for the workbook. This is
-    /// sometimes required when a VBA macro included via
-    /// `Workbook.addVbaProject()` makes reference to the workbook with a
+    /// sometimes required when a VBA macro makes reference to the workbook with a
     /// name other than the default Excel VBA name of `ThisWorkbook`.
     ///
     /// See also the

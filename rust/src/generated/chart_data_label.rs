@@ -514,8 +514,7 @@ impl ChartDataLabel {
     /// An example of adding custom data labels to a chart series.
     ///
     /// This example shows how to add default/non-custom data labels along with
-    /// custom data labels. This is done in two ways: with an explicit
-    /// `default()` data label and with an implicit default for points that
+    /// custom data labels. This is done in two ways: with an explicit `new ChartDataLabel()` and with an implicit default for points that
     /// aren't covered at the end of the list.
     ///
     /// ```ts

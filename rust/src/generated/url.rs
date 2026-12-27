@@ -55,8 +55,7 @@ use crate::wrapper::{lock, WasmResult};
 ///    convention, so most paths should start with `file:///`. For links to
 ///    other Excel files, the URL string can include a sheet and cell reference
 ///    after the `"#"` anchor, as shown in the last two examples above. When
-///    using Windows paths, like in the examples above, the backslashes must be escaped:
-///    `r"file:///C:\Temp\Book1.xlsx"`.
+///    using Windows paths, like in the examples above, the backslashes must be escaped: `"file:///C:\\Temp\\Book1.xlsx"`.
 ///
 /// 3. Internal links to a cell or range of cells in the workbook using the
 ///    pseudo-URI `internal:`:

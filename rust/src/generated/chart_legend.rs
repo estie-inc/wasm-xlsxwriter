@@ -269,7 +269,7 @@ impl ChartLegend {
     ///
     /// # Parameters
     ///
-    /// - `entries`: A slice ref of `number` zero-indexed indices of the
+    /// - `entries`: An array of `number` zero-indexed indices of the
     ///   series names to be hidden.
     ///
     /// # Examples

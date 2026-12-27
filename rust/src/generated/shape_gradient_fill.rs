@@ -141,7 +141,7 @@ impl ShapeGradientFill {
     ///
     /// # Parameters
     ///
-    /// `gradient_stops`: A slice ref of {@link ShapeGradientStop} values. As in
+    /// `gradient_stops`: An array of {@link ShapeGradientStop} values. As in
     /// Excel there must be between 2 and 10 valid gradient stops.
     ///
     /// # Examples

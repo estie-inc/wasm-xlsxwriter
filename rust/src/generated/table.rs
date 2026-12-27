@@ -455,7 +455,7 @@ impl Table {
     /// Set properties for the columns in a table.
     ///
     /// Set the properties for columns in a worksheet table via an array of
-    /// {@link TableColumn} structs. This can be used to set the following
+    /// {@link TableColumn} objects. This can be used to set the following
     /// properties of a table column:
     ///
     /// - The header caption.
@@ -465,7 +465,7 @@ impl Table {
     ///
     /// # Parameters
     ///
-    /// - `columns`: An array reference of {@link TableColumn} structs. Use
+    /// - `columns`: An array reference of {@link TableColumn} objects. Use
     ///   {@link TableColumn | `new TableColumn()`} to get default values.
     ///
     /// # Examples

@@ -273,7 +273,7 @@ impl TableColumn {
     /// This can be done using the standard
     /// {@link Worksheet#writeWithFormat} method,
     /// but the format can also be applied separately using
-    /// `TableColumn.set_format()`.
+    /// {@link TableColumn#setFormat}.
     ///
     /// The most common format property to set for a table column is the {@link Format#setNumFormat | number
     /// format}, see the example below.

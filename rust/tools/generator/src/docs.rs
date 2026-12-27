@@ -1,5 +1,7 @@
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
+use std::collections::BTreeSet;
 
+use anyhow::{bail, Result};
 use heck::ToLowerCamelCase;
 use regex::{Captures, Regex};
 
@@ -28,6 +30,7 @@ struct Patterns {
     struct_word: Regex,
     library_name: Regex,
     rust_date_item: Regex,
+    rust_name: Regex,
 }
 
 impl Patterns {
@@ -44,7 +47,7 @@ impl Patterns {
             variant_link: Regex::new(r"\[`[A-Z][A-Za-z0-9]*::([A-Z][A-Za-z0-9]*)`\]")?,
             type_link: Regex::new(r"\[`([A-Z][A-Za-z0-9]*)`\](\()?")?,
             code_link: Regex::new(r"\[(`[^`\]]+`)\]\([^)\s]*\)")?,
-            method_code: Regex::new(r"`([a-z][a-z0-9]*(?:_[a-z0-9]+)+)\(\)`")?,
+            method_code: Regex::new(r"`([a-z]+\.)?([a-z][a-z0-9]*(?:_[a-z0-9]+)+)\(([a-z]*)\)`")?,
             crate_link: Regex::new(
                 r"\[((?:[^\[\]]|\[[^\[\]]*\])*)\]\(([A-Za-z_][\w:]*(?:\(\))?(?:#[\w-]+)?)\)",
             )?,
@@ -65,6 +68,7 @@ impl Patterns {
             rust_date_item: Regex::new(
                 r"(?m)^\s*(?:- \[?`(?:chrono|jiff)::[^\n]*|\[`(?:chrono|jiff)::[^\]]*`\]:\s*\n?\s*https?://\S+)\n",
             )?,
+            rust_name: Regex::new(r"\w+::\w+|\b[a-z][a-z0-9]*(?:_\w+)+\(")?,
         })
     }
 }
@@ -110,6 +114,8 @@ pub struct Docs {
     pub handwritten: Handwritten,
     pub translated: Cell<usize>,
     pub linked: Cell<usize>,
+    /// Names in the converted text that JavaScript does not have.
+    unresolved: RefCell<BTreeSet<String>>,
 }
 
 impl Docs {
@@ -125,7 +131,28 @@ impl Docs {
             handwritten,
             translated: Cell::new(0),
             linked: Cell::new(0),
+            unresolved: RefCell::default(),
         })
+    }
+
+    /// Fail when the converted text names something that JavaScript does not
+    /// have.
+    pub fn check_resolved(&self) -> Result<()> {
+        let unresolved: Vec<String> = self.unresolved.borrow().iter().cloned().collect();
+        if !unresolved.is_empty() {
+            bail!(
+                "the documentation names what JavaScript does not have, \
+                 reword it in rust/tools/generator/docs:\n{}",
+                unresolved.join("\n")
+            );
+        }
+        Ok(())
+    }
+
+    fn unresolved(&self, page: Page, name: &str) {
+        self.unresolved
+            .borrow_mut()
+            .insert(format!("{}: {name}", page.item()));
     }
 
     pub fn convert(&self, docs: &str, page: Page) -> String {
@@ -140,7 +167,11 @@ impl Docs {
             )
             .filter(|text| !text.is_empty())
             .collect();
-        converted.join("\n\n")
+        let converted = converted.join("\n\n");
+        for name in self.re.rust_name.find_iter(&converted) {
+            self.unresolved(page, name.as_str());
+        }
+        converted
     }
 
     fn translate(&self, docs: &str, page: Page) -> String {
@@ -177,7 +208,7 @@ impl Docs {
             let code =
                 label.starts_with('`') && label.ends_with('`') && label.matches('`').count() == 2;
             match self.target(&c[2]) {
-                Target::Method(ty, method) if code => self.method_link(&ty, &method),
+                Target::Method(ty, method) if code => self.method_link(&ty, &method, page),
                 Target::Method(ty, method) => match self.method_target(&ty, &method) {
                     Some(target) => format!("{{@link {target} | {label}}}"),
                     None => label.to_string(),
@@ -193,7 +224,7 @@ impl Docs {
             .method_link
             .replace_all(&text, |c: &Captures| match c.get(3) {
                 Some(_) => c[0].to_string(),
-                None => self.method_link(&c[1], &c[2]),
+                None => self.method_link(&c[1], &c[2], page),
             });
         let text = re.error_link.replace_all(&text, "`$1`");
         let text = re.variant_link.replace_all(&text, "`\"$1\"`");
@@ -209,7 +240,7 @@ impl Docs {
         let text = re.code_link.replace_all(&text, "$1");
         let text = re
             .path_code
-            .replace_all(&text, |c: &Captures| self.method_link(&c[1], &c[2]));
+            .replace_all(&text, |c: &Captures| self.method_link(&c[1], &c[2], page));
         let text = re.rust_code.replace_all(&text, |c: &Captures| {
             let code = c.get(1).or(c.get(2)).map_or("", |m| m.as_str());
             match rust2js::expression(&self.api, code) {
@@ -219,7 +250,8 @@ impl Docs {
         });
         let text = re.tuple_code.replace_all(&text, "`[$1]`");
         let text = re.method_code.replace_all(&text, |c: &Captures| {
-            format!("`{}()`", c[1].to_lower_camel_case())
+            let object = c.get(1).map_or("", |m| m.as_str());
+            format!("`{object}{}({})`", c[2].to_lower_camel_case(), &c[3])
         });
         let text = re.primitive.replace_all(&text, |c: &Captures| match &c[1] {
             "&str" | "&String" | "String" | "str" => "`string`",
@@ -258,11 +290,15 @@ impl Docs {
         }
     }
 
-    fn method_link(&self, ty: &str, method: &str) -> String {
+    fn method_link(&self, ty: &str, method: &str, page: Page) -> String {
         match self.method_target(ty, method) {
             Some(target) if target == ty => format!("{{@link {ty} | `new {ty}()`}}"),
             Some(target) => format!("{{@link {target}}}"),
-            None => format!("`{ty}.{}()`", method.to_lower_camel_case()),
+            None => {
+                let name = format!("{ty}.{}()", method.to_lower_camel_case());
+                self.unresolved(page, &name);
+                format!("`{name}`")
+            }
         }
     }
 
@@ -353,9 +389,13 @@ impl Docs {
         if !matches!(lang, "" | "rust" | "ignore") {
             let mut kept = vec![format!("```{lang}")];
             kept.extend(lines.iter().map(|line| {
-                line.strip_suffix(';')
-                    .and_then(|code| rust2js::expression(&self.api, code).ok())
-                    .map_or(line.to_string(), |code| format!("{code};"))
+                let indent = &line[..line.len() - line.trim_start().len()];
+                line.split_once(';')
+                    .and_then(|(code, rest)| {
+                        let code = rust2js::expression(&self.api, code).ok()?;
+                        Some(format!("{indent}{code};{rest}"))
+                    })
+                    .unwrap_or_else(|| line.to_string())
             }));
             kept.push("```".to_string());
             return kept;
@@ -488,6 +528,44 @@ mod tests {
             "Intro.\n\n```ts\nconst workbook = new Workbook();\n// Add a worksheet.\nconst worksheet = workbook.addWorksheet();\n```\n\n\
              ```text\n=SUM(A1)\nworkbook.addWorksheet();\n```"
         );
+        Ok(())
+    }
+
+    #[test]
+    fn keeps_the_layout_of_text_blocks() -> Result<(), regex::Error> {
+        let text = "```text\n    // Global.\n    workbook.add_worksheet(); // Sheet1\n```";
+        assert_eq!(
+            docs()?.convert(text, Page::Struct("Workbook")),
+            "```text\n    // Global.\n    workbook.addWorksheet(); // Sheet1\n```"
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn converts_names_in_code() -> Result<(), regex::Error> {
+        let docs = docs()?;
+        assert_eq!(
+            docs.convert(
+                "Use `format.set_bold()` or `set_page_order(false)`.",
+                Page::Struct("Format")
+            ),
+            "Use `format.setBold()` or `setPageOrder(false)`."
+        );
+        assert!(docs.check_resolved().is_ok());
+        Ok(())
+    }
+
+    #[test]
+    fn reports_names_that_javascript_does_not_have() -> Result<(), regex::Error> {
+        let docs = docs()?;
+        docs.convert(
+            "See [`Workbook::save()`].\n\n```text\nworkbook.define_name(\"A\")?;\n```",
+            Page::Method("Workbook", "new"),
+        );
+        let error = docs
+            .check_resolved()
+            .map_or_else(|e| e.to_string(), |()| String::new());
+        assert!(error.ends_with("Workbook.new: Workbook.save()\nWorkbook.new: define_name("));
         Ok(())
     }
 

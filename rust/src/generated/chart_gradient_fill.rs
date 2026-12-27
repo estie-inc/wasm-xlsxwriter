@@ -148,7 +148,7 @@ impl ChartGradientFill {
     ///
     /// # Parameters
     ///
-    /// `gradient_stops`: A slice ref of {@link ChartGradientStop} values. As in
+    /// `gradient_stops`: An array of {@link ChartGradientStop} values. As in
     /// Excel there must be between 2 and 10 valid gradient stops.
     ///
     /// # Examples

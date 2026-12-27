@@ -86,14 +86,11 @@ impl ChartSeries {
     ///
     /// It is used in conjunction with the {@link Chart} class.
     ///
-    /// A chart series is usually created via the `Chart.addSeries()`
-    /// method, see the first example below. However, if required you can create
-    /// a standalone `ChartSeries` object and add it to a chart via the
-    /// {@link Chart#pushSeries} method, see the second example below.
+    /// Create a `ChartSeries` object and add it to a chart via the {@link Chart#pushSeries} method, see the examples below.
     ///
     /// # Examples
     ///
-    /// An example of creating a chart series via `Chart.addSeries()`.
+    /// An example of creating a chart series and adding it to a chart.
     ///
     /// ```ts
     /// const chart = new Chart("Column");
@@ -451,7 +448,7 @@ impl ChartSeries {
     ///
     /// # Parameters
     ///
-    /// `data_labels`: A slice of {@link ChartDataLabel} objects.
+    /// `data_labels`: An array of {@link ChartDataLabel} objects.
     ///
     /// # Examples
     ///
@@ -506,8 +503,7 @@ impl ChartSeries {
     /// src="https://rustxlsxwriter.github.io/images/chart_set_custom_data_labels2.png">
     ///
     /// This example shows how to add default/non-custom data labels along with
-    /// custom data labels. This is done in two ways: with an explicit
-    /// `default()` data label and with an implicit default for points that
+    /// custom data labels. This is done in two ways: with an explicit `new ChartDataLabel()` and with an implicit default for points that
     /// aren't covered at the end of the list.
     ///
     /// ```ts
@@ -608,7 +604,7 @@ impl ChartSeries {
     ///
     /// # Parameters
     ///
-    /// `points`: A slice of {@link ChartPoint} objects.
+    /// `points`: An array of {@link ChartPoint} objects.
     ///
     /// # Examples
     ///
@@ -663,7 +659,7 @@ impl ChartSeries {
     ///
     /// # Parameters
     ///
-    /// `colors`: a slice of {@link Color} enum values or types that will convert
+    /// `colors`: an array of {@link Color} enum values or types that will convert
     /// into {@link Color}.
     ///
     /// # Examples

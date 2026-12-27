@@ -236,7 +236,7 @@ impl ConditionalFormatIconSet {
     ///
     /// # Parameters
     ///
-    /// `icons`: A slice of {@link ConditionalFormatCustomIcon} objects.
+    /// `icons`: An array of {@link ConditionalFormatCustomIcon} objects.
     ///
     /// # Examples
     ///

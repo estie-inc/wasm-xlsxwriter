@@ -50,6 +50,7 @@ fn main() -> Result<()> {
     let docs = docs::Docs::new(api, &version, handwritten)?;
     let output = codegen::generate(&model, &docs)?;
     docs.handwritten.check_used()?;
+    docs.check_resolved()?;
     let files = output.files;
     let report = report::render(&version, &model, &output.outcomes, &docs);
 

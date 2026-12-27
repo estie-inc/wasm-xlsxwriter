@@ -13,7 +13,7 @@ use super::{
 ///
 /// <img src="https://rustxlsxwriter.github.io/images/chart_intro.png">
 ///
-/// The `Chart` class exposes other chart related structs that allow you to
+/// The `Chart` class exposes other chart related classes that allow you to
 /// configure the chart such as {@link ChartSeries}, {@link ChartAxis} and
 /// {@link ChartTitle}.
 ///
@@ -92,11 +92,10 @@ impl Chart {
     /// worksheet using the
     /// {@link Worksheet#insertChart}.
     ///
-    /// Once you have created a chart you will need to add at least one data
-    /// series via `Chart.addSeries()` and set a value range for that series
+    /// Once you have created a chart you will need to add at least one data series via {@link Chart#pushSeries} and set a value range for that series
     /// using {@link ChartSeries#setValues}. See the example below.
     ///
-    /// There are some shortcut versions of `new()` such as {@link Chart.newPie}
+    /// There are some shortcut versions of the constructor such as {@link Chart.newPie}
     /// that are more useful/succinct for charts that don't have subtypes.
     ///
     /// # Parameters
@@ -225,10 +224,7 @@ impl Chart {
     /// A chart in Excel must contain at least one data series. A series is
     /// represented by a {@link ChartSeries} class.
     ///
-    /// A chart series is usually created via the
-    /// `Chart.addSeries()` method, see above. However, if
-    /// required you can create a standalone `ChartSeries` object and add it to
-    /// a chart via this `chart.push_series()` method.
+    /// Create a `ChartSeries` object and add it to a chart via this method.
     ///
     /// # Parameters
     ///
@@ -237,7 +233,7 @@ impl Chart {
     /// # Examples
     ///
     /// An example of creating a chart series as a standalone object and then
-    /// adding it to a chart via the `chart.push_series()` method.
+    /// adding it to a chart via the `chart.pushSeries()` method.
     ///
     /// ```ts
     /// const chart = new Chart("Column");

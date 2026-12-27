@@ -332,7 +332,7 @@ use super::{
 ///
 /// # Number Formats in Different Locales
 ///
-/// As shown in the previous section the `format.set_num_format()` method is
+/// As shown in the previous section the `format.setNumFormat()` method is
 /// used to set the number format for `wasm-xlsxwriter` formats. A common use
 /// case is to set a number format with a "grouping/thousands" separator and a
 /// "decimal" point:
@@ -786,7 +786,6 @@ impl Format {
     /// changed.
     ///
     /// See also
-    /// `Workbook.useCustomTheme()` and
     /// {@link Workbook#setDefaultFormat}.
     ///
     /// # Parameters

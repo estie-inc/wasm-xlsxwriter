@@ -86,7 +86,7 @@ use super::{DataValidationErrorStyle, Formula};
 /// <img
 /// src="https://rustxlsxwriter.github.io/images/data_validation_allow_whole_number_formula.png">
 ///
-/// As a syntactic shorthand you can also use `into()` for `Formula` like this:
+/// As a syntactic shorthand you can also use a string in place of a `Formula` like this:
 ///
 /// ```ts
 /// const dataValidation = new DataValidation().allowWholeNumberFormula({ LessThanOrEqualTo: "=D1" });
@@ -135,7 +135,7 @@ impl DataValidation {
     /// Create a new cell Data Validation object.
     ///
     /// The default type of a new data validation is equivalent to Excel's "Any"
-    /// data validation. Refer to the `allow_TYPE()` functions below to
+    /// data validation. Refer to the `allowTYPE()` functions below to
     /// constrain the data validation to defined types and to apply rules.
     #[wasm_bindgen(constructor)]
     pub fn new() -> WasmResult<DataValidation> {
@@ -520,7 +520,7 @@ impl DataValidation {
     ///
     /// The values used for the rules should be a cell reference represented by
     /// a {@link Formula}, see [Using cell references in Data Validations] and the
-    /// `allow_TYPE_formula()` examples above.
+    /// `allowTYPEFormula()` examples above.
     ///
     /// # Parameters
     ///
@@ -604,7 +604,7 @@ impl DataValidation {
     ///
     /// The values used for the rules should be a cell reference represented by
     /// a {@link Formula}, see [Using cell references in Data Validations] and the
-    /// `allow_TYPE_formula()` examples above.
+    /// `allowTYPEFormula()` examples above.
     ///
     /// # Parameters
     ///
@@ -688,7 +688,7 @@ impl DataValidation {
     ///
     /// The values used for the rules should be a cell reference represented by
     /// a {@link Formula}, see [Using cell references in Data Validations] and the
-    /// `allow_TYPE_formula()` examples above.
+    /// `allowTYPEFormula()` examples above.
     ///
     /// # Parameters
     ///
@@ -766,7 +766,7 @@ impl DataValidation {
     /// in a cell.
     ///
     /// This is the default validation type for {@link DataValidation} if no other
-    /// `allow_TYPE()` method is used. Situations where this type of data
+    /// `allowTYPE()` method is used. Situations where this type of data
     /// validation are required are uncommon.
     #[wasm_bindgen(js_name = "allowAnyValue")]
     pub fn allow_any_value(&self) -> WasmResult<DataValidation> {

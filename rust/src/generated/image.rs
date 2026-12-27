@@ -247,7 +247,7 @@ impl Image {
     /// # Examples
     ///
     /// An example of scaling images to a fixed width and height. See also the
-    /// `worksheet.insert_image_fit_to_cell()` method.
+    /// `worksheet.insertImageFitToCell()` method.
     ///
     /// ```ts
     /// // Widen the first column to make the text clearer.

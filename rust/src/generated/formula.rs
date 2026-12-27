@@ -196,20 +196,20 @@ use crate::wrapper::{lock, WasmResult};
 /// [Dynamic array formulas vs. legacy CSE array formulas]:
 ///     https://support.microsoft.com/en-us/office/dynamic-array-formulas-vs-legacy-cse-array-formulas-ca421f1b-fbb2-4c99-9924-df571bd4f1b4
 ///
-/// The `worksheet.write_dynamic_array_formula()` function takes a `(first_row,
+/// The `worksheet.writeDynamicArrayFormula()` function takes a `(first_row,
 /// first_col, last_row, last_col)` cell range to define the area that the
 /// formula applies to. However, since the range is dynamic this generally won't
 /// be known in advance in which case you can specify the range with the same
 /// start and end cell. The following range is "F2:F2":
 ///
 /// ```text
-/// worksheet.writeDynamicArrayFormula(1, 5, 1, 5, "=FILTER(A1:D17,C1:C17=K2)");
+///     worksheet.writeDynamicArrayFormula(1, 5, 1, 5, "=FILTER(A1:D17,C1:C17=K2)");
 /// ```
-/// As a syntactic shortcut you can use the `worksheet.write_dynamic_formula()`
+/// As a syntactic shortcut you can use the `worksheet.writeDynamicFormula()`
 /// function which only requires the start cell:
 ///
 /// ```text
-/// worksheet.writeDynamicFormula(1, 5, "=FILTER(A1:D17,C1:C17=K2)");
+///    worksheet.writeDynamicFormula(1, 5, "=FILTER(A1:D17,C1:C17=K2)");
 /// ```
 ///
 /// For a wider and more general introduction to dynamic arrays see the
@@ -294,7 +294,7 @@ use crate::wrapper::{lock, WasmResult};
 /// using the following formula:
 ///
 /// ```text
-/// worksheet.writeDynamicFormula(1, 9, "=COUNTA(ANCHORARRAY(F2))");
+///     worksheet.writeDynamicFormula(1, 9, "=COUNTA(ANCHORARRAY(F2))");
 /// ```
 ///
 /// ## The Trim Range Operators
@@ -315,8 +315,8 @@ use crate::wrapper::{lock, WasmResult};
 /// operators in formulas as you would in Excel:
 ///
 /// ```text
-/// worksheet.writeFormula(0, 2, "=A1:.A10");
-/// worksheet.writeFormula(0, 3, "=SUM($A$1.:.$A$10)");
+///     worksheet.writeFormula(0, 2, "=A1:.A10");
+///     worksheet.writeFormula(0, 3, "=SUM($A$1.:.$A$10)");
 /// ```
 ///
 /// The range references must be in upper case. Formulas that contain a trim

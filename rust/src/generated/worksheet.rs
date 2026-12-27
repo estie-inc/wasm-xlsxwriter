@@ -939,13 +939,13 @@ impl Worksheet {
     ///
     /// This should then be converted to an array of `[Format, string]` pairs:
     ///
-    /// ```text
-    ///     let segments = [
-    ///        (&default, "This is "),
-    ///        (&red,     "red"),
-    ///        (&default, " and this is "),
-    ///        (&blue,    "blue"),
-    ///     ];
+    /// ```ts
+    /// const segments = [
+    ///   [defaultFormat, "This is "],
+    ///   [bold, "bold"],
+    ///   [defaultFormat, " and this is "],
+    ///   [italic, "italic"],
+    /// ];
     /// ```
     ///
     /// See the full example below.
@@ -1720,8 +1720,7 @@ impl Worksheet {
     ///    convention, so most paths should start with `file:///`. For links to
     ///    other Excel files the url string can include a sheet and cell
     ///    reference after the `"#"` anchor, as shown in the last 2 examples
-    ///    above. When using Windows paths, like in the examples above, the backslashes must be escaped:
-    ///    `r"file:///C:\Temp\Book1.xlsx"`.
+    ///    above. When using Windows paths, like in the examples above, the backslashes must be escaped: `"file:///C:\\Temp\\Book1.xlsx"`.
     ///
     /// 3. Internal links to a cell or range of cells in the workbook using the
     ///    pseudo-uri `internal:`:
@@ -6096,7 +6095,7 @@ impl Worksheet {
     /// This method only clears data, it doesn't clear images or conditional
     /// formatting, or other non-data elements.
     ///
-    /// Note, this method doesn't return a `Result` or errors. Instructions to
+    /// Note, this method doesn't raise errors. Instructions to
     /// clear non-existent cells are simply ignored.
     ///
     /// # Parameters
@@ -6150,7 +6149,7 @@ impl Worksheet {
     /// See also the {@link Worksheet#setCellFormat} method for a similar
     /// method to change the format of a cell.
     ///
-    /// Note, this method doesn't return a `Result` or errors. Instructions to
+    /// Note, this method doesn't raise errors. Instructions to
     /// clear non-existent cells are simply ignored.
     ///
     /// # Parameters
@@ -6526,7 +6525,7 @@ impl Worksheet {
     /// <img
     /// src="https://rustxlsxwriter.github.io/images/worksheet_set_page_order.png">
     ///
-    /// However, by using `set_page_order(false)` the print order will be
+    /// However, by using `setPageOrder(false)` the print order will be
     /// changed to "over then down".
     ///
     /// # Parameters
@@ -7295,9 +7294,9 @@ impl Worksheet {
     /// the specified number of pages even if the page size or margins change:
     ///
     /// ```text
-    ///     worksheet1.set_print_fit_to_pages(1, 1); // Fit to 1x1 pages.
-    ///     worksheet2.set_print_fit_to_pages(2, 1); // Fit to 2x1 pages.
-    ///     worksheet3.set_print_fit_to_pages(1, 2); // Fit to 1x2 pages.
+    ///     worksheet1.setPrintFitToPages(1, 1); // Fit to 1x1 pages.
+    ///     worksheet2.setPrintFitToPages(2, 1); // Fit to 2x1 pages.
+    ///     worksheet3.setPrintFitToPages(1, 2); // Fit to 1x2 pages.
     /// ```
     ///
     /// The print area can be defined using the `setPrintArea()` method.
@@ -7820,9 +7819,7 @@ impl Worksheet {
     /// Set the worksheet name used in VBA macros.
     ///
     /// This method can be used to set the VBA name for the worksheet. This is
-    /// sometimes required when a VBA macro included via
-    /// `Workbook.addVbaProject()`
-    /// makes reference to the worksheet with a name other than the default
+    /// sometimes required when a VBA macro makes reference to the worksheet with a name other than the default
     /// Excel VBA names of `Sheet1`, `Sheet2`, etc.
     ///
     /// See also the
