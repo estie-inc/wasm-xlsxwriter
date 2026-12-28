@@ -165,7 +165,9 @@ impl<'a> Translator<'a> {
         self.final_save = match self.layout {
             Some(_) => None,
             None => block.stmts.iter().rev().find_map(|stmt| match stmt {
-                Stmt::Expr(expr, _) if receiver_of(expr, "save").is_some() => Some(expr as *const Expr),
+                Stmt::Expr(expr, _) if receiver_of(expr, "save").is_some() => {
+                    Some(expr as *const Expr)
+                }
                 _ => None,
             }),
         };
