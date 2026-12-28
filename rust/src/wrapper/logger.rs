@@ -21,9 +21,7 @@ impl Log for ConsoleLogger {
     fn flush(&self) {}
 }
 
-/// Send the warnings of rust_xlsxwriter to `console.warn()`.
 pub(super) fn init() {
-    if log::set_logger(&ConsoleLogger).is_ok() {
-        log::set_max_level(LevelFilter::Warn);
-    }
+    let _ = log::set_logger(&ConsoleLogger);
+    log::set_max_level(LevelFilter::Warn);
 }

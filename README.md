@@ -143,37 +143,47 @@ function writeExcel(header: string[], rows: (string | number)[][]): Buffer {
 `saveToBufferSync()` builds the file from cells that are all kept in wasm memory. For a large worksheet, `startStreaming()` passes the file to a callback in parts while the rows are written:
 
 ```ts
-const workbook = new Workbook();
-let worksheet: Worksheet;
-let row = 0;
+function* writeExcel(rows: (string | number)[][]) {
+  const chunks: Uint8Array[] = [];
+  const workbook = new Workbook();
+  workbook.startStreaming((chunk) => chunks.push(chunk));
 
+  const worksheet = workbook.addWorksheetWithStreaming();
+  worksheet.setColumnWidth(0, 22);
+  for (let row = 0; row < rows.length; row += 1000) {
+    worksheet.writeRowMatrix(row, 0, rows.slice(row, row + 1000));
+    yield* chunks.splice(0);
+  }
+
+  workbook.finishStreaming();
+  yield* chunks.splice(0);
+}
+
+const parts = writeExcel(rows);
 const stream = new ReadableStream<Uint8Array>({
-  start(controller) {
-    workbook.startStreaming((chunk) => controller.enqueue(chunk));
-    worksheet = workbook.addWorksheetWithStreaming();
-    worksheet.setColumnWidth(0, 22);
-  },
   pull(controller) {
-    const batch = rows.slice(row, row + 1000);
-    if (batch.length > 0) {
-      worksheet.writeRowMatrix(row, 0, batch);
-      row += batch.length;
-    } else {
-      workbook.finishStreaming();
-      controller.close();
-    }
+    const { value, done } = parts.next();
+    if (done) controller.close();
+    else controller.enqueue(value);
   },
 });
 
 return new Response(stream);
 ```
 
-A streaming worksheet has to be written from the first row to the last, and settings such as column widths and freeze panes have to come before the first row. Calls that break these rules are ignored with a `console.warn()`. See the documentation of `addWorksheetWithStreaming()` for the details.
+A streaming worksheet has to be written from the first row to the last, and settings such as column widths and freeze panes have to come before the first row. Most calls that break these rules are ignored with a `console.warn()`. These are ignored without a warning:
 
-Two cases don't warn:
+- `setCellFormat()` and `setRangeFormat()` on a row other than the one that is being written. Use `writeBlank()` to format empty cells.
+- `clearCell()` and settings of a row, such as `setRowHeight()`, on a row that has already been written.
 
-- `setCellFormat()` and `setRangeFormat()` only work on the row that is being written. Use `writeBlank()` to format empty cells.
-- A chart is saved without the cached values of its data if the data is on a streaming worksheet. Use `addWorksheet()` for that worksheet to keep them.
+`setRowHeight()` keeps about 400 bytes in memory for each row. If the rows have the same height, use `setDefaultRowHeight()`.
+
+Tables and charts can't read the cells of a streaming worksheet:
+
+- Add a table before its rows, and set the column names with `TableColumn.setHeader()`.
+- A chart is saved without the cached values of its data. Use `addWorksheet()` for the worksheet with the data to keep them.
+
+See the documentation of `addWorksheetWithStreaming()` for the details.
 
 ## Examples
 

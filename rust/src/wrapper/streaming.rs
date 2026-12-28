@@ -6,13 +6,7 @@ use wasm_bindgen::prelude::*;
 use super::WasmResult;
 use crate::generated::{Workbook, Worksheet};
 
-#[wasm_bindgen]
-extern "C" {
-    #[wasm_bindgen(extends = Function, typescript_type = "(chunk: Uint8Array) => void")]
-    pub type JsSink;
-}
-
-struct SinkWriter(JsSink);
+struct SinkWriter(Function);
 
 impl Write for SinkWriter {
     fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
@@ -41,8 +35,9 @@ impl Workbook {
     /// If it throws, the method that was writing throws as well and the file is
     /// incomplete.
     ///
-    /// {@link Workbook#useZipLargeFile} must be called before this method, and
-    /// {@link Workbook#saveToBufferSync} can't be used after it.
+    /// {@link Workbook#useZipLargeFile} and
+    /// {@link Workbook#setZipCompressionLevel} must be called before this
+    /// method, and {@link Workbook#saveToBufferSync} can't be used after it.
     ///
     /// Every write returns a {@link Worksheet} that holds wasm memory until it
     /// is garbage collected, so write many rows with a few calls of
@@ -62,10 +57,12 @@ impl Workbook {
     /// worksheet.writeRowMatrix(2, 0, [["Orange", 2]]);
     ///
     /// workbook.finishStreaming();
-    /// const blob = new Blob(chunks);
     /// ```
     #[wasm_bindgen(js_name = "startStreaming")]
-    pub fn start_streaming(&self, sink: JsSink) -> WasmResult<()> {
+    pub fn start_streaming(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "(chunk: Uint8Array) => void")] sink: Function,
+    ) -> WasmResult<()> {
         let writer = BufWriter::new(SinkWriter(sink));
         Ok(self.lock()?.save_to_writer_start(writer)?)
     }
@@ -82,10 +79,12 @@ impl Workbook {
     /// - Adding another streaming worksheet finishes this one. Later changes to
     ///   it are ignored.
     ///
-    /// Ignored calls are reported with `console.warn()`. Worksheets added with
-    /// {@link Workbook#addWorksheet} don't have these restrictions and can be
-    /// used in the same workbook. They stay in memory until
-    /// {@link Workbook#finishStreaming}.
+    /// Most ignored calls are reported with `console.warn()`. Changes to the
+    /// format, height or visibility of a row that has been written are not.
+    ///
+    /// Worksheets added with {@link Workbook#addWorksheet} don't have these
+    /// restrictions and can be used in the same workbook. They stay in memory
+    /// until {@link Workbook#finishStreaming}.
     #[wasm_bindgen(js_name = "addWorksheetWithStreaming")]
     pub fn add_worksheet_with_streaming(&self) -> WasmResult<Worksheet> {
         let mut workbook = self.lock()?;

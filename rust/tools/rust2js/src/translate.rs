@@ -165,7 +165,7 @@ impl<'a> Translator<'a> {
         self.final_save = match self.layout {
             Some(_) => None,
             None => block.stmts.iter().rev().find_map(|stmt| match stmt {
-                Stmt::Expr(expr, _) if saved_workbook(expr).is_some() => Some(expr as *const Expr),
+                Stmt::Expr(expr, _) if receiver_of(expr, "save").is_some() => Some(expr as *const Expr),
                 _ => None,
             }),
         };
@@ -259,7 +259,7 @@ impl<'a> Translator<'a> {
             }
             Stmt::Expr(expr, _) if is_ok_unit(expr) => {}
             Stmt::Expr(expr, _) => {
-                if let Some(target) = saved_workbook(expr) {
+                if let Some(target) = receiver_of(expr, "save") {
                     if self.final_save == Some(expr as *const Expr) {
                         out.push(format!("{pad}return {};", self.expr(target)?));
                     } else {
@@ -861,11 +861,6 @@ fn indented(text: &str) -> String {
 
 fn static_name(type_name: &str, name: &str) -> String {
     format!("{type_name}.{}", name.to_lower_camel_case())
-}
-
-/// The workbook of a `workbook.save(filename)?` statement.
-fn saved_workbook(expr: &Expr) -> Option<&Expr> {
-    receiver_of(expr, "save")
 }
 
 /// The receiver of `expr` when it is a call of `method`.

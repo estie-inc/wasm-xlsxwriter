@@ -3760,8 +3760,6 @@ impl Worksheet {
     /// See {@link Worksheet#groupRows} above for an explanation on how to create
     /// sub-groupings.
     ///
-    /// Note, in "streaming" mode this method must be called before the first row of the group is written.
-    ///
     /// Note, in "streaming" mode this method must be called before any data
     /// is written to the worksheet.
     ///

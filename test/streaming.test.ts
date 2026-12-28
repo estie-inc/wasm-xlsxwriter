@@ -6,9 +6,9 @@ beforeAll(async () => {
   await initWasModule();
 });
 
-const warn = vi.spyOn(console, "warn");
+const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 beforeEach(() => {
-  warn.mockReset().mockImplementation(() => {});
+  warn.mockClear();
 });
 
 function startStreaming() {
@@ -136,7 +136,7 @@ describe("streaming", () => {
     ]);
   });
 
-  test("throws the error of the sink", () => {
+  test("throws when the sink throws", () => {
     // Arrange
     const workbook = new Workbook();
     workbook.startStreaming(() => {
