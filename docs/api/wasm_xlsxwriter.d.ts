@@ -20653,9 +20653,24 @@ export class Workbook {
      *   cells.
      * - Adding another streaming worksheet finishes this one. Later changes to
      *   it are ignored.
+     * - {@link Worksheet#setFormulaResult} changes the last row written, even if
+     *   it is called for another row. Use {@link Formula#setResult} instead.
      *
-     * Most ignored calls are reported with `console.warn()`. Changes to the
-     * format, height or visibility of a row that has been written are not.
+     * Most ignored calls are reported with `console.warn()`, but changes to the
+     * format of a cell or the height of a row that has been written are not.
+     * Use {@link Worksheet#writeBlank} to format empty cells, since
+     * {@link Worksheet#setCellFormat} only works on the last row written.
+     *
+     * Tables and charts can't read the cells of this worksheet:
+     *
+     * - Add a table before its rows, and set the column names with
+     *   {@link TableColumn#setHeader}.
+     * - A chart is saved without most of the cached values of its data. Keep the
+     *   data in a worksheet added with {@link Workbook#addWorksheet} if they
+     *   are needed.
+     *
+     * The height, format and visibility of each row stay in memory. Use
+     * {@link Worksheet#setDefaultRowHeight} if all rows have the same height.
      *
      * Worksheets added with {@link Workbook#addWorksheet} don't have these
      * restrictions and can be used in the same workbook. They stay in memory
