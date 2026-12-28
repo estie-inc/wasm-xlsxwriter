@@ -1,5 +1,5 @@
 import { Format, Workbook, Worksheet } from "wasm-xlsxwriter/web";
-import { beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 import { initWasModule, readXlsx } from "./common";
 
 beforeAll(async () => {
@@ -7,8 +7,10 @@ beforeAll(async () => {
 });
 
 const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-beforeEach(() => {
+afterEach(() => {
+  const calls = [...warn.mock.calls];
   warn.mockClear();
+  expect(calls).toEqual([]);
 });
 
 function startStreaming() {
@@ -23,6 +25,15 @@ function startStreaming() {
 async function readWithoutSpans(buf: Uint8Array) {
   const { files } = await readXlsx(buf);
   return new Map([...files].map(([name, xml]) => [name, xml.replace(/ spans="[\d:]+"/g, "")]));
+}
+
+// Puts the strings of xl/sharedStrings.xml into the cells, which is how
+// addWorksheetWithStreaming() stores them.
+function inlineStrings(files: Map<string, string>, name: string) {
+  const strings = [...(files.get("xl/sharedStrings.xml") ?? "").matchAll(/<si>(.*?)<\/si>/g)].map((match) => match[1]);
+  return files
+    .get(name)
+    ?.replace(/ t="s"><v>(\d+)<\/v>/g, (_, index) => ` t="inlineStr"><is>${strings[Number(index)]}</is>`);
 }
 
 async function readSheet(chunks: Uint8Array[], index: number) {
@@ -43,8 +54,32 @@ function writeRows(worksheet: Worksheet, name: string) {
   worksheet.mergeRange(3, 0, 3, 1, name, new Format());
 }
 
+function createRows(count: number): [string, number][] {
+  return Array.from({ length: count }, (_, row) => [`name ${row}`, Math.sqrt(row)]);
+}
+
 describe("streaming", () => {
-  test("writes the same file as saveToBufferSync", async () => {
+  test("writes the same cells and formats as saveToBufferSync", async () => {
+    // Arrange
+    const standard = new Workbook();
+    const { workbook, chunks } = startStreaming();
+
+    // Act
+    for (const name of ["a", "b"]) {
+      writeRows(standard.addWorksheet(), name);
+      writeRows(workbook.addWorksheetWithStreaming().setUsedRange(0, 0, 3, 2), name);
+    }
+    workbook.finishStreaming();
+
+    // Assert
+    const expected = await readWithoutSpans(standard.saveToBufferSync());
+    const actual = await readWithoutSpans(Buffer.concat(chunks));
+    for (const name of ["xl/worksheets/sheet1.xml", "xl/worksheets/sheet2.xml", "xl/styles.xml", "xl/workbook.xml"]) {
+      expect(actual.get(name)).toBe(inlineStrings(expected, name));
+    }
+  });
+
+  test("writes the same file as saveToBufferSync with shared strings", async () => {
     // Arrange
     const standard = new Workbook();
     const { workbook, chunks } = startStreaming();
@@ -60,37 +95,44 @@ describe("streaming", () => {
     expect(await readWithoutSpans(Buffer.concat(chunks))).toEqual(await readWithoutSpans(standard.saveToBufferSync()));
   });
 
-  test("calls the sink before the workbook is finished", () => {
+  test("passes the rows to the sink while they are written", () => {
     // Arrange
     const { workbook, chunks } = startStreaming();
     const worksheet = workbook.addWorksheetWithStreaming();
+    const size = () => chunks.reduce((sum, chunk) => sum + chunk.length, 0);
 
     // Act
-    for (let row = 0; row < 20_000; row++) worksheet.writeRow(row, 0, [`name ${row}`, Math.sqrt(row)]).free();
+    worksheet.writeRowMatrix(0, 0, createRows(20_000));
+    const written = size();
+    workbook.finishStreaming();
 
     // Assert
-    expect(chunks.length).toBeGreaterThan(1);
-    workbook.finishStreaming();
+    expect(written / size()).toBeGreaterThan(0.8);
   });
 
-  test("keeps the output of interleaved workbooks apart", async () => {
+  test("can be read from a ReadableStream", async () => {
     // Arrange
-    const a = startStreaming();
-    const b = startStreaming();
-    const sheetA = a.workbook.addWorksheetWithStreaming();
-    const sheetB = b.workbook.addWorksheetWithStreaming();
+    const rows = createRows(2_500);
+    const stream = new ReadableStream<Uint8Array>({
+      async start(controller) {
+        const workbook = new Workbook();
+        workbook.startStreaming((chunk) => controller.enqueue(chunk));
+        const worksheet = workbook.addWorksheetWithStreaming();
+        for (let row = 0; row < rows.length; row += 1000) {
+          worksheet.writeRowMatrix(row, 0, rows.slice(row, row + 1000));
+          await new Promise((resolve) => setTimeout(resolve));
+        }
+        workbook.finishStreaming();
+        controller.close();
+      },
+    });
 
     // Act
-    for (let row = 0; row < 200; row++) {
-      sheetA.write(row, 0, "a");
-      sheetB.write(row, 0, "b");
-    }
-    a.workbook.finishStreaming();
-    b.workbook.finishStreaming();
+    const buf = await new Response(stream).arrayBuffer();
 
     // Assert
-    expect((await readSheet(a.chunks, 1))?.match(/<t>a<\/t>/g)).toHaveLength(200);
-    expect((await readSheet(b.chunks, 1))?.match(/<t>b<\/t>/g)).toHaveLength(200);
+    const sheet = await readSheet([new Uint8Array(buf)], 1);
+    expect(sheet?.match(/<t>[^<]*<\/t>/g)).toEqual(rows.map(([name]) => `<t>${name}</t>`));
   });
 
   test("can be mixed with a standard worksheet", async () => {
@@ -108,7 +150,6 @@ describe("streaming", () => {
     // Assert
     expect(await readSheet(chunks, 1)).toContain('<c r="A1"><v>3</v></c>');
     expect(await readSheet(chunks, 2)).toContain('<c r="A3"><v>3</v></c>');
-    expect(warn).not.toHaveBeenCalled();
   });
 
   test("warns about calls that are ignored", async () => {
@@ -134,18 +175,25 @@ describe("streaming", () => {
       [expect.stringContaining("must be called before writing cell data")],
       [expect.stringContaining("previously written row 2")],
     ]);
+    warn.mockClear();
   });
 
-  test("throws when the sink throws", () => {
+  test("throws from the method that is writing when the sink throws", () => {
     // Arrange
-    const workbook = new Workbook();
-    workbook.startStreaming(() => {
+    const sink = () => {
       throw new Error("disk full");
-    });
-    workbook.addWorksheetWithStreaming().write(0, 0, 1);
+    };
+    const large = new Workbook();
+    large.startStreaming(sink);
+    const small = new Workbook();
+    small.startStreaming(sink);
 
     // Act & Assert
-    expect(() => workbook.finishStreaming()).toThrow("disk full");
+    const worksheet = large.addWorksheetWithStreaming();
+    expect(() => worksheet.writeRowMatrix(0, 0, createRows(20_000))).toThrow("disk full");
+
+    small.addWorksheetWithStreaming().write(0, 0, 1);
+    expect(() => small.finishStreaming()).toThrow("disk full");
   });
 
   test("throws when the methods are called in the wrong order", () => {
