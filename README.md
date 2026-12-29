@@ -150,10 +150,11 @@ const stream = new ReadableStream<Uint8Array>({
 
     const worksheet = workbook.addWorksheetWithStreaming();
     worksheet.setColumnWidth(0, 22);
-    for (let row = 0; row < rows.length; row += 1000) {
-      worksheet.writeRowMatrix(row, 0, rows.slice(row, row + 1000));
-      // Let other work run between the writes
-      await new Promise((resolve) => setTimeout(resolve));
+    let row = 0;
+    // readRows() returns the rows in batches, for example from a database
+    for await (const batch of readRows()) {
+      worksheet.writeRowMatrix(row, 0, batch);
+      row += batch.length;
     }
 
     workbook.finishStreaming();
