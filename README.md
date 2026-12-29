@@ -179,6 +179,10 @@ Working examples for different environments are available in the [`examples/`](h
 - **[Next.js](https://github.com/estie-inc/wasm-xlsxwriter/tree/main/examples/nextjs/)** — Browser usage with Next.js (App Router)
 - **[Node.js](https://github.com/estie-inc/wasm-xlsxwriter/tree/main/examples/nodejs/)** — Server-side usage
 
+## Performance
+
+See [`benchmarks/`](https://github.com/estie-inc/wasm-xlsxwriter/tree/main/benchmarks/) for a comparison with exceljs, xlsx (SheetJS) and write-excel-file.
+
 ## Browser Support
 
 This library is compiled with `-C target-cpu=mvp` to target WebAssembly MVP, with only the following features explicitly enabled via [rustflags in .cargo/config.toml](rust/.cargo/config.toml):
