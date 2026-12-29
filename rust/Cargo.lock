@@ -303,6 +303,7 @@ checksum = "aa9eb129d2e27b0ae98885cabe9e6389acfd98c31181294552828b0c6907a248"
 dependencies = [
  "chrono",
  "js-sys",
+ "log",
  "wasm-bindgen",
  "zip",
 ]
@@ -492,6 +493,7 @@ dependencies = [
  "chrono",
  "console_error_panic_hook",
  "js-sys",
+ "log",
  "rust_xlsxwriter",
  "serde",
  "tsify",

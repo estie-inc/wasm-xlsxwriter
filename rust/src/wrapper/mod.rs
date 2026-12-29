@@ -1,5 +1,7 @@
 mod excel_data;
+mod logger;
 mod rich_string;
+mod streaming;
 mod values;
 mod workbook;
 
@@ -285,4 +287,5 @@ fn type_name<T>() -> &'static str {
 #[wasm_bindgen(start)]
 pub fn start() {
     console_error_panic_hook::set_once();
+    logger::init();
 }

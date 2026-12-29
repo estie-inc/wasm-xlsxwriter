@@ -15,6 +15,7 @@ import initWasmBindgen, { Image, type Workbook } from "./pkg/wasm_xlsxwriter";
 export interface CompareOptions {
   ignoreFiles?: string[];
   ignoreElements?: Record<string, string>;
+  ignoreSpans?: boolean;
 }
 
 export async function initWasModule() {
@@ -28,6 +29,15 @@ function readInput(relativePath: string): Uint8Array {
 /** Upstream names an image after its file. */
 export function readImage(relativePath: string): Image {
   return new Image(readInput(relativePath)).setVmlName(path.parse(relativePath).name);
+}
+
+const streamed = new WeakMap<Workbook, Uint8Array[]>();
+
+/** Keeps the streamed file for `assertMatchesExcel`. */
+export function startStreaming(workbook: Workbook): void {
+  const chunks: Uint8Array[] = [];
+  streamed.set(workbook, chunks);
+  workbook.startStreaming((chunk) => chunks.push(chunk));
 }
 
 export function range(start: number, end: number): number[] {
@@ -95,7 +105,8 @@ export async function assertMatchesExcel(
   options: CompareOptions = {},
 ): Promise<void> {
   const expected = await readZip(readInput(`${name}.xlsx`), options);
-  const actual = await readZip(workbook.saveToBufferSync(), options);
+  const chunks = streamed.get(workbook);
+  const actual = await readZip(chunks ? Buffer.concat(chunks) : workbook.saveToBufferSync(), options);
 
   expect([...actual.keys()].sort()).toEqual([...expected.keys()].sort());
   for (const [filename, expectedData] of expected) {
@@ -138,6 +149,10 @@ function normalize(filename: string, exp: string, got: string, options: CompareO
   }
   if (filename.startsWith("xl/charts/chart")) {
     exp = exp.replace(/000000000000\d+/g, "");
+  }
+  if (options.ignoreSpans && filename.startsWith("xl/worksheets/sheet")) {
+    exp = exp.replace(/ spans="\d+:\d+"/g, "");
+    got = got.replace(/ spans="\d+:\d+"/g, "");
   }
 
   let expElements = filename.endsWith(".vml") ? vmlToVec(exp) : xmlToVec(exp);

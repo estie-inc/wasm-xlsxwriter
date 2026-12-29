@@ -136,7 +136,23 @@ pub const HAND_WRITTEN: &[(&str, &str)] = &[
         "Workbook::add_worksheet",
         "worksheets are addressed by index",
     ),
+    (
+        "Workbook::add_worksheet_with_low_memory_streaming",
+        "worksheets are addressed by index",
+    ),
+    (
+        "Workbook::add_worksheet_with_streaming",
+        "worksheets are addressed by index",
+    ),
     ("Workbook::save_to_buffer", "exposed as saveToBufferSync"),
+    (
+        "Workbook::save_to_writer_finish",
+        "exposed as finishStreaming",
+    ),
+    (
+        "Workbook::save_to_writer_start",
+        "exposed as startStreaming",
+    ),
     (
         "Workbook::worksheet_from_index",
         "worksheets are addressed by index",

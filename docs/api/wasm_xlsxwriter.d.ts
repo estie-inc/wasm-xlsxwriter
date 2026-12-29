@@ -760,11 +760,12 @@ export type ChartType = "Area" | "AreaStacked" | "AreaPercentStacked" | "Bar" | 
  * # Values
  *
  * - `{ RGB: number }`: A user-defined RGB color in the range 0x000000 (black) to 0xFFFFFF
- *   (white). Any values outside this range will be ignored.
+ *   (white). Any values outside this range will be ignored with a warning.
  * - `{ Theme: [number, number] }`: A theme color on the default palette (see the image above). The syntax
  *   for theme colors is `Theme(color, shade)` where `color` is one of the
  *   0-9 values on the top row and `shade` is the variant in the associated
- *   column from 0-5. Any values outside these ranges will be ignored.
+ *   column from 0-5. Any values outside these ranges will be ignored with a
+ *   warning.
  * - `"Default"`: The default color for an Excel property.
  * - `"Automatic"`: The Automatic color for an Excel property. This is usually the same as
  *   the `Default` color but can vary according to system settings.
@@ -16858,7 +16859,9 @@ export class PivotTable {
      * the source data. These are normally read automatically from the top row
      * of the area defined by {@link PivotTable#setDataSource}.
      *
-     * They can also be set explicitly with this method.
+     * However, if the data source is on a streaming worksheet the header row isn't
+     * retained in memory, and the field names must be set explicitly with
+     * this method.
      *
      * Note: the field names must match the header row of the source data.
      *
@@ -16870,6 +16873,7 @@ export class PivotTable {
      * # Examples
      *
      * Example of creating a pivot table and setting the field names explicitly.
+     * This is generally only required when the data source is on a streaming worksheet.
      *
      * ```ts
      * // Create a pivot table and set the field names explicitly.
@@ -20631,6 +20635,51 @@ export class Workbook {
      */
     addChartsheet(): Worksheet;
     /**
+     * Add a streaming worksheet that stores each distinct string once.
+     *
+     * This is the same as {@link Workbook#addWorksheetWithStreaming} except
+     * that the strings are kept in memory until
+     * {@link Workbook#finishStreaming}. The file is smaller when many strings
+     * are repeated.
+     */
+    addWorksheetWithLowMemoryStreaming(): Worksheet;
+    /**
+     * Add a worksheet that is written to the sink of
+     * {@link Workbook#startStreaming} row by row.
+     *
+     * - Rows must be written in order. A write to a row before the last one
+     *   written is ignored.
+     * - Settings of the whole worksheet, such as column widths and freeze
+     *   panes, must be made before the first row is written. Later ones are
+     *   ignored. {@link Worksheet#autofit} can't be used, since it needs the
+     *   cells.
+     * - Adding another streaming worksheet finishes this one. Later changes to
+     *   it are ignored.
+     * - {@link Worksheet#setFormulaResult} changes the last row written, even if
+     *   it is called for another row. Use {@link Formula#setResult} instead.
+     *
+     * Most ignored calls are reported with `console.warn()`, but changes to the
+     * format of a cell or the height of a row that has been written are not.
+     * Use {@link Worksheet#writeBlank} to format empty cells, since
+     * {@link Worksheet#setCellFormat} only works on the last row written.
+     *
+     * Tables and charts can't read the cells of this worksheet:
+     *
+     * - Add a table before its rows, and set the column names with
+     *   {@link TableColumn#setHeader}.
+     * - A chart is saved without most of the cached values of its data. Keep the
+     *   data in a worksheet added with {@link Workbook#addWorksheet} if they
+     *   are needed.
+     *
+     * The height, format and visibility of each row stay in memory. Use
+     * {@link Worksheet#setDefaultRowHeight} if all rows have the same height.
+     *
+     * Worksheets added with {@link Workbook#addWorksheet} don't have these
+     * restrictions and can be used in the same workbook. They stay in memory
+     * until {@link Workbook#finishStreaming}.
+     */
+    addWorksheetWithStreaming(): Worksheet;
+    /**
      * Add a new worksheet to the workbook.
      *
      * The worksheet is named `Sheet1`, `Sheet2`, etc. in the order it was
@@ -20717,6 +20766,13 @@ export class Workbook {
      * src="https://rustxlsxwriter.github.io/images/app_defined_name2.png">
      */
     defineName(name: string, formula: string): Workbook;
+    /**
+     * Write the rest of the xlsx file to the sink of
+     * {@link Workbook#startStreaming}.
+     *
+     * The file is incomplete until this method returns.
+     */
+    finishStreaming(): void;
     /**
      * Create a new Workbook object to represent an Excel spreadsheet file.
      *
@@ -21053,7 +21109,7 @@ export class Workbook {
      * # Parameters
      *
      * - `level`: The compression level in the range 1 to 9. The default is 6.
-     *   Values outside the range are ignored.
+     *   Values outside the range are ignored with a warning.
      *
      * # Examples
      *
@@ -21077,6 +21133,44 @@ export class Workbook {
      * ```
      */
     setZipCompressionLevel(level: number): Workbook;
+    /**
+     * Start saving the workbook in streaming mode.
+     *
+     * The rows of a worksheet added with
+     * {@link Workbook#addWorksheetWithStreaming} are passed to `sink` as parts
+     * of the xlsx file while they are written, instead of staying in wasm
+     * memory. Call {@link Workbook#finishStreaming} after the last row to write
+     * the rest of the file.
+     *
+     * `sink` is called synchronously, and a promise it returns is not awaited.
+     * If it throws, the method that was writing throws as well and the file is
+     * incomplete.
+     *
+     * {@link Workbook#useZipLargeFile} and
+     * {@link Workbook#setZipCompressionLevel} must be called before this
+     * method, and {@link Workbook#saveToBufferSync} can't be used after it.
+     *
+     * Every write returns a {@link Worksheet} that holds wasm memory until it
+     * is garbage collected, so write many rows with a few calls of
+     * {@link Worksheet#writeRowMatrix}, or call `free()` on what the write
+     * returns.
+     *
+     * # Examples
+     *
+     * ```ts
+     * const workbook = new Workbook();
+     * const chunks: Uint8Array[] = [];
+     * workbook.startStreaming((chunk) => chunks.push(chunk));
+     *
+     * const worksheet = workbook.addWorksheetWithStreaming();
+     * worksheet.setColumnWidth(0, 22);
+     * worksheet.writeRowMatrix(0, 0, [["Name", "Price"], ["Apple", 1.5]]);
+     * worksheet.writeRowMatrix(2, 0, [["Orange", 2]]);
+     *
+     * workbook.finishStreaming();
+     * ```
+     */
+    startStreaming(sink: (chunk: Uint8Array) => void): void;
     /**
      * Change the default workbook theme to the Excel 2023 Office/Aptos theme.
      *
@@ -21148,6 +21242,9 @@ export class Workbook {
      * large file mode by default if you anticipate that your application may
      * generate files that exceed the 4GB limit. At least for Excel. Other
      * applications may have issues if they don't support ZIP64 extensions.
+     *
+     * Note, in "streaming" mode this method must be called before
+     * {@link Workbook#startStreaming}.
      *
      * [zip.rs]: https://crates.io/crates/zip
      * [ZIP64]: https://en.wikipedia.org/wiki/ZIP_(file_format)#ZIP64
@@ -21807,8 +21904,9 @@ export class Worksheet {
      * {@link Worksheet#setColumnWidthPixels}. The `autofit()` method ignores
      * columns that have already been explicitly set if the width is greater
      * than the calculated autofit width. Alternatively, setting the column
-     * width explicitly after calling `autofit()` will override the autofit
-     * value.
+     * width explicitly after calling `autofit()` will override the autofit value.
+     *
+     * Note, this method can't be used in "streaming" mode since it needs the cell data.
      *
      * # Examples
      *
@@ -21985,6 +22083,9 @@ export class Worksheet {
      *
      * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
+     * - `ParameterError` - Embedded images can only be added to
+     *   the current row in "streaming" mode. They cannot be added to a
+     *   previously written row.
      */
     embedImageWithFormat(row: number, col: number, image: Image, format: Format): Worksheet;
     /**
@@ -22015,6 +22116,9 @@ export class Worksheet {
      *
      * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
+     * - `ParameterError` - Embedded images can only be added to
+     *   the current row in "streaming" mode. They cannot be added to a
+     *   previously written row.
      *
      * # Examples
      *
@@ -22129,6 +22233,9 @@ export class Worksheet {
      * [Auto-hiding filtered rows]:
      *     https://rustxlsxwriter.github.io/formulas/autofilters.html#auto-hiding-filtered-rows
      *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
+     *
      * # Parameters
      *
      * - `col`: The zero indexed column number.
@@ -22174,6 +22281,9 @@ export class Worksheet {
      *
      * See {@link Worksheet#groupRows} above for an explanation on how to
      * create sub-groupings.
+     *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
      *
      * # Parameters
      *
@@ -22253,6 +22363,9 @@ export class Worksheet {
      * See {@link Worksheet#groupRows} above for an explanation on how to create
      * sub-groupings.
      *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
+     *
      * # Parameters
      *
      * - `first_col`: The first column of the range. Zero indexed.
@@ -22317,6 +22430,9 @@ export class Worksheet {
      *
      * See {@link Worksheet#groupRows} above for an explanation on how to create
      * sub-groupings.
+     *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
      *
      * # Parameters
      *
@@ -22433,6 +22549,9 @@ export class Worksheet {
      * them into a single group. This is generally to allow a subtotal
      * row/column.
      *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
+     *
      * # Parameters
      *
      * - `first_row`: The first row of the range. Zero indexed.
@@ -22505,6 +22624,12 @@ export class Worksheet {
      * In Excel this is a worksheet wide option and will apply to all row
      * outlines in the worksheet.
      *
+     * Note, in "streaming" mode this method must be called before
+     * {@link Worksheet#groupRowsCollapsed}.
+     *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
+     *
      * # Parameters
      *
      * - `enable`: Turn the property on/off. It is off by default.
@@ -22539,6 +22664,9 @@ export class Worksheet {
      *
      * In Excel this is a worksheet wide option and will apply to all column
      * outlines in the worksheet.
+     *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
      *
      * # Parameters
      *
@@ -22581,6 +22709,9 @@ export class Worksheet {
      *
      * Note, there is no equivalent method for columns because the file format
      * already optimizes the storage of a large number of contiguous columns.
+     *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
      *
      * # Parameters
      *
@@ -23625,6 +23756,14 @@ export class Worksheet {
      * initially visible in a multi-sheet workbook. If no worksheet is set then
      * the first worksheet is made the active worksheet, like in Excel.
      *
+     * Note, in "streaming" mode this method must be called before any data is
+     * written to the worksheet. If the first worksheet is a streaming
+     * worksheet it is active by default and it is written as the active
+     * worksheet. In that case, to make a later worksheet active, call
+     * `setActive(false)` on the first worksheet before writing data to it.
+     * Otherwise `setActive(true)` on the later worksheet is ignored with a
+     * warning.
+     *
      * # Parameters
      *
      * - `enable`: Turn the property on/off. It is off by default.
@@ -23754,6 +23893,9 @@ export class Worksheet {
      * Excel. However, it is supported for users who wish to implement their
      * own version of auto-fit.
      *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
+     *
      * # Parameters
      *
      * - `col`: The zero indexed column number.
@@ -23776,6 +23918,9 @@ export class Worksheet {
      * A future version of this library may support automatic merging of
      * explicit cell formatting with the column formatting but that isn't
      * currently supported.
+     *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
      *
      * # Parameters
      *
@@ -23820,6 +23965,9 @@ export class Worksheet {
      * used, for example, to hide intermediary steps in a complicated
      * calculation.
      *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
+     *
      * # Parameters
      *
      * - `col`: The zero indexed column number.
@@ -23857,6 +24005,9 @@ export class Worksheet {
      * example below). This is relatively efficient since it is stored as a
      * single XML element. This is also how Excel applies a format to an entire
      * worksheet.
+     *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
      *
      * # Parameters
      *
@@ -23903,6 +24054,9 @@ export class Worksheet {
      * {@link Worksheet#setColumnHidden} for more details on the single column
      * version.
      *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
+     *
      * # Parameters
      *
      * - `first_col`: The first column of the range. Zero indexed.
@@ -23922,6 +24076,9 @@ export class Worksheet {
      * This is a syntactic shortcut for setting the width in pixels for a range of
      * contiguous cells. See {@link Worksheet#setColumnWidthPixels} for more
      * details on the single column version.
+     *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
      *
      * # Parameters
      *
@@ -23943,6 +24100,9 @@ export class Worksheet {
      * This is a syntactic shortcut for setting the width for a range of
      * contiguous cells. See {@link Worksheet#setColumnWidth} for more
      * details on the single column version.
+     *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
      *
      * # Parameters
      *
@@ -23968,6 +24128,9 @@ export class Worksheet {
      * {@link Worksheet#setColumnWidth} method.
      *
      * See also the {@link Worksheet#autofit} method.
+     *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
      *
      * # Parameters
      *
@@ -24024,6 +24187,9 @@ export class Worksheet {
      *
      * See also the {@link Worksheet#autofit} method.
      *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
+     *
      * # Parameters
      *
      * - `col`: The zero indexed column number.
@@ -24068,6 +24234,9 @@ export class Worksheet {
      * of a workbook but you still wish to change the default format. The
      * format must also be changed via {@link Workbook#setDefaultFormat} using
      * the same format and dimensions in the parent workbook.
+     *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
      *
      * # Parameters
      *
@@ -24135,6 +24304,9 @@ export class Worksheet {
      *
      * The height is specified in pixels, where the default height is 20.
      *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
+     *
      * # Parameters
      *
      * - `height`: The row height in pixels.
@@ -24157,6 +24329,9 @@ export class Worksheet {
      *
      * Note, there is no equivalent method for columns because the file format
      * already optimizes the storage of a large number of contiguous columns.
+     *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
      *
      * # Parameters
      *
@@ -24297,7 +24472,8 @@ export class Worksheet {
      *
      * # Warnings
      *
-     * The result is ignored for a cell that doesn't have a formula.
+     * You will get a warning if you try to set a formula result for a cell
+     * that doesn't have a formula.
      *
      * # Examples
      *
@@ -24324,6 +24500,9 @@ export class Worksheet {
      * cell in the scrolling range. For example you may want to freeze the top
      * row but have the worksheet pre-scrolled so that cell `A20` is visible in
      * the scrolled area. See the example below.
+     *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
      *
      * # Parameters
      *
@@ -24368,6 +24547,9 @@ export class Worksheet {
      *
      * In Excel it is also possible to set "split" panes without freezing them.
      * That feature isn't currently supported by `wasm-xlsxwriter`.
+     *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
      *
      * # Parameters
      *
@@ -24628,7 +24810,7 @@ export class Worksheet {
      *
      * Note: Excel requires that the header or footer string be less than 256
      * characters, including the control characters. Strings longer than this
-     * will not be written.
+     * will not be written, and a warning will be output.
      *
      * # Parameters
      *
@@ -24655,6 +24837,9 @@ export class Worksheet {
      * appear in the cells of the displayed worksheet. This is the equivalent
      * of turning off the Excel option "Show a zero in cells that have zero
      * value".
+     *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
      *
      * # Parameters
      *
@@ -25220,6 +25405,9 @@ export class Worksheet {
      * See also the documentation on [Worksheet Page Setup -
      * Page](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/worksheet/index.html#page-setup---page).
      *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
+     *
      * # Parameters
      *
      * - `width`: Number of pages horizontally.
@@ -25287,6 +25475,9 @@ export class Worksheet {
      *
      * See also the documentation on [Worksheet Page Setup -
      * Page](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/worksheet/index.html#page-setup---page).
+     *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
      *
      * # Parameters
      *
@@ -25544,6 +25735,9 @@ export class Worksheet {
      * {@link Format#setReadingDirection}
      * method to set the direction of the text within the cells.
      *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
+     *
      * # Parameters
      *
      * - `enable`: Turn the property on/off. It is off by default.
@@ -25775,6 +25969,9 @@ export class Worksheet {
      * To turn on/off the printed gridlines see the
      * {@link Worksheet#setPrintGridlines} method below.
      *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
+     *
      * # Parameters
      *
      * - `enable`: Turn the property on/off. It is on by default.
@@ -25807,6 +26004,9 @@ export class Worksheet {
      * could be printed in one go. A worksheet that has been activated via the
      * {@link Worksheet#setActive} method will also appear as selected.
      *
+     * Note, in "streaming" mode this method must be called before any data is
+     * written to the worksheet.
+     *
      * # Parameters
      *
      * - `enable`: Turn the property on/off. It is off by default.
@@ -25838,6 +26038,9 @@ export class Worksheet {
      *
      * Only one range of cells can be selected. The default cell selection is
      * (0, 0, 0, 0), "A1".
+     *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
      *
      * # Parameters
      *
@@ -25879,6 +26082,9 @@ export class Worksheet {
      * worksheet tab. This is useful for highlighting the important tab in a
      * group of worksheets.
      *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
+     *
      * # Parameters
      *
      * - `color`: The tab color property defined by a {@link Color} enum
@@ -25900,6 +26106,9 @@ export class Worksheet {
      *
      * This `setTopLeftCell()` method can be used to set the top leftmost
      * visible cell in the worksheet.
+     *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
      *
      * # Parameters
      *
@@ -25932,6 +26141,45 @@ export class Worksheet {
      */
     setTopLeftCell(row: number, col: number): Worksheet;
     /**
+     * Set the used range of a "streaming" worksheet.
+     *
+     * For each worksheet in a workbook Excel stores the maximum and minimum
+     * cell range near the start of the worksheet file. The `wasm-xlsxwriter`
+     * library replicates this record based on the cell, row and column data
+     * that the user has written.
+     *
+     * The dimensions record has to be written before any cell data but in
+     * "streaming" mode it isn't possible to determine the dimensions of the
+     * worksheet in advance. The default workaround for this is not to write
+     * the dimensions record at all, since it is optional according to the file
+     * specification. This works for Excel and the majority of file readers but
+     * may cause an issue for an application that expects it.
+     *
+     * In order to work around this the `setUsedRange()` method allows you to
+     * set the data range for the worksheet manually. This information can
+     * often be derived in advance from the size of the dataset to be written.
+     *
+     * Note, this method must be called before any data is written to the
+     * worksheet.
+     * It is ignored, with a warning, for worksheets that aren't in "streaming"
+     * mode.
+     *
+     * # Parameters
+     *
+     * - `first_row`: The first row of the range. (All zero indexed.)
+     * - `first_col`: The first column of the range.
+     * - `last_row`: The last row of the range.
+     * - `last_col`: The last column of the range.
+     *
+     * # Errors
+     *
+     * - `RowColumnLimitError` - Row or column exceeds Excel's
+     *   worksheet limits.
+     * - `RowColumnOrderError` - First row or column is larger
+     *   than the last row or column.
+     */
+    setUsedRange(first_row: number, first_col: number, last_row: number, last_col: number): Worksheet;
+    /**
      * Set the worksheet name used in VBA macros.
      *
      * This method can be used to set the VBA name for the worksheet. This is
@@ -25952,6 +26200,9 @@ export class Worksheet {
      * - The name cannot be blank.
      *
      * The name must be also be unique across the worksheets in the workbook.
+     *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
      *
      * # Parameters
      *
@@ -26002,6 +26253,9 @@ export class Worksheet {
      *
      * This method is used to display the worksheet in “View -> Normal”
      * mode. This is the default.
+     *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
      */
     setViewNormal(): Worksheet;
     /**
@@ -26009,6 +26263,9 @@ export class Worksheet {
      *
      * This method is used to display the worksheet in “View -> Page Break
      * Preview” mode.
+     *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
      */
     setViewPageBreakPreview(): Worksheet;
     /**
@@ -26016,6 +26273,9 @@ export class Worksheet {
      *
      * This method is used to display the worksheet in “View -> Page Layout”
      * mode.
+     *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
      */
     setViewPageLayout(): Worksheet;
     /**
@@ -26041,6 +26301,9 @@ export class Worksheet {
      * The default zoom level is 100. The `setZoom()` method does not affect
      * the scale of the printed page in Excel. For that you should use
      * {@link Worksheet#setPrintScale}.
+     *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
      *
      * # Parameters
      *
@@ -26196,6 +26459,9 @@ export class Worksheet {
      * Add `x14ac:dyDescent` attributes to the worksheet for increased fidelity
      * with the Excel 2010+ worksheet format. This isn't generally required by
      * end users.
+     *
+     * Note, in "streaming" mode this method must be called before any data
+     * is written to the worksheet.
      *
      * # Parameters
      *

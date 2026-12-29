@@ -602,7 +602,9 @@ impl PivotTable {
     /// the source data. These are normally read automatically from the top row
     /// of the area defined by {@link PivotTable#setDataSource}.
     ///
-    /// They can also be set explicitly with this method.
+    /// However, if the data source is on a streaming worksheet the header row isn't
+    /// retained in memory, and the field names must be set explicitly with
+    /// this method.
     ///
     /// Note: the field names must match the header row of the source data.
     ///
@@ -614,6 +616,7 @@ impl PivotTable {
     /// # Examples
     ///
     /// Example of creating a pivot table and setting the field names explicitly.
+    /// This is generally only required when the data source is on a streaming worksheet.
     ///
     /// ```ts
     /// // Create a pivot table and set the field names explicitly.
