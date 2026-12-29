@@ -7,7 +7,7 @@ use super::{integer, WasmResult};
 use crate::generated::{Workbook, Worksheet};
 
 impl Workbook {
-    fn worksheet_at(&self, index: usize) -> Worksheet {
+    pub(super) fn worksheet_at(&self, index: usize) -> Worksheet {
         Worksheet {
             workbook: Arc::clone(&self.inner),
             index,

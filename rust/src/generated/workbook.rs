@@ -461,6 +461,9 @@ impl Workbook {
     /// generate files that exceed the 4GB limit. At least for Excel. Other
     /// applications may have issues if they don't support ZIP64 extensions.
     ///
+    /// Note, in "streaming" mode this method must be called before
+    /// {@link Workbook#startStreaming}.
+    ///
     /// [zip.rs]: https://crates.io/crates/zip
     /// [ZIP64]: https://en.wikipedia.org/wiki/ZIP_(file_format)#ZIP64
     ///
@@ -487,7 +490,7 @@ impl Workbook {
     /// # Parameters
     ///
     /// - `level`: The compression level in the range 1 to 9. The default is 6.
-    ///   Values outside the range are ignored.
+    ///   Values outside the range are ignored with a warning.
     ///
     /// # Examples
     ///

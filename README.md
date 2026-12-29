@@ -138,6 +138,37 @@ function writeExcel(header: string[], rows: (string | number)[][]): Buffer {
 }
 ```
 
+### Streaming large files
+
+`saveToBufferSync()` builds the file from cells that are all kept in wasm memory. For a large worksheet, `startStreaming()` passes the file to a callback in parts while the rows are written:
+
+```ts
+const stream = new ReadableStream<Uint8Array>({
+  async start(controller) {
+    const workbook = new Workbook();
+    workbook.startStreaming((chunk) => controller.enqueue(chunk));
+
+    const worksheet = workbook.addWorksheetWithStreaming();
+    worksheet.setColumnWidth(0, 22);
+    let row = 0;
+    // readRows() returns the rows in batches, for example from a database
+    for await (const batch of readRows()) {
+      worksheet.writeRowMatrix(row, 0, batch);
+      row += batch.length;
+    }
+
+    workbook.finishStreaming();
+    controller.close();
+  },
+});
+
+return new Response(stream);
+```
+
+A streaming worksheet has to be written from the first row to the last, and settings such as column widths and freeze panes have to come before the first row. Most calls that break these rules are ignored with a `console.warn()`.
+
+Tables, charts and formats of empty cells work differently as well. See the documentation of `addWorksheetWithStreaming()`.
+
 ## Examples
 
 Working examples for different environments are available in the [`examples/`](https://github.com/estie-inc/wasm-xlsxwriter/tree/main/examples/) directory:
