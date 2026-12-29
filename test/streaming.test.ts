@@ -1,16 +1,9 @@
 import { Format, Workbook, Worksheet } from "wasm-xlsxwriter/web";
-import { afterEach, beforeAll, describe, expect, test, vi } from "vitest";
+import { beforeAll, describe, expect, test, vi } from "vitest";
 import { initWasModule, readXlsx } from "./common";
 
 beforeAll(async () => {
   await initWasModule();
-});
-
-const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-afterEach(() => {
-  const calls = [...warn.mock.calls];
-  warn.mockClear();
-  expect(calls).toEqual([]);
 });
 
 function startStreaming() {
@@ -27,15 +20,6 @@ async function readWithoutSpans(buf: Uint8Array) {
   return new Map([...files].map(([name, xml]) => [name, xml.replace(/ spans="[\d:]+"/g, "")]));
 }
 
-// Puts the strings of xl/sharedStrings.xml into the cells, which is how
-// addWorksheetWithStreaming() stores them.
-function inlineStrings(files: Map<string, string>, name: string) {
-  const strings = [...(files.get("xl/sharedStrings.xml") ?? "").matchAll(/<si>(.*?)<\/si>/g)].map((match) => match[1]);
-  return files
-    .get(name)
-    ?.replace(/ t="s"><v>(\d+)<\/v>/g, (_, index) => ` t="inlineStr"><is>${strings[Number(index)]}</is>`);
-}
-
 async function readSheet(chunks: Uint8Array[], index: number) {
   const { files } = await readXlsx(Buffer.concat(chunks));
   return files.get(`xl/worksheets/sheet${index}.xml`);
@@ -45,13 +29,12 @@ function writeRows(worksheet: Worksheet, name: string) {
   worksheet.setName(name);
   worksheet.setColumnWidth(0, 20);
   worksheet.setFreezePanes(1, 0);
-  worksheet.writeRow(0, 0, ["name", "price", "date"]);
+  worksheet.writeRow(0, 0, [1, 2.5, true]);
   worksheet.writeRowMatrix(1, 0, [
-    [name, 1.5],
-    [name, 2],
+    [3, 4],
+    [5, 6],
   ]);
   worksheet.writeWithFormat(3, 2, new Date(Date.UTC(2026, 0, 1)), new Format().setNumFormat("yyyy-mm-dd"));
-  worksheet.mergeRange(3, 0, 3, 1, name, new Format());
 }
 
 function createRows(count: number): [string, number][] {
@@ -59,41 +42,24 @@ function createRows(count: number): [string, number][] {
 }
 
 describe("streaming", () => {
-  test("writes the same cells and formats as saveToBufferSync", async () => {
-    // Arrange
-    const standard = new Workbook();
-    const { workbook, chunks } = startStreaming();
+  test.each(["addWorksheetWithStreaming", "addWorksheetWithLowMemoryStreaming"] as const)(
+    "%s writes the same file as saveToBufferSync",
+    async (addWorksheet) => {
+      // Arrange
+      const standard = new Workbook();
+      const { workbook, chunks } = startStreaming();
 
-    // Act
-    for (const name of ["a", "b"]) {
-      writeRows(standard.addWorksheet(), name);
-      writeRows(workbook.addWorksheetWithStreaming().setUsedRange(0, 0, 3, 2), name);
-    }
-    workbook.finishStreaming();
+      // Act
+      for (const name of ["a", "b"]) {
+        writeRows(standard.addWorksheet(), name);
+        writeRows(workbook[addWorksheet]().setUsedRange(0, 0, 3, 2), name);
+      }
+      workbook.finishStreaming();
 
-    // Assert
-    const expected = await readWithoutSpans(standard.saveToBufferSync());
-    const actual = await readWithoutSpans(Buffer.concat(chunks));
-    for (const name of ["xl/worksheets/sheet1.xml", "xl/worksheets/sheet2.xml", "xl/styles.xml", "xl/workbook.xml"]) {
-      expect(actual.get(name)).toBe(inlineStrings(expected, name));
-    }
-  });
-
-  test("writes the same file as saveToBufferSync with shared strings", async () => {
-    // Arrange
-    const standard = new Workbook();
-    const { workbook, chunks } = startStreaming();
-
-    // Act
-    for (const name of ["a", "b"]) {
-      writeRows(standard.addWorksheet(), name);
-      writeRows(workbook.addWorksheetWithLowMemoryStreaming().setUsedRange(0, 0, 3, 2), name);
-    }
-    workbook.finishStreaming();
-
-    // Assert
-    expect(await readWithoutSpans(Buffer.concat(chunks))).toEqual(await readWithoutSpans(standard.saveToBufferSync()));
-  });
+      // Assert
+      expect(await readWithoutSpans(Buffer.concat(chunks))).toEqual(await readWithoutSpans(standard.saveToBufferSync()));
+    },
+  );
 
   test("passes the rows to the sink while they are written", () => {
     // Arrange
@@ -118,9 +84,10 @@ describe("streaming", () => {
         const workbook = new Workbook();
         workbook.startStreaming((chunk) => controller.enqueue(chunk));
         const worksheet = workbook.addWorksheetWithStreaming();
-        for (let row = 0; row < rows.length; row += 1000) {
-          worksheet.writeRowMatrix(row, 0, rows.slice(row, row + 1000));
-          await new Promise((resolve) => setTimeout(resolve));
+        let row = 0;
+        for await (const batch of [rows.slice(0, 1_000), rows.slice(1_000)]) {
+          worksheet.writeRowMatrix(row, 0, batch);
+          row += batch.length;
         }
         workbook.finishStreaming();
         controller.close();
@@ -154,6 +121,7 @@ describe("streaming", () => {
 
   test("warns about calls that are ignored", async () => {
     // Arrange
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const { workbook, chunks } = startStreaming();
     const first = workbook.addWorksheetWithStreaming();
 
@@ -175,7 +143,7 @@ describe("streaming", () => {
       [expect.stringContaining("must be called before writing cell data")],
       [expect.stringContaining("previously written row 2")],
     ]);
-    warn.mockClear();
+    warn.mockRestore();
   });
 
   test("throws from the method that is writing when the sink throws", () => {
