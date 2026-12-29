@@ -32,7 +32,7 @@ const chart = new Chart(config.chartType);
 | --- | --- |
 | `worksheet.setRangeWithFormat(0, 0, 2, 2, format)` | `worksheet.setRangeFormat(0, 0, 2, 2, format)` |
 | `worksheet.writeDateWithFormat(0, 0, date, format)` | `worksheet.writeDatetimeWithFormat(0, 0, date, format)` |
-| `worksheet.writeUrlWithOptions(0, 0, url, "text", "tip", format)` | `worksheet.writeUrlWithFormat(0, 0, url.setText("text").setTip("tip"), format)` |
+| `worksheet.writeUrlWithOptions(0, 0, url, "text", "tip", format)` | `worksheet.writeUrlWithFormat(0, 0, url.clone().setText("text").setTip("tip"), format)` |
 | `worksheet.writeDynamicFormula(0, 0, 2, 0, formula)` | `worksheet.writeDynamicArrayFormula(0, 0, 2, 0, formula)` |
 | `worksheet.writeDynamicFormulaWithFormat(0, 0, 2, 0, formula, format)` | `worksheet.writeDynamicArrayFormulaWithFormat(0, 0, 2, 0, formula, format)` |
 | `ExcelDateTime.fromYMD(2026, 1, 2)` | `ExcelDateTime.fromYmd(2026, 1, 2)` |
@@ -51,19 +51,23 @@ const chart = new Chart(config.chartType);
 ## Changes at run time
 
 - **Errors** are thrown as `Error` objects instead of strings. The former string is in `error.message`.
-- **Rows, columns and sizes in pixels** have to be whole numbers in the supported range. A value such as `1.9` or `NaN` was converted to another number and now throws an error. Round calculated sizes, for example `chart.setWidth(Math.round(width))`.
+- **`addTable()` and `defineName()`** ignored errors and left out the table or the name. They now throw the error. For example, a table needs at least one data row, so skip `addTable()` when there is no data.
+- **Integer arguments**, such as rows, columns, sizes in pixels, the rotation and the print scale, have to be whole numbers in the supported range. A value such as `1.9` or `NaN` was converted to another number and now throws an error. Round calculated sizes, for example `chart.setWidth(Math.round(width))`.
 - **Color strings** have to be a color name or six hex digits. `"#F00"` became another color and now throws an error.
 - **An invalid `Date`** was written as 1970-01-01 and now throws an error.
-- **Setters of `Table`, `TableColumn` and the chart formatting classes**, such as `ChartFormat` and `ChartFont`, returned a copy. They now return an object that shares its state with the original, like `Format` already did. Use `clone()` for a separate copy:
+- **Setters of `Table`, `TableColumn`, `ChartPoint` and `ChartLayout`** returned a changed copy and left the original as it was. They now change the original as well, so a call like `table.setHeaderRow(false)` has an effect if its return value isn't used. Use `clone()` to create variants of an object:
 
 ```ts
-const base = new ChartFont().setSize(9);
-const title = base.clone().setBold();
+const base = new TableColumn().setFormat(format);
+const price = base.clone().setHeader("Price");
+const rent = base.clone().setHeader("Rent");
 ```
+
+- **Setters of the other chart formatting classes**, such as `ChartFont` and `ChartFormat`, already changed the original but returned a separate copy. The returned object now shares its state with the original.
 
 ## Changes in the output
 
-These come from the update of `rust_xlsxwriter` from 0.105 to 0.107:
+These come from the update of `rust_xlsxwriter` from 0.105 to 0.107. Its [changelog](https://github.com/jmcnamara/rust_xlsxwriter/blob/main/CHANGELOG.md) lists the other fixes.
 
-- `Chart.pushSeries()` keeps the marker and the line that are set on a series. Before, the defaults of the chart type replaced them, so markers can now appear in a line chart. Use `ChartMarker.setNone()` to hide them.
-- `groupRowsCollapsed()` and `groupColumnsCollapsed()` set the collapsed mark on the correct row or column.
+- `Chart.pushSeries()` keeps the marker and the line that are set on a series. Before, the defaults of the chart type replaced them, so markers can now appear in a line chart and lines in a scatter chart. Use `ChartMarker.setNone()` to hide the markers.
+- `groupRowsCollapsed()` sets the collapsed mark on the row above the group if `groupSymbolsAbove(true)` is used.
