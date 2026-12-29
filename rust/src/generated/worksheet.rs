@@ -2553,7 +2553,9 @@ impl Worksheet {
     ///
     /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `ParameterError` - Embedded images can only be added to the current row in "streaming" mode. They cannot be added to a previously written row.
+    /// - `ParameterError` - Embedded images can only be added to
+    ///   the current row in "streaming" mode. They cannot be added to a
+    ///   previously written row.
     ///
     /// # Examples
     ///
@@ -2648,7 +2650,9 @@ impl Worksheet {
     ///
     /// - `RowColumnLimitError` - Row or column exceeds Excel's
     ///   worksheet limits.
-    /// - `ParameterError` - Embedded images can only be added to the current row in "streaming" mode. They cannot be added to a previously written row.
+    /// - `ParameterError` - Embedded images can only be added to
+    ///   the current row in "streaming" mode. They cannot be added to a
+    ///   previously written row.
     #[wasm_bindgen(js_name = "embedImageWithFormat")]
     pub fn embed_image_with_format(
         &self,
@@ -4027,7 +4031,8 @@ impl Worksheet {
     /// In Excel this is a worksheet wide option and will apply to all row
     /// outlines in the worksheet.
     ///
-    /// Note, in "streaming" mode this method must be called before {@link Worksheet#groupRowsCollapsed}.
+    /// Note, in "streaming" mode this method must be called before
+    /// {@link Worksheet#groupRowsCollapsed}.
     ///
     /// Note, in "streaming" mode this method must be called before any data
     /// is written to the worksheet.
@@ -6444,7 +6449,13 @@ impl Worksheet {
     /// initially visible in a multi-sheet workbook. If no worksheet is set then
     /// the first worksheet is made the active worksheet, like in Excel.
     ///
-    /// Note, in "streaming" mode this method must be called before any data is written to the worksheet. If the first worksheet is a streaming worksheet it is active by default and it is written as the active worksheet. In that case, to make a later worksheet active, call `setActive(false)` on the first worksheet before writing data to it. Otherwise `setActive(true)` on the later worksheet is ignored with a warning.
+    /// Note, in "streaming" mode this method must be called before any data is
+    /// written to the worksheet. If the first worksheet is a streaming
+    /// worksheet it is active by default and it is written as the active
+    /// worksheet. In that case, to make a later worksheet active, call
+    /// `setActive(false)` on the first worksheet before writing data to it.
+    /// Otherwise `setActive(true)` on the later worksheet is ignored with a
+    /// warning.
     ///
     /// # Parameters
     ///
@@ -7928,11 +7939,9 @@ impl Worksheet {
     /// {@link Worksheet#setColumnWidthPixels}. The `autofit()` method ignores
     /// columns that have already been explicitly set if the width is greater
     /// than the calculated autofit width. Alternatively, setting the column
-    /// width explicitly after calling `autofit()` will override the autofit
-    /// value.
+    /// width explicitly after calling `autofit()` will override the autofit value.
     ///
-    /// Note, in "streaming" mode this method must be called before any data
-    /// is written to the worksheet.
+    /// Note, this method can't be used in "streaming" mode since it needs the cell data.
     ///
     /// # Examples
     ///
@@ -8379,7 +8388,8 @@ impl Worksheet {
     /// set the data range for the worksheet manually. This information can
     /// often be derived in advance from the size of the dataset to be written.
     ///
-    /// Note, this method must be called before any data is written to the worksheet.
+    /// Note, this method must be called before any data is written to the
+    /// worksheet.
     /// It is ignored, with a warning, for worksheets that aren't in "streaming"
     /// mode.
     ///

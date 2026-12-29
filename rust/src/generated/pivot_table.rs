@@ -602,7 +602,9 @@ impl PivotTable {
     /// the source data. These are normally read automatically from the top row
     /// of the area defined by {@link PivotTable#setDataSource}.
     ///
-    /// However, if the data source is on a streaming worksheet the header row isn't retained in memory, and the field names must be set explicitly with this method.
+    /// However, if the data source is on a streaming worksheet the header row isn't
+    /// retained in memory, and the field names must be set explicitly with
+    /// this method.
     ///
     /// Note: the field names must match the header row of the source data.
     ///
