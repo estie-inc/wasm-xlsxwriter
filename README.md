@@ -183,6 +183,8 @@ Working examples for different environments are available in the [`examples/`](h
 
 See [`benchmarks/`](https://github.com/estie-inc/wasm-xlsxwriter/tree/main/benchmarks/) for a comparison with exceljs, xlsx (SheetJS) and write-excel-file.
 
+For large files, `workbook.setZipCompressionLevel(3)` takes 20 to 28% less time than the default level 6, and the files are 7 to 27% larger. The streaming API is also faster and uses less memory, above all for many different strings.
+
 ## Browser Support
 
 This library is compiled with `-C target-cpu=mvp` to target WebAssembly MVP, with only the following features explicitly enabled via [rustflags in .cargo/config.toml](rust/.cargo/config.toml):
