@@ -26,6 +26,8 @@ const config = { chartType: "Line" } as const;
 const chart = new Chart(config.chartType);
 ```
 
+0.13 also accepted the number of an enum member, such as `format.setBorder(1)` for `FormatBorder.Thin`. Use the name here as well: `format.setBorder("Thin")`.
+
 ## Renamed and removed methods
 
 | 0.13 | 1.0 |
