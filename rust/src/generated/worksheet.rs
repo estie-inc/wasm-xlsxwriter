@@ -2269,6 +2269,50 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
+    #[wasm_bindgen(js_name = "writeDateWithFormat", skip_typescript)]
+    pub fn write_date_with_format(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        col: f64,
+        #[wasm_bindgen(unchecked_param_type = "Date | ExcelDateTime")]
+        date: JsValue,
+        format: &Format,
+    ) -> WasmResult<Worksheet> {
+        let mut workbook = lock(&self.workbook)?;
+        let inner = workbook.worksheet_from_index(self.index)?;
+        inner
+            .write_date_with_format(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                crate::wrapper::datetime_of_js(&date)?,
+                &*format.lock()?,
+            )?;
+        Ok(self.clone())
+    }
+    #[wasm_bindgen(js_name = "writeTimeWithFormat", skip_typescript)]
+    pub fn write_time_with_format(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        col: f64,
+        #[wasm_bindgen(unchecked_param_type = "Date | ExcelDateTime")]
+        time: JsValue,
+        format: &Format,
+    ) -> WasmResult<Worksheet> {
+        let mut workbook = lock(&self.workbook)?;
+        let inner = workbook.worksheet_from_index(self.index)?;
+        inner
+            .write_time_with_format(
+                crate::wrapper::integer::<xlsx::RowNum>(row)?,
+                crate::wrapper::integer::<xlsx::ColNum>(col)?,
+                crate::wrapper::datetime_of_js(&time)?,
+                &*format.lock()?,
+            )?;
+        Ok(self.clone())
+    }
     /// Write an unformatted boolean value to a cell.
     ///
     /// Write an unformatted Excel boolean value to a worksheet cell.
@@ -8747,5 +8791,11 @@ impl Worksheet {
         let inner = workbook.worksheet_from_index(self.index)?;
         inner.use_x14_extensions(enable);
         Ok(self.clone())
+    }
+    #[wasm_bindgen(js_name = "formatDxfIndex", skip_typescript)]
+    pub fn format_dxf_index(&self, format: &Format) -> WasmResult<u32> {
+        let mut workbook = lock(&self.workbook)?;
+        let inner = workbook.worksheet_from_index(self.index)?;
+        Ok(inner.format_dxf_index(&*format.lock()?))
     }
 }

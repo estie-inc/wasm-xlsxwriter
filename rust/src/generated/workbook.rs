@@ -669,4 +669,21 @@ impl Workbook {
         inner.set_tab_ratio(crate::wrapper::integer::<u8>(ratio)?);
         Ok(self.clone())
     }
+    #[wasm_bindgen(js_name = "registerFormat", skip_typescript)]
+    pub fn register_format(&self, format: &Format) -> WasmResult<()> {
+        let mut inner = self.lock()?;
+        inner.register_format(&*format.lock()?);
+        Ok(())
+    }
+    #[wasm_bindgen(js_name = "populateStringTable", skip_typescript)]
+    pub fn populate_string_table(
+        &self,
+        string: &str,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        index: f64,
+    ) -> WasmResult<()> {
+        let mut inner = self.lock()?;
+        inner.populate_string_table(string, crate::wrapper::integer::<u32>(index)?);
+        Ok(())
+    }
 }

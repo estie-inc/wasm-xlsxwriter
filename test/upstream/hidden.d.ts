@@ -1,4 +1,4 @@
-// Methods that rust_xlsxwriter hides from its docs and the converted tests call.
+// Hidden methods of rust_xlsxwriter that the converted tests call. The published type definitions leave them out.
 
 import type { ChartFont, ExcelDateTime, Format, Image, Integer, Note, Worksheet } from "wasm-xlsxwriter/web";
 

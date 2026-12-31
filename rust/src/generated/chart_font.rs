@@ -386,4 +386,10 @@ impl ChartFont {
         inner.set_character_set(crate::wrapper::integer::<u8>(character_set)?);
         Ok(self.clone())
     }
+    #[wasm_bindgen(js_name = "setDefaultBold", skip_typescript)]
+    pub fn set_default_bold(&self, enable: bool) -> WasmResult<ChartFont> {
+        let mut inner = self.lock()?;
+        inner.set_default_bold(enable);
+        Ok(self.clone())
+    }
 }

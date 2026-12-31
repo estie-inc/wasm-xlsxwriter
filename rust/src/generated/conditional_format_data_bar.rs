@@ -593,6 +593,12 @@ impl ConditionalFormatDataBar {
         *inner = inner.clone().set_axis_color(crate::wrapper::color_of_js(&color)?);
         Ok(self.clone())
     }
+    #[wasm_bindgen(js_name = "useClassicStyle", skip_typescript)]
+    pub fn use_classic_style(&self) -> WasmResult<ConditionalFormatDataBar> {
+        let mut inner = self.lock()?;
+        *inner = inner.clone().use_classic_style();
+        Ok(self.clone())
+    }
     /// Set an additional multi-cell range for the conditional format.
     ///
     /// The `setMultiRange()` method is used to extend a conditional

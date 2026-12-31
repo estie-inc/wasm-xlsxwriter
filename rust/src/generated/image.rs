@@ -512,4 +512,10 @@ impl Image {
         let inner = self.lock()?;
         Ok(inner.height_dpi())
     }
+    #[wasm_bindgen(js_name = "setVmlName", skip_typescript)]
+    pub fn set_vml_name(&self, name: &str) -> WasmResult<Image> {
+        let mut inner = self.lock()?;
+        *inner = inner.clone().set_vml_name(name);
+        Ok(self.clone())
+    }
 }
