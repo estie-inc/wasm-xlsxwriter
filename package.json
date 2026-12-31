@@ -1,6 +1,6 @@
 {
     "name": "wasm-xlsxwriter",
-    "version": "0.13.3",
+    "version": "1.0.0",
     "type": "module",
     "types": "nodejs/wasm_xlsxwriter.d.ts",
     "exports": {
