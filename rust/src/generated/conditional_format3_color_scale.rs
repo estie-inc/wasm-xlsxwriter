@@ -273,7 +273,7 @@ impl ConditionalFormat3ColorScale {
     #[wasm_bindgen(js_name = "setMinimumColor")]
     pub fn set_minimum_color(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
     ) -> WasmResult<ConditionalFormat3ColorScale> {
         let mut inner = self.lock()?;
@@ -291,7 +291,7 @@ impl ConditionalFormat3ColorScale {
     #[wasm_bindgen(js_name = "setMidpointColor")]
     pub fn set_midpoint_color(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
     ) -> WasmResult<ConditionalFormat3ColorScale> {
         let mut inner = self.lock()?;
@@ -309,7 +309,7 @@ impl ConditionalFormat3ColorScale {
     #[wasm_bindgen(js_name = "setMaximumColor")]
     pub fn set_maximum_color(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
     ) -> WasmResult<ConditionalFormat3ColorScale> {
         let mut inner = self.lock()?;

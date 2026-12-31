@@ -101,7 +101,7 @@ impl ShapeSolidFill {
     #[wasm_bindgen(js_name = "setColor")]
     pub fn set_color(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
     ) -> WasmResult<ShapeSolidFill> {
         let mut inner = self.lock()?;
@@ -139,7 +139,11 @@ impl ShapeSolidFill {
     ///
     /// <img src="https://rustxlsxwriter.github.io/images/shape_solid_fill_set_transparency.png">
     #[wasm_bindgen(js_name = "setTransparency")]
-    pub fn set_transparency(&self, transparency: f64) -> WasmResult<ShapeSolidFill> {
+    pub fn set_transparency(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        transparency: f64,
+    ) -> WasmResult<ShapeSolidFill> {
         let mut inner = self.lock()?;
         *inner = inner
             .clone()

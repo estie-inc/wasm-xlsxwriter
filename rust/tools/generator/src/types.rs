@@ -104,7 +104,8 @@ impl Param {
     /// The TypeScript type when the Rust type does not describe it.
     pub fn ts_type(&self) -> Option<String> {
         match self {
-            Param::NumberSlice(_) => Some("number[]".to_string()),
+            Param::Integer(_) => Some("Integer".to_string()),
+            Param::NumberSlice(_) => Some("Integer[]".to_string()),
             Param::WrapperSlice(name) => Some(format!("{name}[]")),
             Param::Converted(conversion) => Some(conversion.ts_type.to_string()),
             Param::ConvertedSlice(conversion) => Some(format!("({})[]", conversion.ts_type)),
@@ -112,7 +113,8 @@ impl Param {
             Param::DataValidationRule(value) => Some(format!(
                 "DataValidationRule<{}>",
                 match value {
-                    RuleValue::Integer(_) | RuleValue::Number => "number",
+                    RuleValue::Integer(_) => "Integer",
+                    RuleValue::Number => "number",
                     RuleValue::Formula => "string | Formula",
                     RuleValue::DateTime => "Date | ExcelDateTime",
                 }

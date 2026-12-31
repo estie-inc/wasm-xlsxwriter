@@ -168,7 +168,11 @@ impl ChartMarker {
     ///
     /// `size` - The size of the marker.
     #[wasm_bindgen(js_name = "setSize")]
-    pub fn set_size(&self, size: f64) -> WasmResult<ChartMarker> {
+    pub fn set_size(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        size: f64,
+    ) -> WasmResult<ChartMarker> {
         let mut inner = self.lock()?;
         inner.set_size(crate::wrapper::integer::<u8>(size)?);
         Ok(self.clone())

@@ -593,7 +593,11 @@ impl Chart {
     ///
     /// <img src="https://rustxlsxwriter.github.io/images/chart_styles.png">
     #[wasm_bindgen(js_name = "setStyle")]
-    pub fn set_style(&self, style: f64) -> WasmResult<Chart> {
+    pub fn set_style(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        style: f64,
+    ) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_style(crate::wrapper::integer::<u8>(style)?);
         Ok(self.clone())
@@ -631,7 +635,11 @@ impl Chart {
     /// <img
     /// src="https://rustxlsxwriter.github.io/images/chart_set_rotation.png">
     #[wasm_bindgen(js_name = "setRotation")]
-    pub fn set_rotation(&self, rotation: f64) -> WasmResult<Chart> {
+    pub fn set_rotation(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        rotation: f64,
+    ) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_rotation(crate::wrapper::integer::<u16>(rotation)?);
         Ok(self.clone())
@@ -667,7 +675,11 @@ impl Chart {
     /// <img
     /// src="https://rustxlsxwriter.github.io/images/chart_set_hole_size.png">
     #[wasm_bindgen(js_name = "setHoleSize")]
-    pub fn set_hole_size(&self, hole_size: f64) -> WasmResult<Chart> {
+    pub fn set_hole_size(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        hole_size: f64,
+    ) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_hole_size(crate::wrapper::integer::<u8>(hole_size)?);
         Ok(self.clone())
@@ -1062,7 +1074,11 @@ impl Chart {
     ///
     /// <img src="https://rustxlsxwriter.github.io/images/chart_set_width.png">
     #[wasm_bindgen(js_name = "setWidth")]
-    pub fn set_width(&self, width: f64) -> WasmResult<Chart> {
+    pub fn set_width(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        width: f64,
+    ) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_width(crate::wrapper::integer::<u32>(width)?);
         Ok(self.clone())
@@ -1077,7 +1093,11 @@ impl Chart {
     ///
     /// - `height`: The chart height in pixels.
     #[wasm_bindgen(js_name = "setHeight")]
-    pub fn set_height(&self, height: f64) -> WasmResult<Chart> {
+    pub fn set_height(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        height: f64,
+    ) -> WasmResult<Chart> {
         let mut inner = self.lock()?;
         inner.set_height(crate::wrapper::integer::<u32>(height)?);
         Ok(self.clone())

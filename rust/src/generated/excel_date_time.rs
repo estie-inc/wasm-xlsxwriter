@@ -231,7 +231,14 @@ impl ExcelDateTime {
     /// <img
     /// src="https://rustxlsxwriter.github.io/images/datetime_from_ymd.png">
     #[wasm_bindgen(js_name = "fromYmd")]
-    pub fn from_ymd(year: f64, month: f64, day: f64) -> WasmResult<ExcelDateTime> {
+    pub fn from_ymd(
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        year: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        month: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        day: f64,
+    ) -> WasmResult<ExcelDateTime> {
         Ok(
             ExcelDateTime::from_inner(
                 xlsx::ExcelDateTime::from_ymd(
@@ -287,7 +294,13 @@ impl ExcelDateTime {
     /// <img
     /// src="https://rustxlsxwriter.github.io/images/datetime_from_hms.png">
     #[wasm_bindgen(js_name = "fromHms")]
-    pub fn from_hms(hour: f64, min: f64, sec: f64) -> WasmResult<ExcelDateTime> {
+    pub fn from_hms(
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        hour: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        min: f64,
+        sec: f64,
+    ) -> WasmResult<ExcelDateTime> {
         Ok(
             ExcelDateTime::from_inner(
                 xlsx::ExcelDateTime::from_hms(
@@ -345,9 +358,13 @@ impl ExcelDateTime {
     /// <img src="https://rustxlsxwriter.github.io/images/datetime_from_hms_milli.png">
     #[wasm_bindgen(js_name = "fromHmsMilli")]
     pub fn from_hms_milli(
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         hour: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         min: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         sec: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         milli: f64,
     ) -> WasmResult<ExcelDateTime> {
         Ok(
@@ -409,7 +426,14 @@ impl ExcelDateTime {
     ///
     /// <img src="https://rustxlsxwriter.github.io/images/datetime_and_hms.png">
     #[wasm_bindgen(js_name = "andHms")]
-    pub fn and_hms(&self, hour: f64, min: f64, sec: f64) -> WasmResult<ExcelDateTime> {
+    pub fn and_hms(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        hour: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        min: f64,
+        sec: f64,
+    ) -> WasmResult<ExcelDateTime> {
         let inner = self.lock()?;
         Ok(
             ExcelDateTime::from_inner(
@@ -476,9 +500,13 @@ impl ExcelDateTime {
     #[wasm_bindgen(js_name = "andHmsMilli")]
     pub fn and_hms_milli(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         hour: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         min: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         sec: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         milli: f64,
     ) -> WasmResult<ExcelDateTime> {
         let inner = self.lock()?;
@@ -591,7 +619,10 @@ impl ExcelDateTime {
     ///
     /// <img src="https://rustxlsxwriter.github.io/images/datetime_from_timestamp.png">
     #[wasm_bindgen(js_name = "fromTimestamp")]
-    pub fn from_timestamp(timestamp: f64) -> WasmResult<ExcelDateTime> {
+    pub fn from_timestamp(
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        timestamp: f64,
+    ) -> WasmResult<ExcelDateTime> {
         Ok(
             ExcelDateTime::from_inner(
                 xlsx::ExcelDateTime::from_timestamp(

@@ -184,6 +184,7 @@ impl ConditionalFormatCustomIcon {
     pub fn set_icon_type(
         &self,
         icon_type: tsify::Ts<ConditionalFormatIconType>,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         index: f64,
     ) -> WasmResult<ConditionalFormatCustomIcon> {
         let mut inner = self.lock()?;

@@ -18,6 +18,12 @@ use crate::generated::{
 #[wasm_bindgen(typescript_custom_section)]
 const TS_TYPES: &'static str = r#"
 /**
+ * A whole number. A value with a fraction, or one outside the range of the
+ * parameter, throws an error.
+ */
+export type Integer = number;
+
+/**
  * A value of a conditional format rule. Strings are compared as text, and
  * a `Date` is compared as the Excel serial date of its UTC date and time.
  */
@@ -67,7 +73,7 @@ export type ChartErrorBarsType =
  * or a `[sheet, row, col]` or `[sheet, first_row, first_col, last_row, last_col]`
  * array.
  */
-export type ChartRangeLike = string | ChartRange | [string, number, number] | [string, number, number, number, number];
+export type ChartRangeLike = string | ChartRange | [string, Integer, Integer] | [string, Integer, Integer, Integer, Integer];
 
 /**
  * The function in the total row of a {@link TableColumn}, such as `"Sum"` or

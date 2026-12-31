@@ -121,7 +121,7 @@ impl ChartLine {
     #[wasm_bindgen(js_name = "setColor")]
     pub fn set_color(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
     ) -> WasmResult<ChartLine> {
         let mut inner = self.lock()?;
@@ -238,7 +238,11 @@ impl ChartLine {
     ///
     /// <img src="https://rustxlsxwriter.github.io/images/chart_line_set_transparency.png">
     #[wasm_bindgen(js_name = "setTransparency")]
-    pub fn set_transparency(&self, transparency: f64) -> WasmResult<ChartLine> {
+    pub fn set_transparency(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        transparency: f64,
+    ) -> WasmResult<ChartLine> {
         let mut inner = self.lock()?;
         inner.set_transparency(crate::wrapper::integer::<u8>(transparency)?);
         Ok(self.clone())

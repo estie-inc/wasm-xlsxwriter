@@ -103,8 +103,9 @@ impl ChartGradientStop {
     /// ```
     #[wasm_bindgen(constructor)]
     pub fn new(
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         position: f64,
     ) -> WasmResult<ChartGradientStop> {
         Ok(

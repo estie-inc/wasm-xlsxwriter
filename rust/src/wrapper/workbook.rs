@@ -52,7 +52,10 @@ impl Workbook {
 
     /// Get a worksheet by its index in the order the worksheets were added.
     #[wasm_bindgen(js_name = "worksheetFromIndex")]
-    pub fn worksheet_from_index(&self, index: f64) -> WasmResult<Worksheet> {
+    pub fn worksheet_from_index(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")] index: f64,
+    ) -> WasmResult<Worksheet> {
         let index = integer(index)?;
         self.lock()?.worksheet_from_index(index)?;
         Ok(self.worksheet_at(index))
