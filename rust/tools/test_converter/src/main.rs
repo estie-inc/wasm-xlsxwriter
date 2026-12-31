@@ -405,7 +405,7 @@ fn render_group(outcomes: &[Outcome], copyrights: &BTreeSet<String>) -> String {
     if !imports.is_empty() {
         let _ = writeln!(
             out,
-            "import {{ {} }} from \"./pkg/wasm_xlsxwriter\";",
+            "import {{ {} }} from \"wasm-xlsxwriter/web\";",
             imports.into_iter().collect::<Vec<_>>().join(", ")
         );
     }

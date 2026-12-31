@@ -8,10 +8,6 @@ license = "MIT"
 [lib]
 crate-type = ["cdylib"]
 
-[features]
-# Exports the methods that rust_xlsxwriter hides from its docs.
-hidden = []
-
 [dependencies]
 chrono = "0.4.44"
 console_error_panic_hook = "0.1.7"

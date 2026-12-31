@@ -10,6 +10,23 @@ permissions:
   contents: read
 
 jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: npm run generate
+      - name: Check that generated files are committed
+        run: |
+          if [ -n "$(git status --porcelain -- rust/src/generated docs/coverage.md)" ]; then
+            git status --short -- rust/src/generated docs/coverage.md
+            echo "::error::Generated files are out of date. Run 'npm run build' and commit the result."
+            exit 1
+          fi
+      - name: Test the generator
+        working-directory: rust/tools/generator
+        run: cargo test --release
+
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -19,7 +36,7 @@ jobs:
         with:
           node-version: "26.x"
       - run: npm ci
-      - run: npm run build
+      - run: npm run build:package
       # Validate that the compiled WASM only contains the expected features.
       # These features are set by rust/.cargo/config.toml target-feature flags.
       # build-std ensures std is also compiled with these flags.
@@ -35,16 +52,13 @@ jobs:
               exit 1
             fi
           done
-      - name: Check that generated files are committed
+      - name: Check that the type definitions are committed
         run: |
-          if [ -n "$(git status --porcelain -- rust/src/generated docs)" ]; then
-            git status --short -- rust/src/generated docs
-            echo "::error::Generated files are out of date. Run 'npm run build' and commit the result."
+          if [ -n "$(git status --porcelain -- docs/api)" ]; then
+            git status --short -- docs/api
+            echo "::error::Type definitions are out of date. Run 'npm run build' and commit the result."
             exit 1
           fi
-      - name: Test the generator
-        working-directory: rust/tools/generator
-        run: cargo test --release
       - run: npm run docs:site
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

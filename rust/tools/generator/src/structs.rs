@@ -403,7 +403,8 @@ fn method_tokens(
         quote!(#[wasm_bindgen(constructor)])
     } else {
         let js_name = method.name.to_lower_camel_case();
-        quote!(#[wasm_bindgen(js_name = #js_name)])
+        let skip_typescript = method.hidden.then(|| quote!(, skip_typescript));
+        quote!(#[wasm_bindgen(js_name = #js_name #skip_typescript)])
     };
     let self_param = if method.receiver == Receiver::None {
         quote!()

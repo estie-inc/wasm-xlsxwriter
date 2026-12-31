@@ -9,7 +9,7 @@ use super::{
 };
 #[wasm_bindgen]
 impl Chart {
-    #[wasm_bindgen(js_name = "setAxisIds")]
+    #[wasm_bindgen(js_name = "setAxisIds", skip_typescript)]
     pub fn set_axis_ids(
         &self,
         #[wasm_bindgen(unchecked_param_type = "Integer")]
@@ -25,7 +25,7 @@ impl Chart {
             );
         Ok(())
     }
-    #[wasm_bindgen(js_name = "setAxis2Ids")]
+    #[wasm_bindgen(js_name = "setAxis2Ids", skip_typescript)]
     pub fn set_axis2_ids(
         &self,
         #[wasm_bindgen(unchecked_param_type = "Integer")]
@@ -44,7 +44,7 @@ impl Chart {
 }
 #[wasm_bindgen]
 impl ChartFont {
-    #[wasm_bindgen(js_name = "setDefaultBold")]
+    #[wasm_bindgen(js_name = "setDefaultBold", skip_typescript)]
     pub fn set_default_bold(&self, enable: bool) -> WasmResult<ChartFont> {
         let mut inner = self.lock()?;
         inner.set_default_bold(enable);
@@ -53,7 +53,7 @@ impl ChartFont {
 }
 #[wasm_bindgen]
 impl ConditionalFormatDataBar {
-    #[wasm_bindgen(js_name = "useClassicStyle")]
+    #[wasm_bindgen(js_name = "useClassicStyle", skip_typescript)]
     pub fn use_classic_style(&self) -> WasmResult<ConditionalFormatDataBar> {
         let mut inner = self.lock()?;
         *inner = inner.clone().use_classic_style();
@@ -62,7 +62,7 @@ impl ConditionalFormatDataBar {
 }
 #[wasm_bindgen]
 impl Formula {
-    #[wasm_bindgen(js_name = "escapeTableFunctions")]
+    #[wasm_bindgen(js_name = "escapeTableFunctions", skip_typescript)]
     pub fn escape_table_functions(&self) -> WasmResult<Formula> {
         let mut inner = self.lock()?;
         *inner = inner.clone().escape_table_functions();
@@ -71,7 +71,7 @@ impl Formula {
 }
 #[wasm_bindgen]
 impl Image {
-    #[wasm_bindgen(js_name = "setVmlName")]
+    #[wasm_bindgen(js_name = "setVmlName", skip_typescript)]
     pub fn set_vml_name(&self, name: &str) -> WasmResult<Image> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_vml_name(name);
@@ -80,7 +80,7 @@ impl Image {
 }
 #[wasm_bindgen]
 impl Note {
-    #[wasm_bindgen(js_name = "setFontFamily")]
+    #[wasm_bindgen(js_name = "setFontFamily", skip_typescript)]
     pub fn set_font_family(
         &self,
         #[wasm_bindgen(unchecked_param_type = "Integer")]
@@ -92,7 +92,7 @@ impl Note {
             .set_font_family(crate::wrapper::integer::<u8>(font_family)?);
         Ok(self.clone())
     }
-    #[wasm_bindgen(js_name = "setFormat")]
+    #[wasm_bindgen(js_name = "setFormat", skip_typescript)]
     pub fn set_format(
         &self,
         #[wasm_bindgen(unchecked_param_type = "string | Format")]
@@ -111,12 +111,12 @@ impl Note {
 }
 #[wasm_bindgen]
 impl Table {
-    #[wasm_bindgen(js_name = "hasHeaderRow")]
+    #[wasm_bindgen(js_name = "hasHeaderRow", skip_typescript)]
     pub fn has_header_row(&self) -> WasmResult<bool> {
         let inner = self.lock()?;
         Ok(inner.has_header_row())
     }
-    #[wasm_bindgen(js_name = "hasTotalRow")]
+    #[wasm_bindgen(js_name = "hasTotalRow", skip_typescript)]
     pub fn has_total_row(&self) -> WasmResult<bool> {
         let inner = self.lock()?;
         Ok(inner.has_total_row())
@@ -124,13 +124,13 @@ impl Table {
 }
 #[wasm_bindgen]
 impl Workbook {
-    #[wasm_bindgen(js_name = "registerFormat")]
+    #[wasm_bindgen(js_name = "registerFormat", skip_typescript)]
     pub fn register_format(&self, format: &Format) -> WasmResult<()> {
         let mut inner = self.lock()?;
         inner.register_format(&*format.lock()?);
         Ok(())
     }
-    #[wasm_bindgen(js_name = "populateStringTable")]
+    #[wasm_bindgen(js_name = "populateStringTable", skip_typescript)]
     pub fn populate_string_table(
         &self,
         string: &str,
@@ -144,7 +144,7 @@ impl Workbook {
 }
 #[wasm_bindgen]
 impl Worksheet {
-    #[wasm_bindgen(js_name = "writeDateWithFormat")]
+    #[wasm_bindgen(js_name = "writeDateWithFormat", skip_typescript)]
     pub fn write_date_with_format(
         &self,
         #[wasm_bindgen(unchecked_param_type = "Integer")]
@@ -166,7 +166,7 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    #[wasm_bindgen(js_name = "writeTimeWithFormat")]
+    #[wasm_bindgen(js_name = "writeTimeWithFormat", skip_typescript)]
     pub fn write_time_with_format(
         &self,
         #[wasm_bindgen(unchecked_param_type = "Integer")]
@@ -188,7 +188,7 @@ impl Worksheet {
             )?;
         Ok(self.clone())
     }
-    #[wasm_bindgen(js_name = "formatDxfIndex")]
+    #[wasm_bindgen(js_name = "formatDxfIndex", skip_typescript)]
     pub fn format_dxf_index(&self, format: &Format) -> WasmResult<u32> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;

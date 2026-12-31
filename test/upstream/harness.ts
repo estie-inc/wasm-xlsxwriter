@@ -10,16 +10,14 @@ import fs from "fs";
 import path from "path";
 import unzipper from "unzipper";
 import { expect } from "vitest";
-import initWasmBindgen, { Image, type Workbook } from "./pkg/wasm_xlsxwriter";
+import { Image, type Workbook } from "wasm-xlsxwriter/web";
+
+export { initWasModule } from "../common";
 
 export interface CompareOptions {
   ignoreFiles?: string[];
   ignoreElements?: Record<string, string>;
   ignoreSpans?: boolean;
-}
-
-export async function initWasModule() {
-  await initWasmBindgen({ module_or_path: fs.readFileSync(path.join(__dirname, "pkg/wasm_xlsxwriter_bg.wasm")) });
 }
 
 function readInput(relativePath: string): Uint8Array {

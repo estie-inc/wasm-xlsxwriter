@@ -74,7 +74,7 @@ fn read_item(item: &Item, api: &mut Api) -> Result<()> {
                     continue;
                 }
                 let args = bindgen(&method.attrs)?.unwrap_or_default();
-                if args.contains_key("skip_typescript") || args.contains_key("setter") {
+                if args.contains_key("setter") {
                     continue;
                 }
                 let name = js_name(&args, &method.sig.ident);
