@@ -17,10 +17,7 @@ use crate::generated::{
 
 #[wasm_bindgen(typescript_custom_section)]
 const TS_TYPES: &'static str = r#"
-/**
- * A whole number. A value with a fraction, or one outside the range of the
- * parameter, throws an error.
- */
+/** A whole number. A value with a fraction throws an error. */
 export type Integer = number;
 
 /**

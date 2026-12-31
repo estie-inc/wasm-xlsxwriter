@@ -26,7 +26,11 @@ pub fn generate(e: &EnumDef, docs: &Docs) -> TokenStream {
         if v.fields.is_empty() {
             quote! { #ident }
         } else {
-            let types = v.fields.iter().map(|f| format_ident!("{}", f.rust_name()));
+            let types = v.fields.iter().map(|f| {
+                let ty = format_ident!("{}", f.rust_name());
+                let ts = f.ts_name();
+                quote!(#[tsify(type = #ts)] #ty)
+            });
             quote! { #ident(#(#types),*) }
         }
     });

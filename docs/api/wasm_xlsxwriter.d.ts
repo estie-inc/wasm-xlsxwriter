@@ -13,10 +13,7 @@ type ExcelDataMatrix = ExcelData[][];
 
 
 
-/**
- * A whole number. A value with a fraction, or one outside the range of the
- * parameter, throws an error.
- */
+/** A whole number. A value with a fraction throws an error. */
 export type Integer = number;
 
 /**
@@ -227,7 +224,7 @@ export type CalculationMode = "Automatic" | "Manual" | "Partial";
  *   is the default.
  * - `"Min"`: The axis crossing is at the minimum value for the axis.
  * - `"Max"`: The axis crossing is at the maximum value for the axis.
- * - `{ CategoryNumber: number }`: The axis crossing is at a category index number.
+ * - `{ CategoryNumber: Integer }`: The axis crossing is at a category index number.
  *
  *   This is for Category style axes only. For example say you are plotting 4
  *   categories on the X-axis ("North", "South", "East", "West"). By setting
@@ -245,7 +242,7 @@ export type CalculationMode = "Automatic" | "Manual" | "Partial";
  *   Axes](https://docs.rs/rust_xlsxwriter/0.107.0/rust_xlsxwriter/chart/index.html#chart-value-and-category-axes) for an
  *   explanation of the difference between Value and Category axes in Excel.
  */
-export type ChartAxisCrossing = "Automatic" | "Min" | "Max" | { CategoryNumber: number } | { AxisValue: number };
+export type ChartAxisCrossing = "Automatic" | "Min" | "Max" | { CategoryNumber: Integer } | { AxisValue: number };
 
 /**
  * The `ChartAxisDateUnitType` enum defines the {@link Chart} axis date unit types.
@@ -602,14 +599,14 @@ export type ChartPatternFillType = "Dotted5Percent" | "Dotted10Percent" | "Dotte
  * - `"Exponential"`: Display an exponential fit trendline.
  * - `"Linear"`: Display a linear best fit trendline.
  * - `"Logarithmic"`: Display a logarithmic best fit trendline.
- * - `{ Polynomial: number }`: Display a polynomial fit trendline. The order of the polynomial can be
+ * - `{ Polynomial: Integer }`: Display a polynomial fit trendline. The order of the polynomial can be
  *   specified in the range 2-6.
  * - `"Power"`: Display a power fit trendline.
- * - `{ MovingAverage: number }`: Display a moving average trendline. The period of the moving average can
+ * - `{ MovingAverage: Integer }`: Display a moving average trendline. The period of the moving average can
  *   be specified in the range 2-255, and must be less than the number of
  *   data points in the series.
  */
-export type ChartTrendlineType = "None" | "Exponential" | "Linear" | "Logarithmic" | { Polynomial: number } | "Power" | { MovingAverage: number };
+export type ChartTrendlineType = "None" | "Exponential" | "Linear" | "Logarithmic" | { Polynomial: Integer } | "Power" | { MovingAverage: Integer };
 
 /**
  * The `ChartType` enum define the type of a {@link Chart} object.
@@ -765,9 +762,9 @@ export type ChartType = "Area" | "AreaStacked" | "AreaPercentStacked" | "Bar" | 
  *
  * # Values
  *
- * - `{ RGB: number }`: A user-defined RGB color in the range 0x000000 (black) to 0xFFFFFF
+ * - `{ RGB: Integer }`: A user-defined RGB color in the range 0x000000 (black) to 0xFFFFFF
  *   (white). Any values outside this range will be ignored with a warning.
- * - `{ Theme: [number, number] }`: A theme color on the default palette (see the image above). The syntax
+ * - `{ Theme: [Integer, Integer] }`: A theme color on the default palette (see the image above). The syntax
  *   for theme colors is `Theme(color, shade)` where `color` is one of the
  *   0-9 values on the top row and `shade` is the variant in the associated
  *   column from 0-5. Any values outside these ranges will be ignored with a
@@ -792,7 +789,7 @@ export type ChartType = "Area" | "AreaStacked" | "AreaPercentStacked" | "Bar" | 
  * - `"White"`: The color White with an RGB value of 0xFFFFFF.
  * - `"Yellow"`: The color Yellow with an RGB value of 0xFFFF00.
  */
-export type Color = { RGB: number } | { Theme: [number, number] } | "Default" | "Automatic" | "Black" | "Blue" | "Brown" | "Cyan" | "Gray" | "Green" | "Lime" | "Magenta" | "Navy" | "Orange" | "Pink" | "Purple" | "Red" | "Silver" | "White" | "Yellow";
+export type Color = { RGB: Integer } | { Theme: [Integer, Integer] } | "Default" | "Automatic" | "Black" | "Blue" | "Brown" | "Cyan" | "Gray" | "Green" | "Lime" | "Magenta" | "Navy" | "Orange" | "Pink" | "Purple" | "Red" | "Silver" | "White" | "Yellow";
 
 /**
  * The `ConditionalFormatAverageRule` enum defines the conditional format
@@ -989,12 +986,12 @@ export type ConditionalFormatTextRule = { Contains: string } | { DoesNotContain:
  *
  * # Values
  *
- * - `{ Top: number }`: Show the conditional format for cells that are in the top X.
- * - `{ Bottom: number }`: Show the conditional format for cells that are in the bottom X.
- * - `{ TopPercent: number }`: Show the conditional format for cells that are in the top X%.
- * - `{ BottomPercent: number }`: Show the conditional format for cells that are in the bottom X%.
+ * - `{ Top: Integer }`: Show the conditional format for cells that are in the top X.
+ * - `{ Bottom: Integer }`: Show the conditional format for cells that are in the bottom X.
+ * - `{ TopPercent: Integer }`: Show the conditional format for cells that are in the top X%.
+ * - `{ BottomPercent: Integer }`: Show the conditional format for cells that are in the bottom X%.
  */
-export type ConditionalFormatTopRule = { Top: number } | { Bottom: number } | { TopPercent: number } | { BottomPercent: number };
+export type ConditionalFormatTopRule = { Top: Integer } | { Bottom: Integer } | { TopPercent: Integer } | { BottomPercent: Integer };
 
 /**
  * The `ConditionalFormatType` enum defines the conditional format type

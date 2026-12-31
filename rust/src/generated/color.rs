@@ -109,9 +109,9 @@ use tsify::Tsify;
 ///
 /// # Values
 ///
-/// - `{ RGB: number }`: A user-defined RGB color in the range 0x000000 (black) to 0xFFFFFF
+/// - `{ RGB: Integer }`: A user-defined RGB color in the range 0x000000 (black) to 0xFFFFFF
 ///   (white). Any values outside this range will be ignored with a warning.
-/// - `{ Theme: [number, number] }`: A theme color on the default palette (see the image above). The syntax
+/// - `{ Theme: [Integer, Integer] }`: A theme color on the default palette (see the image above). The syntax
 ///   for theme colors is `Theme(color, shade)` where `color` is one of the
 ///   0-9 values on the top row and `shade` is the variant in the associated
 ///   column from 0-5. Any values outside these ranges will be ignored with a
@@ -137,8 +137,8 @@ use tsify::Tsify;
 /// - `"Yellow"`: The color Yellow with an RGB value of 0xFFFF00.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum Color {
-    RGB(u32),
-    Theme(u8, u8),
+    RGB(#[tsify(type = "Integer")] u32),
+    Theme(#[tsify(type = "Integer")] u8, #[tsify(type = "Integer")] u8),
     Default,
     Automatic,
     Black,

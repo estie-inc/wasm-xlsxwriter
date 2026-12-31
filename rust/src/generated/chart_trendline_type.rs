@@ -19,10 +19,10 @@ use tsify::Tsify;
 /// - `"Exponential"`: Display an exponential fit trendline.
 /// - `"Linear"`: Display a linear best fit trendline.
 /// - `"Logarithmic"`: Display a logarithmic best fit trendline.
-/// - `{ Polynomial: number }`: Display a polynomial fit trendline. The order of the polynomial can be
+/// - `{ Polynomial: Integer }`: Display a polynomial fit trendline. The order of the polynomial can be
 ///   specified in the range 2-6.
 /// - `"Power"`: Display a power fit trendline.
-/// - `{ MovingAverage: number }`: Display a moving average trendline. The period of the moving average can
+/// - `{ MovingAverage: Integer }`: Display a moving average trendline. The period of the moving average can
 ///   be specified in the range 2-255, and must be less than the number of
 ///   data points in the series.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
@@ -31,9 +31,9 @@ pub enum ChartTrendlineType {
     Exponential,
     Linear,
     Logarithmic,
-    Polynomial(u8),
+    Polynomial(#[tsify(type = "Integer")] u8),
     Power,
-    MovingAverage(u8),
+    MovingAverage(#[tsify(type = "Integer")] u8),
 }
 impl From<ChartTrendlineType> for xlsx::ChartTrendlineType {
     fn from(value: ChartTrendlineType) -> Self {
