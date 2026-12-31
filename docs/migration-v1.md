@@ -61,12 +61,10 @@ The arguments are the same as before.
 - **Integer arguments**, such as rows, columns, sizes in pixels, the rotation and the print scale, now have to be whole numbers in the supported range. Other values, such as `1.9` or `NaN`, throw an error. In 0.13, they were converted to another number. Round calculated sizes, for example `chart.setWidth(Math.round(width))`.
 - **Color strings** now have to be a color name or six hex digits. Other strings, such as `"#F00"`, throw an error. In 0.13, `"#F00"` became a different color.
 - **An invalid `Date`** now throws an error. In 0.13, it was written as 1970-01-01.
-- **Setters of `Table`, `TableColumn`, `ChartPoint` and `ChartLayout`** now change the object that they are called on. In 0.13, they left it as it was and returned a changed copy. A call like `table.setHeaderRow(false)` therefore has an effect even if its return value isn't used. Use `clone()` to create variants of an object:
+- **Setters** of all classes now change the object that they are called on, and the return value refers to the same object. In 0.13, the setters of some classes, such as `TableColumn` and `ChartFont`, returned a separate copy. Use `clone()` to create variants of an object:
 
 ```ts
 const base = new TableColumn().setFormat(format);
 const price = base.clone().setHeader("Price");
 const rent = base.clone().setHeader("Rent");
 ```
-
-- **Setters of the other chart formatting classes**, such as `ChartFont` and `ChartFormat`, now return an object that shares its state with the original. In 0.13, the returned object was a separate copy.
