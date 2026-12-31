@@ -14,7 +14,7 @@
   "devDependencies": {
     "@playwright/test": "^1.66.0",
     "@types/node": "26.6.12",
-    "@types/react": "19.3.3",
-    "typescript": "5.9.3"
+    "@types/react": "19.3.4",
+    "typescript": "7.0.2"
   }
 }

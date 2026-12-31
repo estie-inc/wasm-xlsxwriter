@@ -1,13 +1,14 @@
 {
+    "type": "module",
     "devDependencies": {
         "@types/node": "^26.6.12",
-        "typescript": "^5.9.3"
+        "typescript": "^7.0.2"
     },
     "dependencies": {
         "wasm-xlsxwriter": "file:../.."
     },
     "scripts": {
-        "build": "tsc main.ts",
+        "build": "tsc",
         "start": "node main.js"
     }
 }
