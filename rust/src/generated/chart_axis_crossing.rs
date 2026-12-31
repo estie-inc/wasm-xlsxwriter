@@ -55,7 +55,7 @@ use tsify::Tsify;
 ///   is the default.
 /// - `"Min"`: The axis crossing is at the minimum value for the axis.
 /// - `"Max"`: The axis crossing is at the maximum value for the axis.
-/// - `{ CategoryNumber: number }`: The axis crossing is at a category index number.
+/// - `{ CategoryNumber: Integer }`: The axis crossing is at a category index number.
 ///
 ///   This is for Category style axes only. For example say you are plotting 4
 ///   categories on the X-axis ("North", "South", "East", "West"). By setting
@@ -77,8 +77,8 @@ pub enum ChartAxisCrossing {
     Automatic,
     Min,
     Max,
-    CategoryNumber(u32),
-    AxisValue(f64),
+    CategoryNumber(#[tsify(type = "Integer")] u32),
+    AxisValue(#[tsify(type = "number")] f64),
 }
 impl From<ChartAxisCrossing> for xlsx::ChartAxisCrossing {
     fn from(value: ChartAxisCrossing) -> Self {

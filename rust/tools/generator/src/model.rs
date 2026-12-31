@@ -45,7 +45,8 @@ impl FieldType {
     pub fn ts_name(self) -> &'static str {
         match self {
             FieldType::Bool => "boolean",
-            FieldType::U8 | FieldType::U16 | FieldType::U32 | FieldType::F64 => "number",
+            FieldType::U8 | FieldType::U16 | FieldType::U32 => "Integer",
+            FieldType::F64 => "number",
             FieldType::String => "string",
         }
     }

@@ -14,10 +14,10 @@ use tsify::Tsify;
 /// - `{ EndsWith: string }`: Show the conditional format for text that ends with the target string.
 #[derive(Debug, Clone, Serialize, Deserialize, Tsify)]
 pub enum ConditionalFormatTextRule {
-    Contains(String),
-    DoesNotContain(String),
-    BeginsWith(String),
-    EndsWith(String),
+    Contains(#[tsify(type = "string")] String),
+    DoesNotContain(#[tsify(type = "string")] String),
+    BeginsWith(#[tsify(type = "string")] String),
+    EndsWith(#[tsify(type = "string")] String),
 }
 impl From<ConditionalFormatTextRule> for xlsx::ConditionalFormatTextRule {
     fn from(value: ConditionalFormatTextRule) -> Self {

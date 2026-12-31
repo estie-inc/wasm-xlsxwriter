@@ -8,16 +8,16 @@ use tsify::Tsify;
 ///
 /// # Values
 ///
-/// - `{ Top: number }`: Show the conditional format for cells that are in the top X.
-/// - `{ Bottom: number }`: Show the conditional format for cells that are in the bottom X.
-/// - `{ TopPercent: number }`: Show the conditional format for cells that are in the top X%.
-/// - `{ BottomPercent: number }`: Show the conditional format for cells that are in the bottom X%.
+/// - `{ Top: Integer }`: Show the conditional format for cells that are in the top X.
+/// - `{ Bottom: Integer }`: Show the conditional format for cells that are in the bottom X.
+/// - `{ TopPercent: Integer }`: Show the conditional format for cells that are in the top X%.
+/// - `{ BottomPercent: Integer }`: Show the conditional format for cells that are in the bottom X%.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 pub enum ConditionalFormatTopRule {
-    Top(u16),
-    Bottom(u16),
-    TopPercent(u16),
-    BottomPercent(u16),
+    Top(#[tsify(type = "Integer")] u16),
+    Bottom(#[tsify(type = "Integer")] u16),
+    TopPercent(#[tsify(type = "Integer")] u16),
+    BottomPercent(#[tsify(type = "Integer")] u16),
 }
 impl From<ConditionalFormatTopRule> for xlsx::ConditionalFormatTopRule {
     fn from(value: ConditionalFormatTopRule) -> Self {
