@@ -12,6 +12,8 @@ To get started, install the library via npm:
 npm install wasm-xlsxwriter
 ```
 
+To upgrade from 0.13, see [Migrating from 0.13 to 1.0](https://github.com/estie-inc/wasm-xlsxwriter/blob/main/docs/migration-v1.md).
+
 ### Usage Web
 
 Here’s an example of how to use `wasm-xlsxwriter` to create an Excel file (see [`examples/vite`](https://github.com/estie-inc/wasm-xlsxwriter/tree/main/examples/vite/) and [`examples/nextjs`](https://github.com/estie-inc/wasm-xlsxwriter/tree/main/examples/nextjs/) for full working examples):
