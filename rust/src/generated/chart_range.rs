@@ -64,9 +64,13 @@ impl ChartRange {
     #[wasm_bindgen(js_name = "newFromRange")]
     pub fn new_from_range(
         sheet_name: &str,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_col: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_col: f64,
     ) -> WasmResult<ChartRange> {
         Ok(

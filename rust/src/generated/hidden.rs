@@ -10,7 +10,13 @@ use super::{
 #[wasm_bindgen]
 impl Chart {
     #[wasm_bindgen(js_name = "setAxisIds")]
-    pub fn set_axis_ids(&self, axis_id1: f64, axis_id2: f64) -> WasmResult<()> {
+    pub fn set_axis_ids(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        axis_id1: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        axis_id2: f64,
+    ) -> WasmResult<()> {
         let mut inner = self.lock()?;
         inner
             .set_axis_ids(
@@ -20,7 +26,13 @@ impl Chart {
         Ok(())
     }
     #[wasm_bindgen(js_name = "setAxis2Ids")]
-    pub fn set_axis2_ids(&self, axis_id1: f64, axis_id2: f64) -> WasmResult<()> {
+    pub fn set_axis2_ids(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        axis_id1: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        axis_id2: f64,
+    ) -> WasmResult<()> {
         let mut inner = self.lock()?;
         inner
             .set_axis2_ids(
@@ -69,7 +81,11 @@ impl Image {
 #[wasm_bindgen]
 impl Note {
     #[wasm_bindgen(js_name = "setFontFamily")]
-    pub fn set_font_family(&self, font_family: f64) -> WasmResult<Note> {
+    pub fn set_font_family(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        font_family: f64,
+    ) -> WasmResult<Note> {
         let mut inner = self.lock()?;
         *inner = inner
             .clone()
@@ -115,7 +131,12 @@ impl Workbook {
         Ok(())
     }
     #[wasm_bindgen(js_name = "populateStringTable")]
-    pub fn populate_string_table(&self, string: &str, index: f64) -> WasmResult<()> {
+    pub fn populate_string_table(
+        &self,
+        string: &str,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        index: f64,
+    ) -> WasmResult<()> {
         let mut inner = self.lock()?;
         inner.populate_string_table(string, crate::wrapper::integer::<u32>(index)?);
         Ok(())
@@ -126,7 +147,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeDateWithFormat")]
     pub fn write_date_with_format(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         #[wasm_bindgen(unchecked_param_type = "Date | ExcelDateTime")]
         date: JsValue,
@@ -146,7 +169,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeTimeWithFormat")]
     pub fn write_time_with_format(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         #[wasm_bindgen(unchecked_param_type = "Date | ExcelDateTime")]
         time: JsValue,

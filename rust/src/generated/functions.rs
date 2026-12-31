@@ -91,9 +91,13 @@ pub fn cell_autofit_width(string: &str) -> WasmResult<u32> {
 /// ```
 #[wasm_bindgen(js_name = "cellRange")]
 pub fn cell_range(
+    #[wasm_bindgen(unchecked_param_type = "Integer")]
     first_row: f64,
+    #[wasm_bindgen(unchecked_param_type = "Integer")]
     first_col: f64,
+    #[wasm_bindgen(unchecked_param_type = "Integer")]
     last_row: f64,
+    #[wasm_bindgen(unchecked_param_type = "Integer")]
     last_col: f64,
 ) -> WasmResult<String> {
     Ok(
@@ -140,9 +144,13 @@ pub fn cell_range(
 /// ```
 #[wasm_bindgen(js_name = "cellRangeAbsolute")]
 pub fn cell_range_absolute(
+    #[wasm_bindgen(unchecked_param_type = "Integer")]
     first_row: f64,
+    #[wasm_bindgen(unchecked_param_type = "Integer")]
     first_col: f64,
+    #[wasm_bindgen(unchecked_param_type = "Integer")]
     last_row: f64,
+    #[wasm_bindgen(unchecked_param_type = "Integer")]
     last_col: f64,
 ) -> WasmResult<String> {
     Ok(
@@ -280,7 +288,10 @@ pub fn column_name_to_number(column: &str) -> WasmResult<xlsx::ColNum> {
 /// console.assert(columnNumberToName(702) === "AAA");
 /// ```
 #[wasm_bindgen(js_name = "columnNumberToName")]
-pub fn column_number_to_name(col_num: f64) -> WasmResult<String> {
+pub fn column_number_to_name(
+    #[wasm_bindgen(unchecked_param_type = "Integer")]
+    col_num: f64,
+) -> WasmResult<String> {
     Ok(xlsx::column_number_to_name(crate::wrapper::integer::<xlsx::ColNum>(col_num)?))
 }
 /// Enclose a worksheet name in single quotes as required by Excel.
@@ -358,7 +369,12 @@ pub fn quote_sheet_name(sheetname: &str) -> WasmResult<String> {
 /// console.assert(rowColToCell(1, 1) === "B2");
 /// ```
 #[wasm_bindgen(js_name = "rowColToCell")]
-pub fn row_col_to_cell(row: f64, col: f64) -> WasmResult<String> {
+pub fn row_col_to_cell(
+    #[wasm_bindgen(unchecked_param_type = "Integer")]
+    row: f64,
+    #[wasm_bindgen(unchecked_param_type = "Integer")]
+    col: f64,
+) -> WasmResult<String> {
     Ok(
         xlsx::row_col_to_cell(
             crate::wrapper::integer::<xlsx::RowNum>(row)?,
@@ -388,7 +404,12 @@ pub fn row_col_to_cell(row: f64, col: f64) -> WasmResult<String> {
 /// console.assert(rowColToCellAbsolute(1, 1) === "$B$2");
 /// ```
 #[wasm_bindgen(js_name = "rowColToCellAbsolute")]
-pub fn row_col_to_cell_absolute(row: f64, col: f64) -> WasmResult<String> {
+pub fn row_col_to_cell_absolute(
+    #[wasm_bindgen(unchecked_param_type = "Integer")]
+    row: f64,
+    #[wasm_bindgen(unchecked_param_type = "Integer")]
+    col: f64,
+) -> WasmResult<String> {
     Ok(
         xlsx::row_col_to_cell_absolute(
             crate::wrapper::integer::<xlsx::RowNum>(row)?,
@@ -434,9 +455,13 @@ pub fn row_col_to_cell_absolute(row: f64, col: f64) -> WasmResult<String> {
 #[wasm_bindgen(js_name = "worksheetRange")]
 pub fn worksheet_range(
     sheet_name: &str,
+    #[wasm_bindgen(unchecked_param_type = "Integer")]
     first_row: f64,
+    #[wasm_bindgen(unchecked_param_type = "Integer")]
     first_col: f64,
+    #[wasm_bindgen(unchecked_param_type = "Integer")]
     last_row: f64,
+    #[wasm_bindgen(unchecked_param_type = "Integer")]
     last_col: f64,
 ) -> WasmResult<String> {
     Ok(
@@ -487,9 +512,13 @@ pub fn worksheet_range(
 #[wasm_bindgen(js_name = "worksheetRangeAbsolute")]
 pub fn worksheet_range_absolute(
     sheet_name: &str,
+    #[wasm_bindgen(unchecked_param_type = "Integer")]
     first_row: f64,
+    #[wasm_bindgen(unchecked_param_type = "Integer")]
     first_col: f64,
+    #[wasm_bindgen(unchecked_param_type = "Integer")]
     last_row: f64,
+    #[wasm_bindgen(unchecked_param_type = "Integer")]
     last_col: f64,
 ) -> WasmResult<String> {
     Ok(

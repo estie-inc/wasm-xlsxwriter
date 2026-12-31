@@ -159,7 +159,7 @@ impl ShapeFont {
     #[wasm_bindgen(js_name = "setColor")]
     pub fn set_color(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
     ) -> WasmResult<ShapeFont> {
         let mut inner = self.lock()?;
@@ -278,7 +278,11 @@ impl ShapeFont {
     ///
     /// - `family`: The font family property.
     #[wasm_bindgen(js_name = "setPitchFamily")]
-    pub fn set_pitch_family(&self, family: f64) -> WasmResult<ShapeFont> {
+    pub fn set_pitch_family(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        family: f64,
+    ) -> WasmResult<ShapeFont> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_pitch_family(crate::wrapper::integer::<u8>(family)?);
         Ok(self.clone())
@@ -292,7 +296,11 @@ impl ShapeFont {
     ///
     /// - `character_set`: The font character set property.
     #[wasm_bindgen(js_name = "setCharacterSet")]
-    pub fn set_character_set(&self, character_set: f64) -> WasmResult<ShapeFont> {
+    pub fn set_character_set(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        character_set: f64,
+    ) -> WasmResult<ShapeFont> {
         let mut inner = self.lock()?;
         *inner = inner
             .clone()

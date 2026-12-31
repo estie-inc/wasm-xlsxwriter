@@ -375,7 +375,9 @@ impl Workbook {
     pub fn set_default_format(
         &self,
         format: &Format,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row_height: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col_width: f64,
     ) -> WasmResult<Workbook> {
         let mut inner = self.lock()?;
@@ -513,7 +515,11 @@ impl Workbook {
     /// workbook.setZipCompressionLevel(3);
     /// ```
     #[wasm_bindgen(js_name = "setZipCompressionLevel")]
-    pub fn set_zip_compression_level(&self, level: f64) -> WasmResult<Workbook> {
+    pub fn set_zip_compression_level(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        level: f64,
+    ) -> WasmResult<Workbook> {
         let mut inner = self.lock()?;
         inner.set_zip_compression_level(crate::wrapper::integer::<u8>(level)?);
         Ok(self.clone())
@@ -654,7 +660,11 @@ impl Workbook {
     /// - `ratio`: The tab bar ratio as a percentage in the range 0 <= ratio <=
     ///   100.
     #[wasm_bindgen(js_name = "setTabRatio")]
-    pub fn set_tab_ratio(&self, ratio: f64) -> WasmResult<Workbook> {
+    pub fn set_tab_ratio(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        ratio: f64,
+    ) -> WasmResult<Workbook> {
         let mut inner = self.lock()?;
         inner.set_tab_ratio(crate::wrapper::integer::<u8>(ratio)?);
         Ok(self.clone())

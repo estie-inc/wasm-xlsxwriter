@@ -181,7 +181,7 @@ impl DataValidation {
     #[wasm_bindgen(js_name = "allowWholeNumber")]
     pub fn allow_whole_number(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "DataValidationRule<number>")]
+        #[wasm_bindgen(unchecked_param_type = "DataValidationRule<Integer>")]
         rule: JsValue,
     ) -> WasmResult<DataValidation> {
         let mut inner = self.lock()?;
@@ -671,7 +671,7 @@ impl DataValidation {
     #[wasm_bindgen(js_name = "allowTextLength")]
     pub fn allow_text_length(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "DataValidationRule<number>")]
+        #[wasm_bindgen(unchecked_param_type = "DataValidationRule<Integer>")]
         rule: JsValue,
     ) -> WasmResult<DataValidation> {
         let mut inner = self.lock()?;

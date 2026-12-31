@@ -44,7 +44,7 @@ const CONVERSIONS: &[Conversion] = &[
     },
     Conversion {
         upstream: "Color",
-        ts_type: "Color | number | (string & {})",
+        ts_type: "Color | Integer | (string & {})",
         function: "color_of_js",
         pass: Pass::Owned,
     },
@@ -104,7 +104,7 @@ const CONVERSIONS: &[Conversion] = &[
     },
     Conversion {
         upstream: "IntoPivotTableSource",
-        ts_type: "string | [string, number, number, number, number]",
+        ts_type: "string | [string, Integer, Integer, Integer, Integer]",
         function: "pivot_table_source_of_js",
         pass: Pass::Owned,
     },

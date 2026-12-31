@@ -226,7 +226,7 @@ impl ConditionalFormatDataBar {
     #[wasm_bindgen(js_name = "setFillColor")]
     pub fn set_fill_color(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
     ) -> WasmResult<ConditionalFormatDataBar> {
         let mut inner = self.lock()?;
@@ -266,7 +266,7 @@ impl ConditionalFormatDataBar {
     #[wasm_bindgen(js_name = "setBorderColor")]
     pub fn set_border_color(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
     ) -> WasmResult<ConditionalFormatDataBar> {
         let mut inner = self.lock()?;
@@ -306,7 +306,7 @@ impl ConditionalFormatDataBar {
     #[wasm_bindgen(js_name = "setNegativeFillColor")]
     pub fn set_negative_fill_color(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
     ) -> WasmResult<ConditionalFormatDataBar> {
         let mut inner = self.lock()?;
@@ -349,7 +349,7 @@ impl ConditionalFormatDataBar {
     #[wasm_bindgen(js_name = "setNegativeBorderColor")]
     pub fn set_negative_border_color(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
     ) -> WasmResult<ConditionalFormatDataBar> {
         let mut inner = self.lock()?;
@@ -586,7 +586,7 @@ impl ConditionalFormatDataBar {
     #[wasm_bindgen(js_name = "setAxisColor")]
     pub fn set_axis_color(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
     ) -> WasmResult<ConditionalFormatDataBar> {
         let mut inner = self.lock()?;

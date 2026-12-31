@@ -197,7 +197,7 @@ impl PivotTable {
     pub fn set_data_source(
         &self,
         #[wasm_bindgen(
-            unchecked_param_type = "string | [string, number, number, number, number]"
+            unchecked_param_type = "string | [string, Integer, Integer, Integer, Integer]"
         )]
         source: JsValue,
     ) -> WasmResult<PivotTable> {
