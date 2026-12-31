@@ -37,13 +37,7 @@ fn main() -> Result<()> {
     )?;
     let exported = codegen::generate(&model, &undocumented)?;
     let mut sources = rust2js::read_sources(&rust_dir.join("src/wrapper"))?;
-    sources.extend(
-        exported
-            .files
-            .into_iter()
-            .filter(|(name, _)| name != codegen::HIDDEN)
-            .map(|(_, source)| source),
-    );
+    sources.extend(exported.files.into_values());
     let api = rust2js::read_api(&sources, "")?;
     let handwritten =
         handwritten::Handwritten::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("docs"))?;

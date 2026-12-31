@@ -1271,4 +1271,36 @@ impl Chart {
         inner.show_hidden_data();
         Ok(self.clone())
     }
+    #[wasm_bindgen(js_name = "setAxisIds", skip_typescript)]
+    pub fn set_axis_ids(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        axis_id1: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        axis_id2: f64,
+    ) -> WasmResult<()> {
+        let mut inner = self.lock()?;
+        inner
+            .set_axis_ids(
+                crate::wrapper::integer::<u32>(axis_id1)?,
+                crate::wrapper::integer::<u32>(axis_id2)?,
+            );
+        Ok(())
+    }
+    #[wasm_bindgen(js_name = "setAxis2Ids", skip_typescript)]
+    pub fn set_axis2_ids(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        axis_id1: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        axis_id2: f64,
+    ) -> WasmResult<()> {
+        let mut inner = self.lock()?;
+        inner
+            .set_axis2_ids(
+                crate::wrapper::integer::<u32>(axis_id1)?,
+                crate::wrapper::integer::<u32>(axis_id2)?,
+            );
+        Ok(())
+    }
 }

@@ -4,7 +4,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use rust_xlsxwriter as xlsx;
 use wasm_bindgen::prelude::*;
 use crate::wrapper::{lock, WasmResult};
-use super::ObjectMovement;
+use super::{Format, ObjectMovement};
 /// The `Note` class represents a worksheet note object.
 ///
 /// A Note is a post-it style message that is revealed when the user hovers over
@@ -393,6 +393,34 @@ impl Note {
     pub fn set_font_size(&self, font_size: f64) -> WasmResult<Note> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_font_size(font_size);
+        Ok(self.clone())
+    }
+    #[wasm_bindgen(js_name = "setFontFamily", skip_typescript)]
+    pub fn set_font_family(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        font_family: f64,
+    ) -> WasmResult<Note> {
+        let mut inner = self.lock()?;
+        *inner = inner
+            .clone()
+            .set_font_family(crate::wrapper::integer::<u8>(font_family)?);
+        Ok(self.clone())
+    }
+    #[wasm_bindgen(js_name = "setFormat", skip_typescript)]
+    pub fn set_format(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "string | Format")]
+        format: JsValue,
+    ) -> WasmResult<Note> {
+        let mut inner = self.lock()?;
+        *inner = inner
+            .clone()
+            .set_format(
+                crate::wrapper::owned_or_str::<
+                    Format,
+                >(&format, |text| xlsx::Format::from(text))?,
+            );
         Ok(self.clone())
     }
     /// Set the alt text for the note to help accessibility.

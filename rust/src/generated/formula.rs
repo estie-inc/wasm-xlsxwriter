@@ -738,4 +738,10 @@ impl Formula {
         *inner = inner.clone().set_result(result);
         Ok(self.clone())
     }
+    #[wasm_bindgen(js_name = "escapeTableFunctions", skip_typescript)]
+    pub fn escape_table_functions(&self) -> WasmResult<Formula> {
+        let mut inner = self.lock()?;
+        *inner = inner.clone().escape_table_functions();
+        Ok(self.clone())
+    }
 }

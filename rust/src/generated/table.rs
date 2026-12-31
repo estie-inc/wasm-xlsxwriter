@@ -704,4 +704,14 @@ impl Table {
         *inner = inner.clone().set_alt_text_title(title);
         Ok(self.clone())
     }
+    #[wasm_bindgen(js_name = "hasHeaderRow", skip_typescript)]
+    pub fn has_header_row(&self) -> WasmResult<bool> {
+        let inner = self.lock()?;
+        Ok(inner.has_header_row())
+    }
+    #[wasm_bindgen(js_name = "hasTotalRow", skip_typescript)]
+    pub fn has_total_row(&self) -> WasmResult<bool> {
+        let inner = self.lock()?;
+        Ok(inner.has_total_row())
+    }
 }

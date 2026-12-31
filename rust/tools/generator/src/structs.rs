@@ -34,10 +34,6 @@ pub enum Outcome {
 pub struct Generated {
     pub tokens: TokenStream,
     pub outcomes: Vec<(String, Outcome)>,
-    /// Methods hidden from the upstream docs.
-    pub hidden: Vec<TokenStream>,
-    /// Generated types that the hidden methods refer to.
-    pub hidden_uses: BTreeSet<String>,
 }
 
 pub fn kinds(model: &Model) -> BTreeMap<String, Kind> {
@@ -169,14 +165,13 @@ pub fn generate(
         is_owned: &is_owned,
         is_child: &is_child,
     };
-    let mut hidden = Vec::new();
-    let mut hidden_uses = BTreeSet::new();
     for method in &def.methods {
         if method.hidden {
             if !method.deprecated {
-                hidden.extend(types::signature(&cx, &def.name, method).and_then(|sig| {
-                    method_tokens(docs, def, kind, method, &sig, &mut hidden_uses)
-                }));
+                methods.extend(
+                    types::signature(&cx, &def.name, method)
+                        .and_then(|sig| method_tokens(docs, def, kind, method, &sig, &mut uses)),
+                );
             }
             continue;
         }
@@ -291,12 +286,7 @@ pub fn generate(
             #(#methods)*
         }
     };
-    Generated {
-        tokens,
-        outcomes,
-        hidden,
-        hidden_uses,
-    }
+    Generated { tokens, outcomes }
 }
 
 fn method_tokens(
@@ -403,7 +393,8 @@ fn method_tokens(
         quote!(#[wasm_bindgen(constructor)])
     } else {
         let js_name = method.name.to_lower_camel_case();
-        quote!(#[wasm_bindgen(js_name = #js_name)])
+        let skip_typescript = method.hidden.then(|| quote!(, skip_typescript));
+        quote!(#[wasm_bindgen(js_name = #js_name #skip_typescript)])
     };
     let self_param = if method.receiver == Receiver::None {
         quote!()

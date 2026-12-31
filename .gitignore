@@ -10,4 +10,5 @@
 /site/
 /test/upstream/*
 !/test/upstream/harness.ts
+!/test/upstream/hidden.d.ts
 !/test/upstream/tsconfig.json
