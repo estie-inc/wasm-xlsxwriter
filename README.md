@@ -12,7 +12,7 @@ To get started, install the library via npm:
 npm install wasm-xlsxwriter
 ```
 
-To upgrade from 0.13, see [Migrating from 0.13 to 1.0](https://github.com/estie-inc/wasm-xlsxwriter/blob/main/docs/migration-v1.md).
+The [API documentation](https://estie-inc.github.io/wasm-xlsxwriter/) describes all classes and methods. To upgrade from 0.13, see [Migrating from 0.13 to 1.0](https://github.com/estie-inc/wasm-xlsxwriter/blob/main/docs/migration-v1.md).
 
 ### Usage Web
 
