@@ -58,7 +58,7 @@ The arguments are the same as before.
 
 - **Errors** are now `Error` objects. In 0.13, they were strings. The same text is in `error.message`.
 - **`addTable` and `defineName`** now throw their errors. In 0.13, they ignored them and left out the table or the name. For example, a table needs at least one data row, so skip `addTable` when there is no data.
-- **Integer arguments**, such as rows, columns, sizes in pixels, the rotation and the print scale, now have to be whole numbers in the supported range. Other values, such as `1.9` or `NaN`, throw an error. In 0.13, they were converted to another number. Round calculated sizes, for example `chart.setWidth(Math.round(width))`.
+- **Integer arguments**, such as rows, columns, sizes in pixels, the rotation and the print scale, now have to be whole numbers. Other values, such as `1.9` or `NaN`, throw an error. In 0.13, they were converted to another number. Round calculated sizes, for example `chart.setWidth(Math.round(width))`.
 - **Color strings** now have to be a color name or six hex digits. Other strings, such as `"#F00"`, throw an error. In 0.13, `"#F00"` became a different color.
 - **An invalid `Date`** now throws an error. In 0.13, it was written as 1970-01-01.
 - **Setters** of all classes now change the object that they are called on, and the return value refers to the same object. In 0.13, the setters of some classes, such as `TableColumn` and `ChartFont`, returned a separate copy. Use `clone()` to create variants of an object:
