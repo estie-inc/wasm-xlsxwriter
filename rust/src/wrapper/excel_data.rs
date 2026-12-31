@@ -154,15 +154,16 @@ fn split_first_string(text: &str, units: usize) -> Option<(&str, &str)> {
     None
 }
 
+/// Writing a matrix keeps one of these per cell in memory, so the large types are boxed.
 pub enum ExcelData {
     None,
     String(String),
     Number(f64),
     Bool(bool),
     DateTime(chrono::NaiveDateTime),
-    ExcelDateTime(xlsx::ExcelDateTime),
-    Formula(xlsx::Formula),
-    Url(xlsx::Url),
+    ExcelDateTime(Box<xlsx::ExcelDateTime>),
+    Formula(Box<xlsx::Formula>),
+    Url(Box<xlsx::Url>),
     RichString(Vec<(xlsx::Format, String)>),
 }
 
@@ -184,11 +185,11 @@ impl TryInto<ExcelData> for JsValue {
         } else if let Some(date) = self.dyn_ref::<js_sys::Date>() {
             Ok(ExcelData::DateTime(naive_datetime(date)?))
         } else if let Some(datetime) = borrow::<ExcelDateTime>(&self)? {
-            Ok(ExcelData::ExcelDateTime(datetime.lock()?.clone()))
+            Ok(ExcelData::ExcelDateTime(Box::new(datetime.lock()?.clone())))
         } else if let Some(formula) = borrow::<Formula>(&self)? {
-            Ok(ExcelData::Formula(formula.lock()?.clone()))
+            Ok(ExcelData::Formula(Box::new(formula.lock()?.clone())))
         } else if let Some(url) = borrow::<Url>(&self)? {
-            Ok(ExcelData::Url(url.lock()?.clone()))
+            Ok(ExcelData::Url(Box::new(url.lock()?.clone())))
         } else if let Some(rich_string) = borrow::<RichString>(&self)? {
             Ok(ExcelData::RichString(rich_string.lock()?.clone()))
         } else {
@@ -218,14 +219,14 @@ impl xlsx::IntoExcelData for ExcelData {
             ExcelData::Number(n) => worksheet.write_number(row, col, n),
             ExcelData::Bool(b) => worksheet.write_boolean(row, col, b),
             ExcelData::DateTime(dt) => worksheet.write_datetime(row, col, dt),
-            ExcelData::ExcelDateTime(dt) => worksheet.write_datetime(row, col, dt),
+            ExcelData::ExcelDateTime(dt) => worksheet.write_datetime(row, col, *dt),
             ExcelData::RichString(rich_string) => {
                 let rich_string: Vec<_> =
                     rich_string.iter().map(|(f, s)| (f, s.as_str())).collect();
                 worksheet.write_rich_string(row, col, &rich_string)
             }
-            ExcelData::Formula(f) => worksheet.write_formula(row, col, f),
-            ExcelData::Url(url) => worksheet.write_url(row, col, url),
+            ExcelData::Formula(f) => worksheet.write_formula(row, col, *f),
+            ExcelData::Url(url) => worksheet.write_url(row, col, *url),
         }
     }
 
@@ -243,15 +244,15 @@ impl xlsx::IntoExcelData for ExcelData {
             ExcelData::Bool(b) => worksheet.write_boolean_with_format(row, col, b, format),
             ExcelData::DateTime(dt) => worksheet.write_datetime_with_format(row, col, dt, format),
             ExcelData::ExcelDateTime(dt) => {
-                worksheet.write_datetime_with_format(row, col, dt, format)
+                worksheet.write_datetime_with_format(row, col, *dt, format)
             }
-            ExcelData::Formula(f) => worksheet.write_formula_with_format(row, col, f, format),
+            ExcelData::Formula(f) => worksheet.write_formula_with_format(row, col, *f, format),
             ExcelData::RichString(rich_string) => {
                 let rich_string: Vec<_> =
                     rich_string.iter().map(|(f, s)| (f, s.as_str())).collect();
                 worksheet.write_rich_string_with_format(row, col, &rich_string, format)
             }
-            ExcelData::Url(url) => worksheet.write_url_with_format(row, col, url, format),
+            ExcelData::Url(url) => worksheet.write_url_with_format(row, col, *url, format),
         }
     }
 }
