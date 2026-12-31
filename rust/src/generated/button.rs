@@ -134,7 +134,11 @@ impl Button {
     ///
     /// - `width`: The button width in pixels.
     #[wasm_bindgen(js_name = "setWidth")]
-    pub fn set_width(&self, width: f64) -> WasmResult<Button> {
+    pub fn set_width(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        width: f64,
+    ) -> WasmResult<Button> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_width(crate::wrapper::integer::<u32>(width)?);
         Ok(self.clone())
@@ -145,7 +149,11 @@ impl Button {
     ///
     /// - `height`: The button height in pixels.
     #[wasm_bindgen(js_name = "setHeight")]
-    pub fn set_height(&self, height: f64) -> WasmResult<Button> {
+    pub fn set_height(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        height: f64,
+    ) -> WasmResult<Button> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_height(crate::wrapper::integer::<u32>(height)?);
         Ok(self.clone())

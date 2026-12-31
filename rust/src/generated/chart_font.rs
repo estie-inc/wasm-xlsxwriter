@@ -180,7 +180,7 @@ impl ChartFont {
     #[wasm_bindgen(js_name = "setColor")]
     pub fn set_color(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
     ) -> WasmResult<ChartFont> {
         let mut inner = self.lock()?;
@@ -300,7 +300,11 @@ impl ChartFont {
     /// <img
     /// src="https://rustxlsxwriter.github.io/images/chart_font_set_rotation.png">
     #[wasm_bindgen(js_name = "setRotation")]
-    pub fn set_rotation(&self, rotation: f64) -> WasmResult<ChartFont> {
+    pub fn set_rotation(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        rotation: f64,
+    ) -> WasmResult<ChartFont> {
         let mut inner = self.lock()?;
         inner.set_rotation(crate::wrapper::integer::<i16>(rotation)?);
         Ok(self.clone())
@@ -355,7 +359,11 @@ impl ChartFont {
     ///
     /// - `family`: The font family property.
     #[wasm_bindgen(js_name = "setPitchFamily")]
-    pub fn set_pitch_family(&self, family: f64) -> WasmResult<ChartFont> {
+    pub fn set_pitch_family(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        family: f64,
+    ) -> WasmResult<ChartFont> {
         let mut inner = self.lock()?;
         inner.set_pitch_family(crate::wrapper::integer::<u8>(family)?);
         Ok(self.clone())
@@ -369,7 +377,11 @@ impl ChartFont {
     ///
     /// - `character_set`: The font character set property.
     #[wasm_bindgen(js_name = "setCharacterSet")]
-    pub fn set_character_set(&self, character_set: f64) -> WasmResult<ChartFont> {
+    pub fn set_character_set(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        character_set: f64,
+    ) -> WasmResult<ChartFont> {
         let mut inner = self.lock()?;
         inner.set_character_set(crate::wrapper::integer::<u8>(character_set)?);
         Ok(self.clone())

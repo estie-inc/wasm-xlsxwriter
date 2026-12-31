@@ -14,6 +14,12 @@ type ExcelDataMatrix = ExcelData[][];
 
 
 /**
+ * A whole number. A value with a fraction, or one outside the range of the
+ * parameter, throws an error.
+ */
+export type Integer = number;
+
+/**
  * A value of a conditional format rule. Strings are compared as text, and
  * a `Date` is compared as the Excel serial date of its UTC date and time.
  */
@@ -63,7 +69,7 @@ export type ChartErrorBarsType =
  * or a `[sheet, row, col]` or `[sheet, first_row, first_col, last_row, last_col]`
  * array.
  */
-export type ChartRangeLike = string | ChartRange | [string, number, number] | [string, number, number, number, number];
+export type ChartRangeLike = string | ChartRange | [string, Integer, Integer] | [string, Integer, Integer, Integer, Integer];
 
 /**
  * The function in the total row of a {@link TableColumn}, such as `"Sum"` or
@@ -1800,7 +1806,7 @@ export class Button {
      *
      * - `height`: The button height in pixels.
      */
-    setHeight(height: number): Button;
+    setHeight(height: Integer): Button;
     /**
      * Set the macro associated with the button.
      *
@@ -1857,7 +1863,7 @@ export class Button {
      *
      * - `width`: The button width in pixels.
      */
-    setWidth(width: number): Button;
+    setWidth(width: Integer): Button;
 }
 
 /**
@@ -2432,7 +2438,7 @@ export class Chart {
      *
      * - `height`: The chart height in pixels.
      */
-    setHeight(height: number): Chart;
+    setHeight(height: Integer): Chart;
     /**
      * Set the formatting properties for Line chart High-Low lines.
      *
@@ -2549,7 +2555,7 @@ export class Chart {
      * <img
      * src="https://rustxlsxwriter.github.io/images/chart_set_hole_size.png">
      */
-    setHoleSize(hole_size: number): Chart;
+    setHoleSize(hole_size: Integer): Chart;
     /**
      * Set a user defined name for a chart.
      *
@@ -2619,7 +2625,7 @@ export class Chart {
      * <img
      * src="https://rustxlsxwriter.github.io/images/chart_set_rotation.png">
      */
-    setRotation(rotation: number): Chart;
+    setRotation(rotation: Integer): Chart;
     /**
      * Set the height scale for the chart.
      *
@@ -2670,7 +2676,7 @@ export class Chart {
      *
      * <img src="https://rustxlsxwriter.github.io/images/chart_styles.png">
      */
-    setStyle(style: number): Chart;
+    setStyle(style: Integer): Chart;
     /**
      * Set the formatting properties for Line chart up bars.
      *
@@ -2790,7 +2796,7 @@ export class Chart {
      *
      * <img src="https://rustxlsxwriter.github.io/images/chart_set_width.png">
      */
-    setWidth(width: number): Chart;
+    setWidth(width: Integer): Chart;
     /**
      * Set the option for displaying empty cells in a chart.
      *
@@ -3371,7 +3377,7 @@ export class ChartAxis {
      *
      * <img src="https://rustxlsxwriter.github.io/images/chart_axis_set_label_interval.png">
      */
-    setLabelInterval(interval: number): ChartAxis;
+    setLabelInterval(interval: Integer): ChartAxis;
     /**
      * Set the manual position of the chart axis label.
      *
@@ -3459,7 +3465,7 @@ export class ChartAxis {
      * <img
      * src="https://rustxlsxwriter.github.io/images/chart_axis_set_log_base.png">
      */
-    setLogBase(base: number): ChartAxis;
+    setLogBase(base: Integer): ChartAxis;
     /**
      * Set the line formatting for a chart axis major gridlines.
      *
@@ -4163,7 +4169,7 @@ export class ChartAxis {
      *
      * <img src="https://rustxlsxwriter.github.io/images/chart_axis_set_tick_interval.png">
      */
-    setTickInterval(interval: number): ChartAxis;
+    setTickInterval(interval: Integer): ChartAxis;
 }
 
 /**
@@ -5036,7 +5042,7 @@ export class ChartFont {
      *
      * - `character_set`: The font character set property.
      */
-    setCharacterSet(character_set: number): ChartFont;
+    setCharacterSet(character_set: Integer): ChartFont;
     /**
      * Set the color property for the font of a chart element.
      *
@@ -5069,7 +5075,7 @@ export class ChartFont {
      *
      * <img src="https://rustxlsxwriter.github.io/images/chart_font_set_color.png">
      */
-    setColor(color: Color | number | (string & {})): ChartFont;
+    setColor(color: Color | Integer | (string & {})): ChartFont;
     /**
      * Set the italic property for the font of a chart element.
      *
@@ -5144,7 +5150,7 @@ export class ChartFont {
      *
      * - `family`: The font family property.
      */
-    setPitchFamily(family: number): ChartFont;
+    setPitchFamily(family: Integer): ChartFont;
     /**
      * Display the chart font from right to left for some language support.
      *
@@ -5197,7 +5203,7 @@ export class ChartFont {
      * <img
      * src="https://rustxlsxwriter.github.io/images/chart_font_set_rotation.png">
      */
-    setRotation(rotation: number): ChartFont;
+    setRotation(rotation: Integer): ChartFont;
     /**
      * Set the size property for the font of a chart element.
      *
@@ -5696,7 +5702,7 @@ export class ChartGradientFill {
      * - `angle`: The angle of the linear gradient fill in the range `0 <=
      *   angle < 360`. The default angle is 90 degrees.
      */
-    setAngle(angle: number): ChartGradientFill;
+    setAngle(angle: Integer): ChartGradientFill;
     /**
      * Set the gradient stops (data points) for a chart gradient fill.
      *
@@ -5871,7 +5877,7 @@ export class ChartGradientStop {
      * ];
      * ```
      */
-    constructor(color: Color | number | (string & {}), position: number);
+    constructor(color: Color | Integer | (string & {}), position: Integer);
 }
 
 /**
@@ -6117,7 +6123,7 @@ export class ChartLegend {
      * <img
      * src="https://rustxlsxwriter.github.io/images/chart_series_delete_from_legend2.png">
      */
-    deleteEntries(entries: number[]): ChartLegend;
+    deleteEntries(entries: Integer[]): ChartLegend;
     /**
      * Set the font properties of a chart legend.
      *
@@ -6382,7 +6388,7 @@ export class ChartLine {
      *
      * <img src="https://rustxlsxwriter.github.io/images/chart_line_set_color.png">
      */
-    setColor(color: Color | number | (string & {})): ChartLine;
+    setColor(color: Color | Integer | (string & {})): ChartLine;
     /**
      * Set the dash type of the line or border.
      *
@@ -6465,7 +6471,7 @@ export class ChartLine {
      *
      * <img src="https://rustxlsxwriter.github.io/images/chart_line_set_transparency.png">
      */
-    setTransparency(transparency: number): ChartLine;
+    setTransparency(transparency: Integer): ChartLine;
     /**
      * Set the width of the line or border.
      *
@@ -6614,7 +6620,7 @@ export class ChartMarker {
      *
      * `size` - The size of the marker.
      */
-    setSize(size: number): ChartMarker;
+    setSize(size: Integer): ChartMarker;
     /**
      * Set the type of the marker.
      *
@@ -6743,7 +6749,7 @@ export class ChartPatternFill {
      *
      * <img src="https://rustxlsxwriter.github.io/images/chart_pattern_fill.png">
      */
-    setBackgroundColor(color: Color | number | (string & {})): ChartPatternFill;
+    setBackgroundColor(color: Color | Integer | (string & {})): ChartPatternFill;
     /**
      * Set the foreground color of a Chart pattern fill element.
      *
@@ -6753,7 +6759,7 @@ export class ChartPatternFill {
      *
      * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      */
-    setForegroundColor(color: Color | number | (string & {})): ChartPatternFill;
+    setForegroundColor(color: Color | Integer | (string & {})): ChartPatternFill;
     /**
      * Set the pattern of a Chart pattern fill element.
      *
@@ -7037,7 +7043,7 @@ export class ChartRange {
      * const range = ChartRange.newFromRange("Sheet1", 0, 0, 4, 0);
      * ```
      */
-    static newFromRange(sheet_name: string, first_row: number, first_col: number, last_row: number, last_col: number): ChartRange;
+    static newFromRange(sheet_name: string, first_row: Integer, first_col: Integer, last_row: Integer, last_col: Integer): ChartRange;
     /**
      * Create a new `ChartRange` from an Excel range formula.
      *
@@ -7542,7 +7548,7 @@ export class ChartSeries {
      *
      * See the example for {@link ChartSeries#setOverlap} above.
      */
-    setGap(gap: number): ChartSeries;
+    setGap(gap: Integer): ChartSeries;
     /**
      * Set the inverted color for negative values in a column/bar chart series.
      *
@@ -7587,7 +7593,7 @@ export class ChartSeries {
      * <img
      * src="https://rustxlsxwriter.github.io/images/chart_series_set_invert_if_negative_color.png">
      */
-    setInvertIfNegativeColor(color: Color | number | (string & {})): ChartSeries;
+    setInvertIfNegativeColor(color: Color | Integer | (string & {})): ChartSeries;
     /**
      * Invert the color for negative values in a column/bar chart series.
      *
@@ -7773,7 +7779,7 @@ export class ChartSeries {
      * <img
      * src="https://rustxlsxwriter.github.io/images/chart_series_set_overlap.png">
      */
-    setOverlap(overlap: number): ChartSeries;
+    setOverlap(overlap: Integer): ChartSeries;
     /**
      * Set the colors for points in a chart series.
      *
@@ -7816,7 +7822,7 @@ export class ChartSeries {
      *
      * <img src="https://rustxlsxwriter.github.io/images/chart_set_points.png">
      */
-    setPointColors(colors: (Color | number | (string & {}))[]): ChartSeries;
+    setPointColors(colors: (Color | Integer | (string & {}))[]): ChartSeries;
     /**
      * Set the formatting and properties for points in a chart series.
      *
@@ -8179,7 +8185,7 @@ export class ChartSolidFill {
      *
      * <img src="https://rustxlsxwriter.github.io/images/chart_solid_fill_set_color.png">
      */
-    setColor(color: Color | number | (string & {})): ChartSolidFill;
+    setColor(color: Color | Integer | (string & {})): ChartSolidFill;
     /**
      * Set the transparency of a solid fill.
      *
@@ -8219,7 +8225,7 @@ export class ChartSolidFill {
      *
      * <img src="https://rustxlsxwriter.github.io/images/chart_solid_fill.png">
      */
-    setTransparency(transparency: number): ChartSolidFill;
+    setTransparency(transparency: Integer): ChartSolidFill;
 }
 
 /**
@@ -8897,7 +8903,7 @@ export class ConditionalFormat2ColorScale {
      *
      * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      */
-    setMaximumColor(color: Color | number | (string & {})): ConditionalFormat2ColorScale;
+    setMaximumColor(color: Color | Integer | (string & {})): ConditionalFormat2ColorScale;
     /**
      * Set the type and value of the maximum in the 2 color scale.
      *
@@ -8947,7 +8953,7 @@ export class ConditionalFormat2ColorScale {
      *
      * <img src="https://rustxlsxwriter.github.io/images/conditional_format_2color_set_color.png">
      */
-    setMinimumColor(color: Color | number | (string & {})): ConditionalFormat2ColorScale;
+    setMinimumColor(color: Color | Integer | (string & {})): ConditionalFormat2ColorScale;
     /**
      * Set the type and value of the minimum in the 2 color scale.
      *
@@ -9128,7 +9134,7 @@ export class ConditionalFormat3ColorScale {
      *
      * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      */
-    setMaximumColor(color: Color | number | (string & {})): ConditionalFormat3ColorScale;
+    setMaximumColor(color: Color | Integer | (string & {})): ConditionalFormat3ColorScale;
     /**
      * Set the type and value of the maximum in the 3 color scale.
      *
@@ -9154,7 +9160,7 @@ export class ConditionalFormat3ColorScale {
      *
      * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      */
-    setMidpointColor(color: Color | number | (string & {})): ConditionalFormat3ColorScale;
+    setMidpointColor(color: Color | Integer | (string & {})): ConditionalFormat3ColorScale;
     /**
      * Set the type and value of the midpoint in the 3 color scale.
      *
@@ -9205,7 +9211,7 @@ export class ConditionalFormat3ColorScale {
      *
      * <img src="https://rustxlsxwriter.github.io/images/conditional_format_3color_set_color.png">
      */
-    setMinimumColor(color: Color | number | (string & {})): ConditionalFormat3ColorScale;
+    setMinimumColor(color: Color | Integer | (string & {})): ConditionalFormat3ColorScale;
     /**
      * Set the type and value of the minimum in the 3 color scale.
      *
@@ -9843,7 +9849,7 @@ export class ConditionalFormatCustomIcon {
      *
      * <img src="https://rustxlsxwriter.github.io/images/conditional_format_icon_set_custom.png">
      */
-    setIconType(icon_type: ConditionalFormatIconType, index: number): ConditionalFormatCustomIcon;
+    setIconType(icon_type: ConditionalFormatIconType, index: Integer): ConditionalFormatCustomIcon;
     /**
      * Turn off the icon in the cell.
      *
@@ -9972,7 +9978,7 @@ export class ConditionalFormatDataBar {
      *
      * <img src="https://rustxlsxwriter.github.io/images/conditional_format_databar_set_axis_color.png">
      */
-    setAxisColor(color: Color | number | (string & {})): ConditionalFormatDataBar;
+    setAxisColor(color: Color | Integer | (string & {})): ConditionalFormatDataBar;
     /**
      * Set the position of the axis in a data bar.
      *
@@ -10077,7 +10083,7 @@ export class ConditionalFormatDataBar {
      * <img
      * src="https://rustxlsxwriter.github.io/images/conditional_format_databar_set_border_color.png">
      */
-    setBorderColor(color: Color | number | (string & {})): ConditionalFormatDataBar;
+    setBorderColor(color: Color | Integer | (string & {})): ConditionalFormatDataBar;
     /**
      * Turn off the border for a data bar conditional format.
      *
@@ -10172,7 +10178,7 @@ export class ConditionalFormatDataBar {
      * <img
      * src="https://rustxlsxwriter.github.io/images/conditional_format_databar_set_fill_color.png">
      */
-    setFillColor(color: Color | number | (string & {})): ConditionalFormatDataBar;
+    setFillColor(color: Color | Integer | (string & {})): ConditionalFormatDataBar;
     /**
      * Set the type and value of the maximum in the data bar.
      *
@@ -10288,7 +10294,7 @@ export class ConditionalFormatDataBar {
      *
      * <img src="https://rustxlsxwriter.github.io/images/conditional_format_databar_set_negative_border_color.png">
      */
-    setNegativeBorderColor(color: Color | number | (string & {})): ConditionalFormatDataBar;
+    setNegativeBorderColor(color: Color | Integer | (string & {})): ConditionalFormatDataBar;
     /**
      * Set the color of the fill for negative values in the data bar.
      *
@@ -10321,7 +10327,7 @@ export class ConditionalFormatDataBar {
      * <img
      * src="https://rustxlsxwriter.github.io/images/conditional_format_databar_set_negative_fill_color.png">
      */
-    setNegativeFillColor(color: Color | number | (string & {})): ConditionalFormatDataBar;
+    setNegativeFillColor(color: Color | Integer | (string & {})): ConditionalFormatDataBar;
     /**
      * Set the data bar fill to solid.
      *
@@ -11880,7 +11886,7 @@ export class DataValidation {
      * <img
      * src="https://rustxlsxwriter.github.io/images/data_validation_allow_text_length_dialog.png">
      */
-    allowTextLength(rule: DataValidationRule<number>): DataValidation;
+    allowTextLength(rule: DataValidationRule<Integer>): DataValidation;
     /**
      * Set a data validation to limit input to time values using defined rules
      * and a cell reference.
@@ -12002,7 +12008,7 @@ export class DataValidation {
      * <img
      * src="https://rustxlsxwriter.github.io/images/data_validation_allow_whole_number_dialog.png">
      */
-    allowWholeNumber(rule: DataValidationRule<number>): DataValidation;
+    allowWholeNumber(rule: DataValidationRule<Integer>): DataValidation;
     /**
      * Create a copy that does not share state with this object.
      */
@@ -12782,7 +12788,7 @@ export class ExcelDateTime {
      * <img
      * src="https://rustxlsxwriter.github.io/images/datetime_and_hms_milli.png">
      */
-    andHmsMilli(hour: number, min: number, sec: number, milli: number): ExcelDateTime;
+    andHmsMilli(hour: Integer, min: Integer, sec: Integer, milli: Integer): ExcelDateTime;
     /**
      * Adds to a `ExcelDateTime` date instance with hours, minutes and seconds.
      *
@@ -12832,7 +12838,7 @@ export class ExcelDateTime {
      *
      * <img src="https://rustxlsxwriter.github.io/images/datetime_and_hms.png">
      */
-    andHms(hour: number, min: number, sec: number): ExcelDateTime;
+    andHms(hour: Integer, min: Integer, sec: number): ExcelDateTime;
     /**
      * Create a copy that does not share state with this object.
      */
@@ -12884,7 +12890,7 @@ export class ExcelDateTime {
      *
      * <img src="https://rustxlsxwriter.github.io/images/datetime_from_hms_milli.png">
      */
-    static fromHmsMilli(hour: number, min: number, sec: number, milli: number): ExcelDateTime;
+    static fromHmsMilli(hour: Integer, min: Integer, sec: Integer, milli: Integer): ExcelDateTime;
     /**
      * Create a `ExcelDateTime` instance from hours, minutes and seconds.
      *
@@ -12931,7 +12937,7 @@ export class ExcelDateTime {
      * <img
      * src="https://rustxlsxwriter.github.io/images/datetime_from_hms.png">
      */
-    static fromHms(hour: number, min: number, sec: number): ExcelDateTime;
+    static fromHms(hour: Integer, min: Integer, sec: number): ExcelDateTime;
     /**
      * Create a `ExcelDateTime` instance from an Excel serial date.
      *
@@ -13028,7 +13034,7 @@ export class ExcelDateTime {
      *
      * <img src="https://rustxlsxwriter.github.io/images/datetime_from_timestamp.png">
      */
-    static fromTimestamp(timestamp: number): ExcelDateTime;
+    static fromTimestamp(timestamp: Integer): ExcelDateTime;
     /**
      * Create a `ExcelDateTime` instance from years, months and days.
      *
@@ -13076,7 +13082,7 @@ export class ExcelDateTime {
      * <img
      * src="https://rustxlsxwriter.github.io/images/datetime_from_ymd.png">
      */
-    static fromYmd(year: number, month: number, day: number): ExcelDateTime;
+    static fromYmd(year: Integer, month: Integer, day: Integer): ExcelDateTime;
     /**
      * Create a `ExcelDateTime` instance from a string reference.
      *
@@ -14015,7 +14021,7 @@ export class Format {
      * <img
      * src="https://rustxlsxwriter.github.io/images/format_set_background_color.png">
      */
-    setBackgroundColor(color: Color | number | (string & {})): Format;
+    setBackgroundColor(color: Color | Integer | (string & {})): Format;
     /**
      * Set the bold property for a Format font.
      *
@@ -14043,7 +14049,7 @@ export class Format {
      *
      * - `color`: The border color as defined by a {@link Color} value, an RGB number or an HTML color string.
      */
-    setBorderBottomColor(color: Color | number | (string & {})): Format;
+    setBorderBottomColor(color: Color | Integer | (string & {})): Format;
     /**
      * Set the cell bottom border style.
      *
@@ -14097,7 +14103,7 @@ export class Format {
      * <img
      * src="https://rustxlsxwriter.github.io/images/format_set_border_color.png">
      */
-    setBorderColor(color: Color | number | (string & {})): Format;
+    setBorderColor(color: Color | Integer | (string & {})): Format;
     /**
      * Set the cell diagonal border color.
      *
@@ -14107,7 +14113,7 @@ export class Format {
      *
      * - `color`: The border color as defined by a {@link Color} value, an RGB number or an HTML color string.
      */
-    setBorderDiagonalColor(color: Color | number | (string & {})): Format;
+    setBorderDiagonalColor(color: Color | Integer | (string & {})): Format;
     /**
      * Set the cell diagonal border direction type.
      *
@@ -14174,7 +14180,7 @@ export class Format {
      *
      * - `color`: The border color as defined by a {@link Color} value, an RGB number or an HTML color string.
      */
-    setBorderLeftColor(color: Color | number | (string & {})): Format;
+    setBorderLeftColor(color: Color | Integer | (string & {})): Format;
     /**
      * Set the cell left border style.
      *
@@ -14195,7 +14201,7 @@ export class Format {
      *
      * - `color`: The border color as defined by a {@link Color} value, an RGB number or an HTML color string.
      */
-    setBorderRightColor(color: Color | number | (string & {})): Format;
+    setBorderRightColor(color: Color | Integer | (string & {})): Format;
     /**
      * Set the cell right border style.
      *
@@ -14216,7 +14222,7 @@ export class Format {
      *
      * - `color`: The border color as defined by a {@link Color} value, an RGB number or an HTML color string.
      */
-    setBorderTopColor(color: Color | number | (string & {})): Format;
+    setBorderTopColor(color: Color | Integer | (string & {})): Format;
     /**
      * Set the cell top border style.
      *
@@ -14283,7 +14289,7 @@ export class Format {
      *
      * - `font_charset`: The font character set property.
      */
-    setFontCharset(font_charset: number): Format;
+    setFontCharset(font_charset: Integer): Format;
     /**
      * Set the color property for the Format font.
      *
@@ -14312,7 +14318,7 @@ export class Format {
      * <img
      * src="https://rustxlsxwriter.github.io/images/format_set_font_color.png">
      */
-    setFontColor(color: Color | number | (string & {})): Format;
+    setFontColor(color: Color | Integer | (string & {})): Format;
     /**
      * Set the Format font family property.
      *
@@ -14323,7 +14329,7 @@ export class Format {
      *
      * - `font_family`: The font family property.
      */
-    setFontFamily(font_family: number): Format;
+    setFontFamily(font_family: Integer): Format;
     /**
      * Set the Format font name property.
      *
@@ -14456,7 +14462,7 @@ export class Format {
      * <img
      * src="https://rustxlsxwriter.github.io/images/format_set_foreground_color.png">
      */
-    setForegroundColor(color: Color | number | (string & {})): Format;
+    setForegroundColor(color: Color | Integer | (string & {})): Format;
     /**
      * Set the Format property to hide formulas in a cell.
      *
@@ -14509,7 +14515,7 @@ export class Format {
      * <img
      * src="https://rustxlsxwriter.github.io/images/format_set_indent.png">
      */
-    setIndent(indent: number): Format;
+    setIndent(indent: Integer): Format;
     /**
      * Set the italic property for the Format font.
      *
@@ -14618,7 +14624,7 @@ export class Format {
      * <img
      * src="https://rustxlsxwriter.github.io/images/format_set_num_format_index.png">
      */
-    setNumFormatIndex(num_format_index: number): Format;
+    setNumFormatIndex(num_format_index: Integer): Format;
     /**
      * Set the number format for a Format.
      *
@@ -14774,7 +14780,7 @@ export class Format {
      *
      * <img src="https://rustxlsxwriter.github.io/images/format_set_reading_direction.png">
      */
-    setReadingDirection(reading_direction: number): Format;
+    setReadingDirection(reading_direction: Integer): Format;
     /**
      * Set the Format rotation property.
      *
@@ -14804,7 +14810,7 @@ export class Format {
      *
      * <img src="https://rustxlsxwriter.github.io/images/format_set_rotation.png">
      */
-    setRotation(rotation: number): Format;
+    setRotation(rotation: Integer): Format;
     /**
      * Set the Format shrink property.
      *
@@ -15845,7 +15851,7 @@ export class Image {
      *
      * - `height`: The logical image height in pixels.
      */
-    setHeight(height: number): Image;
+    setHeight(height: Integer): Image;
     /**
      * Set the object movement options for a worksheet image.
      *
@@ -16079,7 +16085,7 @@ export class Image {
      * <img
      * src="https://rustxlsxwriter.github.io/images/image_set_scale_width.png">
      */
-    setWidth(width: number): Image;
+    setWidth(width: Integer): Image;
     /**
      * Get the width/horizontal DPI of the image used for the size calculations
      * in Excel. See the example above.
@@ -16353,7 +16359,7 @@ export class Note {
      * <img
      * src="https://rustxlsxwriter.github.io/images/note_set_background_color.png">
      */
-    setBackgroundColor(color: Color | number | (string & {})): Note;
+    setBackgroundColor(color: Color | Integer | (string & {})): Note;
     /**
      * Set the font name for the note.
      *
@@ -16386,7 +16392,7 @@ export class Note {
      *
      * - `height`: The note height in pixels.
      */
-    setHeight(height: number): Note;
+    setHeight(height: Integer): Note;
     /**
      * Set the object movement options for a worksheet note.
      *
@@ -16474,7 +16480,7 @@ export class Note {
      *
      * <img src="https://rustxlsxwriter.github.io/images/note_set_width.png">
      */
-    setWidth(width: number): Note;
+    setWidth(width: Integer): Note;
 }
 
 /**
@@ -16851,7 +16857,7 @@ export class PivotTable {
      * worksheet.addPivotTable(2, 0, pivotTable);
      * ```
      */
-    setDataSource(source: string | [string, number, number, number, number]): PivotTable;
+    setDataSource(source: string | [string, Integer, Integer, Integer, Integer]): PivotTable;
     /**
      * Set the field names of the pivot table source data.
      *
@@ -17535,7 +17541,7 @@ export class Shape {
      * - `height`: The shape height in pixels. Values less than 5 pixels are
      *   ignored.
      */
-    setHeight(height: number): Shape;
+    setHeight(height: Integer): Shape;
     /**
      * Set the object movement options for a worksheet shape.
      *
@@ -17709,7 +17715,7 @@ export class Shape {
      *
      * <img src="https://rustxlsxwriter.github.io/images/shape_set_width.png">
      */
-    setWidth(width: number): Shape;
+    setWidth(width: Integer): Shape;
     /**
      * Create a new Shape object to represent an Excel Textbox shape.
      *
@@ -17826,7 +17832,7 @@ export class ShapeFont {
      *
      * - `character_set`: The font character set property.
      */
-    setCharacterSet(character_set: number): ShapeFont;
+    setCharacterSet(character_set: Integer): ShapeFont;
     /**
      * Set the color property for the font of a shape element.
      *
@@ -17854,7 +17860,7 @@ export class ShapeFont {
      *
      * <img src="https://rustxlsxwriter.github.io/images/shape_font_set_color.png">
      */
-    setColor(color: Color | number | (string & {})): ShapeFont;
+    setColor(color: Color | Integer | (string & {})): ShapeFont;
     /**
      * Set the italic property for the font of a shape element.
      *
@@ -17917,7 +17923,7 @@ export class ShapeFont {
      *
      * - `family`: The font family property.
      */
-    setPitchFamily(family: number): ShapeFont;
+    setPitchFamily(family: Integer): ShapeFont;
     /**
      * Display the shape font from right to left for some language support.
      *
@@ -18298,7 +18304,7 @@ export class ShapeGradientFill {
      * - `angle`: The angle of the linear gradient fill in the range `0 <=
      *   angle < 360`. The default angle is 90 degrees.
      */
-    setAngle(angle: number): ShapeGradientFill;
+    setAngle(angle: Integer): ShapeGradientFill;
     /**
      * Set the gradient stops (data points) for a shape gradient fill.
      *
@@ -18457,7 +18463,7 @@ export class ShapeGradientStop {
      * ];
      * ```
      */
-    constructor(color: Color | number | (string & {}), position: number);
+    constructor(color: Color | Integer | (string & {}), position: Integer);
 }
 
 /**
@@ -18541,7 +18547,7 @@ export class ShapeLine {
      * <img
      * src="https://rustxlsxwriter.github.io/images/shape_line_set_color.png">
      */
-    setColor(color: Color | number | (string & {})): ShapeLine;
+    setColor(color: Color | Integer | (string & {})): ShapeLine;
     /**
      * Set the dash type of the line or border.
      *
@@ -18632,7 +18638,7 @@ export class ShapeLine {
      *
      * <img src="https://rustxlsxwriter.github.io/images/shape_line_set_transparency.png">
      */
-    setTransparency(transparency: number): ShapeLine;
+    setTransparency(transparency: Integer): ShapeLine;
     /**
      * Set the width of the line or border.
      *
@@ -18729,7 +18735,7 @@ export class ShapePatternFill {
      *
      * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      */
-    setBackgroundColor(color: Color | number | (string & {})): ShapePatternFill;
+    setBackgroundColor(color: Color | Integer | (string & {})): ShapePatternFill;
     /**
      * Set the foreground color of a Shape pattern fill element.
      *
@@ -18739,7 +18745,7 @@ export class ShapePatternFill {
      *
      * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      */
-    setForegroundColor(color: Color | number | (string & {})): ShapePatternFill;
+    setForegroundColor(color: Color | Integer | (string & {})): ShapePatternFill;
     /**
      * Set the pattern of a Shape pattern fill element.
      *
@@ -18844,7 +18850,7 @@ export class ShapeSolidFill {
      *
      * <img src="https://rustxlsxwriter.github.io/images/shape_solid_fill_set_color.png">
      */
-    setColor(color: Color | number | (string & {})): ShapeSolidFill;
+    setColor(color: Color | Integer | (string & {})): ShapeSolidFill;
     /**
      * Set the transparency of a solid fill.
      *
@@ -18877,7 +18883,7 @@ export class ShapeSolidFill {
      *
      * <img src="https://rustxlsxwriter.github.io/images/shape_solid_fill_set_transparency.png">
      */
-    setTransparency(transparency: number): ShapeSolidFill;
+    setTransparency(transparency: Integer): ShapeSolidFill;
 }
 
 /**
@@ -19129,7 +19135,7 @@ export class Sparkline {
      *
      * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      */
-    setFirstPointColor(color: Color | number | (string & {})): Sparkline;
+    setFirstPointColor(color: Color | Integer | (string & {})): Sparkline;
     /**
      * Set the maximum vertical value for a group of sparklines.
      *
@@ -19159,7 +19165,7 @@ export class Sparkline {
      *
      * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      */
-    setHighPointColor(color: Color | number | (string & {})): Sparkline;
+    setHighPointColor(color: Color | Integer | (string & {})): Sparkline;
     /**
      * Turn on and set the color the sparkline last point marker.
      *
@@ -19167,7 +19173,7 @@ export class Sparkline {
      *
      * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      */
-    setLastPointColor(color: Color | number | (string & {})): Sparkline;
+    setLastPointColor(color: Color | Integer | (string & {})): Sparkline;
     /**
      * Set the weight/width of the sparkline line.
      *
@@ -19183,7 +19189,7 @@ export class Sparkline {
      *
      * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      */
-    setLowPointColor(color: Color | number | (string & {})): Sparkline;
+    setLowPointColor(color: Color | Integer | (string & {})): Sparkline;
     /**
      * Turn on and set the color the sparkline point markers.
      *
@@ -19191,7 +19197,7 @@ export class Sparkline {
      *
      * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      */
-    setMarkersColor(color: Color | number | (string & {})): Sparkline;
+    setMarkersColor(color: Color | Integer | (string & {})): Sparkline;
     /**
      * Turn on and set the color the sparkline negative point markers.
      *
@@ -19199,7 +19205,7 @@ export class Sparkline {
      *
      * - `color`: The color property defined by a {@link Color} value, an RGB number or an HTML color string.
      */
-    setNegativePointsColor(color: Color | number | (string & {})): Sparkline;
+    setNegativePointsColor(color: Color | Integer | (string & {})): Sparkline;
     /**
      * Set the range of the sparkline data.
      *
@@ -19260,7 +19266,7 @@ export class Sparkline {
      *
      * <img src="https://rustxlsxwriter.github.io/images/sparkline_set_sparkline_color.png">
      */
-    setSparklineColor(color: Color | number | (string & {})): Sparkline;
+    setSparklineColor(color: Color | Integer | (string & {})): Sparkline;
     /**
      * Set the sparkline style type.
      *
@@ -19275,7 +19281,7 @@ export class Sparkline {
      *
      * - `style`: An integer value in the range 1-36.
      */
-    setStyle(style: number): Sparkline;
+    setStyle(style: Integer): Sparkline;
     /**
      * Set the type of sparkline.
      *
@@ -20988,7 +20994,7 @@ export class Workbook {
      * <img
      * src="https://rustxlsxwriter.github.io/images/workbook_set_default_format2.png">
      */
-    setDefaultFormat(format: Format, row_height: number, col_width: number): Workbook;
+    setDefaultFormat(format: Format, row_height: Integer, col_width: Integer): Workbook;
     /**
      * Set the Excel document metadata properties.
      *
@@ -21063,7 +21069,7 @@ export class Workbook {
      * - `ratio`: The tab bar ratio as a percentage in the range 0 <= ratio <=
      *   100.
      */
-    setTabRatio(ratio: number): Workbook;
+    setTabRatio(ratio: Integer): Workbook;
     /**
      * Set the workbook name used in VBA macros.
      *
@@ -21132,7 +21138,7 @@ export class Workbook {
      * workbook.setZipCompressionLevel(3);
      * ```
      */
-    setZipCompressionLevel(level: number): Workbook;
+    setZipCompressionLevel(level: Integer): Workbook;
     /**
      * Start saving the workbook in streaming mode.
      *
@@ -21257,7 +21263,7 @@ export class Workbook {
     /**
      * Get a worksheet by its index in the order the worksheets were added.
      */
-    worksheetFromIndex(index: number): Worksheet;
+    worksheetFromIndex(index: Integer): Worksheet;
     /**
      * Get a worksheet by its name.
      */
@@ -21402,7 +21408,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/conditional_format_cell1.png">
      */
-    addConditionalFormat(first_row: number, first_col: number, last_row: number, last_col: number, conditional_format: ConditionalFormat): Worksheet;
+    addConditionalFormat(first_row: Integer, first_col: Integer, last_row: Integer, last_col: Integer, conditional_format: ConditionalFormat): Worksheet;
     /**
      * Add a data validation to one or more cells to restrict user input based
      * on types and rules.
@@ -21484,7 +21490,7 @@ export class Worksheet {
      *
      * <img src="https://rustxlsxwriter.github.io/images/data_validation_allow_list_strings.png">
      */
-    addDataValidation(first_row: number, first_col: number, last_row: number, last_col: number, data_validation: DataValidation): Worksheet;
+    addDataValidation(first_row: Integer, first_col: Integer, last_row: Integer, last_col: Integer, data_validation: DataValidation): Worksheet;
     /**
      * Add a pivot table to a worksheet.
      *
@@ -21587,7 +21593,7 @@ export class Worksheet {
      *
      * <img src="https://rustxlsxwriter.github.io/images/pivot_table_demo.png">
      */
-    addPivotTable(row: number, col: number, pivot_table: PivotTable): Worksheet;
+    addPivotTable(row: Integer, col: Integer, pivot_table: PivotTable): Worksheet;
     /**
      * Add a sparkline group to a worksheet range.
      *
@@ -21661,7 +21667,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_add_sparkline_group.png">
      */
-    addSparklineGroup(first_row: number, first_col: number, last_row: number, last_col: number, sparkline: Sparkline): Worksheet;
+    addSparklineGroup(first_row: Integer, first_col: Integer, last_row: Integer, last_col: Integer, sparkline: Sparkline): Worksheet;
     /**
      * Add a sparkline to a worksheet cell.
      *
@@ -21718,7 +21724,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_add_sparkline.png">
      */
-    addSparkline(row: number, col: number, sparkline: Sparkline): Worksheet;
+    addSparkline(row: Integer, col: Integer, sparkline: Sparkline): Worksheet;
     /**
      * Add a table to a worksheet.
      *
@@ -21827,7 +21833,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/table_set_columns.png">
      */
-    addTable(first_row: number, first_col: number, last_row: number, last_col: number, table: Table): Worksheet;
+    addTable(first_row: Integer, first_col: Integer, last_row: Integer, last_col: Integer, table: Table): Worksheet;
     /**
      * Set the autofilter area in the worksheet.
      *
@@ -21874,7 +21880,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_autofilter.png">
      */
-    autofilter(first_row: number, first_col: number, last_row: number, last_col: number): Worksheet;
+    autofilter(first_row: Integer, first_col: Integer, last_row: Integer, last_col: Integer): Worksheet;
     /**
      * Autofit the worksheet column widths to the widest data in the column,
      * approximately.
@@ -22011,7 +22017,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_clear_cell_format.png">
      */
-    clearCellFormat(row: number, col: number): Worksheet;
+    clearCellFormat(row: Integer, col: Integer): Worksheet;
     /**
      * Clear the data and formatting from a worksheet cell.
      *
@@ -22060,7 +22066,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_clear_cell.png">
      */
-    clearCell(row: number, col: number): Worksheet;
+    clearCell(row: Integer, col: Integer): Worksheet;
     /**
      * Embed an image to a worksheet and fit it to a formatted cell.
      *
@@ -22087,7 +22093,7 @@ export class Worksheet {
      *   the current row in "streaming" mode. They cannot be added to a
      *   previously written row.
      */
-    embedImageWithFormat(row: number, col: number, image: Image, format: Format): Worksheet;
+    embedImageWithFormat(row: Integer, col: Integer, image: Image, format: Format): Worksheet;
     /**
      * Embed an image to a worksheet and fit it to a cell.
      *
@@ -22176,7 +22182,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/app_embedded_images.png">
      */
-    embedImage(row: number, col: number, image: Image): Worksheet;
+    embedImage(row: Integer, col: Integer, image: Image): Worksheet;
     /**
      * Turn off the option to automatically hide rows that don't match filters.
      *
@@ -22269,7 +22275,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_filter_column1.png">
      */
-    filterColumn(col: number, filter_condition: FilterCondition): Worksheet;
+    filterColumn(col: Integer, filter_condition: FilterCondition): Worksheet;
     /**
      * Group a range of columns into a collapsed worksheet outline group.
      *
@@ -22350,7 +22356,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_group_columns2.png">
      */
-    groupColumnsCollapsed(first_col: number, last_col: number): Worksheet;
+    groupColumnsCollapsed(first_col: Integer, last_col: Integer): Worksheet;
     /**
      * Group a range of columns into a worksheet outline group.
      *
@@ -22418,7 +22424,7 @@ export class Worksheet {
      *
      * <img src="https://rustxlsxwriter.github.io/images/worksheet_group_columns2.png">
      */
-    groupColumns(first_col: number, last_col: number): Worksheet;
+    groupColumns(first_col: Integer, last_col: Integer): Worksheet;
     /**
      * Group a range of rows into a collapsed worksheet outline group.
      *
@@ -22506,7 +22512,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_group_rows2.png">
      */
-    groupRowsCollapsed(first_row: number, last_row: number): Worksheet;
+    groupRowsCollapsed(first_row: Integer, last_row: Integer): Worksheet;
     /**
      * Group a range of rows into a worksheet outline group.
      *
@@ -22613,7 +22619,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_group_rows2.png">
      */
-    groupRows(first_row: number, last_row: number): Worksheet;
+    groupRows(first_row: Integer, last_row: Integer): Worksheet;
     /**
      * Place the row outline group expand/collapse symbols above the range.
      *
@@ -22775,7 +22781,7 @@ export class Worksheet {
      * - `ParameterError` - Parameter error if more than one rule
      *   is added to the same range.
      */
-    ignoreErrorRange(first_row: number, first_col: number, last_row: number, last_col: number, error_type: IgnoreError): Worksheet;
+    ignoreErrorRange(first_row: Integer, first_col: Integer, last_row: Integer, last_col: Integer, error_type: IgnoreError): Worksheet;
     /**
      * Ignore an Excel error or warning in a worksheet cell.
      *
@@ -22855,7 +22861,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/app_ignore_errors.png">
      */
-    ignoreError(row: number, col: number, error_type: IgnoreError): Worksheet;
+    ignoreError(row: Integer, col: Integer, error_type: IgnoreError): Worksheet;
     /**
      * Insert a background image into a worksheet.
      *
@@ -22913,7 +22919,7 @@ export class Worksheet {
      * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
      */
-    insertButtonWithOffset(row: number, col: number, button: Button, x_offset: number, y_offset: number): Worksheet;
+    insertButtonWithOffset(row: Integer, col: Integer, button: Button, x_offset: Integer, y_offset: Integer): Worksheet;
     /**
      * Add a Excel Form Control button object to a worksheet.
      *
@@ -22947,7 +22953,7 @@ export class Worksheet {
      *
      * <img src="https://rustxlsxwriter.github.io/images/app_macros.png">
      */
-    insertButton(row: number, col: number, button: Button): Worksheet;
+    insertButton(row: Integer, col: Integer, button: Button): Worksheet;
     /**
      * Add a chart to a worksheet at an offset.
      *
@@ -22989,7 +22995,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_insert_chart_with_offset.png">
      */
-    insertChartWithOffset(row: number, col: number, chart: Chart, x_offset: number, y_offset: number): Worksheet;
+    insertChartWithOffset(row: Integer, col: Integer, chart: Chart, x_offset: Integer, y_offset: Integer): Worksheet;
     /**
      * Add a chart to a worksheet.
      *
@@ -23029,7 +23035,7 @@ export class Worksheet {
      *
      * <img src="https://rustxlsxwriter.github.io/images/chart_simple.png">
      */
-    insertChart(row: number, col: number, chart: Chart): Worksheet;
+    insertChart(row: Integer, col: Integer, chart: Chart): Worksheet;
     /**
      * Insert a boolean checkbox in a worksheet cell with a cell format.
      *
@@ -23071,7 +23077,7 @@ export class Worksheet {
      *
      * <img src="https://rustxlsxwriter.github.io/images/worksheet_insert_checkbox_with_format.png">
      */
-    insertCheckboxWithFormat(row: number, col: number, boolean: boolean, format: Format): Worksheet;
+    insertCheckboxWithFormat(row: Integer, col: Integer, boolean: boolean, format: Format): Worksheet;
     /**
      * Insert a boolean checkbox in a worksheet cell.
      *
@@ -23160,7 +23166,7 @@ export class Worksheet {
      * ```
      * The produces the same output as the previous example.
      */
-    insertCheckbox(row: number, col: number, boolean: boolean): Worksheet;
+    insertCheckbox(row: Integer, col: Integer, boolean: boolean): Worksheet;
     /**
      * Add an image to a worksheet and scale it to fit, centered in a cell.
      *
@@ -23196,7 +23202,7 @@ export class Worksheet {
      * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
      */
-    insertImageFitToCellCentered(row: number, col: number, image: Image): Worksheet;
+    insertImageFitToCellCentered(row: Integer, col: Integer, image: Image): Worksheet;
     /**
      * Add an image to a worksheet and scale it fit in a cell.
      *
@@ -23280,7 +23286,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/app_images_fit_to_cell.png">
      */
-    insertImageFitToCell(row: number, col: number, image: Image, keep_aspect_ratio: boolean): Worksheet;
+    insertImageFitToCell(row: Integer, col: Integer, image: Image, keep_aspect_ratio: boolean): Worksheet;
     /**
      * Add an image to a worksheet at an offset.
      *
@@ -23324,7 +23330,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_insert_image_with_offset.png">
      */
-    insertImageWithOffset(row: number, col: number, image: Image, x_offset: number, y_offset: number): Worksheet;
+    insertImageWithOffset(row: Integer, col: Integer, image: Image, x_offset: Integer, y_offset: Integer): Worksheet;
     /**
      * Add an image to a worksheet.
      *
@@ -23379,7 +23385,7 @@ export class Worksheet {
      *
      * <img src="https://rustxlsxwriter.github.io/images/image_intro.png">
      */
-    insertImage(row: number, col: number, image: Image): Worksheet;
+    insertImage(row: Integer, col: Integer, image: Image): Worksheet;
     /**
      * Add a Note to a cell.
      *
@@ -23429,7 +23435,7 @@ export class Worksheet {
      *
      * <img src="https://rustxlsxwriter.github.io/images/app_notes.png">
      */
-    insertNote(row: number, col: number, note: Note): Worksheet;
+    insertNote(row: Integer, col: Integer, note: Note): Worksheet;
     /**
      * Insert a textbox shape into a worksheet cell at an offset.
      *
@@ -23475,7 +23481,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_insert_shape_with_offset.png">
      */
-    insertShapeWithOffset(row: number, col: number, shape: Shape, x_offset: number, y_offset: number): Worksheet;
+    insertShapeWithOffset(row: Integer, col: Integer, shape: Shape, x_offset: Integer, y_offset: Integer): Worksheet;
     /**
      * Insert a textbox shape into a worksheet.
      *
@@ -23517,7 +23523,7 @@ export class Worksheet {
      *
      * <img src="https://rustxlsxwriter.github.io/images/worksheet_insert_shape.png">
      */
-    insertShape(row: number, col: number, shape: Shape): Worksheet;
+    insertShape(row: Integer, col: Integer, shape: Shape): Worksheet;
     /**
      * Merge a range of cells.
      *
@@ -23588,7 +23594,7 @@ export class Worksheet {
      *
      * <img src="https://rustxlsxwriter.github.io/images/app_merge_range.png">
      */
-    mergeRange(first_row: number, first_col: number, last_row: number, last_col: number, string: string, format: Format): Worksheet;
+    mergeRange(first_row: Integer, first_col: Integer, last_row: Integer, last_col: Integer, string: string, format: Format): Worksheet;
     /**
      * Get the worksheet name.
      *
@@ -23800,7 +23806,7 @@ export class Worksheet {
      *
      * - `max_row`: The maximum row number to use for autofitting.
      */
-    setAutofitMaxRow(max_row: number): Worksheet;
+    setAutofitMaxRow(max_row: Integer): Worksheet;
     /**
      * Set the maximum autofit width for worksheet columns.
      *
@@ -23818,7 +23824,7 @@ export class Worksheet {
      *
      * - `max_width`: The maximum column width, in pixels, to use for autofitting.
      */
-    setAutofitMaxWidth(max_width: number): Worksheet;
+    setAutofitMaxWidth(max_width: Integer): Worksheet;
     /**
      * Add formatting to a cell without overwriting the cell data.
      *
@@ -23875,7 +23881,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_set_cell_format.png">
      */
-    setCellFormat(row: number, col: number, format: Format): Worksheet;
+    setCellFormat(row: Integer, col: Integer, format: Format): Worksheet;
     /**
      * Set the column pixel width in auto-fit mode.
      *
@@ -23906,7 +23912,7 @@ export class Worksheet {
      * - `RowColumnLimitError` - Column exceeds Excel's worksheet
      *   limits.
      */
-    setColumnAutofitWidth(col: number, width: number): Worksheet;
+    setColumnAutofitWidth(col: Integer, width: Integer): Worksheet;
     /**
      * Set the format for a column of cells.
      *
@@ -23957,7 +23963,7 @@ export class Worksheet {
      *
      * <img src="https://rustxlsxwriter.github.io/images/worksheet_set_column_format.png">
      */
-    setColumnFormat(col: number, format: Format): Worksheet;
+    setColumnFormat(col: Integer, format: Format): Worksheet;
     /**
      * Hide a worksheet column.
      *
@@ -23992,7 +23998,7 @@ export class Worksheet {
      *
      * <img src="https://rustxlsxwriter.github.io/images/worksheet_set_column_hidden.png">
      */
-    setColumnHidden(col: number): Worksheet;
+    setColumnHidden(col: Integer): Worksheet;
     /**
      * Set the format for a range of columns.
      *
@@ -24046,7 +24052,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_set_column_range_format.png">
      */
-    setColumnRangeFormat(first_col: number, last_col: number, format: Format): Worksheet;
+    setColumnRangeFormat(first_col: Integer, last_col: Integer, format: Format): Worksheet;
     /**
      * Hide a range of worksheet columns.
      *
@@ -24069,7 +24075,7 @@ export class Worksheet {
      * - `RowColumnOrderError` - First column larger than the last
      *   column.
      */
-    setColumnRangeHidden(first_col: number, last_col: number): Worksheet;
+    setColumnRangeHidden(first_col: Integer, last_col: Integer): Worksheet;
     /**
      * Set the pixel width for a range of columns.
      *
@@ -24093,7 +24099,7 @@ export class Worksheet {
      * - `RowColumnOrderError` - First column larger than the last
      *   column.
      */
-    setColumnRangeWidthPixels(first_col: number, last_col: number, width: number): Worksheet;
+    setColumnRangeWidthPixels(first_col: Integer, last_col: Integer, width: Integer): Worksheet;
     /**
      * Set the width for a range of columns.
      *
@@ -24117,7 +24123,7 @@ export class Worksheet {
      * - `RowColumnOrderError` - First column larger than the last
      *   column.
      */
-    setColumnRangeWidth(first_col: number, last_col: number, width: number): Worksheet;
+    setColumnRangeWidth(first_col: Integer, last_col: Integer, width: number): Worksheet;
     /**
      * Set the width for a worksheet column in pixels.
      *
@@ -24166,7 +24172,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_set_column_width.png">
      */
-    setColumnWidthPixels(col: number, width: number): Worksheet;
+    setColumnWidthPixels(col: Integer, width: Integer): Worksheet;
     /**
      * Set the width for a worksheet column.
      *
@@ -24224,7 +24230,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_set_column_width.png">
      */
-    setColumnWidth(col: number, width: number): Worksheet;
+    setColumnWidth(col: Integer, width: number): Worksheet;
     /**
      * Set the default cell format for a worksheet.
      *
@@ -24253,7 +24259,7 @@ export class Worksheet {
      *   if the the pixel column width is one of the supported values shown
      *   above.
      */
-    setDefaultFormat(format: Format, row_height: number, col_width: number): Worksheet;
+    setDefaultFormat(format: Format, row_height: Integer, col_width: Integer): Worksheet;
     /**
      * Set the default author name for all the notes in the worksheet.
      *
@@ -24311,7 +24317,7 @@ export class Worksheet {
      *
      * - `height`: The row height in pixels.
      */
-    setDefaultRowHeightPixels(height: number): Worksheet;
+    setDefaultRowHeightPixels(height: Integer): Worksheet;
     /**
      * Set the default row height for all rows in a worksheet, efficiently.
      *
@@ -24491,7 +24497,7 @@ export class Worksheet {
      * worksheet.writeFormula(1, 0, new Formula("2+2").setResult("4"));
      * ```
      */
-    setFormulaResult(row: number, col: number, result: string): Worksheet;
+    setFormulaResult(row: Integer, col: Integer, result: string): Worksheet;
     /**
      * Set the top most cell in the scrolling area of a freeze pane.
      *
@@ -24532,7 +24538,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_set_freeze_panes_top_cell.png">
      */
-    setFreezePanesTopCell(row: number, col: number): Worksheet;
+    setFreezePanesTopCell(row: Integer, col: Integer): Worksheet;
     /**
      * Freeze panes in a worksheet.
      *
@@ -24571,7 +24577,7 @@ export class Worksheet {
      *
      * <img src="https://rustxlsxwriter.github.io/images/worksheet_set_freeze_panes.png">
      */
-    setFreezePanes(row: number, col: number): Worksheet;
+    setFreezePanes(row: Integer, col: Integer): Worksheet;
     /**
      * Set the page setup option to align the header/footer with the margins.
      *
@@ -25120,7 +25126,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_set_page_breaks.png">
      */
-    setPageBreaks(breaks: number[]): Worksheet;
+    setPageBreaks(breaks: Integer[]): Worksheet;
     /**
      * Set the order in which pages are printed.
      *
@@ -25225,7 +25231,7 @@ export class Worksheet {
      * worksheet.setPaperSize(9); // A4 paper size.
      * ```
      */
-    setPaperSize(paper_size: number): Worksheet;
+    setPaperSize(paper_size: Integer): Worksheet;
     /**
      * Set the page orientation to portrait.
      *
@@ -25291,7 +25297,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_set_print_area.png">
      */
-    setPrintArea(first_row: number, first_col: number, last_row: number, last_col: number): Worksheet;
+    setPrintArea(first_row: Integer, first_col: Integer, last_row: Integer, last_col: Integer): Worksheet;
     /**
      * Set the page setup option to print in black and white.
      *
@@ -25370,7 +25376,7 @@ export class Worksheet {
      * worksheet.setPrintFirstPageNumber(2);
      * ```
      */
-    setPrintFirstPageNumber(page_number: number): Worksheet;
+    setPrintFirstPageNumber(page_number: Integer): Worksheet;
     /**
      * Fit the printed area to a specific number of pages both vertically and
      * horizontally.
@@ -25430,7 +25436,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_set_print_fit_to_pages.png">
      */
-    setPrintFitToPages(width: number, height: number): Worksheet;
+    setPrintFitToPages(width: Integer, height: Integer): Worksheet;
     /**
      * Set the page setup option to turn on printed gridlines.
      *
@@ -25493,7 +25499,7 @@ export class Worksheet {
      * worksheet.setPrintScale(50);
      * ```
      */
-    setPrintScale(scale: number): Worksheet;
+    setPrintScale(scale: Integer): Worksheet;
     /**
      * Add formatting to a range of cells with an external border.
      *
@@ -25566,7 +25572,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_set_range_format_with_border.png">
      */
-    setRangeFormatWithBorder(first_row: number, first_col: number, last_row: number, last_col: number, cell_format: Format, border_format: Format): Worksheet;
+    setRangeFormatWithBorder(first_row: Integer, first_col: Integer, last_row: Integer, last_col: Integer, cell_format: Format, border_format: Format): Worksheet;
     /**
      * Add formatting to a range of cells without overwriting the cell data.
      *
@@ -25634,7 +25640,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_set_range_format.png">
      */
-    setRangeFormat(first_row: number, first_col: number, last_row: number, last_col: number, format: Format): Worksheet;
+    setRangeFormat(first_row: Integer, first_col: Integer, last_row: Integer, last_col: Integer, format: Format): Worksheet;
     /**
      * Set the columns to repeat at the left hand side of each printed page.
      *
@@ -25677,7 +25683,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_set_repeat_columns.png">
      */
-    setRepeatColumns(first_col: number, last_col: number): Worksheet;
+    setRepeatColumns(first_col: Integer, last_col: Integer): Worksheet;
     /**
      * Set the number of rows to repeat at the top of each printed page.
      *
@@ -25719,7 +25725,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_set_repeat_rows.png">
      */
-    setRepeatRows(first_row: number, last_row: number): Worksheet;
+    setRepeatRows(first_row: Integer, last_row: Integer): Worksheet;
     /**
      * Display the worksheet cells from right to left for some versions of
      * Excel.
@@ -25829,7 +25835,7 @@ export class Worksheet {
      *
      * <img src="https://rustxlsxwriter.github.io/images/worksheet_set_row_format.png">
      */
-    setRowFormat(row: number, format: Format): Worksheet;
+    setRowFormat(row: Integer, format: Format): Worksheet;
     /**
      * Set the height for a row of cells, in pixels.
      *
@@ -25868,7 +25874,7 @@ export class Worksheet {
      *
      * <img src="https://rustxlsxwriter.github.io/images/worksheet_set_row_height.png">
      */
-    setRowHeightPixels(row: number, height: number): Worksheet;
+    setRowHeightPixels(row: Integer, height: Integer): Worksheet;
     /**
      * Set the height for a row of cells.
      *
@@ -25910,7 +25916,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_set_row_height.png">
      */
-    setRowHeight(row: number, height: number): Worksheet;
+    setRowHeight(row: Integer, height: number): Worksheet;
     /**
      * Hide a worksheet row.
      *
@@ -25942,7 +25948,7 @@ export class Worksheet {
      *
      * <img src="https://rustxlsxwriter.github.io/images/worksheet_set_row_hidden.png">
      */
-    setRowHidden(row: number): Worksheet;
+    setRowHidden(row: Integer): Worksheet;
     /**
      * Unhide a user hidden worksheet row.
      *
@@ -25959,7 +25965,7 @@ export class Worksheet {
      * - `RowColumnLimitError` - Row exceeds Excel's worksheet
      *   limits.
      */
-    setRowUnhidden(row: number): Worksheet;
+    setRowUnhidden(row: Integer): Worksheet;
     /**
      * Set the option to turn on/off the screen gridlines.
      *
@@ -26074,7 +26080,7 @@ export class Worksheet {
      *
      * <img src="https://rustxlsxwriter.github.io/images/worksheet_set_selection.png">
      */
-    setSelection(first_row: number, first_col: number, last_row: number, last_col: number): Worksheet;
+    setSelection(first_row: Integer, first_col: Integer, last_row: Integer, last_col: Integer): Worksheet;
     /**
      * Set the color of the worksheet tab.
      *
@@ -26100,7 +26106,7 @@ export class Worksheet {
      *
      * <img src="https://rustxlsxwriter.github.io/images/worksheet_set_tab_color.png">
      */
-    setTabColor(color: Color | number | (string & {})): Worksheet;
+    setTabColor(color: Color | Integer | (string & {})): Worksheet;
     /**
      * Set the first visible cell at the top left of a worksheet.
      *
@@ -26139,7 +26145,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_set_top_left_cell.png">
      */
-    setTopLeftCell(row: number, col: number): Worksheet;
+    setTopLeftCell(row: Integer, col: Integer): Worksheet;
     /**
      * Set the used range of a "streaming" worksheet.
      *
@@ -26178,7 +26184,7 @@ export class Worksheet {
      * - `RowColumnOrderError` - First row or column is larger
      *   than the last row or column.
      */
-    setUsedRange(first_row: number, first_col: number, last_row: number, last_col: number): Worksheet;
+    setUsedRange(first_row: Integer, first_col: Integer, last_row: Integer, last_col: Integer): Worksheet;
     /**
      * Set the worksheet name used in VBA macros.
      *
@@ -26233,7 +26239,7 @@ export class Worksheet {
      * - `ParameterError` - The number of page breaks exceeds
      *   Excel's limit of 1023 page breaks.
      */
-    setVerticalPageBreaks(breaks: number[]): Worksheet;
+    setVerticalPageBreaks(breaks: Integer[]): Worksheet;
     /**
      * Hide a worksheet. Can only be unhidden in Excel by VBA.
      *
@@ -26323,7 +26329,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_set_zoom.png">
      */
-    setZoom(zoom: number): Worksheet;
+    setZoom(zoom: Integer): Worksheet;
     /**
      * Make all worksheet notes visible when the file loads.
      *
@@ -26407,7 +26413,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_unprotect_range_with_options.png">
      */
-    unprotectRangeWithOptions(first_row: number, first_col: number, last_row: number, last_col: number, name: string, password: string): Worksheet;
+    unprotectRangeWithOptions(first_row: Integer, first_col: Integer, last_row: Integer, last_col: Integer, name: string, password: string): Worksheet;
     /**
      * Unprotect a range of cells in a protected worksheet.
      *
@@ -26452,7 +26458,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_unprotect_range.png">
      */
-    unprotectRange(first_row: number, first_col: number, last_row: number, last_col: number): Worksheet;
+    unprotectRange(first_row: Integer, first_col: Integer, last_row: Integer, last_col: Integer): Worksheet;
     /**
      * Enable the Excel 2010 `x14ac` worksheet extensions.
      *
@@ -26523,7 +26529,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_write_array_formula_with_format.png">
      */
-    writeArrayFormulaWithFormat(first_row: number, first_col: number, last_row: number, last_col: number, formula: string | Formula, format: Format): Worksheet;
+    writeArrayFormulaWithFormat(first_row: Integer, first_col: Integer, last_row: Integer, last_col: Integer, formula: string | Formula, format: Format): Worksheet;
     /**
      * Write an  array formula to a worksheet cell.
      *
@@ -26574,7 +26580,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_write_array_formula.png">
      */
-    writeArrayFormula(first_row: number, first_col: number, last_row: number, last_col: number, formula: string | Formula): Worksheet;
+    writeArrayFormula(first_row: Integer, first_col: Integer, last_row: Integer, last_col: Integer, formula: string | Formula): Worksheet;
     /**
      * Write a blank formatted worksheet cell.
      *
@@ -26623,7 +26629,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_write_blank.png">
      */
-    writeBlank(row: number, col: number, format: Format): Worksheet;
+    writeBlank(row: Integer, col: Integer, format: Format): Worksheet;
     /**
      * Write a formatted boolean value to a worksheet cell.
      *
@@ -26660,7 +26666,7 @@ export class Worksheet {
      *
      * <img src="https://rustxlsxwriter.github.io/images/worksheet_write_boolean_with_format.png">
      */
-    writeBooleanWithFormat(row: number, col: number, boolean: boolean, format: Format): Worksheet;
+    writeBooleanWithFormat(row: Integer, col: Integer, boolean: boolean, format: Format): Worksheet;
     /**
      * Write an unformatted boolean value to a cell.
      *
@@ -26692,7 +26698,7 @@ export class Worksheet {
      *
      * <img src="https://rustxlsxwriter.github.io/images/worksheet_write_boolean.png">
      */
-    writeBoolean(row: number, col: number, boolean: boolean): Worksheet;
+    writeBoolean(row: Integer, col: Integer, boolean: boolean): Worksheet;
     /**
      * Write an array of column arrays to a worksheet.
      *
@@ -26741,7 +26747,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_write_column_matrix.png">
      */
-    writeColumnMatrix(row: number, col: number, data: ExcelDataMatrix): Worksheet;
+    writeColumnMatrix(row: Integer, col: Integer, data: ExcelDataMatrix): Worksheet;
     /**
      * Write an array like data structure as a column of data to a worksheet, with
      * formatting.
@@ -26765,7 +26771,7 @@ export class Worksheet {
      * - `MaxStringLengthExceeded` - String exceeds Excel's limit
      *   of 32,767 characters.
      */
-    writeColumnWithFormat(row: number, col: number, data: ExcelDataArray, format: Format): Worksheet;
+    writeColumnWithFormat(row: Integer, col: Integer, data: ExcelDataArray, format: Format): Worksheet;
     /**
      * Write an array like data structure as a column of data to a worksheet.
      *
@@ -26810,7 +26816,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_write_column.png">
      */
-    writeColumn(row: number, col: number, data: ExcelDataArray): Worksheet;
+    writeColumn(row: Integer, col: Integer, data: ExcelDataArray): Worksheet;
     /**
      * Write a formatted date and/or time to a worksheet cell.
      *
@@ -26933,7 +26939,7 @@ export class Worksheet {
      *
      * <img src="https://rustxlsxwriter.github.io/images/worksheet_write_time.png">
      */
-    writeDatetimeWithFormat(row: number, col: number, datetime: Date | ExcelDateTime, format: Format): Worksheet;
+    writeDatetimeWithFormat(row: Integer, col: Integer, datetime: Date | ExcelDateTime, format: Format): Worksheet;
     /**
      * Write an unformatted date and/or time to a worksheet cell.
      *
@@ -26997,7 +27003,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_write_datetime_v2.png">
      */
-    writeDatetime(row: number, col: number, datetime: Date | ExcelDateTime): Worksheet;
+    writeDatetime(row: Integer, col: Integer, datetime: Date | ExcelDateTime): Worksheet;
     /**
      * Write a formatted dynamic array formula to a worksheet cell or range of
      * cells.
@@ -27065,7 +27071,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_write_dynamic_array_formula_with_format.png">
      */
-    writeDynamicArrayFormulaWithFormat(first_row: number, first_col: number, last_row: number, last_col: number, formula: string | Formula, format: Format): Worksheet;
+    writeDynamicArrayFormulaWithFormat(first_row: Integer, first_col: Integer, last_row: Integer, last_col: Integer, formula: string | Formula, format: Format): Worksheet;
     /**
      * Write a dynamic array formula to a worksheet cell or range of cells.
      *
@@ -27120,7 +27126,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_write_dynamic_array_formula.png">
      */
-    writeDynamicArrayFormula(first_row: number, first_col: number, last_row: number, last_col: number, formula: string | Formula): Worksheet;
+    writeDynamicArrayFormula(first_row: Integer, first_col: Integer, last_row: Integer, last_col: Integer, formula: string | Formula): Worksheet;
     /**
      * Write a formatted dynamic formula to a worksheet cell.
      *
@@ -27152,7 +27158,7 @@ export class Worksheet {
      * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
      */
-    writeDynamicFormulaWithFormat(row: number, col: number, formula: string | Formula, format: Format): Worksheet;
+    writeDynamicFormulaWithFormat(row: Integer, col: Integer, formula: string | Formula, format: Format): Worksheet;
     /**
      * Write a dynamic formula to a worksheet cell.
      *
@@ -27183,7 +27189,7 @@ export class Worksheet {
      * - `RowColumnLimitError` - Row or column exceeds Excel's
      *   worksheet limits.
      */
-    writeDynamicFormula(row: number, col: number, formula: string | Formula): Worksheet;
+    writeDynamicFormula(row: Integer, col: Integer, formula: string | Formula): Worksheet;
     /**
      * Write a formatted formula to a worksheet cell.
      *
@@ -27229,7 +27235,7 @@ export class Worksheet {
      *
      * <img src="https://rustxlsxwriter.github.io/images/worksheet_write_formula_with_format.png">
      */
-    writeFormulaWithFormat(row: number, col: number, formula: string | Formula, format: Format): Worksheet;
+    writeFormulaWithFormat(row: Integer, col: Integer, formula: string | Formula, format: Format): Worksheet;
     /**
      * Write an unformatted formula to a worksheet cell.
      *
@@ -27269,7 +27275,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_write_formula.png">
      */
-    writeFormula(row: number, col: number, formula: string | Formula): Worksheet;
+    writeFormula(row: Integer, col: Integer, formula: string | Formula): Worksheet;
     /**
      * Write a formatted number to a worksheet cell.
      *
@@ -27332,7 +27338,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_write_number_with_format.png">
      */
-    writeNumberWithFormat(row: number, col: number, number: number, format: Format): Worksheet;
+    writeNumberWithFormat(row: Integer, col: Integer, number: number, format: Format): Worksheet;
     /**
      * Write an unformatted number to a cell.
      *
@@ -27396,7 +27402,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_write_number.png">
      */
-    writeNumber(row: number, col: number, number: number): Worksheet;
+    writeNumber(row: Integer, col: Integer, number: number): Worksheet;
     /**
      * Write a "rich" string with multiple formats to a worksheet cell, with an
      * additional cell format.
@@ -27467,7 +27473,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_write_rich_string_with_format.png">
      */
-    writeRichStringWithFormat(row: number, col: number, rich_string: RichString | [Format, string][], format: Format): Worksheet;
+    writeRichStringWithFormat(row: Integer, col: Integer, rich_string: RichString | [Format, string][], format: Format): Worksheet;
     /**
      * Write a "rich" string with multiple formats to a worksheet cell.
      *
@@ -27545,7 +27551,7 @@ export class Worksheet {
      *
      * <img src="https://rustxlsxwriter.github.io/images/worksheet_write_rich_string.png">
      */
-    writeRichString(row: number, col: number, rich_string: RichString | [Format, string][]): Worksheet;
+    writeRichString(row: Integer, col: Integer, rich_string: RichString | [Format, string][]): Worksheet;
     /**
      * Write an array of row arrays to a worksheet.
      *
@@ -27594,7 +27600,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_write_row_matrix.png">
      */
-    writeRowMatrix(row: number, col: number, data: ExcelDataMatrix): Worksheet;
+    writeRowMatrix(row: Integer, col: Integer, data: ExcelDataMatrix): Worksheet;
     /**
      * Write an array like data structure as a row of data to a worksheet, with
      * formatting.
@@ -27618,7 +27624,7 @@ export class Worksheet {
      * - `MaxStringLengthExceeded` - String exceeds Excel's limit
      *   of 32,767 characters.
      */
-    writeRowWithFormat(row: number, col: number, data: ExcelDataArray, format: Format): Worksheet;
+    writeRowWithFormat(row: Integer, col: Integer, data: ExcelDataArray, format: Format): Worksheet;
     /**
      * Write an array like data structure as a row of data to a worksheet.
      *
@@ -27712,7 +27718,7 @@ export class Worksheet {
      *
      * <img src="https://rustxlsxwriter.github.io/images/app_write_arrays.png">
      */
-    writeRow(row: number, col: number, data: ExcelDataArray): Worksheet;
+    writeRow(row: Integer, col: Integer, data: ExcelDataArray): Worksheet;
     /**
      * Write a formatted string to a worksheet cell.
      *
@@ -27764,7 +27770,7 @@ export class Worksheet {
      *
      * <img src="https://rustxlsxwriter.github.io/images/worksheet_write_string_with_format.png">
      */
-    writeStringWithFormat(row: number, col: number, string: string, format: Format): Worksheet;
+    writeStringWithFormat(row: Integer, col: Integer, string: string, format: Format): Worksheet;
     /**
      * Write an unformatted string to a worksheet cell.
      *
@@ -27816,7 +27822,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_write_string.png">
      */
-    writeString(row: number, col: number, string: string): Worksheet;
+    writeString(row: Integer, col: Integer, string: string): Worksheet;
     /**
      * Write a url/hyperlink to a worksheet cell with a user defined format
      *
@@ -27864,7 +27870,7 @@ export class Worksheet {
      * <img
      * src="https://rustxlsxwriter.github.io/images/worksheet_write_url_with_format.png">
      */
-    writeUrlWithFormat(row: number, col: number, link: string | Url, format: Format): Worksheet;
+    writeUrlWithFormat(row: Integer, col: Integer, link: string | Url, format: Format): Worksheet;
     /**
      * Write a url/hyperlink to a worksheet cell with an alternative text.
      *
@@ -27918,7 +27924,7 @@ export class Worksheet {
      * worksheet.write(0, 0, new Url("https://www.rust-lang.org").setText("Learn Rust"));
      * ```
      */
-    writeUrlWithText(row: number, col: number, link: string | Url, text: string): Worksheet;
+    writeUrlWithText(row: Integer, col: Integer, link: string | Url, text: string): Worksheet;
     /**
      * Write a url/hyperlink to a worksheet cell.
      *
@@ -28031,7 +28037,7 @@ export class Worksheet {
      *
      * <img src="https://rustxlsxwriter.github.io/images/url_intro1.png">
      */
-    writeUrl(row: number, col: number, link: string | Url): Worksheet;
+    writeUrl(row: Integer, col: Integer, link: string | Url): Worksheet;
     /**
      * Write a value with a format to a cell.
      *
@@ -28063,7 +28069,7 @@ export class Worksheet {
      * - `MaxStringLengthExceeded` - String exceeds Excel's limit
      *   of 32,767 characters.
      */
-    writeWithFormat(row: number, col: number, data: ExcelData, format: Format): Worksheet;
+    writeWithFormat(row: Integer, col: Integer, data: ExcelData, format: Format): Worksheet;
     /**
      * Write a value to a cell.
      *
@@ -28094,7 +28100,7 @@ export class Worksheet {
      * - `MaxStringLengthExceeded` - String exceeds Excel's limit
      *   of 32,767 characters.
      */
-    write(row: number, col: number, data: ExcelData): Worksheet;
+    write(row: Integer, col: Integer, data: ExcelData): Worksheet;
 }
 
 /**
@@ -28183,7 +28189,7 @@ export function cellAutofitWidth(string: string): number;
  * console.assert(cellRange(0, 0, 0, 0) === "A1");
  * ```
  */
-export function cellRange(first_row: number, first_col: number, last_row: number, last_col: number): string;
+export function cellRange(first_row: Integer, first_col: Integer, last_row: Integer, last_col: Integer): string;
 
 /**
  * Convert zero indexed row and col cell numbers to an absolute `$A$1:$B$1`
@@ -28220,7 +28226,7 @@ export function cellRange(first_row: number, first_col: number, last_row: number
  * console.assert(cellRangeAbsolute(0, 0, 0, 0) === "$A$1");
  * ```
  */
-export function cellRangeAbsolute(first_row: number, first_col: number, last_row: number, last_col: number): string;
+export function cellRangeAbsolute(first_row: Integer, first_col: Integer, last_row: Integer, last_col: Integer): string;
 
 /**
  * Check that a defined name or table name meets Excel's naming rules.
@@ -28347,7 +28353,7 @@ export function columnNameToNumber(column: string): number;
  * console.assert(columnNumberToName(702) === "AAA");
  * ```
  */
-export function columnNumberToName(col_num: number): string;
+export function columnNumberToName(col_num: Integer): string;
 
 /**
  * Enclose a worksheet name in single quotes as required by Excel.
@@ -28425,7 +28431,7 @@ export function quoteSheetName(sheetname: string): string;
  * console.assert(rowColToCell(1, 1) === "B2");
  * ```
  */
-export function rowColToCell(row: number, col: number): string;
+export function rowColToCell(row: Integer, col: Integer): string;
 
 /**
  * Convert zero indexed row and column cell numbers to an absolute `$A$1` style
@@ -28450,7 +28456,7 @@ export function rowColToCell(row: number, col: number): string;
  * console.assert(rowColToCellAbsolute(1, 1) === "$B$2");
  * ```
  */
-export function rowColToCellAbsolute(row: number, col: number): string;
+export function rowColToCellAbsolute(row: Integer, col: Integer): string;
 
 export function start(): void;
 
@@ -28491,7 +28497,7 @@ export function start(): void;
  * console.assert(range === "'Sheet 1'!A1:A10");
  * ```
  */
-export function worksheetRange(sheet_name: string, first_row: number, first_col: number, last_row: number, last_col: number): string;
+export function worksheetRange(sheet_name: string, first_row: Integer, first_col: Integer, last_row: Integer, last_col: Integer): string;
 
 /**
  * Convert a worksheet name and cell reference to an Excel "Sheet1!$A$1:$B$1"
@@ -28530,4 +28536,4 @@ export function worksheetRange(sheet_name: string, first_row: number, first_col:
  * console.assert(range === "'Sheet 1'!$A$1:$A$10");
  * ```
  */
-export function worksheetRangeAbsolute(sheet_name: string, first_row: number, first_col: number, last_row: number, last_col: number): string;
+export function worksheetRangeAbsolute(sheet_name: string, first_row: Integer, first_col: Integer, last_row: Integer, last_col: Integer): string;

@@ -639,7 +639,11 @@ impl Format {
     /// <img
     /// src="https://rustxlsxwriter.github.io/images/format_set_num_format_index.png">
     #[wasm_bindgen(js_name = "setNumFormatIndex")]
-    pub fn set_num_format_index(&self, num_format_index: f64) -> WasmResult<Format> {
+    pub fn set_num_format_index(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        num_format_index: f64,
+    ) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner
             .clone()
@@ -717,7 +721,7 @@ impl Format {
     #[wasm_bindgen(js_name = "setFontColor")]
     pub fn set_font_color(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
     ) -> WasmResult<Format> {
         let mut inner = self.lock()?;
@@ -815,7 +819,11 @@ impl Format {
     ///
     /// - `font_family`: The font family property.
     #[wasm_bindgen(js_name = "setFontFamily")]
-    pub fn set_font_family(&self, font_family: f64) -> WasmResult<Format> {
+    pub fn set_font_family(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        font_family: f64,
+    ) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner
             .clone()
@@ -831,7 +839,11 @@ impl Format {
     ///
     /// - `font_charset`: The font character set property.
     #[wasm_bindgen(js_name = "setFontCharset")]
-    pub fn set_font_charset(&self, font_charset: f64) -> WasmResult<Format> {
+    pub fn set_font_charset(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        font_charset: f64,
+    ) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner
             .clone()
@@ -1034,7 +1046,11 @@ impl Format {
     /// <img
     /// src="https://rustxlsxwriter.github.io/images/format_set_indent.png">
     #[wasm_bindgen(js_name = "setIndent")]
-    pub fn set_indent(&self, indent: f64) -> WasmResult<Format> {
+    pub fn set_indent(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        indent: f64,
+    ) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_indent(crate::wrapper::integer::<u8>(indent)?);
         Ok(self.clone())
@@ -1067,7 +1083,11 @@ impl Format {
     ///
     /// <img src="https://rustxlsxwriter.github.io/images/format_set_rotation.png">
     #[wasm_bindgen(js_name = "setRotation")]
-    pub fn set_rotation(&self, rotation: f64) -> WasmResult<Format> {
+    pub fn set_rotation(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        rotation: f64,
+    ) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_rotation(crate::wrapper::integer::<i16>(rotation)?);
         Ok(self.clone())
@@ -1109,7 +1129,11 @@ impl Format {
     ///
     /// <img src="https://rustxlsxwriter.github.io/images/format_set_reading_direction.png">
     #[wasm_bindgen(js_name = "setReadingDirection")]
-    pub fn set_reading_direction(&self, reading_direction: f64) -> WasmResult<Format> {
+    pub fn set_reading_direction(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        reading_direction: f64,
+    ) -> WasmResult<Format> {
         let mut inner = self.lock()?;
         *inner = inner
             .clone()
@@ -1212,7 +1236,7 @@ impl Format {
     #[wasm_bindgen(js_name = "setBackgroundColor")]
     pub fn set_background_color(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
     ) -> WasmResult<Format> {
         let mut inner = self.lock()?;
@@ -1251,7 +1275,7 @@ impl Format {
     #[wasm_bindgen(js_name = "setForegroundColor")]
     pub fn set_foreground_color(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
     ) -> WasmResult<Format> {
         let mut inner = self.lock()?;
@@ -1341,7 +1365,7 @@ impl Format {
     #[wasm_bindgen(js_name = "setBorderColor")]
     pub fn set_border_color(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
     ) -> WasmResult<Format> {
         let mut inner = self.lock()?;
@@ -1374,7 +1398,7 @@ impl Format {
     #[wasm_bindgen(js_name = "setBorderTopColor")]
     pub fn set_border_top_color(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
     ) -> WasmResult<Format> {
         let mut inner = self.lock()?;
@@ -1412,7 +1436,7 @@ impl Format {
     #[wasm_bindgen(js_name = "setBorderBottomColor")]
     pub fn set_border_bottom_color(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
     ) -> WasmResult<Format> {
         let mut inner = self.lock()?;
@@ -1450,7 +1474,7 @@ impl Format {
     #[wasm_bindgen(js_name = "setBorderLeftColor")]
     pub fn set_border_left_color(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
     ) -> WasmResult<Format> {
         let mut inner = self.lock()?;
@@ -1488,7 +1512,7 @@ impl Format {
     #[wasm_bindgen(js_name = "setBorderRightColor")]
     pub fn set_border_right_color(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
     ) -> WasmResult<Format> {
         let mut inner = self.lock()?;
@@ -1561,7 +1585,7 @@ impl Format {
     #[wasm_bindgen(js_name = "setBorderDiagonalColor")]
     pub fn set_border_diagonal_color(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
     ) -> WasmResult<Format> {
         let mut inner = self.lock()?;

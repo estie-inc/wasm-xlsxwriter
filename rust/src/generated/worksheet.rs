@@ -203,7 +203,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "write")]
     pub fn write(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         data: &crate::wrapper::JsExcelData,
     ) -> WasmResult<Worksheet> {
@@ -249,7 +251,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeWithFormat")]
     pub fn write_with_format(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         data: &crate::wrapper::JsExcelData,
         format: &Format,
@@ -359,7 +363,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeRow")]
     pub fn write_row(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         data: &crate::wrapper::JsExcelDataArray,
     ) -> WasmResult<Worksheet> {
@@ -397,7 +403,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeRowWithFormat")]
     pub fn write_row_with_format(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         data: &crate::wrapper::JsExcelDataArray,
         format: &Format,
@@ -458,7 +466,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeColumn")]
     pub fn write_column(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         data: &crate::wrapper::JsExcelDataArray,
     ) -> WasmResult<Worksheet> {
@@ -496,7 +506,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeColumnWithFormat")]
     pub fn write_column_with_format(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         data: &crate::wrapper::JsExcelDataArray,
         format: &Format,
@@ -561,7 +573,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeRowMatrix")]
     pub fn write_row_matrix(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         data: &crate::wrapper::JsExcelDataMatrix,
     ) -> WasmResult<Worksheet> {
@@ -624,7 +638,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeColumnMatrix")]
     pub fn write_column_matrix(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         data: &crate::wrapper::JsExcelDataMatrix,
     ) -> WasmResult<Worksheet> {
@@ -702,7 +718,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeNumber")]
     pub fn write_number(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         number: f64,
     ) -> WasmResult<Worksheet> {
@@ -779,7 +797,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeNumberWithFormat")]
     pub fn write_number_with_format(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         number: f64,
         format: &Format,
@@ -847,7 +867,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeString")]
     pub fn write_string(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         string: &str,
     ) -> WasmResult<Worksheet> {
@@ -913,7 +935,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeStringWithFormat")]
     pub fn write_string_with_format(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         string: &str,
         format: &Format,
@@ -1007,7 +1031,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeRichString")]
     pub fn write_rich_string(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         #[wasm_bindgen(unchecked_param_type = "RichString | [Format, string][]")]
         rich_string: JsValue,
@@ -1096,7 +1122,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeRichStringWithFormat")]
     pub fn write_rich_string_with_format(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         #[wasm_bindgen(unchecked_param_type = "RichString | [Format, string][]")]
         rich_string: JsValue,
@@ -1156,7 +1184,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeFormula")]
     pub fn write_formula(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         #[wasm_bindgen(unchecked_param_type = "string | Formula")]
         formula: JsValue,
@@ -1219,7 +1249,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeFormulaWithFormat")]
     pub fn write_formula_with_format(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         #[wasm_bindgen(unchecked_param_type = "string | Formula")]
         formula: JsValue,
@@ -1289,9 +1321,13 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeArrayFormula")]
     pub fn write_array_formula(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_col: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_col: f64,
         #[wasm_bindgen(unchecked_param_type = "string | Formula")]
         formula: JsValue,
@@ -1366,9 +1402,13 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeArrayFormulaWithFormat")]
     pub fn write_array_formula_with_format(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_col: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_col: f64,
         #[wasm_bindgen(unchecked_param_type = "string | Formula")]
         formula: JsValue,
@@ -1444,9 +1484,13 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeDynamicArrayFormula")]
     pub fn write_dynamic_array_formula(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_col: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_col: f64,
         #[wasm_bindgen(unchecked_param_type = "string | Formula")]
         formula: JsValue,
@@ -1533,9 +1577,13 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeDynamicArrayFormulaWithFormat")]
     pub fn write_dynamic_array_formula_with_format(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_col: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_col: f64,
         #[wasm_bindgen(unchecked_param_type = "string | Formula")]
         formula: JsValue,
@@ -1587,7 +1635,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeDynamicFormula")]
     pub fn write_dynamic_formula(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         #[wasm_bindgen(unchecked_param_type = "string | Formula")]
         formula: JsValue,
@@ -1636,7 +1686,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeDynamicFormulaWithFormat")]
     pub fn write_dynamic_formula_with_format(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         #[wasm_bindgen(unchecked_param_type = "string | Formula")]
         formula: JsValue,
@@ -1704,7 +1756,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeBlank")]
     pub fn write_blank(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         format: &Format,
     ) -> WasmResult<Worksheet> {
@@ -1831,7 +1885,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeUrl")]
     pub fn write_url(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         #[wasm_bindgen(unchecked_param_type = "string | Url")]
         link: JsValue,
@@ -1900,7 +1956,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeUrlWithText")]
     pub fn write_url_with_text(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         #[wasm_bindgen(unchecked_param_type = "string | Url")]
         link: JsValue,
@@ -1967,7 +2025,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeUrlWithFormat")]
     pub fn write_url_with_format(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         #[wasm_bindgen(unchecked_param_type = "string | Url")]
         link: JsValue,
@@ -2109,7 +2169,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeDatetimeWithFormat")]
     pub fn write_datetime_with_format(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         #[wasm_bindgen(unchecked_param_type = "Date | ExcelDateTime")]
         datetime: JsValue,
@@ -2190,7 +2252,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeDatetime")]
     pub fn write_datetime(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         #[wasm_bindgen(unchecked_param_type = "Date | ExcelDateTime")]
         datetime: JsValue,
@@ -2237,7 +2301,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeBoolean")]
     pub fn write_boolean(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         boolean: bool,
     ) -> WasmResult<Worksheet> {
@@ -2288,7 +2354,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "writeBooleanWithFormat")]
     pub fn write_boolean_with_format(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         boolean: bool,
         format: &Format,
@@ -2375,9 +2443,13 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "mergeRange")]
     pub fn merge_range(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_col: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_col: f64,
         string: &str,
         format: &Format,
@@ -2450,7 +2522,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "insertImage")]
     pub fn insert_image(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         image: &Image,
     ) -> WasmResult<Worksheet> {
@@ -2508,10 +2582,14 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "insertImageWithOffset")]
     pub fn insert_image_with_offset(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         image: &Image,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         x_offset: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         y_offset: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -2615,7 +2693,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "embedImage")]
     pub fn embed_image(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         image: &Image,
     ) -> WasmResult<Worksheet> {
@@ -2656,7 +2736,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "embedImageWithFormat")]
     pub fn embed_image_with_format(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         image: &Image,
         format: &Format,
@@ -2756,7 +2838,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "insertImageFitToCell")]
     pub fn insert_image_fit_to_cell(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         image: &Image,
         keep_aspect_ratio: bool,
@@ -2808,7 +2892,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "insertImageFitToCellCentered")]
     pub fn insert_image_fit_to_cell_centered(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         image: &Image,
     ) -> WasmResult<Worksheet> {
@@ -2904,7 +2990,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "insertChart")]
     pub fn insert_chart(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         chart: &Chart,
     ) -> WasmResult<Worksheet> {
@@ -2960,10 +3048,14 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "insertChartWithOffset")]
     pub fn insert_chart_with_offset(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         chart: &Chart,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         x_offset: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         y_offset: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -3026,7 +3118,14 @@ impl Worksheet {
     ///
     /// <img src="https://rustxlsxwriter.github.io/images/app_notes.png">
     #[wasm_bindgen(js_name = "insertNote")]
-    pub fn insert_note(&self, row: f64, col: f64, note: &Note) -> WasmResult<Worksheet> {
+    pub fn insert_note(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        col: f64,
+        note: &Note,
+    ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
@@ -3079,7 +3178,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "insertShape")]
     pub fn insert_shape(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         shape: &Shape,
     ) -> WasmResult<Worksheet> {
@@ -3139,10 +3240,14 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "insertShapeWithOffset")]
     pub fn insert_shape_with_offset(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         shape: &Shape,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         x_offset: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         y_offset: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -3276,7 +3381,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "insertButton")]
     pub fn insert_button(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         button: &Button,
     ) -> WasmResult<Worksheet> {
@@ -3310,10 +3417,14 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "insertButtonWithOffset")]
     pub fn insert_button_with_offset(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         button: &Button,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         x_offset: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         y_offset: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -3417,7 +3528,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "insertCheckbox")]
     pub fn insert_checkbox(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         boolean: bool,
     ) -> WasmResult<Worksheet> {
@@ -3473,7 +3586,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "insertCheckboxWithFormat")]
     pub fn insert_checkbox_with_format(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         boolean: bool,
         format: &Format,
@@ -3529,7 +3644,12 @@ impl Worksheet {
     /// <img
     /// src="https://rustxlsxwriter.github.io/images/worksheet_set_row_height.png">
     #[wasm_bindgen(js_name = "setRowHeight")]
-    pub fn set_row_height(&self, row: f64, height: f64) -> WasmResult<Worksheet> {
+    pub fn set_row_height(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        row: f64,
+        height: f64,
+    ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
         inner.set_row_height(crate::wrapper::integer::<xlsx::RowNum>(row)?, height)?;
@@ -3572,7 +3692,13 @@ impl Worksheet {
     ///
     /// <img src="https://rustxlsxwriter.github.io/images/worksheet_set_row_height.png">
     #[wasm_bindgen(js_name = "setRowHeightPixels")]
-    pub fn set_row_height_pixels(&self, row: f64, height: f64) -> WasmResult<Worksheet> {
+    pub fn set_row_height_pixels(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        height: f64,
+    ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
@@ -3628,7 +3754,12 @@ impl Worksheet {
     ///
     /// <img src="https://rustxlsxwriter.github.io/images/worksheet_set_row_format.png">
     #[wasm_bindgen(js_name = "setRowFormat")]
-    pub fn set_row_format(&self, row: f64, format: &Format) -> WasmResult<Worksheet> {
+    pub fn set_row_format(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        row: f64,
+        format: &Format,
+    ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
@@ -3743,7 +3874,13 @@ impl Worksheet {
     /// <img
     /// src="https://rustxlsxwriter.github.io/images/worksheet_group_rows2.png">
     #[wasm_bindgen(js_name = "groupRows")]
-    pub fn group_rows(&self, first_row: f64, last_row: f64) -> WasmResult<Worksheet> {
+    pub fn group_rows(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        first_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        last_row: f64,
+    ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
@@ -3841,7 +3978,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "groupRowsCollapsed")]
     pub fn group_rows_collapsed(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_row: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -3919,7 +4058,13 @@ impl Worksheet {
     ///
     /// <img src="https://rustxlsxwriter.github.io/images/worksheet_group_columns2.png">
     #[wasm_bindgen(js_name = "groupColumns")]
-    pub fn group_columns(&self, first_col: f64, last_col: f64) -> WasmResult<Worksheet> {
+    pub fn group_columns(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        first_col: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        last_col: f64,
+    ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
@@ -4010,7 +4155,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "groupColumnsCollapsed")]
     pub fn group_columns_collapsed(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_col: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_col: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -4138,7 +4285,11 @@ impl Worksheet {
     ///
     /// <img src="https://rustxlsxwriter.github.io/images/worksheet_set_row_hidden.png">
     #[wasm_bindgen(js_name = "setRowHidden")]
-    pub fn set_row_hidden(&self, row: f64) -> WasmResult<Worksheet> {
+    pub fn set_row_hidden(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        row: f64,
+    ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
         inner.set_row_hidden(crate::wrapper::integer::<xlsx::RowNum>(row)?)?;
@@ -4159,7 +4310,11 @@ impl Worksheet {
     /// - `RowColumnLimitError` - Row exceeds Excel's worksheet
     ///   limits.
     #[wasm_bindgen(js_name = "setRowUnhidden")]
-    pub fn set_row_unhidden(&self, row: f64) -> WasmResult<Worksheet> {
+    pub fn set_row_unhidden(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        row: f64,
+    ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
         inner.set_row_unhidden(crate::wrapper::integer::<xlsx::RowNum>(row)?)?;
@@ -4226,7 +4381,11 @@ impl Worksheet {
     ///
     /// - `height`: The row height in pixels.
     #[wasm_bindgen(js_name = "setDefaultRowHeightPixels")]
-    pub fn set_default_row_height_pixels(&self, height: f64) -> WasmResult<Worksheet> {
+    pub fn set_default_row_height_pixels(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        height: f64,
+    ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
         inner.set_default_row_height_pixels(crate::wrapper::integer::<u32>(height)?);
@@ -4342,7 +4501,12 @@ impl Worksheet {
     /// <img
     /// src="https://rustxlsxwriter.github.io/images/worksheet_set_column_width.png">
     #[wasm_bindgen(js_name = "setColumnWidth")]
-    pub fn set_column_width(&self, col: f64, width: f64) -> WasmResult<Worksheet> {
+    pub fn set_column_width(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        col: f64,
+        width: f64,
+    ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
         inner.set_column_width(crate::wrapper::integer::<xlsx::ColNum>(col)?, width)?;
@@ -4397,7 +4561,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "setColumnWidthPixels")]
     pub fn set_column_width_pixels(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         width: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -4440,7 +4606,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "setColumnAutofitWidth")]
     pub fn set_column_autofit_width(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         width: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -4501,7 +4669,12 @@ impl Worksheet {
     ///
     /// <img src="https://rustxlsxwriter.github.io/images/worksheet_set_column_format.png">
     #[wasm_bindgen(js_name = "setColumnFormat")]
-    pub fn set_column_format(&self, col: f64, format: &Format) -> WasmResult<Worksheet> {
+    pub fn set_column_format(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        col: f64,
+        format: &Format,
+    ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
@@ -4544,7 +4717,11 @@ impl Worksheet {
     ///
     /// <img src="https://rustxlsxwriter.github.io/images/worksheet_set_column_hidden.png">
     #[wasm_bindgen(js_name = "setColumnHidden")]
-    pub fn set_column_hidden(&self, col: f64) -> WasmResult<Worksheet> {
+    pub fn set_column_hidden(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        col: f64,
+    ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
         inner.set_column_hidden(crate::wrapper::integer::<xlsx::ColNum>(col)?)?;
@@ -4574,7 +4751,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "setColumnRangeWidth")]
     pub fn set_column_range_width(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_col: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_col: f64,
         width: f64,
     ) -> WasmResult<Worksheet> {
@@ -4612,8 +4791,11 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "setColumnRangeWidthPixels")]
     pub fn set_column_range_width_pixels(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_col: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_col: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         width: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -4680,7 +4862,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "setColumnRangeFormat")]
     pub fn set_column_range_format(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_col: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_col: f64,
         format: &Format,
     ) -> WasmResult<Worksheet> {
@@ -4717,7 +4901,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "setColumnRangeHidden")]
     pub fn set_column_range_hidden(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_col: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_col: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -4759,7 +4945,9 @@ impl Worksheet {
     pub fn set_default_format(
         &self,
         format: &Format,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row_height: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col_width: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -4819,9 +5007,13 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "autofilter")]
     pub fn autofilter(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_col: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_col: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -4911,6 +5103,7 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "filterColumn")]
     pub fn filter_column(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         filter_condition: &FilterCondition,
     ) -> WasmResult<Worksheet> {
@@ -5053,9 +5246,13 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "addTable")]
     pub fn add_table(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_col: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_col: f64,
         table: &Table,
     ) -> WasmResult<Worksheet> {
@@ -5174,7 +5371,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "addPivotTable")]
     pub fn add_pivot_table(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         pivot_table: &PivotTable,
     ) -> WasmResult<Worksheet> {
@@ -5250,9 +5449,13 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "addConditionalFormat")]
     pub fn add_conditional_format(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_col: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_col: f64,
         #[wasm_bindgen(unchecked_param_type = "ConditionalFormat")]
         conditional_format: JsValue,
@@ -5351,9 +5554,13 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "addDataValidation")]
     pub fn add_data_validation(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_col: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_col: f64,
         data_validation: &DataValidation,
     ) -> WasmResult<Worksheet> {
@@ -5426,7 +5633,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "addSparkline")]
     pub fn add_sparkline(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         sparkline: &Sparkline,
     ) -> WasmResult<Worksheet> {
@@ -5514,9 +5723,13 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "addSparklineGroup")]
     pub fn add_sparkline_group(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_col: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_col: f64,
         sparkline: &Sparkline,
     ) -> WasmResult<Worksheet> {
@@ -5725,9 +5938,13 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "unprotectRange")]
     pub fn unprotect_range(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_col: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_col: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -5788,9 +6005,13 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "unprotectRangeWithOptions")]
     pub fn unprotect_range_with_options(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_col: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_col: f64,
         name: &str,
         password: &str,
@@ -5858,9 +6079,13 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "setSelection")]
     pub fn set_selection(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_col: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_col: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -5911,7 +6136,13 @@ impl Worksheet {
     /// <img
     /// src="https://rustxlsxwriter.github.io/images/worksheet_set_top_left_cell.png">
     #[wasm_bindgen(js_name = "setTopLeftCell")]
-    pub fn set_top_left_cell(&self, row: f64, col: f64) -> WasmResult<Worksheet> {
+    pub fn set_top_left_cell(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        col: f64,
+    ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
@@ -5966,7 +6197,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "setFormulaResult")]
     pub fn set_formula_result(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         result: &str,
     ) -> WasmResult<Worksheet> {
@@ -6069,7 +6302,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "setCellFormat")]
     pub fn set_cell_format(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         format: &Format,
     ) -> WasmResult<Worksheet> {
@@ -6151,9 +6386,13 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "setRangeFormat")]
     pub fn set_range_format(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_col: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_col: f64,
         format: &Format,
     ) -> WasmResult<Worksheet> {
@@ -6242,9 +6481,13 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "setRangeFormatWithBorder")]
     pub fn set_range_format_with_border(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_col: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_col: f64,
         cell_format: &Format,
         border_format: &Format,
@@ -6309,7 +6552,13 @@ impl Worksheet {
     /// <img
     /// src="https://rustxlsxwriter.github.io/images/worksheet_clear_cell.png">
     #[wasm_bindgen(js_name = "clearCell")]
-    pub fn clear_cell(&self, row: f64, col: f64) -> WasmResult<Worksheet> {
+    pub fn clear_cell(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        col: f64,
+    ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
@@ -6367,7 +6616,13 @@ impl Worksheet {
     /// <img
     /// src="https://rustxlsxwriter.github.io/images/worksheet_clear_cell_format.png">
     #[wasm_bindgen(js_name = "clearCellFormat")]
-    pub fn clear_cell_format(&self, row: f64, col: f64) -> WasmResult<Worksheet> {
+    pub fn clear_cell_format(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        col: f64,
+    ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
@@ -6631,7 +6886,7 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "setTabColor")]
     pub fn set_tab_color(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -6711,7 +6966,11 @@ impl Worksheet {
     /// worksheet.setPaperSize(9); // A4 paper size.
     /// ```
     #[wasm_bindgen(js_name = "setPaperSize")]
-    pub fn set_paper_size(&self, paper_size: f64) -> WasmResult<Worksheet> {
+    pub fn set_paper_size(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        paper_size: f64,
+    ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
         inner.set_paper_size(crate::wrapper::integer::<u8>(paper_size)?);
@@ -6863,7 +7122,7 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "setPageBreaks")]
     pub fn set_page_breaks(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "number[]")]
+        #[wasm_bindgen(unchecked_param_type = "Integer[]")]
         breaks: Vec<f64>,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -6897,7 +7156,7 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "setVerticalPageBreaks")]
     pub fn set_vertical_page_breaks(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "number[]")]
+        #[wasm_bindgen(unchecked_param_type = "Integer[]")]
         breaks: Vec<f64>,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -6940,7 +7199,11 @@ impl Worksheet {
     /// <img
     /// src="https://rustxlsxwriter.github.io/images/worksheet_set_zoom.png">
     #[wasm_bindgen(js_name = "setZoom")]
-    pub fn set_zoom(&self, zoom: f64) -> WasmResult<Worksheet> {
+    pub fn set_zoom(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        zoom: f64,
+    ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
         inner.set_zoom(crate::wrapper::integer::<u16>(zoom)?);
@@ -7002,7 +7265,13 @@ impl Worksheet {
     ///
     /// <img src="https://rustxlsxwriter.github.io/images/worksheet_set_freeze_panes.png">
     #[wasm_bindgen(js_name = "setFreezePanes")]
-    pub fn set_freeze_panes(&self, row: f64, col: f64) -> WasmResult<Worksheet> {
+    pub fn set_freeze_panes(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        col: f64,
+    ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
         inner
@@ -7053,7 +7322,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "setFreezePanesTopCell")]
     pub fn set_freeze_panes_top_cell(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -7468,6 +7739,7 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "setPrintFirstPageNumber")]
     pub fn set_print_first_page_number(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         page_number: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -7504,7 +7776,11 @@ impl Worksheet {
     /// worksheet.setPrintScale(50);
     /// ```
     #[wasm_bindgen(js_name = "setPrintScale")]
-    pub fn set_print_scale(&self, scale: f64) -> WasmResult<Worksheet> {
+    pub fn set_print_scale(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        scale: f64,
+    ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
         inner.set_print_scale(crate::wrapper::integer::<u16>(scale)?);
@@ -7570,7 +7846,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "setPrintFitToPages")]
     pub fn set_print_fit_to_pages(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         width: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         height: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -7786,9 +8064,13 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "setPrintArea")]
     pub fn set_print_area(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_col: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_col: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -7844,7 +8126,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "setRepeatRows")]
     pub fn set_repeat_rows(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_row: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -7899,7 +8183,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "setRepeatColumns")]
     pub fn set_repeat_columns(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_col: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_col: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
@@ -8021,7 +8307,11 @@ impl Worksheet {
     ///
     /// - `max_row`: The maximum row number to use for autofitting.
     #[wasm_bindgen(js_name = "setAutofitMaxRow")]
-    pub fn set_autofit_max_row(&self, max_row: f64) -> WasmResult<Worksheet> {
+    pub fn set_autofit_max_row(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        max_row: f64,
+    ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
         inner.set_autofit_max_row(crate::wrapper::integer::<xlsx::RowNum>(max_row)?);
@@ -8043,7 +8333,11 @@ impl Worksheet {
     ///
     /// - `max_width`: The maximum column width, in pixels, to use for autofitting.
     #[wasm_bindgen(js_name = "setAutofitMaxWidth")]
-    pub fn set_autofit_max_width(&self, max_width: f64) -> WasmResult<Worksheet> {
+    pub fn set_autofit_max_width(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        max_width: f64,
+    ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;
         let inner = workbook.worksheet_from_index(self.index)?;
         inner.set_autofit_max_width(crate::wrapper::integer::<u32>(max_width)?);
@@ -8304,7 +8598,9 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "ignoreError")]
     pub fn ignore_error(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         col: f64,
         error_type: tsify::Ts<IgnoreError>,
     ) -> WasmResult<Worksheet> {
@@ -8352,9 +8648,13 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "ignoreErrorRange")]
     pub fn ignore_error_range(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_col: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_col: f64,
         error_type: tsify::Ts<IgnoreError>,
     ) -> WasmResult<Worksheet> {
@@ -8409,9 +8709,13 @@ impl Worksheet {
     #[wasm_bindgen(js_name = "setUsedRange")]
     pub fn set_used_range(
         &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         first_col: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_row: f64,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
         last_col: f64,
     ) -> WasmResult<Worksheet> {
         let mut workbook = lock(&self.workbook)?;

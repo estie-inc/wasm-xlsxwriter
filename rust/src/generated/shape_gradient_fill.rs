@@ -205,7 +205,11 @@ impl ShapeGradientFill {
     /// - `angle`: The angle of the linear gradient fill in the range `0 <=
     ///   angle < 360`. The default angle is 90 degrees.
     #[wasm_bindgen(js_name = "setAngle")]
-    pub fn set_angle(&self, angle: f64) -> WasmResult<ShapeGradientFill> {
+    pub fn set_angle(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        angle: f64,
+    ) -> WasmResult<ShapeGradientFill> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_angle(crate::wrapper::integer::<u16>(angle)?);
         Ok(self.clone())

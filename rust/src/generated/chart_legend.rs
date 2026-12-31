@@ -306,7 +306,7 @@ impl ChartLegend {
     #[wasm_bindgen(js_name = "deleteEntries")]
     pub fn delete_entries(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "number[]")]
+        #[wasm_bindgen(unchecked_param_type = "Integer[]")]
         entries: Vec<f64>,
     ) -> WasmResult<ChartLegend> {
         let mut parent = lock(&self.parent)?;

@@ -136,7 +136,11 @@ impl Image {
     /// <img
     /// src="https://rustxlsxwriter.github.io/images/image_set_scale_width.png">
     #[wasm_bindgen(js_name = "setWidth")]
-    pub fn set_width(&self, width: f64) -> WasmResult<Image> {
+    pub fn set_width(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        width: f64,
+    ) -> WasmResult<Image> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_width(crate::wrapper::integer::<u32>(width)?);
         Ok(self.clone())
@@ -152,7 +156,11 @@ impl Image {
     ///
     /// - `height`: The logical image height in pixels.
     #[wasm_bindgen(js_name = "setHeight")]
-    pub fn set_height(&self, height: f64) -> WasmResult<Image> {
+    pub fn set_height(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        height: f64,
+    ) -> WasmResult<Image> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_height(crate::wrapper::integer::<u32>(height)?);
         Ok(self.clone())

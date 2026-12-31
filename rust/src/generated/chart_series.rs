@@ -802,7 +802,7 @@ impl ChartSeries {
     #[wasm_bindgen(js_name = "setPointColors")]
     pub fn set_point_colors(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "(Color | number | (string & {}))[]")]
+        #[wasm_bindgen(unchecked_param_type = "(Color | Integer | (string & {}))[]")]
         colors: Vec<JsValue>,
     ) -> WasmResult<ChartSeries> {
         let mut inner = self.lock()?;
@@ -994,7 +994,11 @@ impl ChartSeries {
     /// <img
     /// src="https://rustxlsxwriter.github.io/images/chart_series_set_overlap.png">
     #[wasm_bindgen(js_name = "setOverlap")]
-    pub fn set_overlap(&self, overlap: f64) -> WasmResult<ChartSeries> {
+    pub fn set_overlap(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        overlap: f64,
+    ) -> WasmResult<ChartSeries> {
         let mut inner = self.lock()?;
         inner.set_overlap(crate::wrapper::integer::<i8>(overlap)?);
         Ok(self.clone())
@@ -1015,7 +1019,11 @@ impl ChartSeries {
     ///
     /// See the example for {@link ChartSeries#setOverlap} above.
     #[wasm_bindgen(js_name = "setGap")]
-    pub fn set_gap(&self, gap: f64) -> WasmResult<ChartSeries> {
+    pub fn set_gap(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        gap: f64,
+    ) -> WasmResult<ChartSeries> {
         let mut inner = self.lock()?;
         inner.set_gap(crate::wrapper::integer::<u16>(gap)?);
         Ok(self.clone())
@@ -1126,7 +1134,7 @@ impl ChartSeries {
     #[wasm_bindgen(js_name = "setInvertIfNegativeColor")]
     pub fn set_invert_if_negative_color(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
     ) -> WasmResult<ChartSeries> {
         let mut inner = self.lock()?;

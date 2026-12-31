@@ -335,7 +335,7 @@ impl Sparkline {
     #[wasm_bindgen(js_name = "setSparklineColor")]
     pub fn set_sparkline_color(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
     ) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
@@ -350,7 +350,7 @@ impl Sparkline {
     #[wasm_bindgen(js_name = "setHighPointColor")]
     pub fn set_high_point_color(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
     ) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
@@ -367,7 +367,7 @@ impl Sparkline {
     #[wasm_bindgen(js_name = "setLowPointColor")]
     pub fn set_low_point_color(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
     ) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
@@ -382,7 +382,7 @@ impl Sparkline {
     #[wasm_bindgen(js_name = "setFirstPointColor")]
     pub fn set_first_point_color(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
     ) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
@@ -399,7 +399,7 @@ impl Sparkline {
     #[wasm_bindgen(js_name = "setLastPointColor")]
     pub fn set_last_point_color(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
     ) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
@@ -416,7 +416,7 @@ impl Sparkline {
     #[wasm_bindgen(js_name = "setNegativePointsColor")]
     pub fn set_negative_points_color(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
     ) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
@@ -433,7 +433,7 @@ impl Sparkline {
     #[wasm_bindgen(js_name = "setMarkersColor")]
     pub fn set_markers_color(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
     ) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
@@ -560,7 +560,11 @@ impl Sparkline {
     ///
     /// - `style`: An integer value in the range 1-36.
     #[wasm_bindgen(js_name = "setStyle")]
-    pub fn set_style(&self, style: f64) -> WasmResult<Sparkline> {
+    pub fn set_style(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        style: f64,
+    ) -> WasmResult<Sparkline> {
         let mut inner = self.lock()?;
         *inner = inner.clone().set_style(crate::wrapper::integer::<u8>(style)?);
         Ok(self.clone())

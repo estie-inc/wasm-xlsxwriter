@@ -1153,7 +1153,11 @@ impl ChartAxis {
     ///
     /// <img src="https://rustxlsxwriter.github.io/images/chart_axis_set_label_interval.png">
     #[wasm_bindgen(js_name = "setLabelInterval")]
-    pub fn set_label_interval(&self, interval: f64) -> WasmResult<ChartAxis> {
+    pub fn set_label_interval(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        interval: f64,
+    ) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
         let inner = (self.get)(&mut parent);
         inner.set_label_interval(crate::wrapper::integer::<u16>(interval)?);
@@ -1197,7 +1201,11 @@ impl ChartAxis {
     ///
     /// <img src="https://rustxlsxwriter.github.io/images/chart_axis_set_tick_interval.png">
     #[wasm_bindgen(js_name = "setTickInterval")]
-    pub fn set_tick_interval(&self, interval: f64) -> WasmResult<ChartAxis> {
+    pub fn set_tick_interval(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        interval: f64,
+    ) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
         let inner = (self.get)(&mut parent);
         inner.set_tick_interval(crate::wrapper::integer::<u16>(interval)?);
@@ -1311,7 +1319,11 @@ impl ChartAxis {
     /// <img
     /// src="https://rustxlsxwriter.github.io/images/chart_axis_set_log_base.png">
     #[wasm_bindgen(js_name = "setLogBase")]
-    pub fn set_log_base(&self, base: f64) -> WasmResult<ChartAxis> {
+    pub fn set_log_base(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "Integer")]
+        base: f64,
+    ) -> WasmResult<ChartAxis> {
         let mut parent = lock(&self.parent)?;
         let inner = (self.get)(&mut parent);
         inner.set_log_base(crate::wrapper::integer::<u16>(base)?);

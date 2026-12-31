@@ -238,7 +238,7 @@ impl ConditionalFormat2ColorScale {
     #[wasm_bindgen(js_name = "setMinimumColor")]
     pub fn set_minimum_color(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
     ) -> WasmResult<ConditionalFormat2ColorScale> {
         let mut inner = self.lock()?;
@@ -256,7 +256,7 @@ impl ConditionalFormat2ColorScale {
     #[wasm_bindgen(js_name = "setMaximumColor")]
     pub fn set_maximum_color(
         &self,
-        #[wasm_bindgen(unchecked_param_type = "Color | number | (string & {})")]
+        #[wasm_bindgen(unchecked_param_type = "Color | Integer | (string & {})")]
         color: JsValue,
     ) -> WasmResult<ConditionalFormat2ColorScale> {
         let mut inner = self.lock()?;
